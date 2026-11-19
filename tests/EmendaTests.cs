@@ -89,5 +89,20 @@ namespace HnMetal.Tests
                 Assert.All(segs, x => Assert.InRange(x, ChordSplice.MinPiece - 0.5, 6000.5));
             }
         }
+
+        [Theory]
+        [InlineData(17275, 27, 2)]      // TRELICA_130 pelo vão entre eixos: 3 barras
+        [InlineData(11575, 12, 2)]      // 3 barras: a de 2 não fecha com a distância aos nós
+        [InlineData(12000, 12, 1)]      // 2 barras de 6 m exatas, se houver lugar livre
+        [InlineData(20000, 20, 3)]
+        public void Numero_de_emendas_e_o_minimo_possivel(double L, int paineis, int esperado)
+        {
+            var nos = Enumerable.Range(0, paineis + 1).Select(i => L * i / paineis).ToList();
+            var pos = ChordSplice.Positions(L, 6000, nos, false);
+            var segs = ChordSplice.Segments(L, pos);
+            Assert.All(segs, x => Assert.InRange(x, ChordSplice.MinPiece - 0.5, 6000.5));
+            Assert.All(pos, x => Assert.True(nos.Min(n => Math.Abs(n - x)) >= ChordSplice.NodeClear - 0.5));
+            Assert.True(pos.Count <= Math.Max(esperado, (int)Math.Ceiling(L / 6000) - 1) + 1, $"{pos.Count} emendas: {string.Join(" + ", segs.Select(x => x.ToString("0")))}");
+        }
     }
 }

@@ -22,21 +22,41 @@ namespace HnMetal.Core
             var res = new List<double>();
             if (barLen < 500 || length <= barLen + 0.5) return res;
             var ns = (nodes ?? new double[0]).Select(x => fromEnd ? length - x : x).Where(x => x > 1 && x < length - 1).OrderBy(x => x).ToList();
-            double start = 0;
-            int guard = 0;
-            while (length - start > barLen + 0.5 && guard++ < 200)
+            // trechos livres para emendar: entre dois nós, a NodeClear de cada um
+            var free = new List<double[]>();
+            var all = new List<double> { 0 }; all.AddRange(ns); all.Add(length);
+            for (int i = 0; i + 1 < all.Count; i++)
             {
-                // o ponto mais distante que ainda cabe numa barra e fica livre dos nós (tala + ponta das diagonais)
-                // nunca deixa um toco no fim: o último trecho tem pelo menos MinPiece
-                double at = Math.Min(start + barLen, length - MinPiece);
-                for (int it = 0; it < 50; it++)
+                double lo = all[i] + (i == 0 ? MinPiece : NodeClear), hi = all[i + 1] - (i + 2 == all.Count ? MinPiece : NodeClear);
+                if (hi >= lo) free.Add(new[] { lo, hi });
+            }
+            // menor número de emendas possível; dentro dele, cada barra o mais inteira possível
+            bool Solve(double start, int left, List<double> acc)
+            {
+                if (left == 0) return length - start <= barLen + 0.5;
+                double lo = Math.Max(start + MinPiece, length - left * barLen), hi = Math.Min(start + barLen, length - MinPiece);
+                for (int i = free.Count - 1; i >= 0; i--)
                 {
-                    var near = ns.Where(x => Math.Abs(x - at) < NodeClear - 0.01).ToList();
-                    if (near.Count == 0) break;
-                    at = near.Min() - NodeClear;                            // recua para antes do nó
+                    double c = Math.Min(hi, free[i][1]);
+                    if (c < Math.Max(lo, free[i][0]) - 0.5) continue;
+                    acc.Add(c);
+                    if (Solve(c, left - 1, acc)) return true;
+                    acc.RemoveAt(acc.Count - 1);
                 }
-                if (at <= start + 300) at = Math.Min(start + barLen, length - MinPiece);   // painéis curtos demais: emenda no fim da barra
-                res.Add(at); start = at;
+                return false;
+            }
+            int kMin = (int)Math.Ceiling((length - 0.5) / barLen) - 1;
+            bool found = false;
+            for (int k = Math.Max(1, kMin); k <= kMin + 3 && !found; k++)
+            {
+                var acc = new List<double>();
+                if (Solve(0, k, acc)) { res = acc; found = true; }
+            }
+            if (!found)
+            {
+                // painéis curtos demais para respeitar a distância aos nós: emenda a cada barra, onde cair
+                double start = 0;
+                while (length - start > barLen + 0.5 && res.Count < 100) { start = Math.Min(start + barLen, length - MinPiece); res.Add(start); }
             }
             if (fromEnd) res = res.Select(x => length - x).OrderBy(x => x).ToList();
             return res;
