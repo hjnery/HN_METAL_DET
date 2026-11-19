@@ -152,6 +152,9 @@ namespace HnMetal.Core
                 if (node != null) nodeById[node.Id].Support = true;
             }
 
+            // ---------- modelo de PROJETO (peças posicionadas): o CYPE 3D exporta assim quando não manda o modelo de análise
+            if (m.Bars.Count == 0) ReadLocatedParts(f, m, secById);
+
             int lost = m.Bars.RemoveAll(b => b.N1 == null || b.N2 == null || b.N1 == b.N2);
             if (lost > 0) m.Log.Add($"{lost} elemento(s) sem os dois nós foram ignorados.");
             foreach (var s in m.Sections) s.Count = m.Bars.Count(b => b.Section == s);
@@ -161,6 +164,87 @@ namespace HnMetal.Core
                 m.Log.Add("Nenhuma barra do modelo de análise encontrada. Mande o arquivo para calibrar o leitor (o Cype3D pode ter exportado só o modelo de projeto).");
             AutoMap(m);
             return m;
+        }
+
+        /// <summary>Sistema de eixos de um AXIS2_PLACEMENT_3D: origem, X (ref_direction) e Z (axis); Y = Z × X.</summary>
+        class Csys
+        {
+            public V3 O = new V3(0, 0, 0), X = new V3(1, 0, 0), Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
+            public V3 Point(V3 p) => O + X * p.X + Y * p.Y + Z * p.Z;
+            public V3 Vec(V3 v) => X * v.X + Y * v.Y + Z * v.Z;
+            public Csys Then(Csys child) => new Csys { O = Point(child.O), X = Vec(child.X), Y = Vec(child.Y), Z = Vec(child.Z) };
+        }
+
+        static Csys Placement(StepFile f, StepEntity cs)
+        {
+            // COORD_SYSTEM_CARTESIAN_3D(#axis2) [+ COORD_SYSTEM_CHILD(#pai)]
+            var r = new Csys();
+            if (cs == null) return r;
+            var ax = f.FindRef(cs.AllArgs, x => x.Is("AXIS2_PLACEMENT_3D"));
+            if (ax != null)
+            {
+                var refs = ax.AllArgs.Select(a => f.Get(a)).Where(e => e != null).ToList();
+                var loc = refs.FirstOrDefault(e => e.Is("CARTESIAN_POINT"));
+                var dirs = refs.Where(e => e.Is("DIRECTION")).ToList();
+                if (loc != null && f.Point(loc, out double x, out double y, out double z)) r.O = new V3(x, y, z);
+                V3 zz = r.Z, xx = r.X;
+                bool Dir(StepEntity d, out V3 v)
+                {
+                    v = new V3(0, 0, 0);
+                    var c = d.AllArgs.OfType<List<object>>().FirstOrDefault();
+                    if (c == null || c.Count < 3) return false;
+                    v = new V3(StepFile.Num(c[0]) ?? 0, StepFile.Num(c[1]) ?? 0, StepFile.Num(c[2]) ?? 0);
+                    return v.Len > 1e-9;
+                }
+                if (dirs.Count > 0 && Dir(dirs[0], out V3 dz)) zz = dz.Unit;
+                if (dirs.Count > 1 && Dir(dirs[1], out V3 dx)) xx = dx.Unit;
+                xx = (xx - zz * xx.Dot(zz)).Unit;
+                r.X = xx; r.Z = zz; r.Y = zz.Cross(xx).Unit;
+            }
+            var child = cs.Part("COORD_SYSTEM_CHILD");
+            if (child != null)
+            {
+                var parent = f.Get(child.Args.FirstOrDefault(a => a is StepRef));
+                if (parent != null && parent.Id != cs.Id) return Placement(f, parent).Then(r);
+            }
+            return r;
+        }
+
+        /// <summary>
+        /// Modelo de projeto do CIS/2: LOCATED_PART → PART_PRISMATIC_SIMPLE (seção + comprimento) posicionada por um
+        /// sistema de eixos. A peça nasce na origem do sistema e corre ao longo do X local.
+        /// </summary>
+        static void ReadLocatedParts(StepFile f, CisModel m, Dictionary<int, CisSection> secById)
+        {
+            var nodes = new List<CisNode>();
+            CisNode Node(V3 p)
+            {
+                var n = nodes.FirstOrDefault(q => Math.Abs(q.X - p.X) < 1 && Math.Abs(q.Y - p.Y) < 1 && Math.Abs(q.Z - p.Z) < 1);
+                if (n == null) { n = new CisNode { Id = 900000 + nodes.Count, X = p.X, Y = p.Y, Z = p.Z }; nodes.Add(n); m.Nodes.Add(n); }
+                return n;
+            }
+            int n0 = m.Bars.Count;
+            foreach (var e in f.OfType("LOCATED_PART"))
+            {
+                var part = f.FindRef(e.AllArgs, x => x.StartsWith("PART_PRISMATIC"));
+                var cs = f.FindRef(e.AllArgs, x => x.StartsWith("COORD_SYSTEM"));
+                if (part == null || cs == null) continue;
+                var sec = f.FindRef(part.AllArgs, x => x.StartsWith("SECTION_PROFILE"));
+                var lenE = f.FindRef(part.AllArgs, x => x.StartsWith("POSITIVE_LENGTH_MEASURE"));
+                double len = 0;
+                if (lenE != null)
+                    foreach (var a in lenE.AllArgs) { var v = StepFile.Num(a); if (v.HasValue && v.Value > 0) { len = v.Value; break; } }
+                if (len <= 0) continue;
+                var T = Placement(f, cs);
+                V3 a0 = T.O * m.UnitToMm, b0 = T.Point(new V3(len, 0, 0)) * m.UnitToMm;
+                var b = new CisBar { Id = e.Id, N1 = Node(a0), N2 = Node(b0) };
+                if (sec != null && secById.TryGetValue(sec.Id, out var csx)) b.Section = csx;
+                var mat = f.FindRef(part.AllArgs, x => x.StartsWith("MATERIAL"));
+                if (mat != null) b.Material = mat.AllArgs.OfType<string>().FirstOrDefault(t => t.Length > 0) ?? "";
+                m.Bars.Add(b);
+            }
+            if (m.Bars.Count > n0)
+                m.Log.Add($"Modelo de projeto (peças posicionadas): {m.Bars.Count - n0} peça(s) lida(s). O giro da seção não é lido deste formato: confira a posição dos perfis depois de importar.");
         }
 
         static IEnumerable<object> Flatten(object a)
