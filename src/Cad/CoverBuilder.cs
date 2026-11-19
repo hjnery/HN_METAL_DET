@@ -139,7 +139,7 @@ namespace HnMetal.Cad
                 // ---- apoios
                 foreach (var ys in supportsY) Support(x, ys, ys == supportsY.Last() && ys != supportsY.First(), i);
                 // ---- treliça
-                var kit = new TrussKit(db, tr, EX, AddData) { Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? "TR1" : "", FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha")) };
+                var kit = new TrussKit(db, tr, EX, AddData) { Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? "TR1" : "", FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha")), BarLength = p["emenda"] == "0" ? 0 : p.Num("barra", 6000) };
                 var cBot = kit.Chord(p["bi"], P(x, lay.BotStart, zb), P(x, lay.BotEnd, zb), Vector3d.ZAxis, Roles.BanzoInf, "Banzos inferiores");
                 ChordInfo cTopA, cTopB = null;
                 Vector3d N(double y0, double y1) { var d = (P(x, y1, TopZ(y1)) - P(x, y0, TopZ(y0))).GetNormal(); return EX.CrossProduct(d).GetNormal(); }
@@ -181,6 +181,18 @@ namespace HnMetal.Cad
                         kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : wm, ref nb, chB, endB ? wp : wm);
                         kit.Web(p["diag"], na, chA, nb, chB, Roles.Diagonal, "Diagonais");
                     }
+                }
+                if (cBot != null && cTopA != null)
+                {
+                    // emendas de fábrica dos banzos, desencontradas (inferior conta as barras pela outra ponta)
+                    kit.SpliceChord(cBot, nodes.Select(y => P(x, y, zb)), true);
+                    if (twoWaters)
+                    {
+                        kit.SpliceChord(cTopA, nodes.Where(y => y <= RidgeY + 1).Select(y => P(x, y, TopZ(y))), false);
+                        kit.SpliceChord(cTopB, nodes.Where(y => y >= RidgeY - 1).Select(y => P(x, y, TopZ(y))), false);
+                    }
+                    else kit.SpliceChord(cTopA, nodes.Select(y => P(x, y, TopZ(y))), false);
+                    if (kit.SpliceCount > 0) Inc("Emendas de banzo (talas)", kit.SpliceCount);
                 }
                 foreach (var w in kit.Warnings.Distinct()) if (!Problems.Contains(w)) Problems.Add(w);
                 if (kit.TieCount > 0) Inc("Presilhas", kit.TieCount);

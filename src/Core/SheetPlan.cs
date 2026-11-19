@@ -787,6 +787,25 @@ namespace HnMetal.Core
             if (fv != null)
             {
                 var notes = TrussNotes(ms);
+                // emendas de fábrica dos banzos: marca em cada tala e nota com a solução
+                var talas = snap.Parts.Where(p => p.Data.ConnType == ChordSplice.ConnType && hm.Contains((p.Data.Hosts ?? "").Trim())).ToList();
+                if (talas.Count > 0)
+                {
+                    notes.Add($"EMENDAS DE FÁBRICA DOS BANZOS ({talas.Count}): TOPO DO BANZO SOLDADO E {talas[0].Data.Spec.Split('—')[0].Trim().ToUpperInvariant()} POR DENTRO DA ALMA, FILETE EM TODO O CONTORNO.");
+                    void AddSplices()
+                    {
+                        fv.BasisOf(out V3 r, out V3 u);
+                        foreach (var t in talas)
+                        {
+                            if (!Draw2D.PartBox(t, out V3 lo, out V3 hi)) continue;
+                            V3 c = (lo + hi) * 0.5 - fv.Target;
+                            bool upper = c.Dot(u) > 0;
+                            fv.Marks.Add(Tuple.Create(c.Dot(r) - 9 * fv.Scale, c.Dot(u) + (upper ? -11 : 6) * fv.Scale, "EMENDA"));
+                        }
+                    }
+                    AddSplices();
+                    var oldS = fv.Reannotate; fv.Reannotate = () => { oldS?.Invoke(); AddSplices(); };
+                }
                 if (notes.Count > 0)
                 {
                     void AddNotes()

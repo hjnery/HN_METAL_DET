@@ -180,6 +180,48 @@ namespace HnMetal.Cad
             return made;
         }
 
+        /// <summary>Barra comercial dos banzos (mm); 0 = não emendar.</summary>
+        public double BarLength;
+        public int SpliceCount;
+
+        /// <summary>
+        /// Emendas de fábrica de um banzo: tala soldada por dentro da alma, no meio do painel, a cada barra comercial.
+        /// nodes = nós da treliça sobre este banzo (pontos no eixo). O banzo continua uma peça só no modelo (a treliça
+        /// sai inteira da fábrica); as talas marcam onde as barras são emendadas. fromEnd desencontra banzo de cima e de baixo.
+        /// </summary>
+        public List<Point3d> SpliceChord(ChordInfo c, IEnumerable<Point3d> nodes, bool fromEnd)
+        {
+            var made = new List<Point3d>();
+            if (c?.Geo == null || BarLength < 500 || !c.OpenInward) return made;
+            Point3d a = c.Geo.P1; Vector3d d = (c.Geo.P2 - c.Geo.P1).GetNormal();
+            double len = c.Geo.Length;
+            var along = (nodes ?? new Point3d[0]).Select(q => (q - a).DotProduct(d)).ToList();
+            var pos = ChordSplice.Positions(len, BarLength, along, fromEnd);
+            if (pos.Count == 0) return made;
+            ChordSplice.Plate(c.Prof, out double t, out double w, out double pl);
+            var segs = ChordSplice.Segments(len, pos);
+            foreach (double s in pos)
+            {
+                Point3d on = a + d * s;
+                // a tala encosta na face interna da alma: ocupa de (WebInnerOut - t) a WebInnerOut, na direção "para fora"
+                Point3d org = on + c.Out * (c.WebInnerOut - t) - N * (w / 2) - d * (pl / 2);
+                var frame = PartFactory.FrameOf(org, N, d);
+                Vector3d fz = Vector3d.ZAxis.TransformBy(frame);
+                double z0 = fz.DotProduct(c.Out) > 0 ? 0 : -t;
+                var pd = new PartData
+                {
+                    Kind = PartKind.Chapa, ConnId = Connections.NewId(), ConnType = ChordSplice.ConnType, Material = "ASTM A36", Thickness = t,
+                    Spec = $"Tala de emenda do banzo CH {t:0.##} x {w:0} x {pl:0} — emenda de fábrica: topo do banzo soldado + filete em todo o contorno da tala",
+                    Group = $"CH {t:0.##}", AreaMm2 = w * pl, Hosts = c.Geo.Handle
+                };
+                pd.WeightKg = pd.AreaMm2 * t * 7.85e-6;
+                PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, w, pl), t, null, z0), frame);
+                made.Add(on); SpliceCount++;
+            }
+            Warnings.Add($"Banzo {c.Prof.Name} de {len:0} mm emendado na fábrica em {pos.Count} ponto(s): barras de {string.Join(" + ", segs.Select(x => x.ToString("0")))} mm (barra comercial de {BarLength:0} mm).");
+            return made;
+        }
+
         /// <summary>Folga livre entre a diagonal e o montante (ou o fechamento) no nó, em mm.</summary>
         public double FolgaNo = TrussNode.FolgaPadrao;
 
