@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Testes do HN METAL DET fora do CAD:  cd tests  &&  dotnet test
+    Compila as regras e a geometria (src\Core) e os geradores (src\Cad) contra um simulador mínimo da API do ZWCAD
+    (ZwSimStub.cs: matemática real, banco em memória). Não precisa do ZWCAD instalado.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>CS0618;CS0649;CS0169;CS0414;CS0219;CS0168;CS8632;CS0162;xUnit1013</NoWarn>
+    <RootNamespace>HnMetal.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\src\Core\**\*.cs" Link="src\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\src\Cad\PartFactory.cs;..\src\Cad\MemberFactory.cs;..\src\Cad\DwgStore.cs;..\src\Cad\ModelReader.cs;..\src\Cad\Connections.cs;..\src\Cad\TrussKit.cs;..\src\Cad\ShedBuilder.cs;..\src\Cad\CoverBuilder.cs;..\src\Cad\MezzBuilder.cs" Link="src\Cad\%(Filename)%(Extension)" />
+    <None Include="dados\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.6.6" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.6" />
+  </ItemGroup>
+</Project>
