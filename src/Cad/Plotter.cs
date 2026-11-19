@@ -68,7 +68,7 @@ namespace HnMetal.Cad
                     else if (k == "hachura_concreto") { if (double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double hc) && hc > 0) Sheets.ConcreteHatchScale = hc; }
                 }
             }
-            catch { }
+            catch (System.Exception exD) { Diag.Note(exD); }
             // ZWCAD usa .pc5 ("DWG to PDF.pc5"); mantemos os nomes do AutoCAD só como reserva
             foreach (var d in new[] { "DWG to PDF.pc5", "ZWCAD PDF(High Quality Print).pc5", "ZWCAD PDF(General Document).pc5", "DWG To PDF.pc3" })
                 if (!c.PdfDevices.Any(x => x.Equals(d, StringComparison.OrdinalIgnoreCase))) c.PdfDevices.Add(d);
@@ -92,7 +92,7 @@ namespace HnMetal.Cad
                           ?? have.FirstOrDefault(h => h.IndexOf("PDF", StringComparison.OrdinalIgnoreCase) >= 0);
                 if (any != null) { found = true; return any; }
             }
-            catch { }
+            catch (System.Exception exD) { Diag.Note(exD); }
             return PdfDevices[0];
         }
     }
@@ -203,8 +203,8 @@ namespace HnMetal.Cad
             }
             finally
             {
-                try { CadApp.SetSystemVariable("BACKGROUNDPLOT", bg); } catch { }
-                try { LayoutManager.Current.CurrentLayout = current; } catch { }
+                try { CadApp.SetSystemVariable("BACKGROUNDPLOT", bg); } catch (System.Exception exD) { Diag.Note(exD); }
+                try { LayoutManager.Current.CurrentLayout = current; } catch (System.Exception exD) { Diag.Note(exD); }
             }
             return pdfPath;
         }
@@ -268,8 +268,8 @@ namespace HnMetal.Cad
                             tr.Commit();
                         }
                         var lm = LayoutManager.Current;
-                        try { lm.CurrentLayout = name; } catch { }
-                        foreach (var o in others) { try { lm.DeleteLayout(o); } catch { } }
+                        try { lm.CurrentLayout = name; } catch (System.Exception exD) { Diag.Note(exD); }
+                        foreach (var o in others) { try { lm.DeleteLayout(o); } catch (System.Exception exD) { Diag.Note(exD); } }
                         HostApplicationServices.WorkingDatabase = prev;
                         side.SaveAs(dst, DwgVersion.Current);
                         n++;

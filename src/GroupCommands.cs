@@ -52,7 +52,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_AGRUPAR", CommandFlags.UsePickSet)]
-        public void GroupManualCmd()
+        public void GroupManualCmd() => Guard.Run("HN_AGRUPAR", GroupManualCmdCore);
+
+        void GroupManualCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var ids = SelectMembers(doc, "\nSelecione as peças que formam o grupo: ");
@@ -70,7 +72,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_DESAGRUPAR", CommandFlags.UsePickSet)]
-        public void UngroupCmd()
+        public void UngroupCmd() => Guard.Run("HN_DESAGRUPAR", UngroupCmdCore);
+
+        void UngroupCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var ids = SelectMembers(doc, "\nSelecione as peças para tirar do grupo: ");
@@ -86,7 +90,9 @@ namespace HnMetal
 
         /// <summary>Recoloca cada peça na camada da sua função (útil em desenhos de versões antigas).</summary>
         [CommandMethod("HN_ATUALIZARCAMADAS")]
-        public void LayersCmd()
+        public void LayersCmd() => Guard.Run("HN_ATUALIZARCAMADAS", LayersCmdCore);
+
+        void LayersCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             int n = 0;

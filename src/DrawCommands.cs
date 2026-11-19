@@ -53,7 +53,7 @@ namespace HnMetal
                 if (imp.Status == PromptStatus.OK)
                     foreach (ObjectId id in imp.Value.GetObjectIds()) picked.Add(id.Handle.ToString());
             }
-            catch { }
+            catch (System.Exception exD) { Diag.Note(exD); }
 
             if (Unifilar.IsOn(db)) Unifilar.Off(db);
             PlotConfig.Load();
@@ -87,9 +87,10 @@ namespace HnMetal
             using (doc.LockDocument())
                 log = Sheets.DrawStandalone(db, set, chosen, out first);
             foreach (var l in log) ed.WriteMessage("\n  " + l);
+            { string dg = Diag.Flush(); if (dg.Length > 0) ed.WriteMessage(dg); }
             int ok = log.Count(l => l.StartsWith("✓"));
             Msg(ed, $"{ok} desenho(s) no Model, à direita do modelo (camadas HND_*). Para pôr na prancha: crie a viewport e use a escala escrita no título.");
-            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch { }
+            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch (System.Exception exD) { Diag.Note(exD); }
             PaletteHost.RefreshSoon();
         }
 
@@ -125,7 +126,7 @@ namespace HnMetal
                 var imp = ed.SelectImplied();
                 if (imp.Status == PromptStatus.OK) foreach (ObjectId id in imp.Value.GetObjectIds()) pre.Add(id.Handle.ToString());
             }
-            catch { }
+            catch (System.Exception exD) { Diag.Note(exD); }
             string what = "Selecao";
             if (pre.Count == 0)
             {
@@ -213,7 +214,7 @@ namespace HnMetal
                     else if (kd == "Lateral") dir = new V3(1, 0, 0);
                     else if (kd == "Atual")
                     {
-                        try { using (var vt = ed.GetCurrentView()) { var d = vt.ViewDirection; dir = new V3(d.X, d.Y, d.Z); } } catch { }
+                        try { using (var vt = ed.GetCurrentView()) { var d = vt.ViewDirection; dir = new V3(d.X, d.Y, d.Z); } } catch (System.Exception exD) { Diag.Note(exD); }
                     }
                     views = SheetPlanner.SelectionViews(snap, mh, parts.Select(q => q.Handle), title, false, dir);
                 }
@@ -225,8 +226,9 @@ namespace HnMetal
             using (doc.LockDocument())
                 log = Sheets.DrawStandalone(db, set, views, out first);
             foreach (var l in log) ed.WriteMessage("\n  " + l);
+            { string dg = Diag.Flush(); if (dg.Length > 0) ed.WriteMessage(dg); }
             Msg(ed, $"{log.Count(l => l.StartsWith("✓"))} desenho(s) no Model, à direita do modelo (camadas HND_*), na escala escrita no título. Para outra escala use HN_DESENHO.");
-            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch { }
+            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch (System.Exception exD) { Diag.Note(exD); }
             PaletteHost.RefreshSoon();
         }
 
@@ -244,7 +246,7 @@ namespace HnMetal
                 var imp = ed.SelectImplied();
                 if (imp.Status == PromptStatus.OK && imp.Value.Count > 0) h = imp.Value.GetObjectIds()[0].Handle.ToString();
             }
-            catch { }
+            catch (System.Exception exD) { Diag.Note(exD); }
             if (Unifilar.IsOn(db)) Unifilar.Off(db);
             PlotConfig.Load();
             var snap = ModelReader.Snapshot(db);
@@ -263,9 +265,10 @@ namespace HnMetal
             using (doc.LockDocument())
                 log = Sheets.DrawStandalone(db, set, views, out first);
             foreach (var l in log) ed.WriteMessage("\n  " + l);
+            { string dg = Diag.Flush(); if (dg.Length > 0) ed.WriteMessage(dg); }
             if (!string.IsNullOrEmpty(msg)) Msg(ed, msg);
             Msg(ed, $"{log.Count(l => l.StartsWith("✓"))} desenho(s) da treliça no Model, à direita do modelo (camadas HND_*).");
-            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch { }
+            try { doc.SendStringToExecute("_.ZOOM _E ", true, false, false); } catch (System.Exception exD) { Diag.Note(exD); }
             PaletteHost.RefreshSoon();
         }
 
@@ -290,7 +293,7 @@ namespace HnMetal
                     else if (e is Polyline pl) { for (int i = 0; i < pl.NumberOfVertices; i++) { var q = pl.GetPoint2dAt(i); pts.Add(new[] { q.X, q.Y }); } }
                     else if (e is Circle ci) circles.Add(new[] { ci.Center.X, ci.Center.Y, ci.Radius });
                     else if (e is Arc ar) { pts.Add(new[] { ar.StartPoint.X, ar.StartPoint.Y }); pts.Add(new[] { ar.EndPoint.X, ar.EndPoint.Y }); }
-                    else if (e is Curve cv) { try { pts.Add(new[] { cv.StartPoint.X, cv.StartPoint.Y }); pts.Add(new[] { cv.EndPoint.X, cv.EndPoint.Y }); } catch { } }
+                    else if (e is Curve cv) { try { pts.Add(new[] { cv.StartPoint.X, cv.StartPoint.Y }); pts.Add(new[] { cv.EndPoint.X, cv.EndPoint.Y }); } catch (System.Exception exD) { Diag.Note(exD); } }
                 }
                 tr.Commit();
             }
@@ -314,7 +317,9 @@ namespace HnMetal
         // ================================================================== LEGENDAS E NOTAS
 
         [CommandMethod("HN_LEGENDAS")]
-        public void LegendCmd()
+        public void LegendCmd() => Guard.Run("HN_LEGENDAS", LegendCmdCore);
+
+        void LegendCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var ko = new PromptKeywordOptions("\nInserir [Legenda/Notas/Ambas] <Ambas>: ") { AllowNone = true };

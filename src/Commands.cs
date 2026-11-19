@@ -451,7 +451,9 @@ namespace HnMetal
         // =====================================================================
 
         [CommandMethod("HN_PROPRIEDADES", CommandFlags.UsePickSet | CommandFlags.Redraw)]
-        public void PropertiesCmd()
+        public void PropertiesCmd() => HnMetal.Guard.Run("HN_PROPRIEDADES", PropertiesCmdCore);
+
+        void PropertiesCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var ids = SelectMembers(doc, "\nSelecione as peças para editar: ");
@@ -506,7 +508,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_COPIARPROP")]
-        public void MatchCmd()
+        public void MatchCmd() => HnMetal.Guard.Run("HN_COPIARPROP", MatchCmdCore);
+
+        void MatchCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var peo = new PromptEntityOptions("\nClique a peça MODELO (de onde copiar perfil, material, giro e alinhamento): ");
@@ -542,7 +546,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_ATUALIZAR", CommandFlags.UsePickSet)]
-        public void RebuildCmd()
+        public void RebuildCmd() => HnMetal.Guard.Run("HN_ATUALIZAR", RebuildCmdCore);
+
+        void RebuildCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var o = new PromptKeywordOptions("\nRefazer [Todas/Selecao] as peças", "Todas Selecao") { AllowNone = true };

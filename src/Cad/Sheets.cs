@@ -29,7 +29,7 @@ namespace HnMetal.Cad
             DwgStore.EnsureLayer(db, tr, LyTitulo, 7, null, LineWeight.LineWeight035);
             DwgStore.EnsureLayer(db, tr, LyCotas, 1, null, LineWeight.LineWeight018);       // cotas em vermelho (padrão HN)
             var fx = DwgStore.EnsureLayer(db, tr, LyFaixa, 9, null, LineWeight.LineWeight000);
-            try { ((LayerTableRecord)tr.GetObject(fx, OpenMode.ForWrite)).Color = ZwSoft.ZwCAD.Colors.Color.FromRgb(200, 200, 202); } catch { }
+            try { ((LayerTableRecord)tr.GetObject(fx, OpenMode.ForWrite)).Color = ZwSoft.ZwCAD.Colors.Color.FromRgb(200, 200, 202); } catch (System.Exception exD) { Diag.Note(exD); }
             DwgStore.EnsureLayer(db, tr, LyEixos, 8, "CENTER", LineWeight.LineWeight013);
             var vpId = DwgStore.EnsureLayer(db, tr, LyVp, 8, null, LineWeight.LineWeight013);
             var vpl = (LayerTableRecord)tr.GetObject(vpId, OpenMode.ForWrite);
@@ -55,7 +55,7 @@ namespace HnMetal.Cad
                 tr.AddNewlyCreatedDBObject(r, true);
             }
             // Arial, como nas pranchas HN (carimbo do DWG base); a altura é sempre a do texto (estilo com altura 0)
-            try { r.FileName = "arial.ttf"; r.XScale = 0.9; r.TextSize = 0; } catch { }
+            try { r.FileName = "arial.ttf"; r.XScale = 0.9; r.TextSize = 0; } catch (System.Exception exD) { Diag.Note(exD); }
             return r.ObjectId;
         }
 
@@ -70,7 +70,7 @@ namespace HnMetal.Cad
             // texto 3,5 mm a 1 mm acima da linha, linhas sucessivas a cada 7 mm; cotas pequenas com texto por fora.
             d.Dimtxt = TxCota; d.Dimasz = DimTick; d.Dimtsz = DimTick; d.Dimexo = DimExtGap; d.Dimexe = DimExtOver; d.Dimgap = DimTxtGap;
             d.Dimdec = 0; d.Dimtad = 1; d.Dimtih = false; d.Dimtoh = false; d.Dimdli = DimStep; d.Dimtix = false; d.Dimtofl = true;
-            try { d.Dimatfit = 2; d.Dimtmove = 1; } catch { }
+            try { d.Dimatfit = 2; d.Dimtmove = 1; } catch (System.Exception exD) { Diag.Note(exD); }
             d.Dimtxsty = textStyle; d.Dimclrd = Color(256); d.Dimclre = Color(256); d.Dimclrt = Color(7);
             if (isNew) { dst.Add(d); tr.AddNewlyCreatedDBObject(d, true); }
             return d.ObjectId;
@@ -102,7 +102,7 @@ namespace HnMetal.Cad
                     if (IsSheetLayout(e.Key)) old.Add(e.Key);
                 tr.Commit();
             }
-            foreach (var n in old) { try { lm.DeleteLayout(n); } catch { } }
+            foreach (var n in old) { try { lm.DeleteLayout(n); } catch (System.Exception exD) { Diag.Note(exD); } }
 
             foreach (var page in set.Pages)
             {
@@ -133,7 +133,7 @@ namespace HnMetal.Cad
                 }
                 catch (Exception ex) { log.Add("✗ " + name + ": " + ex.Message); }
             }
-            try { lm.CurrentLayout = set.Pages.Count > 0 ? LayoutName(set.Carimbo, set.Pages[0]) : "Model"; } catch { }
+            try { lm.CurrentLayout = set.Pages.Count > 0 ? LayoutName(set.Carimbo, set.Pages[0]) : "Model"; } catch (System.Exception exD) { Diag.Note(exD); }
             return log;
         }
 
@@ -180,7 +180,7 @@ namespace HnMetal.Cad
                     {
                         var pl = tr.GetObject(id, OpenMode.ForRead) as Polyline;
                         if (pl == null || !pl.Closed || pl.Layer != LyFina) continue;
-                        try { var ex = pl.GeometricExtents; double a = (ex.MaxPoint.X - ex.MinPoint.X) * (ex.MaxPoint.Y - ex.MinPoint.Y); if (a > best) { best = a; W = ex.MaxPoint.X - ex.MinPoint.X; H = ex.MaxPoint.Y - ex.MinPoint.Y; } } catch { }
+                        try { var ex = pl.GeometricExtents; double a = (ex.MaxPoint.X - ex.MinPoint.X) * (ex.MaxPoint.Y - ex.MinPoint.Y); if (a > best) { best = a; W = ex.MaxPoint.X - ex.MinPoint.X; H = ex.MaxPoint.Y - ex.MinPoint.Y; } } catch (System.Exception exD) { Diag.Note(exD); }
                     }
                     string fmt = SheetFormats.Names.FirstOrDefault(f => { SheetFormats.Size(f, out double w, out double h); return Math.Abs(w - W) < 5 && Math.Abs(h - H) < 5; }) ?? "A1";
                     ConfigurePlot(lay, new SheetPage { W = Math.Round(W), H = Math.Round(H), Format = fmt }, device, ctb, log);
@@ -266,7 +266,7 @@ namespace HnMetal.Cad
                 t.AlignmentPoint = P(c, x, y);
             }
             Add(c, t, layer);
-            if (align > 0) { try { t.AdjustAlignment(c.Db); } catch { } }
+            if (align > 0) { try { t.AdjustAlignment(c.Db); } catch (System.Exception exD) { Diag.Note(exD); } }
             if (tag != null) DwgStore.Tag(t, Tag + ":" + tag);
         }
 
@@ -310,7 +310,7 @@ namespace HnMetal.Cad
             disc.HorizontalMode = TextHorizontalMode.TextCenter; disc.VerticalMode = TextVerticalMode.TextVerticalMid;
             disc.Position = disc.AlignmentPoint = P(c, x0 + band / 2, y0 + ch * 0.62);
             Add(c, disc, LyTitulo);
-            try { disc.AdjustAlignment(c.Db); } catch { }
+            try { disc.AdjustAlignment(c.Db); } catch (System.Exception exD) { Diag.Note(exD); }
 
             double y = yT;
             double hRev = 12.9 * k, hLogo = 48.4 * k, hTit = 26 * k, hRow = 10 * k, hProj = 34.2 * k, hBot = 9.8 * k;
@@ -658,7 +658,7 @@ namespace HnMetal.Cad
                     var e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     if (e == null) continue;
                     if (e.Layer.StartsWith("HN2D_")) { e.UpgradeOpen(); e.Erase(); continue; }
-                    try { var ex = e.GeometricExtents; maxX = Math.Max(maxX, ex.MaxPoint.X); maxY = Math.Max(maxY, ex.MaxPoint.Y); } catch { }
+                    try { var ex = e.GeometricExtents; maxX = Math.Max(maxX, ex.MaxPoint.X); maxY = Math.Max(maxY, ex.MaxPoint.Y); } catch (System.Exception exD) { Diag.Note(exD); }
                 }
                 tr.Commit();
                 if (maxX == double.MinValue) { maxX = 0; maxY = 0; }
@@ -705,7 +705,7 @@ namespace HnMetal.Cad
                 {
                     var e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     if (e == null) continue;
-                    try { var ex = e.GeometricExtents; maxX = Math.Max(maxX, ex.MaxPoint.X); maxY = Math.Max(maxY, ex.MaxPoint.Y); } catch { }
+                    try { var ex = e.GeometricExtents; maxX = Math.Max(maxX, ex.MaxPoint.X); maxY = Math.Max(maxY, ex.MaxPoint.Y); } catch (System.Exception exD) { Diag.Note(exD); }
                 }
                 tr.Commit();
                 if (maxX == double.MinValue) { maxX = 0; maxY = 0; }
@@ -766,7 +766,7 @@ namespace HnMetal.Cad
                                 long hv = id.Handle.Value;
                                 var mv = moves.FirstOrDefault(r => hv >= r.Item1 && hv < r.Item2);
                                 if (mv == null) continue;
-                                try { var e = (Entity)tr.GetObject(id, OpenMode.ForWrite); e.TransformBy(Matrix3d.Displacement(new Vector3d(0, -(rowH - mv.Item3), 0))); } catch { }
+                                try { var e = (Entity)tr.GetObject(id, OpenMode.ForWrite); e.TransformBy(Matrix3d.Displacement(new Vector3d(0, -(rowH - mv.Item3), 0))); } catch (System.Exception exD) { Diag.Note(exD); }
                             }
                         row.Clear();
                     }
@@ -885,7 +885,7 @@ namespace HnMetal.Cad
                     DrawNotes(c, set.Notes, x0, x1, y, y - yEnd + 4, TxNota);
                 }
                 var M = Matrix3d.Displacement(at - Point3d.Origin) * Matrix3d.Scaling(modelSpace ? Math.Max(1, scale) : 1, Point3d.Origin);
-                foreach (var e in c.Capture) { try { e.TransformBy(M); } catch { } }
+                foreach (var e in c.Capture) { try { e.TransformBy(M); } catch (System.Exception exD) { Diag.Note(exD); } }
                 tr.Commit();
             }
         }
@@ -937,7 +937,7 @@ namespace HnMetal.Cad
                     ex0 = Math.Min(ex0, ext.MinPoint.X); ey0 = Math.Min(ey0, ext.MinPoint.Y);
                     ex1 = Math.Max(ex1, ext.MaxPoint.X); ey1 = Math.Max(ey1, ext.MaxPoint.Y);
                 }
-                catch { }
+                catch (System.Exception exD) { Diag.Note(exD); }
             }
             // a viewport não invade o título (fica abaixo das cotas)
             double tb = v.TitleBase;
@@ -962,7 +962,7 @@ namespace HnMetal.Cad
                     e.Layer = Ly2D(mc, e.Layer);
                     if (c.Standalone) e.Layer = StdLayer(mc, e.Layer);
                 }
-                catch { }
+                catch (System.Exception exD) { Diag.Note(exD); }
             }
             mc.Capture = null;
             // moldura da área (não plota) com o nome da prancha/vista, para achar o desenho no Model
@@ -1039,7 +1039,7 @@ namespace HnMetal.Cad
                     Add(c, ad, LyCotas);
                     occ.Add(new[] { arc.X - c.Off.X - 5, arc.Y - c.Off.Y - 3, arc.X - c.Off.X + 5, arc.Y - c.Off.Y + 4 });
                 }
-                catch { }
+                catch (System.Exception exD) { Diag.Note(exD); }
             }
             // nomes de perfis/textos já ocupam espaço
             foreach (var lb in v.Labels)
@@ -1235,7 +1235,7 @@ namespace HnMetal.Cad
                 h.EvaluateHatch(true);
                 return true;
             }
-            catch { try { h.Erase(); } catch { } return false; }
+            catch { try { h.Erase(); } catch (System.Exception exD) { Diag.Note(exD); } return false; }
         }
 
         static void DrawViewport(Ctx c, SheetView v)
@@ -1257,7 +1257,7 @@ namespace HnMetal.Cad
             ApplyShade(c, vp, v);
             var lt = (LayerTable)c.Tr.GetObject(c.Db.LayerTableId, OpenMode.ForRead);
             var freeze = v.Freeze.Where(n => lt.Has(n)).Select(n => lt[n]).ToList();
-            if (freeze.Count > 0) { try { vp.FreezeLayersInViewport(freeze.GetEnumerator()); } catch { } }
+            if (freeze.Count > 0) { try { vp.FreezeLayersInViewport(freeze.GetEnumerator()); } catch (System.Exception exD) { Diag.Note(exD); } }
             vp.Locked = true;
         }
 
@@ -1296,7 +1296,7 @@ namespace HnMetal.Cad
                 t.HorizontalMode = TextHorizontalMode.TextCenter; t.VerticalMode = TextVerticalMode.TextBottom;
                 t.Position = t.AlignmentPoint = P(c, px, py);
                 Add(c, t, LyTexto);
-                try { t.AdjustAlignment(c.Db); } catch { }
+                try { t.AdjustAlignment(c.Db); } catch (System.Exception exD) { Diag.Note(exD); }
             }
 
             if (v.Kind == ViewKind.Portico || v.Kind == ViewKind.Fila)
@@ -1393,7 +1393,7 @@ namespace HnMetal.Cad
             t.HorizontalMode = TextHorizontalMode.TextCenter; t.VerticalMode = TextVerticalMode.TextVerticalMid;
             t.Position = t.AlignmentPoint = P(c, cx, cy);
             Add(c, t, LyTexto);
-            try { t.AdjustAlignment(c.Db); } catch { }
+            try { t.AdjustAlignment(c.Db); } catch (System.Exception exD) { Diag.Note(exD); }
         }
 
         public static string ViewStyle = "conceitual";
@@ -1422,9 +1422,9 @@ namespace HnMetal.Cad
                         return;
                     }
                 }
-                catch { }
+                catch (System.Exception exD) { Diag.Note(exD); }
             }
-            try { vp.ShadePlot = ShadePlotType.Hidden; } catch { }
+            try { vp.ShadePlot = ShadePlotType.Hidden; } catch (System.Exception exD) { Diag.Note(exD); }
         }
 
         static ProjectData _proj;
