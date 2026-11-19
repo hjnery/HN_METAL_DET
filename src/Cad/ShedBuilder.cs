@@ -81,7 +81,8 @@ namespace HnMetal.Cad
         {
             var k = new TrussKit(db, tr, normal, AddData)
             {
-                Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? group : ""
+                Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? group : "",
+                FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao)
             };
             return k;
         }
@@ -90,6 +91,8 @@ namespace HnMetal.Cad
         {
             foreach (var w in k.Warnings.Distinct()) if (!Problems.Contains(w)) Problems.Add(w);
             if (k.TieCount > 0) Inc("Presilhas", k.TieCount);
+            string ecc = $"Nó soldado direto: a diagonal fica deslocada até {k.Eccentricity:0} mm do eixo do montante (excentricidade). Considere esse momento na verificação do banzo.";
+            if (k.Eccentricity > 1 && !Problems.Contains(ecc)) Problems.Add(ecc);
         }
 
         void Track(List<CheckItem> checks)
@@ -606,21 +609,17 @@ namespace HnMetal.Cad
             {
                 bool leftHalf = !L.TwoWaters || nodes[k + 1] <= L.W / 2 + 1;
                 double ya = nodes[k], yb = nodes[k + 1];
-                if (p.Bool("postBanzo"))
-                {
-                    // a diagonal do painel de ponta não entra na alma do fechamento
-                    var dp = Catalog.Find(p["diag"]);
-                    double sh = 15 + (dp == null ? 25 : Math.Max(dp.Bf, dp.D) / 2);
-                    if (k == 0) ya += sh;
-                    if (k == n - 1) yb -= sh;
-                }
-                Point3d botA = P(x, ya, zb), botB = P(x, yb, zb), topA = P(x, ya, L.TopChordZ(ya)), topB = P(x, yb, L.TopChordZ(yb));
                 bool fromTopA;
                 if (type.StartsWith("Pratt")) fromTopA = leftHalf;          // diagonais descem para o centro do vão
                 else if (type.StartsWith("Howe")) fromTopA = !leftHalf;
                 else fromTopA = k % 2 == 1;
-                if (fromTopA) kit.Web(p["diag"], topA, TopAt(ya), botB, cBot, Roles.Diagonal, "Diagonais");
-                else kit.Web(p["diag"], botA, cBot, topB, TopAt(yb), Roles.Diagonal, "Diagonais");
+                // nó soldado direto: a diagonal é deslocada no banzo para não tocar no montante (ou no fechamento)
+                bool endA = p.Bool("postBanzo") && k == 0, endB = p.Bool("postBanzo") && k == n - 1;
+                double wm = TrussKit.WidthInPlane(Catalog.Find(ShedDef.Mont(p))) / 2, wp = TrussKit.WidthInPlane(Catalog.Find(p["bs"]));
+                ChordInfo chA = fromTopA ? TopAt(ya) : cBot, chB = fromTopA ? cBot : TopAt(yb);
+                Point3d na = fromTopA ? P(x, ya, L.TopChordZ(ya)) : P(x, ya, zb), nb = fromTopA ? P(x, yb, zb) : P(x, yb, L.TopChordZ(yb));
+                kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : wm, ref nb, chB, endB ? wp : wm);
+                kit.Web(p["diag"], na, chA, nb, chB, Roles.Diagonal, "Diagonais");
             }
             KitDone(kit);
         }

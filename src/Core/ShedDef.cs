@@ -46,6 +46,7 @@ namespace HnMetal.Core
                 FieldDef.Prof("Pórtico", "mont", "Montantes", "").When(p => trel(p) && !p.Bool("montIgual")),
                 FieldDef.Check("Pórtico", "postBanzo", "Fechar as extremidades da treliça com o perfil do banzo", "Padrão HN: o montante de cada ponta (sobre o pilar) sai com o mesmo U/Ue do banzo superior, alma por fora.").When(trel),
                 FieldDef.Num("Pórtico", "folga", "Folga da ponta das diagonais à alma do banzo", "mm", "Cantoneiras param essa distância antes da alma (padrão 5 mm)."),
+                FieldDef.Num("Pórtico", "folgaNo", "Folga entre diagonal e montante no nó", "mm", "Nó soldado direto: o montante vai inteiro até a alma do banzo e a diagonal é cortada antes dele. Padrão 12 mm."),
                 FieldDef.Check("Pórtico", "presilhas", "Presilhas entre as cantoneiras duplas", "Só as necessárias: esbeltez de cada cantoneira entre presilhas ≤ metade da esbeltez da barra (NBR 8800)."),
                 FieldDef.Pick("Pórtico", "presN", "Presilhas por barra", () => TieOptions, "Automático: nenhuma em barra curta (até 450 mm), 1 no meio até 900 mm, 2 nos terços acima disso (mais só se a norma pedir).").When(p => p.Bool("presilhas")),
 
@@ -160,7 +161,7 @@ namespace HnMetal.Core
             p["maof"] = "Terça sim, terça não"; p["perfilMaof"] = "L 2\" x 3/16\"";
             p.Set("agrupar", true); p["pilarTipo"] = "Perfil simples";
             p.Set("ptLarg", 400); p["ptBanzo"] = "U 150x60x3"; p["ptDiag"] = "L 1 1/2\" x 3/16\""; p["ptMont"] = "L 1 1/2\" x 3/16\""; p.Set("ptPasso", 400);
-            p.Set("postBanzo", true); p.Set("folga", 5); p.Set("presilhas", true); p["presN"] = TieOptions[0]; p.Set("lKneeB", true);
+            p.Set("postBanzo", true); p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("presilhas", true); p["presN"] = TieOptions[0]; p.Set("lKneeB", true);
             p.Set("fechLat", true); p.Set("fechFrente", false); p.Set("fechFundo", false); p["fechAltura"] = "Toda a altura"; p.Set("fechDe", 0); p.Set("fechAte", 0);
             p["perfilLong"] = "Ue 150x60x20x2,25"; p.Set("smaxLong", 1800); p.Set("lGirt", true); p["telhaFech"] = "Não desenhar";
             p.Set("oitao", true); p["perfilOitao"] = "W150x13,0"; p.Set("espOitao", 6000);

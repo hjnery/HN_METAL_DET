@@ -6,6 +6,9 @@ using HnMetal.Cad;
 using HnMetal.Core;
 using ZwSoft.ZwCAD.DatabaseServices;
 
+// o catálogo e as configurações são estáticos: os testes rodam em série
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
+
 namespace HnMetal.Tests
 {
     /// <summary>Apoio dos testes: carrega o catálogo do repositório e roda um gerador num banco em memória.</summary>
@@ -21,7 +24,8 @@ namespace HnMetal.Tests
                 return d?.FullName ?? throw new InvalidOperationException("Raiz do repositório não encontrada.");
             }
         }
-        public static void Catalogo() { if (loaded) return; Catalog.Load(Path.Combine(Raiz, "catalogo")); loaded = true; }
+        static readonly object trava = new object();
+        public static void Catalogo() { lock (trava) { if (loaded) return; Catalog.Load(Path.Combine(Raiz, "catalogo")); loaded = true; } }
         public static string Dado(string nome) => Path.Combine(Raiz, "tests", "dados", nome);
 
         public static ModelSnapshot Rodar(Action<Database, Transaction> gerar)

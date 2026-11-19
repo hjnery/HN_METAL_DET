@@ -176,6 +176,46 @@ namespace HnMetal.Cad
             return made;
         }
 
+        /// <summary>Folga livre entre a diagonal e o montante (ou o fechamento) no nó, em mm.</summary>
+        public double FolgaNo = TrussNode.FolgaPadrao;
+
+        /// <summary>Largura da barra de alma vista no plano da treliça.</summary>
+        public static double WidthInPlane(Profile p) => p == null ? 50 : p.Shape == ShapeKind.L ? Math.Max(p.Bf, p.D) : IsChannel(p) ? p.Bf : p.D;
+
+        /// <summary>
+        /// Pontos de trabalho de uma diagonal entre os nós a (banzo cA) e b (banzo cB), deslocados ao longo de cada
+        /// banzo para a diagonal não tocar no montante do nó (nó soldado direto). montA/montB = largura do montante
+        /// a vencer em cada nó, a partir da linha do nó: meia largura do montante comum, ou a largura inteira do
+        /// fechamento de extremidade (que fica todo para dentro da linha do nó).
+        /// </summary>
+        public void DiagonalNodes(string prof, ref Point3d a, ChordInfo cA, double montA, ref Point3d b, ChordInfo cB, double montB)
+        {
+            var p = Catalog.Find(prof);
+            if (p == null || cA?.Geo == null || cB?.Geo == null) return;
+            double half = WidthInPlane(p) / 2;
+            Point3d a0 = a, b0 = b;
+            Vector3d ua = cA.Geo.Z.GetNormal(), ub = cB.Geo.Z.GetNormal();
+            if ((b0 - a0).DotProduct(ua) < 0) ua = -ua;            // em A, anda rumo a B
+            if ((a0 - b0).DotProduct(ub) < 0) ub = -ub;            // em B, anda rumo a A
+            double ea = 0, eb = 0;
+            for (int it = 0; it < 4; it++)
+            {
+                Point3d pa = a0 + ua * ea, pb = b0 + ub * eb;
+                Vector3d d = pb - pa;
+                if (d.Length < 50) return;
+                d = d.GetNormal();
+                double ta = Math.Acos(Math.Max(-1, Math.Min(1, Math.Abs(d.DotProduct(ua)))));
+                double tb = Math.Acos(Math.Max(-1, Math.Min(1, Math.Abs(d.DotProduct(ub)))));
+                ea = TrussNode.Shift(montA, half, ta, Math.Max(0, cA.WebInnerOut - Folga), FolgaNo);
+                eb = TrussNode.Shift(montB, half, tb, Math.Max(0, cB.WebInnerOut - Folga), FolgaNo);
+            }
+            if ((b0 - a0).Length - ea - eb < 150) { Warnings.Add("Painel curto demais para a folga do nó: diagonal mantida no nó teórico."); return; }
+            a = a0 + ua * ea; b = b0 + ub * eb;
+            Eccentricity = Math.Max(Eccentricity, Math.Max(ea, eb));
+        }
+        /// <summary>Maior excentricidade de nó gerada (mm), para o aviso ao projetista.</summary>
+        public double Eccentricity;
+
         /// <summary>Ponta: anda a partir do nó (na direção "toward", rumo ao banzo) até a face interna da alma menos a folga.</summary>
         Point3d Trim(Point3d node, Vector3d toward, Vector3d e, double half, ChordInfo c)
         {
