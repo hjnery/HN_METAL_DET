@@ -66,6 +66,20 @@ namespace HnMetal.Core
         static string Signature(List<MemberSnap> ms) =>
             string.Join("|", ms.Select(m => (m.Data.Profile ?? "") + "@" + Math.Round(A(m).Dist(B(m)) / 5)).OrderBy(x => x));
 
+        /// <summary>Maior afastamento lateral possível entre o eixo de uma barra de alma e o eixo do banzo: meia largura do maior banzo.</summary>
+        public static double TrussTouchOffset(IEnumerable<MemberSnap> truss)
+        {
+            double w = 0;
+            foreach (var m in truss)
+            {
+                string r = Roles.Of(m.Data);
+                if (r != Roles.BanzoSup && r != Roles.BanzoInf) continue;
+                var p = Catalog.Find(m.Data.Profile);
+                if (p != null) w = Math.Max(w, Math.Max(p.D, p.Bf) / 2);
+            }
+            return w;
+        }
+
         static List<Assembly> FindAssemblies(ModelSnapshot snap)
         {
             var res = new List<Assembly>();
@@ -80,7 +94,11 @@ namespace HnMetal.Core
             }
             // treliças
             var truss = snap.Members.Where(m => { var r = R(m); return r == Roles.BanzoSup || r == Roles.BanzoInf || r == Roles.Diagonal || r == Roles.Montante; }).ToList();
-            foreach (var c in Clusters(truss, 40).Where(c => c.Count >= 3).OrderBy(c => c.Min(m => Math.Min(m.X1, m.X2))))
+            // as cantoneiras duplas correm encostadas nas abas do banzo, afastadas do eixo dele de até meia largura do
+            // banzo: a tolerância de "barras que se tocam" precisa cobrir esse afastamento, senão cada plano de
+            // cantoneiras vira uma treliça e os banzos outra
+            double tolT = 40 + TrussTouchOffset(truss);
+            foreach (var c in Clusters(truss, tolT).Where(c => c.Count >= 3).OrderBy(c => c.Min(m => Math.Min(m.X1, m.X2))))
             {
                 AddUnique("TRELIÇA", "TR", c);
             }
