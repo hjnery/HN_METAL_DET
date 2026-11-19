@@ -2,6 +2,32 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 1.6 — ETAPA 3 (P1) E AUDITORIA CONTÍNUA
+----------------------------------------------
+Gerador de treliças
+* N-02  Tipo "Sentido único": todas as diagonais para o mesmo lado (treliça de uma água, como no BK).
+* N-01  Opção "Montante sobre os apoios com o perfil dos banzos" (como no GALPÃO).
+* G-01  "Altura medida fora a fora dos banzos" e "Distância da chapa de apoio ao primeiro nó": os banzos seguem
+        até a chapa. Com isso a TRELICA_130 é reproduzida: 1300 fora a fora, banzos de 17700, painéis de 648.
+* G-02  "Aço dos perfis da treliça": o aço do cálculo vai para as peças e a lista (padrão: automático).
+* N-04  Emenda de fábrica dos banzos também no galpão treliçado.
+Marcas e listas
+* N-03  As marcas são GRAVADAS nas peças (os assistentes marcam ao gerar; comando HN_MARCAS e botão "Marcar peças").
+        Marca gravada não muda mais; peça igual herda; peça nova diferente recebe o próximo número.
+* N-05  Quadro de peças e lista trazem as barras do banzo emendado (ex.: 3 barras: 6000 + 5931 + 5344).
+Desenhos
+* D-07  Chapas iguais têm um croqui só.   * D-08  Uma chamada por especificação, sem a observação entre parênteses.
+* D-09  Vista lateral do apoio olhando de dentro do vão (a chapa aparece na frente do concreto).
+Estabilidade
+* S-01  22 comandos que abriam transação sem proteção agora mostram mensagem legível em caso de erro.
+* S-02  35 erros de desenho que eram engolidos em silêncio passam a ser contados e listados no fim do comando.
+Auditoria contínua (tests\AuditoriaTests): 60 treliças (3 formas x 5 tipos x 4 apoios) geradas e conferidas a cada
+"dotnet test". Ela achou e foram corrigidos:
+* A-01  Com banzo inclinado a folga do nó caía para 10,7 mm.
+* A-02  A emenda podia deixar um toco de 13 mm no fim do banzo.
+* A-03  A emenda podia gastar uma barra a mais; agora usa o menor número possível e evita pedaço curto.
+105 testes. ATENÇÃO: nada disto rodou ainda dentro do ZWCAD.
+
 NOVO NA 1.5 — ETAPA 2: CORREÇÕES P0 DO FLUXO DA TRELIÇA
 ------------------------------------------------------
 Cada item tem teste automatizado em tests\ (rodar: cd tests && dotnet test). Roteiro de teste no ZWCAD em

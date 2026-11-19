@@ -31,10 +31,11 @@ namespace HnMetal.Core
                 if (hi >= lo) free.Add(new[] { lo, hi });
             }
             // menor número de emendas possível; dentro dele, cada barra o mais inteira possível
+            double minPc = MinPiece;
             bool Solve(double start, int left, List<double> acc)
             {
-                if (left == 0) return length - start <= barLen + 0.5;
-                double lo = Math.Max(start + MinPiece, length - left * barLen), hi = Math.Min(start + barLen, length - MinPiece);
+                if (left == 0) return length - start <= barLen + 0.5 && length - start >= minPc - 0.5;
+                double lo = Math.Max(start + minPc, length - left * barLen), hi = Math.Min(start + barLen, length - minPc);
                 for (int i = free.Count - 1; i >= 0; i--)
                 {
                     double c = Math.Min(hi, free[i][1]);
@@ -48,10 +49,14 @@ namespace HnMetal.Core
             int kMin = (int)Math.Ceiling((length - 0.5) / barLen) - 1;
             bool found = false;
             for (int k = Math.Max(1, kMin); k <= kMin + 3 && !found; k++)
-            {
-                var acc = new List<double>();
-                if (Solve(0, k, acc)) { res = acc; found = true; }
-            }
+                // com o mesmo número de emendas, prefere não deixar pedaço curto (um terço da barra, depois 1 m, depois o mínimo)
+                foreach (double mp in new[] { barLen / 3, 1000.0, MinPiece })
+                {
+                    minPc = Math.Max(MinPiece, mp);
+                    var acc = new List<double>();
+                    if (Solve(0, k, acc)) { res = acc; found = true; break; }
+                }
+            minPc = MinPiece;
             if (!found)
             {
                 // painéis curtos demais para respeitar a distância aos nós: emenda a cada barra, onde cair

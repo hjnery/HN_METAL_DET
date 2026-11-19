@@ -1,7 +1,7 @@
-# HN METAL DET 1.5 — roteiro de teste no ZWCAD 2025
+# HN METAL DET 1.6 — roteiro de teste no ZWCAD 2025
 
 Compilar com `build.bat`, abrir um desenho novo em milímetros e carregar com `NETLOAD` (saida\bin\HN_METAL.dll).
-A paleta deve mostrar **v1.5.0**. Use Ctrl+Z para desfazer cada geração.
+A paleta deve mostrar **v1.6.0**. Use Ctrl+Z para desfazer cada geração.
 
 ## Preparação: a treliça de referência (TRELICA_130)
 `HN_COBERTURA` e preencher:
@@ -9,10 +9,12 @@ A paleta deve mostrar **v1.5.0**. Use Ctrl+Z para desfazer cada geração.
 | Aba | Campo | Valor |
 |---|---|---|
 | Geometria | O que gerar | Só as treliças |
-| Geometria | Sistema / Vão | Biapoiada / 17500 |
+| Geometria | Sistema / Vão | Biapoiada / 17925 (17700 entre chapas + pilar de 200 + 2 chapas de 12,5) |
 | Geometria | Número de treliças | 1 |
 | Geometria | Forma | Banzos paralelos (plana) |
-| Treliça | Altura h0 (entre eixos) | 1250 |
+| Treliça | Altura h0 | 1300, com "Altura medida fora a fora" marcado |
+| Treliça | Distância da chapa ao primeiro nó | 100 |
+| Treliça | Aço dos perfis | ASTM A36 |
 | Treliça | Painel | 648 |
 | Treliça | Tipo | Howe |
 | Treliça | Banzos | U 150x50x3 |
@@ -28,19 +30,31 @@ Gerar. Enter no ponto de inserção e na direção.
 
 | # | ID | O que fazer | Resultado esperado |
 |---|---|---|---|
-| 1 | — | Ler a linha de comando depois de gerar | "Treliça(s) gerada(s)": 1 banzo inferior, 1 superior, 2 fechamentos, 52 montantes, 54 diagonais, 4 emendas de banzo. Avisos: emendas com barras de 6000 + 5931 + 5344 mm e excentricidade de até ~89 mm. Nenhuma exceção. |
+| 1 | — | Ler a linha de comando depois de gerar | "Treliça(s) gerada(s)": 1 banzo inferior, 1 superior, 2 fechamentos, 52 montantes, 54 diagonais, 6 emendas de banzo. Avisos: banzo de 17700 em 4 barras (5708 + 5833 + 3889 + 2269 mm) e excentricidade de até ~89 mm. Nenhuma exceção. |
 | 2 | L-01 | Vista frontal (VF), zoom num nó do banzo superior | O montante vai até a alma do banzo. A diagonal para antes dele: fresta visível de 12 mm entre as duas cantoneiras. Nada atravessado. |
 | 3 | L-01 | Zoom na ponta da treliça | A primeira diagonal não entra no fechamento em U. |
-| 4 | L-03 | Zoom no banzo inferior a ~6,0 m da ponta direita, e no superior a 6,0 m da esquerda | Uma chapa de 125 x 250 por dentro do U, encostada na alma, entre dois nós. As do banzo de cima e de baixo não ficam uma sobre a outra. |
-| 5 | D-03 | "Gerar desenhos" → Peças, e olhar o quadro de peças da treliça | Coluna MARCA com BS1, BI1, FE1, MT1 (52 un.) e DG1, DG2… As mesmas marcas aparecem na lista de material do passo 10. Obs.: a marca é calculada ao ler o modelo e ainda NÃO é gravada nas propriedades da peça (HN_PROPRIEDADES mostra o campo vazio). |
+| 4 | L-03 | Zoom no banzo superior a ~5,7 m da ponta esquerda, e no inferior a ~5,7 m da direita | Uma chapa de 125 x 250 por dentro do U, encostada na alma, entre dois nós. As do banzo de cima e de baixo não ficam uma sobre a outra. |
+| 5 | D-03, N-03 | `HN_PROPRIEDADES` num montante, numa diagonal e num banzo | Campo Marca preenchido: MT1, DG1 (ou DG2 nas pontas), BS1 / BI1. Gerar uma segunda treliça igual ao lado: as marcas da primeira não mudam e as da segunda são as mesmas. |
 | 6 | D-05, L-02, D-06 | Aba Desenhos → "Treliça: vista frontal + apoio…", clicar numa diagonal | Saem 6 desenhos no Model: vista frontal 1:25; nó típico do banzo superior e do inferior 1:5; detalhe do apoio A (frontal e lateral) e do apoio B 1:10. |
-| 7 | D-05 | Conferir a vista frontal | Cadeia com 27 cotas de painel (615 nas pontas, 640 no meio), total embaixo, 1250 à esquerda e 1300 à direita. Quatro textos "EMENDA". Três notas em cima: solda dos nós, contraflecha 35 mm, emendas. As cotas são entidades de cota (clicar numa: é DIMENSION). |
+| 7 | D-05 | Conferir a vista frontal | Cadeia com 27 cotas de painel de 648 (623 nas pontas, mais 307 do toco do banzo e da chapa), total embaixo, 1250 à esquerda e 1300 à direita. Seis textos "EMENDA". Três notas em cima: solda dos nós, contraflecha 35 mm, emendas. As cotas são entidades de cota (clicar numa: é DIMENSION). |
 | 8 | L-02 | Conferir os dois desenhos de nó típico | Diagonal afastada do montante, cota de ~64 mm entre os eixos, dois símbolos de solda com "3", três linhas de texto (e = 64 mm; montante 2 x 42 + 51; diagonal 2 x 45 + 51). |
 | 9 | D-01, D-02 | "Gerar desenhos" → Peças | UMA peça "TRELIÇA TR1" (sem "2 UNID." e sem TR2): pano superior, vista lateral (corte de 260 x 1432, não a treliça em pé) e vista frontal com tudo. |
 | 10 | D-04 | `HN_PRANCHAS` e abrir a prancha da lista de material | Tabela "LISTA DE MATERIAL — PERFIS, POR MARCA": MARCA, QTD, PERFIL, MATERIAL, COMPR., kg/UN, kg TOTAL, PINT. (m²). Subtotal de perfis com a área de pintura e TOTAL GERAL DE AÇO. |
 | 11 | D-06 | Apagar, gerar de novo com Contraflecha = 0 e repetir o passo 6 | A nota de contraflecha não aparece. |
 | 12 | I-01 | `HN_IMPORTAR_CIS` e escolher TRELICA_130.stp | Janela de mapeamento com 1 seção (U150X50X3.0 → U 150x50x3) e 5 barras. Antes: "nenhuma barra". |
 | 13 | S-03 | Rodar o passo 6 duas vezes seguidas | Os desenhos da segunda vez ficam à direita dos primeiros, em faixas por tipo, sem sobrepor. Se sair empilhado ou fora de lugar, mande o print: esta parte nunca rodou no ZWCAD. |
+
+## Passos novos da 1.6
+
+| # | ID | O que fazer | Resultado esperado |
+|---|---|---|---|
+| 14 | G-01 | Vista frontal, zoom na ponta | Os dois banzos passam 100 mm do fechamento e encostam nas chapas da face do pilar. |
+| 15 | N-05 | Quadro de peças do desenho da TR1 | Linha BS1 com "4 BARRAS: 5708 + 5833 + 3889 + 2269". |
+| 16 | D-08, D-09 | Detalhe do apoio A | Uma chamada só para os chumbadores ("8 × CHUMBADOR…"), nomes das chapas sem o texto entre parênteses. Na vista lateral as duas chapas aparecem na frente do pilar. |
+| 17 | D-07 | "Gerar desenhos" → Chapas | Um croqui só para a tala (6 unid.) e um para cada chapa lateral. |
+| 18 | N-02 | `HN_COBERTURA`: 1 água, tipo "Sentido único: diagonais sobem para o fim" | Todas as diagonais inclinadas para o mesmo lado. |
+| 19 | N-03 | `HN_MARCAS` → Completar, depois de desenhar uma viga com HN_VIGA | Mensagem "1 peça(s) receberam marca"; a viga fica V1. |
+| 20 | S-01 | Rodar `HN_CHAPATOPO` e clicar numa linha qualquer (não é peça) | Mensagem do próprio programa, sem erro cru do ZWCAD. |
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
