@@ -27,14 +27,15 @@ namespace HnMetal.Core
             while (length - start > barLen + 0.5 && guard++ < 200)
             {
                 // o ponto mais distante que ainda cabe numa barra e fica livre dos nós (tala + ponta das diagonais)
-                double at = start + barLen;
+                // nunca deixa um toco no fim: o último trecho tem pelo menos MinPiece
+                double at = Math.Min(start + barLen, length - MinPiece);
                 for (int it = 0; it < 50; it++)
                 {
                     var near = ns.Where(x => Math.Abs(x - at) < NodeClear - 0.01).ToList();
                     if (near.Count == 0) break;
                     at = near.Min() - NodeClear;                            // recua para antes do nó
                 }
-                if (at <= start + 300) at = start + barLen;                // painéis curtos demais: emenda no fim da barra
+                if (at <= start + 300) at = Math.Min(start + barLen, length - MinPiece);   // painéis curtos demais: emenda no fim da barra
                 res.Add(at); start = at;
             }
             if (fromEnd) res = res.Select(x => length - x).OrderBy(x => x).ToList();
@@ -61,5 +62,7 @@ namespace HnMetal.Core
         public const string ConnType = "EMENDA_BANZO";
         /// <summary>Distância mínima do centro da emenda a um nó: meia tala (125) + zona da ponta da diagonal (~100).</summary>
         public const double NodeClear = 225;
+        /// <summary>Menor trecho de barra aceito numa emenda (mm).</summary>
+        public const double MinPiece = 600;
     }
 }

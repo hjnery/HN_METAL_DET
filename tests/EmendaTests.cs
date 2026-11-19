@@ -77,5 +77,17 @@ namespace HnMetal.Tests
             Assert.Equal(4, v.Marks.Count(m => m.Item3 == "EMENDA"));
             Assert.Contains(v.Marks, m => m.Item3.StartsWith("EMENDAS DE FÁBRICA DOS BANZOS (4)"));
         }
+
+        [Fact]
+        public void Nunca_sobra_toco_no_fim_do_banzo()
+        {
+            // 11 575 mm com nós a cada 981: a primeira emenda recua do nó e sobraria um toco de 13 mm
+            var nos = Enumerable.Range(0, 13).Select(i => 11575.0 * i / 12).ToList();
+            foreach (bool fim in new[] { false, true })
+            {
+                var segs = ChordSplice.Segments(11575, ChordSplice.Positions(11575, 6000, nos, fim));
+                Assert.All(segs, x => Assert.InRange(x, ChordSplice.MinPiece - 0.5, 6000.5));
+            }
+        }
     }
 }

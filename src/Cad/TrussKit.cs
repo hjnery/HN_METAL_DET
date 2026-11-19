@@ -244,6 +244,14 @@ namespace HnMetal.Cad
             Vector3d ua = cA.Geo.Z.GetNormal(), ub = cB.Geo.Z.GetNormal();
             if ((b0 - a0).DotProduct(ua) < 0) ua = -ua;            // em A, anda rumo a B
             if ((a0 - b0).DotProduct(ub) < 0) ub = -ub;            // em B, anda rumo a A
+            // montante é vertical; com o banzo inclinado a face dele corta o banzo enviesada: a folga é medida na
+            // borda das abas, então o deslocamento cresce de (meia altura do banzo × tg) + largura × (1/cos − 1)
+            double Skew(ChordInfo c, Vector3d u, double mont)
+            {
+                double sin = Math.Min(0.95, Math.Abs(u.Z)), cos = Math.Sqrt(1 - sin * sin);
+                return c.HalfIn * sin / cos + mont * (1 / cos - 1) + (sin > 1e-4 ? 1.0 : 0);
+            }
+            montA += Skew(cA, ua, montA); montB += Skew(cB, ub, montB);
             double ea = 0, eb = 0;
             for (int it = 0; it < 4; it++)
             {
