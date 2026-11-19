@@ -124,6 +124,28 @@ namespace HnMetal.Core
         static Loop Poly(params P2[] pts) => new Loop { Points = pts.ToList() };
 
         /// <summary>Área líquida da seção (mm²), cantos vivos.</summary>
+        /// <summary>
+        /// Perímetro externo da seção (mm), para a área de pintura: soma dos contornos de fora; furos internos de
+        /// tubos fechados não contam (não são pintados).
+        /// </summary>
+        public static double PaintPerimeter(Profile p)
+        {
+            double per = 0;
+            foreach (var l in Loops(p, Justify.Centro))
+            {
+                if (l.Hole) continue;
+                if (l.IsCircle) { per += 2 * Math.PI * l.Radius; continue; }
+                var pts = l.Points;
+                if (pts == null || pts.Count < 3) continue;
+                for (int i = 0; i < pts.Count; i++)
+                {
+                    var a = pts[i]; var b = pts[(i + 1) % pts.Count];
+                    per += Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
+                }
+            }
+            return per;
+        }
+
         public static double Area(Profile p)
         {
             double a = 0;

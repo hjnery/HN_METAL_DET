@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using HnMetal.Core;
 using ZwSoft.ZwCAD.DatabaseServices;
@@ -66,6 +67,8 @@ namespace HnMetal.Cad
                 }
                 tr.Commit();
             }
+            // marcas de peça: iguais recebem a mesma, as já gravadas são respeitadas
+            Marks.Assign(s.Members.Select(m => m.Data).ToList());
             return s;
         }
 

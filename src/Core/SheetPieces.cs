@@ -120,15 +120,11 @@ namespace HnMetal.Core
         {
             var rows = new List<string[]>();
             string Kg(double v) => v > 0 ? v.ToString("0.0", PtBr) : "—";
-            int j = 1;
-            foreach (var g in asm.Members.GroupBy(x => (x.Data.Profile ?? "") + "|" + Math.Round(A(x).Dist(B(x)))).OrderByDescending(x => x.Count()))
+            // barras: uma linha por MARCA (a mesma da lista de material)
+            foreach (var r in MarkList.Build(asm.Members.Select(x => x.Data)))
             {
-                var m = g.First();
-                double len = Math.Round(A(m).Dist(B(m)));
-                var pr = Catalog.Find(m.Data.Profile);
-                double kg = pr != null ? pr.KgM * len / 1000 : 0;
-                int n = g.Count() * asm.Count;
-                rows.Add(new[] { $"{asm.Name}-{j++}", n.ToString(), $"{(m.Data.Profile ?? "").ToUpperInvariant()} ({Roles.Of(m.Data).ToUpperInvariant()})", len.ToString("0", PtBr), Kg(kg), Kg(kg * n) });
+                int n = r.Count * asm.Count;
+                rows.Add(new[] { r.Mark, n.ToString(), $"{(r.Profile ?? "").ToUpperInvariant()} ({(r.Role ?? "").ToUpperInvariant()})", r.LengthMm.ToString("0", PtBr), Kg(r.KgUnit), Kg(r.KgUnit * n) });
             }
             var ps = snap.Parts.Where(p => parts.Contains(p.Handle) && (p.Data.Kind == PartKind.Chapa || p.Data.Kind == PartKind.Parafuso || p.Data.Kind == PartKind.Chumbador || p.Data.Kind == PartKind.Esticador) && !string.IsNullOrEmpty(p.Data.Spec)).ToList();
             int k = 1;

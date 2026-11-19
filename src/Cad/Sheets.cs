@@ -1452,12 +1452,12 @@ namespace HnMetal.Cad
             double x0 = u[0] + (u[2] - u[0]) * 0.58, x1 = u[2], y = u[3] - 4;
             ModelSnapshot snap;
             try { snap = ModelReader.Snapshot(c.Db); } catch { return; }
-            var rows = Bom.Build(snap.Members.Select(m => m.Data), true);
+            var rows = MarkList.Build(snap.Members.Select(m => m.Data));
             var parts = Bom.BuildParts(snap.Parts.Select(p => p.Data));
             double w = x1 - x0;
-            double[] cols = { 0, 0.14, 0.42, 0.62, 0.70, 0.84, 1.0 };
-            string[] hdr = { "TIPO", "PERFIL", "MATERIAL", "QTD", "COMPR. (m)", "PESO (kg)" };
-            Text(c, "LISTA DE MATERIAL — PERFIS", x0, y, TxCota, 0, LyTitulo); y -= 5;
+            double[] cols = { 0, 0.09, 0.15, 0.40, 0.58, 0.69, 0.79, 0.90, 1.0 };
+            string[] hdr = { "MARCA", "QTD", "PERFIL", "MATERIAL", "COMPR. (mm)", "kg/UN", "kg TOTAL", "PINT. (m²)" };
+            Text(c, "LISTA DE MATERIAL — PERFIS, POR MARCA", x0, y, TxCota, 0, LyTitulo); y -= 5;
             double rh = 5.5;
             void Row(string[] vals, bool header)
             {
@@ -1473,11 +1473,12 @@ namespace HnMetal.Cad
             foreach (var r in rows)
             {
                 if (y < u[1] + 40) { Text(c, "(lista completa no arquivo Excel: comando HN_LISTA)", x0, y - 4, TxNota); y -= 8; break; }
-                Row(new[] { r.Kind, r.Profile, r.Material, r.Count.ToString(), r.TotalLengthM.ToString("N2", Br), r.TotalKg.ToString("N1", Br) }, false);
+                Row(new[] { r.Mark, r.Count.ToString(), r.Profile, r.Material, r.LengthMm.ToString("N0", Br), r.KgUnit.ToString("N1", Br), r.KgTotal.ToString("N1", Br), r.PaintM2.ToString("N2", Br) }, false);
             }
-            double kgP = rows.Sum(r => r.TotalKg);
-            Text(c, $"Subtotal perfis: {kgP:N0} kg".Replace(",", "."), x1, y - 5, TxCota, 2, LyTitulo);
+            double kgP = MarkList.TotalKg(rows), m2 = MarkList.TotalPaint(rows);
+            Text(c, $"Subtotal perfis: {kgP.ToString("N0", Br)} kg  ·  Pintura: {m2.ToString("N1", Br)} m²", x1, y - 5, TxCota, 2, LyTitulo);
             y -= 10;
+            cols = new[] { 0, 0.14, 0.42, 0.62, 0.70, 0.84, 1.0 };
             if (parts.Count > 0 && y > u[1] + 30)
             {
                 Text(c, "CHAPAS, FIXAÇÃO E ACESSÓRIOS", x0, y, TxCota, 0, LyTitulo); y -= 5;
@@ -1488,7 +1489,7 @@ namespace HnMetal.Cad
                     Row(new[] { r.Kind, r.Group, r.Material, r.Count.ToString(), r.Quantity.ToString(r.Unit == "un" ? "N0" : "N2", Br) + " " + r.Unit, r.TotalKg > 0 ? r.TotalKg.ToString("N1", Br) : "—" }, false);
                 }
                 double kgL = parts.Where(r => r.Kind != "Telhas").Sum(r => r.TotalKg);
-                Text(c, $"Subtotal ligações: {kgL:N0} kg  ·  TOTAL AÇO: {kgP + kgL:N0} kg", x1, y - 5, TxCota, 2, LyTitulo);
+                Text(c, $"Subtotal ligações: {kgL.ToString("N0", Br)} kg  ·  TOTAL GERAL DE AÇO: {(kgP + kgL).ToString("N0", Br)} kg", x1, y - 5, TxCota, 2, LyTitulo);
             }
         }
     }
