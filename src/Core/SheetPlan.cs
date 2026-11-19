@@ -782,6 +782,24 @@ namespace HnMetal.Core
                 res.Add(fv);
             }
 
+            // ---- nó típico (banzo × montante × diagonal), em cima e embaixo: solda e excentricidade
+            res.AddRange(NodeDetails(snap, ms, n, name));
+            if (fv != null)
+            {
+                var notes = TrussNotes(ms);
+                if (notes.Count > 0)
+                {
+                    void AddNotes()
+                    {
+                        var bb = Draw2D.Bounds(fv.Prims);
+                        double y = bb[3] + (18 + 7 * notes.Count) * fv.Scale;
+                        foreach (var t in notes) { fv.Marks.Add(Tuple.Create(bb[0], y, t)); y -= 7 * fv.Scale; }
+                    }
+                    AddNotes();
+                    var old = fv.Reannotate; fv.Reannotate = () => { old?.Invoke(); AddNotes(); };
+                }
+            }
+
             // ---- detalhes dos apoios, da esquerda para a direita na vista
             if (sup.Count == 0) { msg = "Não achei peças de apoio (chapa, chumbadores) junto desta treliça: saiu só a vista frontal."; return res; }
             V3 right = fv != null ? RightOf(fv) : along;
@@ -838,6 +856,98 @@ namespace HnMetal.Core
         }
 
         static V3 RightOf(SheetView v) { v.BasisOf(out V3 r, out V3 u); return r; }
+
+        /// <summary>Notas da treliça para o desenho: solda dos nós e contraflecha.</summary>
+        public static List<string> TrussNotes(List<MemberSnap> ms)
+        {
+            var r = new List<string>();
+            var chord = ms.FirstOrDefault(m => Roles.Of(m.Data) == Roles.BanzoInf) ?? ms.FirstOrDefault(m => Roles.Of(m.Data) == Roles.BanzoSup);
+            var web = ms.FirstOrDefault(m => Roles.Of(m.Data) == Roles.Diagonal && Catalog.Find(m.Data.Profile)?.Shape == ShapeKind.L)
+                      ?? ms.FirstOrDefault(m => Roles.Of(m.Data) == Roles.Montante && Catalog.Find(m.Data.Profile)?.Shape == ShapeKind.L);
+            if (chord != null && web != null)
+            {
+                var w = TrussWeld.For(Catalog.Find(chord.Data.Profile), Catalog.Find(web.Data.Profile), Math.PI / 2, 5);
+                r.Add($"NÓS: DIAGONAIS E MONTANTES SOLDADOS NAS ABAS DOS BANZOS, FILETE {w.Leg:0.#} mm EM TODO O CONTORNO DO CONTATO (TÍP.). VER DETALHE DO NÓ.");
+            }
+            double cf = ms.Select(m => m.Data.Camber).DefaultIfEmpty(0).Max();
+            if (cf > 0) r.Add($"CONTRAFLECHA: {cf:0} mm NO MEIO DO VÃO (PARÁBOLA), DADA NA FABRICAÇÃO. AS COTAS SÃO DA TRELIÇA RETA.");
+            return r;
+        }
+
+        /// <summary>
+        /// Detalhe do nó típico soldado direto, um no banzo superior e um no inferior: montante inteiro até a alma do
+        /// banzo, diagonal deslocada (excentricidade cotada), símbolo de solda em cada barra.
+        /// </summary>
+        static List<SheetView> NodeDetails(ModelSnapshot snap, List<MemberSnap> ms, V3 n, string name)
+        {
+            var res = new List<SheetView>();
+            V3 A(MemberSnap m) => new V3(m.X1, m.Y1, m.Z1); V3 B(MemberSnap m) => new V3(m.X2, m.Y2, m.Z2);
+            bool IsL(MemberSnap m) => Catalog.Find(m.Data.Profile)?.Shape == ShapeKind.L;
+            var monts = ms.Where(m => Roles.Of(m.Data) == Roles.Montante && IsL(m)).ToList();
+            var diags = ms.Where(m => Roles.Of(m.Data) == Roles.Diagonal).ToList();
+            if (monts.Count == 0 || diags.Count == 0) return res;
+            V3 along = new V3(0, 0, 1).Cross(n).Unit;
+            // montante "do meio do primeiro quarto": nó comum, longe do apoio e da cumeeira
+            var ordered = monts.OrderBy(m => A(m).Dot(along)).ToList();
+            var mont = ordered[Math.Min(ordered.Count - 1, Math.Max(0, ordered.Count / 4))];
+            V3 mLo = A(mont).Z < B(mont).Z ? A(mont) : B(mont), mHi = A(mont).Z < B(mont).Z ? B(mont) : A(mont);
+            foreach (bool top in new[] { true, false })
+            {
+                V3 node = top ? mHi : mLo;
+                string role = top ? Roles.BanzoSup : Roles.BanzoInf;
+                var chord = ms.Where(m => Roles.Of(m.Data) == role).OrderBy(m => SegDist(node, A(m), B(m))).FirstOrDefault();
+                // diagonal que chega neste nó: a ponta mais próxima, do mesmo lado (em cima / embaixo)
+                var dg = diags.Select(d => new { d, e = A(d).Dist(node) < B(d).Dist(node) ? A(d) : B(d), o = A(d).Dist(node) < B(d).Dist(node) ? B(d) : A(d) })
+                              .Where(x => Math.Abs((x.e - node).Dot(n)) < 200).OrderBy(x => x.e.Dist(node)).FirstOrDefault();
+                if (chord == null || dg == null || dg.e.Dist(node) > 400) continue;
+                var cp = Catalog.Find(chord.Data.Profile); var wp = Catalog.Find(dg.d.Data.Profile);
+                double depth = cp == null ? 50 : (cp.Shape == ShapeKind.U || cp.Shape == ShapeKind.UD || cp.Shape == ShapeKind.UE) ? cp.Bf : cp.D;
+                // eixo do banzo no nó e ponto de trabalho da diagonal sobre ele
+                V3 ca = A(chord), cd = (B(chord) - A(chord)).Unit;
+                V3 onChord = ca + cd * (node - ca).Dot(cd);
+                V3 dd = (dg.o - dg.e).Unit;
+                V3 nz = cd.Cross(n).Unit;                                  // perpendicular ao banzo, no plano
+                double den = dd.Dot(nz);
+                V3 wpnt = Math.Abs(den) < 1e-6 ? dg.e : dg.e + dd * ((onChord - dg.e).Dot(nz) / den);
+                double ecc = Math.Abs((wpnt - onChord).Dot(cd));
+                double theta = Math.Acos(Math.Max(-1, Math.Min(1, Math.Abs(dd.Dot(cd)))));
+
+                var v = new SheetView { Title = $"{name} — NÓ TÍPICO DO BANZO {(top ? "SUPERIOR" : "INFERIOR")}", Kind = ViewKind.Detalhe, Target = onChord + (wpnt - onChord) * 0.5 + nz * ((top ? -1 : 1) * Math.Sign(nz.Z == 0 ? 1 : nz.Z) * 110),
+                    Dir = n.Unit, ModelW = 620, ModelH = 480, Clip = true, FrontClip = 320, BackClip = -320,
+                    OnlyMembers = new HashSet<string>(ms.Select(m => m.Handle)), OnlyParts = new HashSet<string>(), DKind = DrawingKind.Ligacao };
+                v.Freeze.AddRange(CommonFreeze);
+                v.Prims = Draw2D.Render(snap, v, null, null, Settings.HiddenLines2D);
+                if (v.Prims == null || v.Prims.Count == 0) continue;
+                v.Scale = 5;
+                Annot2D.Tighten(v);
+                var vv = v; var wMont = TrussWeld.For(cp, Catalog.Find(mont.Data.Profile), Math.PI / 2, 5); var wDiag = TrussWeld.For(cp, wp, theta, 5);
+                void Build()
+                {
+                    vv.BasisOf(out V3 r, out V3 u);
+                    var bb = Draw2D.Bounds(vv.Prims);
+                    double X(V3 q) => (q - vv.Target).Dot(r); double Y(V3 q) => (q - vv.Target).Dot(u);
+                    double xm = X(onChord), xw = X(wpnt), yc = Y(onChord);
+                    // borda das abas do banzo (lado de dentro da treliça): onde começa o cordão
+                    double yEdge = yc + (top ? -1 : 1) * depth / 2;
+                    var chains = new List<Annot2D.Chain> { new Annot2D.Chain(0, new List<double> { Math.Min(xm, xw), Math.Max(xm, xw) }, top ? bb[3] : bb[1], false) };
+                    Annot2D.Build(snap, vv, 0, chains);
+                    // excentricidade: cota entre o eixo do montante e o ponto de trabalho da diagonal, do lado de fora do banzo
+                    double yDim = yc + (top ? 1 : -1) * (depth / 2 + 9 * vv.Scale);
+                    vv.Dims.RemoveAll(d => d[5] < 0.5 && Math.Abs(Math.Abs(d[2] - d[0]) - Math.Abs(xw - xm)) < 0.5);
+                    vv.Dims.Add(new[] { Math.Min(xm, xw), yc, Math.Max(xm, xw), yc, yDim, 0.0 });
+                    vv.Welds.Add(new[] { xm, yEdge, wMont.Leg, 1.0 });
+                    vv.Welds.Add(new[] { xw + (xw - xm > 0 ? 1 : -1) * 0.0, yEdge, wDiag.Leg, 1.0 });
+                    double ty = top ? bb[1] - 10 * vv.Scale : bb[3] + 22 * vv.Scale;
+                    vv.Marks.Add(Tuple.Create(bb[0], ty, $"e = {ecc:0} mm (EXCENTRICIDADE DA DIAGONAL NO BANZO)"));
+                    vv.Marks.Add(Tuple.Create(bb[0], ty - 7 * vv.Scale, "MONTANTE: " + wMont.Text));
+                    vv.Marks.Add(Tuple.Create(bb[0], ty - 14 * vv.Scale, "DIAGONAL: " + wDiag.Text));
+                }
+                Build();
+                v.Reannotate = Build;
+                res.Add(v);
+            }
+            return res;
+        }
 
         public static SheetSet Plan(ModelSnapshot snap, string format)
         {

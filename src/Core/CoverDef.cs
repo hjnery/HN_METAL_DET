@@ -94,6 +94,7 @@ namespace HnMetal.Core
                 FieldDef.Prof("Treliça", "mont", "Montantes", "").When(p => !p.Bool("montIgual")),
                 FieldDef.Num("Treliça", "folga", "Folga da ponta das cantoneiras à alma do banzo", "mm", ""),
                 FieldDef.Num("Treliça", "folgaNo", "Folga entre diagonal e montante no nó", "mm", "Nó soldado direto: o montante vai inteiro até a alma do banzo e a diagonal é cortada antes dele. Padrão 12 mm."),
+                FieldDef.Num("Treliça", "contraflecha", "Contraflecha no meio do vão (0 = sem)", "mm", "Vai indicada no desenho da treliça e nas notas. O modelo 3D continua reto: a contraflecha é dada na fabricação."),
                 FieldDef.Check("Treliça", "presilhas", "Presilhas entre as cantoneiras duplas", "Só as necessárias (NBR 8800)."),
                 FieldDef.Pick("Treliça", "presN", "Presilhas por barra", () => ShedDef.TieOptions, "Automático: nenhuma em barra curta (até 450 mm), 1 no meio até 900 mm, 2 nos terços acima disso.").When(p => p.Bool("presilhas")),
                 FieldDef.Check("Treliça", "postBanzo", "Fechar as extremidades da treliça com o perfil do banzo", "Padrão HN: o montante de cada ponta sai com o mesmo U/Ue do banzo superior."),
@@ -133,7 +134,7 @@ namespace HnMetal.Core
             p.Set("concB", 200); p.Set("concH", 400); p.Set("consProj", 250); p.Set("consAlt", 400); p.Set("vigaB", 200); p.Set("vigaH", 500);
             p["fixo"] = "Um fixo e os outros móveis (furo oblongo)"; p.Set("tApoio", 12.5); p["chumb"] = Settings.LastAnchor;
             p["trel"] = "Pratt"; p.Set("h0", 800); p.Set("painel", 1250);
-            p["bs"] = "U 150x60x3"; p["bi"] = "U 150x60x3"; p["diag"] = "L 1 1/2\" x 3/16\""; p["mont"] = "L 1 1/2\" x 3/16\""; p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("presilhas", true); p["presN"] = ShedDef.TieOptions[0]; p.Set("postBanzo", true);
+            p["bs"] = "U 150x60x3"; p["bi"] = "U 150x60x3"; p["diag"] = "L 1 1/2\" x 3/16\""; p["mont"] = "L 1 1/2\" x 3/16\""; p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("contraflecha", 0); p.Set("presilhas", true); p["presN"] = ShedDef.TieOptions[0]; p.Set("postBanzo", true);
             p["terca"] = "Ue 150x60x20x2,65"; p.Set("smax", 1700);
             p["telha"] = Catalog.RoofSheets.FirstOrDefault(r => r.Name.StartsWith("TP 40/980 #0,50"))?.Name ?? "Não desenhar";
             p.Set("lCleat", true); p["corr"] = "Automático"; p["barraCorr"] = "BR 3/8\"";

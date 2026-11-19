@@ -139,7 +139,7 @@ namespace HnMetal.Cad
                 // ---- apoios
                 foreach (var ys in supportsY) Support(x, ys, ys == supportsY.Last() && ys != supportsY.First(), i);
                 // ---- treliça
-                var kit = new TrussKit(db, tr, EX, AddData) { Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? "TR1" : "", FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao) };
+                var kit = new TrussKit(db, tr, EX, AddData) { Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? "TR1" : "", FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha")) };
                 var cBot = kit.Chord(p["bi"], P(x, lay.BotStart, zb), P(x, lay.BotEnd, zb), Vector3d.ZAxis, Roles.BanzoInf, "Banzos inferiores");
                 ChordInfo cTopA, cTopB = null;
                 Vector3d N(double y0, double y1) { var d = (P(x, y1, TopZ(y1)) - P(x, y0, TopZ(y0))).GetNormal(); return EX.CrossProduct(d).GetNormal(); }

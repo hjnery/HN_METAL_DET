@@ -82,7 +82,7 @@ namespace HnMetal.Cad
             var k = new TrussKit(db, tr, normal, AddData)
             {
                 Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? group : "",
-                FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao)
+                FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha"))
             };
             return k;
         }

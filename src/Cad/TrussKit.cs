@@ -38,6 +38,8 @@ namespace HnMetal.Cad
         readonly Func<MemberData, Point3d, Point3d, MemberGeo> add;
         public Vector3d N;                 // normal do plano da treliça (unitária)
         public double Folga = 5;
+        /// <summary>Contraflecha da treliça no meio do vão (mm): gravada nos banzos, para os desenhos.</summary>
+        public double Camber;
         public bool Presilhas = true;
         public string Group = "";          // prefixo do grupo (ex.: "TR1"): cada função vira "TR1 · Diagonal"
         public readonly List<string> Warnings = new List<string>();
@@ -80,7 +82,9 @@ namespace HnMetal.Cad
             Vector3d z = (b - a).GetNormal();
             Vector3d inw = (inward - z * inward.DotProduct(z)).GetNormal();
             double rot = IsChannel(p) ? RotationFor(a, b, inw) : 0;
-            var g = add(Data(prof, role, rot, Justify.Centro, note), a, b);
+            var md = Data(prof, role, rot, Justify.Centro, note);
+            if (role == Roles.BanzoSup || role == Roles.BanzoInf) md.Camber = Camber;
+            var g = add(md, a, b);
             if (g == null) return null;
             return new ChordInfo { Geo = g, Prof = p, Out = -inw, OpenInward = IsChannel(p) };
         }
