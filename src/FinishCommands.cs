@@ -1,0 +1,378 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using HnMetal.Cad;
+using HnMetal.Core;
+using HnMetal.UI;
+using ZwSoft.ZwCAD.ApplicationServices;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.EditorInput;
+using ZwSoft.ZwCAD.Geometry;
+using ZwSoft.ZwCAD.Runtime;
+using WF = System.Windows.Forms;
+using ZwApp = ZwSoft.ZwCAD.ApplicationServices.Application;
+
+[assembly: CommandClass(typeof(HnMetal.FinishCommands))]
+
+namespace HnMetal
+{
+    /// <summary>
+    /// Importação do Cype3D e fluxo de finalização:
+    /// verificar estrutura → gerar pranchas (pré-visualização) → auditar pranchas → plotar PDF e DWG.
+    /// </summary>
+    public class FinishCommands
+    {
+        const string P = "\n[HN METAL DET] ";
+        static Document Doc => ZwApp.DocumentManager.MdiActiveDocument;
+        static void Msg(Editor ed, string s) => ed.WriteMessage(P + s);
+
+        static ProjectData LoadProj(Database db)
+        {
+            using (var tr = db.TransactionManager.StartTransaction()) { var p = DwgStore.LoadProject(db, tr); tr.Commit(); return p; }
+        }
+        static void SaveProj(Database db, Action<ProjectData> change)
+        {
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var p = DwgStore.LoadProject(db, tr);
+                change(p);
+                DwgStore.SaveProject(db, tr, p);
+                tr.Commit();
+            }
+            PaletteHost.RefreshSoon();
+        }
+
+        /// <summary>Seleciona as peças e enquadra a vista nelas.</summary>
+        static void ShowHandles(Document doc, IEnumerable<string> handles)
+        {
+            var db = doc.Database; var ed = doc.Editor;
+            var ids = handles.Select(h => AuditRunner.IdOf(db, h)).Where(id => !id.IsNull).ToList();
+            if (ids.Count == 0) { Msg(ed, "As peças desse item não existem mais."); return; }
+            Extents3d ext = new Extents3d(); bool any = false;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (var id in ids)
+                {
+                    try { var e = (Entity)tr.GetObject(id, OpenMode.ForRead); var x = e.GeometricExtents; if (!any) { ext = x; any = true; } else ext.AddExtents(x); } catch { }
+                }
+                tr.Commit();
+            }
+            if (any)
+            {
+                // enquadra na vista atual (3D ou planta), com folga
+                using (var view = ed.GetCurrentView())
+                {
+                    var wcs2dcs = Matrix3d.WorldToPlane(new Plane(view.Target, view.ViewDirection));
+                    var e2 = ext; e2.TransformBy(wcs2dcs);
+                    double w = Math.Max(1500, (e2.MaxPoint.X - e2.MinPoint.X) * 1.6), h = Math.Max(1500, (e2.MaxPoint.Y - e2.MinPoint.Y) * 1.6);
+                    var c = new Point3d((e2.MinPoint.X + e2.MaxPoint.X) / 2, (e2.MinPoint.Y + e2.MaxPoint.Y) / 2, 0);
+                    view.CenterPoint = new Point2d(c.X, c.Y);
+                    double ratio = view.Width / Math.Max(1e-9, view.Height);
+                    if (w / h > ratio) { view.Width = w; view.Height = w / ratio; } else { view.Height = h; view.Width = h * ratio; }
+                    ed.SetCurrentView(view);
+                }
+            }
+            ed.SetImpliedSelection(ids.ToArray());
+        }
+
+        // ================================================================== VERIFICAR ESTRUTURA
+
+        [CommandMethod("HN_VERIFICAR_ESTRUTURA", CommandFlags.Modal | CommandFlags.Redraw)]
+        public void VerifyStructureCmd() => VerifyStructure(Doc);
+
+        /// <summary>Abre a auditoria; devolve true se a estrutura foi aprovada.</summary>
+        public static bool VerifyStructure(Document doc)
+        {
+            var db = doc.Database; var ed = doc.Editor;
+            var issues = AuditRunner.Run(db, out var members, out _);
+            if (members.Count == 0) { Msg(ed, "Nenhuma peça no modelo. Modele, use o Assistente de galpão ou importe do Cype3D."); return false; }
+            string history = "";
+            while (true)
+            {
+                using (var f = new AuditForm(issues, i => AuditRunner.Apply(db, i), () => AuditRunner.Run(db, out _, out _), history))
+                {
+                    ZwApp.ShowModalDialog(f);
+                    history = f.History; issues = f.Issues;
+                    ed.Regen();
+                    if (f.Result == AuditForm.Outcome.Show && f.ShowIssue != null)
+                    {
+                        ShowHandles(doc, f.ShowIssue.Handles);
+                        Msg(ed, f.ShowIssue.Title + " — " + f.ShowIssue.FixLabel);
+                        ed.GetString(new PromptStringOptions("\nPeças selecionadas na tela. Enter para voltar à verificação: ") { AllowSpaces = true });
+                        continue;
+                    }
+                    if (f.Result == AuditForm.Outcome.Approve)
+                    {
+                        AuditRunner.Run(db, out _, out string sig);
+                        int err = issues.Count(x => x.Severity == Severity.Erro && !x.Ignored);
+                        SaveProj(db, p => { p.ApprovedSignature = sig; p.ApprovedAt = DateTime.Now.ToString("dd/MM/yyyy HH:mm") + (err > 0 ? $" ({err} erro(s) aceitos)" : ""); });
+                        Msg(ed, "Estrutura aprovada. Próximo passo: Gerar pranchas (HN_PRANCHAS).");
+                        return true;
+                    }
+                    PaletteHost.RefreshSoon();
+                    return false;
+                }
+            }
+        }
+
+        // ================================================================== IMPORTAR DO CYPE3D
+
+        [CommandMethod("HN_IMPORTAR_CYPE")]
+        public void ImportCypeCmd() => ImportCisCmd();
+
+        [CommandMethod("HN_IMPORTAR_CIS")]
+        public void ImportCisCmd()
+        {
+            var doc = Doc; var ed = doc.Editor;
+            string file;
+            using (var dlg = new WF.OpenFileDialog
+            {
+                Title = "Relatório HTML do CYPE 3D (Listagens › Exportar HTML) ou arquivo CIS/2",
+                Filter = "CYPE 3D (*.html;*.htm;*.stp;*.step;*.cis;*.p21)|*.html;*.htm;*.stp;*.step;*.cis;*.p21|Relatório HTML (*.html;*.htm)|*.html;*.htm|CIS/2 / STEP (*.stp;*.step;*.cis;*.p21)|*.stp;*.step;*.cis;*.p21|Todos os arquivos (*.*)|*.*"
+            })
+            {
+                if (dlg.ShowDialog() != WF.DialogResult.OK) return;
+                file = dlg.FileName;
+            }
+            CisModel model;
+            try { model = CypeReport.LooksLike(file) ? CypeReport.Read(file) : CisModel.Read(file); }
+            catch (System.Exception ex) { Msg(ed, "Não consegui ler o arquivo: " + ex.Message); return; }
+            foreach (var l in model.Log.Take(15)) ed.WriteMessage("\n  " + l);
+            if (model.Bars.Count == 0)
+            {
+                Msg(ed, "Nenhuma barra encontrada. No relatório HTML marque \"Geometria › Nós\" e \"Barras › Descrição\"; no CIS/2 confirme que é LPM6 do CYPE 3D.");
+                return;
+            }
+            CisImporter.Options opt;
+            using (var f = new ImportMapForm(model, Path.GetFileName(file)))
+            {
+                if (ZwApp.ShowModalDialog(f) != WF.DialogResult.OK) return;
+                opt = f.Options;
+            }
+            string log = CisImporter.Import(doc.Database, model, opt, out int created);
+            foreach (var l in log.Split('\n')) ed.WriteMessage("\n  " + l);
+            SaveProj(doc.Database, p => { p.ApprovedSignature = ""; p.SheetsGenerated = false; p.SheetsApproved = false; });
+            ed.Regen();
+            doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
+            if (created > 0 && WF.MessageBox.Show($"{created} peças importadas.\n\nRodar agora a verificação da estrutura (eixos, ligações, travamentos, interferências)?", "HN METAL DET — Importar do Cype3D", WF.MessageBoxButtons.YesNo, WF.MessageBoxIcon.Question) == WF.DialogResult.Yes)
+                doc.SendStringToExecute("HN_VERIFICAR_ESTRUTURA ", true, false, false);
+        }
+
+        // ================================================================== GERAR PRANCHAS
+
+        static readonly string[] TitleKeys = { "obra", "cliente", "local", "projeto", "resp", "titulo", "crea", "desenho", "disciplina", "assunto", "prefixo", "rev", "data", "revdesc", "direitos" };
+
+        static string Get(TitleBlock c, string k)
+        {
+            switch (k)
+            {
+                case "obra": return c.Obra; case "cliente": return c.Cliente; case "local": return c.Local; case "projeto": return c.Projeto;
+                case "resp": return c.Responsavel; case "titulo": return c.Titulo; case "crea": return c.Crea; case "desenho": return c.Desenho;
+                case "disciplina": return c.Disciplina; case "assunto": return c.Assunto; case "prefixo": return c.Prefixo; case "rev": return c.Revisao;
+                case "data": return c.Data; case "revdesc": return c.RevDescricao; case "direitos": return c.Direitos;
+            }
+            return "";
+        }
+
+        static void Put(TitleBlock c, string k, string v)
+        {
+            if (string.IsNullOrEmpty(v)) return;
+            switch (k)
+            {
+                case "obra": c.Obra = v; break; case "cliente": c.Cliente = v; break; case "local": c.Local = v; break; case "projeto": c.Projeto = v; break;
+                case "resp": c.Responsavel = v; break; case "titulo": c.Titulo = v; break; case "crea": c.Crea = v; break; case "desenho": c.Desenho = v; break;
+                case "disciplina": c.Disciplina = v; break; case "assunto": c.Assunto = v; break; case "prefixo": c.Prefixo = v; break; case "rev": c.Revisao = v; break;
+                case "data": c.Data = v; break; case "revdesc": c.RevDescricao = v; break; case "direitos": c.Direitos = v; break;
+            }
+        }
+
+        static string SaveTitle(TitleBlock c) => string.Join("\n", TitleKeys.Select(k => k + "=" + (Get(c, k) ?? "").Replace("\n", " ")));
+
+        /// <summary>Carimbo salvo no desenho tem prioridade (exceto obra/cliente/local, que vêm dos dados da obra).</summary>
+        static void LoadTitle(TitleBlock c, string txt)
+        {
+            if (string.IsNullOrWhiteSpace(txt)) return;
+            foreach (var line in txt.Split('\n'))
+            {
+                int i = line.IndexOf('='); if (i < 0) continue;
+                string k = line.Substring(0, i), v = line.Substring(i + 1);
+                if ((k == "obra" || k == "cliente" || k == "local") && !string.IsNullOrEmpty(Get(c, k))) continue;
+                Put(c, k, v);
+            }
+        }
+
+        [CommandMethod("HN_PRANCHAS")]
+        public void SheetsCmd()
+        {
+            var doc = Doc; var db = doc.Database; var ed = doc.Editor;
+            var proj = LoadProj(db);
+            AuditRunner.Run(db, out var members, out string sig);
+            if (members.Count == 0) { Msg(ed, "Nenhuma peça no modelo."); return; }
+            if (proj.ApprovedSignature != sig)
+            {
+                string why = string.IsNullOrEmpty(proj.ApprovedSignature) ? "A estrutura ainda não foi verificada." : "O modelo mudou depois da aprovação da estrutura.";
+                var r = WF.MessageBox.Show(why + "\n\nVerificar a estrutura agora? (recomendado)\n\nSim = verificar · Não = gerar assim mesmo · Cancelar = sair",
+                    "HN METAL DET — Gerar pranchas", WF.MessageBoxButtons.YesNoCancel, WF.MessageBoxIcon.Warning);
+                if (r == WF.DialogResult.Cancel) return;
+                if (r == WF.DialogResult.Yes && !VerifyStructure(doc)) return;
+                proj = LoadProj(db);
+            }
+
+            if (Unifilar.IsOn(db)) Unifilar.Off(db);
+            PlotConfig.Load();                       // aplica vistas2d / ocultas / nivel_lado antes de planejar
+            var snap = ModelReader.Snapshot(db);
+            string fmt = string.IsNullOrEmpty(proj.SheetFormat) ? "A1" : proj.SheetFormat;
+            Func<string, SheetSet> plan = f =>
+            {
+                var s = SheetPlanner.Plan(snap, f);
+                LoadTitle(s.Carimbo, proj.CarimboJson);
+                return s;
+            };
+            var set = plan(fmt);
+            if (set.Pages.Count == 0) { Msg(ed, "Nada para desenhar."); return; }
+            using (var f = new SheetPreviewForm(set, plan))
+            {
+                if (ZwApp.ShowModalDialog(f) != WF.DialogResult.OK) return;
+                set = f.Set;
+            }
+
+            var cfg = PlotConfig.Load();
+            string device = cfg.ResolveDevice(out bool found);
+            if (!found) Msg(ed, $"Impressora PDF da lista não encontrada; usando \"{device}\". Ajuste catalogo\\plotagem.cfg.");
+            List<string> log;
+            using (doc.LockDocument())
+                log = Sheets.Generate(db, set, device, cfg.Ctb, cfg.Views);
+            foreach (var l in log) ed.WriteMessage("\n  " + l);
+            var cb = set.Carimbo;
+            SaveProj(db, p =>
+            {
+                p.SheetsGenerated = true; p.SheetsApproved = false; p.SheetFormat = set.Format; p.CarimboJson = SaveTitle(cb);
+                p.Info.Obra = cb.Obra; p.Info.Cliente = cb.Cliente; p.Info.Local = cb.Local;
+            });
+            Msg(ed, $"{set.Pages.Count} prancha(s) gerada(s) em {set.Format}. Abrindo a auditoria das pranchas…");
+            AuditSheets(doc);
+        }
+
+        // ================================================================== AUDITAR PRANCHAS
+
+        [CommandMethod("HN_AUDITAR_PRANCHAS")]
+        public void AuditSheetsCmd() => AuditSheets(Doc);
+
+        static TitleBlock CurrentTitle(ProjectData p)
+        {
+            var c = new TitleBlock { Obra = p.Info.Obra, Cliente = p.Info.Cliente, Local = p.Info.Local };
+            LoadTitle(c, p.CarimboJson);
+            return c;
+        }
+
+        static void AuditSheets(Document doc)
+        {
+            var db = doc.Database; var ed = doc.Editor;
+            var proj = LoadProj(db);
+            if (!proj.SheetsGenerated) { Msg(ed, "Gere as pranchas primeiro (HN_PRANCHAS)."); return; }
+            var cb = CurrentTitle(proj);
+            var cfg = PlotConfig.Load();
+            bool[] checks = null;
+            while (true)
+            {
+                var issues = SheetAudit.Run(db, cb, cfg, out int n);
+                using (var f = new SheetAuditForm(issues, n, () => SheetAudit.Run(db, cb, cfg, out _)))
+                {
+                    f.ManualChecks = checks;
+                    var r = ZwApp.ShowModalDialog(f);
+                    checks = f.ManualChecks;
+                    if (r == WF.DialogResult.Retry && f.GoTo != null)
+                    {
+                        var name = Plotter.SheetLayouts(db, cb.Prefixo).FirstOrDefault(x => x.StartsWith(f.GoTo + " "));
+                        if (name != null) { try { LayoutManager.Current.CurrentLayout = name; } catch { } }
+                        ed.GetString(new PromptStringOptions($"\nPrancha {f.GoTo} aberta. Ajuste o que precisar e tecle Enter para voltar à auditoria: ") { AllowSpaces = true });
+                        continue;
+                    }
+                    if (f.Approved)
+                    {
+                        SaveProj(db, p => p.SheetsApproved = true);
+                        Msg(ed, "Pranchas aprovadas. Próximo passo: Plotar PDF e DWG (HN_PLOTAR).");
+                    }
+                    return;
+                }
+            }
+        }
+
+        // ================================================================== PLOTAR
+
+        [CommandMethod("HN_PLOTAR", CommandFlags.Session)]
+        public void PlotCmd()
+        {
+            var doc = Doc; var db = doc.Database; var ed = doc.Editor;
+            var proj = LoadProj(db);
+            if (!proj.SheetsGenerated) { Msg(ed, "Gere as pranchas primeiro (HN_PRANCHAS)."); return; }
+            if (!proj.SheetsApproved &&
+                WF.MessageBox.Show("As pranchas ainda não foram aprovadas na auditoria.\nPlotar assim mesmo?", "HN METAL DET — Plotar", WF.MessageBoxButtons.YesNo, WF.MessageBoxIcon.Warning) != WF.DialogResult.Yes)
+                return;
+            if (Plotter.IsModified() || string.IsNullOrEmpty(db.Filename) || !File.Exists(db.Filename))
+            {
+                if (WF.MessageBox.Show("O desenho precisa estar salvo para gerar a cópia DWG das pranchas.\nSalvar agora e continuar?", "HN METAL DET — Plotar", WF.MessageBoxButtons.OKCancel, WF.MessageBoxIcon.Information) != WF.DialogResult.OK) return;
+                doc.SendStringToExecute("_.QSAVE HN_PLOTAR ", true, false, false);
+                return;
+            }
+            var cb = CurrentTitle(proj);
+            var cfg = PlotConfig.Load();
+            if (Unifilar.IsOn(db)) using (doc.LockDocument()) Unifilar.Off(db);
+            var layouts = Plotter.SheetLayouts(db, cb.Prefixo);
+            if (layouts.Count == 0) { Msg(ed, "Nenhuma prancha HN encontrada. Gere as pranchas (HN_PRANCHAS)."); return; }
+            string dir = Plotter.OutputFolder(doc, cfg);
+            var log = new List<string> { "HN METAL DET " + Plugin.Version + " — plotagem " + DateTime.Now.ToString("dd/MM/yyyy HH:mm"), "Desenho: " + db.Filename };
+            string device = cfg.ResolveDevice(out bool found);
+            log.Add("Impressoras disponíveis: " + string.Join(" | ", Plotter.AvailableDevices()));
+            log.Add("Impressora usada: " + device + (found ? "" : " (NÃO ENCONTRADA)"));
+            if (!found)
+            {
+                Msg(ed, "Não achei impressora PDF (.pc5) no ZWCAD. Veja Pranchas\\plotagem_log.txt e ajuste a linha pdf= em catalogo\\plotagem.cfg.");
+                File.WriteAllLines(Path.Combine(dir, "plotagem_log.txt"), log);
+                return;
+            }
+            using (doc.LockDocument())
+            {
+                int rc = Sheets.Reconfigure(db, device, cfg.Ctb, log);
+                if (rc > 0) log.Add($"{rc} prancha(s) reconfiguradas para {device} / {cfg.Ctb}.");
+            }
+
+            // DWG das pranchas (cópia do arquivo salvo, com todos os layouts)
+            try { Plotter.CopyDwg(doc, dir, Plotter.Safe($"00 - {cb.Prefixo} - {(string.IsNullOrWhiteSpace(cb.Obra) ? "PRANCHAS" : cb.Obra)} - {cb.Rev}") + ".dwg", log); }
+            catch (System.Exception ex) { log.Add("DWG: " + ex.Message); }
+            if (cfg.DwgPerSheet)
+            {
+                try { Plotter.ExportSheetDwgs(doc, layouts, dir, log); }
+                catch (System.Exception ex) { log.Add("DWG por prancha: " + ex.Message); }
+            }
+
+            var made = new List<string>();
+            try
+            {
+                using (doc.LockDocument())
+                {
+                    if (cfg.OnePerSheet) made.AddRange(Plotter.PlotEach(doc, layouts, dir, log));
+                    if (cfg.Combined || !cfg.OnePerSheet)
+                    {
+                        string all = Path.Combine(dir, Plotter.Safe($"{cb.Prefixo} - {cb.Obra} - PRANCHAS - {cb.Rev}") + ".pdf");
+                        Plotter.PlotPdf(doc, layouts, all, log);
+                        if (File.Exists(all)) made.Add(all);
+                    }
+                }
+            }
+            catch (System.Exception ex) { log.Add("Erro na plotagem: " + ex); }
+
+            if (made.Count == 0)
+            {
+                log.Add("Nenhum PDF gerado pelo motor de plotagem. Tentando pelo comando -PLOT, prancha por prancha.");
+                Plotter.PlotEachWithCommand(doc, layouts, dir);
+            }
+            try { File.WriteAllLines(Path.Combine(dir, "plotagem_log.txt"), log); } catch { }
+            foreach (var l in log.Skip(2)) ed.WriteMessage("\n  " + l);
+            Msg(ed, made.Count > 0 ? $"{made.Count} PDF(s) em {dir}" : "Verifique a pasta Pranchas em alguns segundos (plotagem pelo comando -PLOT). Se não aparecer, mande o arquivo plotagem_log.txt para o Claude.");
+            try { System.Diagnostics.Process.Start("explorer.exe", "\"" + dir + "\""); } catch { }
+        }
+    }
+}

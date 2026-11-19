@@ -1,0 +1,3 @@
+nome=Gerdau — laminados e dobrados
+descricao=Perfis W/HP (tabela oficial Gerdau), U, I e cantoneiras laminados (série americana laminada pela Gerdau) e perfis dobrados padronizados pela NBR 6355.
+editavel=0

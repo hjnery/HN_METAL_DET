@@ -1,0 +1,13 @@
+# familia=Barra redonda (tirantes, correntes, contraventos)
+# forma=BR
+# nota=Barra laminada lisa (SAE 1020 / ASTM A36). Peso calculado.
+nome;d;kgm
+BR 3/8";9,53;0,56
+BR 1/2";12,7;0,99
+BR 5/8";15,88;1,55
+BR 3/4";19,05;2,24
+BR 7/8";22,23;3,05
+BR 1";25,4;3,98
+BR 1 1/4";31,75;6,22
+BR 1 1/2";38,1;8,95
+BR 2";50,8;15,91

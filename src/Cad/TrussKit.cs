@@ -1,0 +1,300 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HnMetal.Core;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+
+namespace HnMetal.Cad
+{
+    /// <summary>Banzo já lançado: ponto do eixo, direção "para fora" (oposta ao miolo da treliça) e perfil.</summary>
+    public class ChordInfo
+    {
+        public MemberGeo Geo;
+        public Profile Prof;
+        public Vector3d Out;          // unitário, no plano da treliça, perpendicular ao banzo, apontando para fora
+        public bool OpenInward;       // U/Ue girado: alma por fora, abas para dentro
+        /// <summary>Distância do eixo do banzo até a face interna da alma (para fora) — onde as diagonais encostam.</summary>
+        public double WebInnerOut => OpenInward ? Prof.Bf / 2 - Web(Prof) : -HalfIn;
+        /// <summary>Meia-extensão do banzo na direção perpendicular a ele, no plano da treliça.</summary>
+        public double HalfIn => (OpenInward ? Prof.Bf : Prof.D) / 2;
+        /// <summary>Folga livre entre as abas (onde entram as cantoneiras), medida na normal do plano.</summary>
+        public double InnerGap => OpenInward ? Prof.D - 2 * Flange(Prof) : 0;
+        public static double Web(Profile p) => p.Shape == ShapeKind.U ? p.Tw : p.T;
+        public static double Flange(Profile p) => p.Shape == ShapeKind.U ? p.Tf : p.T;
+    }
+
+    /// <summary>
+    /// Monta treliças planas e pilares treliçados no padrão HN:
+    /// banzos U/Ue com a alma por fora e as abas para dentro (a terça apoia na alma, as diagonais entram entre as abas);
+    /// diagonais e montantes em cantoneira dupla, cada L encostada na face interna de uma aba, a ponta parando a
+    /// "folga" antes da alma do banzo; presilhas entre as duas L conforme a NBR 8800. Diagonal/montante em U/Ue segue o
+    /// mesmo princípio: abas paralelas às do banzo, alma atravessando o plano, encaixado entre as abas.
+    /// </summary>
+    public class TrussKit
+    {
+        readonly Database db;
+        readonly Transaction tr;
+        readonly Func<MemberData, Point3d, Point3d, MemberGeo> add;
+        public Vector3d N;                 // normal do plano da treliça (unitária)
+        public double Folga = 5;
+        public bool Presilhas = true;
+        public string Group = "";          // prefixo do grupo (ex.: "TR1"): cada função vira "TR1 · Diagonal"
+        public readonly List<string> Warnings = new List<string>();
+        public int TieCount;
+
+        public TrussKit(Database db, Transaction tr, Vector3d planeNormal, Func<MemberData, Point3d, Point3d, MemberGeo> add)
+        {
+            this.db = db; this.tr = tr; this.add = add; N = planeNormal.GetNormal();
+        }
+
+        public static bool IsChannel(Profile p) => p != null && (p.Shape == ShapeKind.U || p.Shape == ShapeKind.UD || p.Shape == ShapeKind.UE);
+
+        /// <summary>Altura que o banzo ocupa no plano da treliça (U/Ue girado: a largura da aba).</summary>
+        public static double ChordDepthInPlane(Profile p) => p == null ? 150 : IsChannel(p) ? p.Bf : p.D;
+
+        /// <summary>Giro (graus) que leva o X da seção (direção das abas do U) a apontar para "want".</summary>
+        public static double RotationFor(Point3d a, Point3d b, Vector3d want)
+        {
+            var mt = MemberFactory.Frame(a, b, 0);
+            Vector3d x0 = Vector3d.XAxis.TransformBy(mt).GetNormal(), z = (b - a).GetNormal();
+            Vector3d w = (want - z * want.DotProduct(z));
+            if (w.Length < 1e-9) return 0;
+            w = w.GetNormal();
+            return Math.Atan2(x0.CrossProduct(w).DotProduct(z), x0.DotProduct(w)) * 180 / Math.PI;
+        }
+
+        string G(string role) => string.IsNullOrEmpty(Group) ? "" : Group + " · " + role;
+
+        MemberData Data(string prof, string role, double rot, Justify j, string note) => new MemberData
+        {
+            Kind = Roles.KindFor(role), Profile = prof, Role = role, Group = G(role), RotationDeg = rot, Justify = j,
+            Material = ShedMaterials.For(prof), Note = note
+        };
+
+        /// <summary>Lança um banzo. inward = direção (no plano) para o miolo da treliça.</summary>
+        public ChordInfo Chord(string prof, Point3d a, Point3d b, Vector3d inward, string role, string note)
+        {
+            var p = Catalog.Find(prof);
+            if (p == null) { Warnings.Add($"Perfil {prof} não encontrado."); return null; }
+            Vector3d z = (b - a).GetNormal();
+            Vector3d inw = (inward - z * inward.DotProduct(z)).GetNormal();
+            double rot = IsChannel(p) ? RotationFor(a, b, inw) : 0;
+            var g = add(Data(prof, role, rot, Justify.Centro, note), a, b);
+            if (g == null) return null;
+            return new ChordInfo { Geo = g, Prof = p, Out = -inw, OpenInward = IsChannel(p) };
+        }
+
+        /// <summary>
+        /// Fechamento da extremidade da treliça com o MESMO perfil dos banzos (U/Ue com a alma por fora e as abas para
+        /// dentro), do banzo inferior ao superior. A face de fora da alma fica na linha do nó; as pontas param nas faces
+        /// internas dos banzos (sem atravessar). inward = direção, no plano, para o miolo da treliça.
+        /// </summary>
+        public ChordInfo EndPost(string prof, Point3d nodeBot, ChordInfo cBot, Point3d nodeTop, ChordInfo cTop, Vector3d inward, string role, string note)
+        {
+            var p = Catalog.Find(prof);
+            if (p == null || cBot == null || cTop == null) return null;
+            Vector3d dir = (nodeTop - nodeBot).GetNormal();
+            Vector3d inw = (inward - dir * inward.DotProduct(dir)).GetNormal();
+            double w = IsChannel(p) ? p.Bf : p.D;
+            Vector3d nb = -cBot.Out, nt = -cTop.Out;                       // para o miolo
+            double db_ = dir.DotProduct(nb), dt_ = dir.DotProduct(nt);
+            if (Math.Abs(db_) < 0.2 || Math.Abs(dt_) < 0.2) return null;
+            double tBot = double.MinValue, tTop = double.MaxValue;
+            foreach (double o in new[] { 0.0, w })
+            {
+                tBot = Math.Max(tBot, (cBot.HalfIn - o * inw.DotProduct(nb)) / db_);
+                tTop = Math.Min(tTop, (cTop.HalfIn - (nodeBot - nodeTop).DotProduct(nt) - o * inw.DotProduct(nt)) / dt_);
+            }
+            Point3d a = nodeBot + inw * (w / 2) + dir * tBot, b = nodeBot + inw * (w / 2) + dir * tTop;
+            if ((b - a).DotProduct(dir) < 80) { Warnings.Add("Fechamento da extremidade da treliça muito curto: mantido o montante comum."); return null; }
+            return Chord(prof, a, b, inw, role, note);
+        }
+
+        /// <summary>
+        /// Diagonal ou montante do nó nA (no banzo cA) ao nó nB (no banzo cB). As pontas são estendidas/encurtadas até
+        /// a face interna da alma de cada banzo menos a folga. Cantoneira com banzo U/Ue → L dupla encostada nas abas.
+        /// </summary>
+        public List<MemberGeo> Web(string prof, Point3d nA, ChordInfo cA, Point3d nB, ChordInfo cB, string role, string note)
+        {
+            var made = new List<MemberGeo>();
+            var p = Catalog.Find(prof);
+            if (p == null || cA == null || cB == null) return made;
+            Vector3d dir = (nB - nA).GetNormal();
+            Vector3d e = N.CrossProduct(dir).GetNormal();
+            bool chan = IsChannel(p) && cA.OpenInward && cB.OpenInward;   // U/Ue como diagonal/montante: altura atravessando o plano
+            double half = p.Shape == ShapeKind.L ? Math.Max(p.Bf, p.D) / 2 : chan ? p.Bf / 2 : p.D / 2;
+            Point3d a = Trim(nA, -dir, e, half, cA), b = Trim(nB, dir, e, half, cB);
+            if (a.DistanceTo(b) < 50 || (b - a).DotProduct(dir) <= 0) { Warnings.Add($"{role} muito curto entre os banzos (painel pequeno?)."); return made; }
+
+            bool dbl = p.Shape == ShapeKind.L && cA.OpenInward && cB.OpenInward;
+            if (dbl)
+            {
+                double gap = Math.Min(cA.InnerGap, cB.InnerGap);      // vão livre entre as abas
+                double leg = Math.Max(p.Bf, p.D);
+                if (gap < 2 * leg + 2)
+                {
+                    Warnings.Add($"{prof} dupla não cabe entre as abas do banzo (vão livre {gap:0} mm < 2 × {leg:0} mm): lançada cantoneira simples centrada.");
+                    dbl = false;
+                }
+                else
+                {
+                    double face = gap / 2;                              // face interna da aba, a partir do plano
+                    // L do lado +N: perna encostada na aba (+N), outra perna para dentro (-N); X da seção = -N
+                    double cPlus = face - p.Bf / 2;
+                    var gp = add(Data(prof, role, RotationFor(a, b, -N), Justify.Centro, note), a + N * cPlus, b + N * cPlus);
+                    // L do lado -N espelhada: Y da seção = +N (perna horizontal na aba), X = e
+                    double cMinus = -(face - p.D / 2);
+                    var gm = add(Data(prof, role, RotationFor(a, b, e), Justify.Centro, note), a + N * cMinus, b + N * cMinus);
+                    if (gp != null) made.Add(gp);
+                    if (gm != null) made.Add(gm);
+                    if (Presilhas && gp != null && gm != null) Ties(p, a, b, dir, e, face, gp, gm);
+                    return made;
+                }
+            }
+            if (chan)
+            {
+                // mesmo princípio da L dupla: as abas do U/Ue ficam paralelas às abas do banzo, a alma atravessa o plano;
+                // a ponta para a "folga" antes da alma do banzo. Altura do U = vão livre entre as abas do banzo (ou menos, com calço).
+                double gap = Math.Min(cA.InnerGap, cB.InnerGap);
+                if (p.D > gap + 0.5)
+                {
+                    double dch = Math.Min(cA.Prof.D, cB.Prof.D);
+                    if (Math.Abs(p.D - dch) <= 1)
+                        Warnings.Add($"{prof} com a mesma altura do banzo: fica alinhado por fora das abas (topo cortado e soldado na alma).");
+                    else
+                        Warnings.Add($"{prof} ({p.D:0} mm) não cabe entre as abas do banzo (vão livre {gap:0} mm). Use um U/Ue de altura até {Math.Floor(gap):0} mm.");
+                }
+                else if (gap - p.D > 6)
+                    Warnings.Add($"{prof}: sobra {(gap - p.D) / 2:0.#} mm de cada lado entre o U e as abas do banzo — prever calço ou solda de filete maior.");
+                var gu = add(Data(prof, role, RotationFor(a, b, e), Justify.Centro, note), a, b);
+                if (gu != null) made.Add(gu);
+                return made;
+            }
+            var g1 = add(Data(prof, role, 0, Justify.Centro, note), a, b);
+            if (g1 != null) made.Add(g1);
+            return made;
+        }
+
+        /// <summary>Ponta: anda a partir do nó (na direção "toward", rumo ao banzo) até a face interna da alma menos a folga.</summary>
+        Point3d Trim(Point3d node, Vector3d toward, Vector3d e, double half, ChordInfo c)
+        {
+            double cosOut = toward.DotProduct(c.Out);
+            if (cosOut < 0.05) return node;                        // paralela ao banzo: não mexe
+            double target = c.WebInnerOut - Folga - half * Math.Abs(e.DotProduct(c.Out));
+            double s = target / cosOut;
+            return node + toward * s;
+        }
+
+        /// <summary>
+        /// Presilhas (chapas espaçadoras) entre as duas L — só as necessárias.
+        /// Critério (NBR 8800, barras compostas comprimidas): a esbeltez de cada cantoneira entre presilhas (a / r_mín)
+        /// não passa de metade da esbeltez da barra composta (L / r), com pelo menos 2 presilhas igualmente espaçadas.
+        /// Para cantoneira de abas iguais isso dá 2 presilhas (nos terços) em praticamente todos os casos.
+        /// Barra curta (as pontas já estão soldadas nas abas dos banzos): 1 presilha no meio até 900 mm, nenhuma até 450 mm.
+        /// </summary>
+        public static int TieCountFor(Profile p, double L, int forced = -1)
+        {
+            if (forced >= 0) return forced;
+            if (L < 450) return 0;
+            if (L < 900) return 1;
+            var sp = HnMetal.Core.SectionGeometry.Props(p);
+            double r = Math.Max(Math.Min(sp.rx, sp.ry), 1), rmin = Math.Max(sp.rmin, 1);
+            double amax = 0.5 * (L / r) * rmin * 1.05;          // 5% de tolerância: abas iguais ficam nos terços
+            int n = (int)Math.Ceiling(L / amax) - 1;
+            return Math.Max(2, Math.Min(n, 6));
+        }
+
+        /// <summary>-1 = automático (TieCountFor); 0, 1, 2... = quantidade fixa por barra.</summary>
+        public int TiesForced = -1;
+
+        void Ties(Profile p, Point3d a, Point3d b, Vector3d dir, Vector3d e, double face, MemberGeo gp, MemberGeo gm)
+        {
+            double L = a.DistanceTo(b);
+            int n = TieCountFor(p, L, TiesForced);
+            if (n <= 0) return;
+            double tp = Catalog.CommercialThickness(Math.Max(p.T, 6.3)), w = 60, h = Math.Max(p.Bf, p.D) / 2;
+            for (int k = 1; k <= n; k++)
+            {
+                Point3d c = a + dir * (L * k / (n + 1));
+                var pd = new PartData
+                {
+                    Kind = PartKind.Chapa, ConnId = Connections.NewId(), ConnType = "PRESILHA", Material = "ASTM A36",
+                    Spec = $"Presilha CH {tp:0.##} x {w:0} x {2 * face:0}", Group = $"Presilha CH {tp:0.##}",
+                    Thickness = tp, AreaMm2 = w * 2 * face, Hosts = gp.Handle + "," + gm.Handle
+                };
+                pd.WeightKg = pd.AreaMm2 * tp * 7.85e-6;
+                // sistema: x ao longo da barra, y = normal do plano, z = -e (lado das pernas internas)
+                var frame = PartFactory.FrameOf(c, dir, N);
+                PartFactory.Create(db, tr, pd, PartFactory.Box(-w / 2, -face, h, w, 2 * face, tp), frame);
+                TieCount++;
+            }
+        }
+
+        // ------------------------------------------------------------------ pilar treliçado
+
+        /// <summary>
+        /// Pilar treliçado no plano da treliça: dois banzos verticais afastados "width" (entre eixos), diagonais em
+        /// zigue-zague e montantes a cada "step". Devolve os dois banzos (o primeiro é o do lado "outward").
+        /// </summary>
+        public ChordInfo[] LatticeColumn(Point3d baseAxis, double height, Vector3d inPlane, double width, string chordProf,
+                                          string diagProf, string montProf, double step, string note)
+        {
+            Vector3d u = inPlane.GetNormal();
+            Point3d b1 = baseAxis - u * (width / 2), b2 = baseAxis + u * (width / 2);
+            var c1 = Chord(chordProf, b1, b1 + Vector3d.ZAxis * height, u, Roles.PilarTrel, note + " (banzo)");
+            var c2 = Chord(chordProf, b2, b2 + Vector3d.ZAxis * height, -u, Roles.PilarTrel, note + " (banzo)");
+            if (c1 == null || c2 == null) return new[] { c1, c2 };
+            int n = Math.Max(2, (int)Math.Round((height - 200) / Math.Max(step, 200)));
+            double z0 = 100, dz = (height - 200) / n;
+            for (int k = 0; k <= n; k++)
+            {
+                double z = z0 + k * dz;
+                if (!string.IsNullOrEmpty(montProf))
+                    Web(montProf, b1 + Vector3d.ZAxis * z, c1, b2 + Vector3d.ZAxis * z, c2, Roles.PilarTrel, note + " (montante)");
+                if (k < n)
+                {
+                    bool up = k % 2 == 0;
+                    Point3d pa = (up ? b1 : b2) + Vector3d.ZAxis * z, pb = (up ? b2 : b1) + Vector3d.ZAxis * (z + dz);
+                    Web(diagProf, pa, up ? c1 : c2, pb, up ? c2 : c1, Roles.PilarTrel, note + " (diagonal)");
+                }
+            }
+            return new[] { c1, c2 };
+        }
+
+        /// <summary>"Pilar" virtual que envolve os dois banzos (para placa de base e chapa de topo únicas).</summary>
+        public static MemberGeo Envelope(ChordInfo c1, ChordInfo c2)
+        {
+            var g1 = c1.Geo; var g2 = c2.Geo;
+            Point3d bot = new Point3d((g1.Bottom.X + g2.Bottom.X) / 2, (g1.Bottom.Y + g2.Bottom.Y) / 2, Math.Min(g1.Bottom.Z, g2.Bottom.Z));
+            Point3d top = new Point3d(bot.X, bot.Y, Math.Max(g1.Top.Z, g2.Top.Z));
+            Vector3d u = (g2.Bottom - g1.Bottom); u = new Vector3d(u.X, u.Y, 0).GetNormal();
+            double depth = g1.Bottom.DistanceTo(new Point3d(g2.Bottom.X, g2.Bottom.Y, g1.Bottom.Z)) + c1.HalfIn * 2;
+            var prof = new Profile
+            {
+                Family = "Pilar treliçado", Name = $"Pilar treliçado 2×{c1.Prof.Name}", Shape = ShapeKind.I,
+                D = depth, Bf = c1.Prof.D, Tw = 0.1, Tf = ChordInfo.Web(c1.Prof)
+            };
+            return new MemberGeo
+            {
+                Id = g1.Id, Handle = g1.Handle + "," + g2.Handle, Data = g1.Data, Profile = prof,
+                P1 = bot, P2 = top, Z = Vector3d.ZAxis, Y = u, X = u.CrossProduct(Vector3d.ZAxis).GetNormal(), YBottom = -depth / 2
+            };
+        }
+    }
+
+    /// <summary>Material padrão por tipo de perfil.</summary>
+    public static class ShedMaterials
+    {
+        public static string For(string prof)
+        {
+            var pr = Catalog.Find(prof);
+            if (pr == null) return Settings.Material;
+            if (pr.Shape == ShapeKind.UE || pr.Shape == ShapeKind.UD) return "ZAR 345 (NBR 7008)";
+            if (pr.Shape == ShapeKind.BR) return "SAE 1020";
+            if (pr.Shape == ShapeKind.TR || pr.Shape == ShapeKind.TC) return "ASTM A500 Gr.B";
+            if (pr.Shape == ShapeKind.L || pr.Shape == ShapeKind.U || pr.Name.StartsWith("I ")) return "ASTM A36";
+            return "ASTM A572 Gr.50";
+        }
+    }
+}

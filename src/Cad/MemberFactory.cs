@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+using HnMetal.Core;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+
+namespace HnMetal.Cad
+{
+    /// <summary>
+    /// Cria e refaz peças lineares.
+    /// Cada peça é uma referência de bloco (anônimo) que contém o sólido 3D em coordenadas locais:
+    /// seção no plano XY local, extrudada ao longo de +Z local. O BlockTransform guarda a posição,
+    /// então MOVER/COPIAR/GIRAR/ESPELHAR do CAD funcionam e as pontas são sempre lidas da peça.
+    /// </summary>
+    public static class MemberFactory
+    {
+        /// <summary>Sistema local da peça: origem em p1, Z ao longo da peça, Y = "para cima" da seção.</summary>
+        public static Matrix3d Frame(Point3d p1, Point3d p2, double rotationDeg)
+        {
+            Vector3d z = (p2 - p1).GetNormal();
+            Vector3d up;
+            if (Math.Abs(z.DotProduct(Vector3d.ZAxis)) > 0.999)
+                up = Vector3d.YAxis;                       // peça vertical (pilar): alma ao longo de Y
+            else
+                up = (Vector3d.ZAxis - z * z.DotProduct(Vector3d.ZAxis)).GetNormal(); // vertical projetada
+            if (Math.Abs(rotationDeg) > 1e-9)
+                up = up.RotateBy(rotationDeg * Math.PI / 180.0, z);
+            Vector3d x = up.CrossProduct(z).GetNormal();
+            Vector3d y = z.CrossProduct(x).GetNormal();
+            return Matrix3d.AlignCoordinateSystem(
+                Point3d.Origin, Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis,
+                p1, x, y, z);
+        }
+
+        /// <summary>Pontas atuais da peça, lidas do BlockTransform.</summary>
+        public static void Ends(BlockReference br, MemberData m, out Point3d p1, out Point3d p2, out bool distorted)
+        {
+            Matrix3d mt = br.BlockTransform;
+            p1 = Point3d.Origin.TransformBy(mt);
+            Vector3d zl = Vector3d.ZAxis.TransformBy(mt);
+            Vector3d xl = Vector3d.XAxis.TransformBy(mt);
+            Vector3d yl = Vector3d.YAxis.TransformBy(mt);
+            distorted = Math.Abs(zl.Length - 1) > 1e-4 || Math.Abs(xl.Length - 1) > 1e-4 || Math.Abs(yl.Length - 1) > 1e-4;
+            // comprimento real = comprimento gravado × escala ao longo do eixo (se alguém escalou)
+            p2 = p1 + zl.GetNormal() * (m.Length * zl.Length);
+        }
+
+        /// <summary>Lança uma peça nova. Retorna o ObjectId da referência.</summary>
+        public static ObjectId Create(Database db, Transaction tr, MemberData m, Point3d p1, Point3d p2)
+        {
+            double len = p1.DistanceTo(p2);
+            if (len < 1.0) throw new InvalidOperationException("As duas pontas são o mesmo ponto.");
+            var prof = Catalog.Find(m.Profile);
+            if (prof == null) throw new InvalidOperationException($"Perfil \"{m.Profile}\" não está no catálogo.");
+
+            m.Length = Math.Round(len, 1);
+            ObjectId defId = CreateDefinition(db, tr, prof, m.Justify, m.Length);
+
+            var ms = DwgStore.ModelSpace(db, tr, OpenMode.ForWrite);
+            var br = new BlockReference(Point3d.Origin, defId);
+            br.SetDatabaseDefaults(db);
+            br.Layer = DwgStore.LayerFor(m);
+            br.BlockTransform = Frame(p1, p2, m.RotationDeg);
+            ObjectId id = ms.AppendEntity(br);
+            tr.AddNewlyCreatedDBObject(br, true);
+            DwgStore.WriteMember(br, tr, m);
+            return id;
+        }
+
+        /// <summary>Refaz a peça com os dados atuais (perfil, giro, alinhamento), mantendo as pontas.</summary>
+        public static void Rebuild(Database db, Transaction tr, BlockReference br, MemberData m, Point3d? newP1 = null, Point3d? newP2 = null)
+        {
+            Ends(br, m, out var p1, out var p2, out _);
+            if (newP1.HasValue) p1 = newP1.Value;
+            if (newP2.HasValue) p2 = newP2.Value;
+            var prof = Catalog.Find(m.Profile);
+            if (prof == null) throw new InvalidOperationException($"Perfil \"{m.Profile}\" não está no catálogo.");
+
+            m.Length = Math.Round(p1.DistanceTo(p2), 1);
+            ObjectId oldDef = br.BlockTableRecord;
+            ObjectId newDef = CreateDefinition(db, tr, prof, m.Justify, m.Length);
+
+            if (!br.IsWriteEnabled) br.UpgradeOpen();
+            br.BlockTableRecord = newDef;
+            br.BlockTransform = Frame(p1, p2, m.RotationDeg);
+            br.Layer = DwgStore.LayerFor(m);
+            DwgStore.WriteMember(br, tr, m);
+
+            // apaga a definição antiga se ninguém mais usa (cópias compartilham a mesma)
+            var old = (BlockTableRecord)tr.GetObject(oldDef, OpenMode.ForRead);
+            if (old.IsAnonymous && old.GetBlockReferenceIds(true, false).Count == 0)
+            {
+                old.UpgradeOpen();
+                old.Erase();
+            }
+        }
+
+        // peças iguais (perfil, alinhamento e comprimento) compartilham a mesma definição: desenho mais leve e rápido
+        static readonly Dictionary<string, ObjectId> DefCache = new Dictionary<string, ObjectId>();
+
+        static ObjectId CreateDefinition(Database db, Transaction tr, Profile prof, Justify j, double length)
+        {
+            string key = db.GetHashCode() + "|" + prof.Name + "|" + j + "|" + Math.Round(length, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (DefCache.TryGetValue(key, out var cached) && !cached.IsNull && !cached.IsErased && cached.Database == db)
+            {
+                try { if (tr.GetObject(cached, OpenMode.ForRead) is BlockTableRecord) return cached; } catch { }
+            }
+            var created = CreateDefinitionNew(db, tr, prof, j, length);
+            DefCache[key] = created;
+            return created;
+        }
+
+        static ObjectId CreateDefinitionNew(Database db, Transaction tr, Profile prof, Justify j, double length)
+        {
+            var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            var btr = new BlockTableRecord();
+            try { btr.Name = "*U"; }
+            catch { btr.Name = "HN_PECA_" + Guid.NewGuid().ToString("N").Substring(0, 10); }
+            btr.Origin = Point3d.Origin;
+            ObjectId id = bt.Add(btr);
+            tr.AddNewlyCreatedDBObject(btr, true);
+
+            Solid3d solid = BuildSolid(prof, j, length);
+            solid.SetDatabaseDefaults(db);
+            solid.Layer = "0";
+            solid.ColorIndex = 0; // PorBloco: pega a cor da camada da peça
+            btr.AppendEntity(solid);
+            tr.AddNewlyCreatedDBObject(solid, true);
+            return id;
+        }
+
+        /// <summary>Sólido da seção extrudado em +Z local.</summary>
+        public static Solid3d BuildSolid(Profile prof, Justify j, double length)
+        {
+            Solid3d result = null;
+            var holes = new List<Solid3d>();
+            foreach (var loop in HnMetal.Core.SectionGeometry.Loops(prof, j))
+            {
+                Solid3d s = ExtrudeLoop(loop, length);
+                if (loop.Hole) holes.Add(s);
+                else if (result == null) result = s;
+                else { result.BooleanOperation(BooleanOperationType.BoolUnite, s); s.Dispose(); }
+            }
+            if (result == null) throw new InvalidOperationException("Seção sem contorno: " + prof.Name);
+            foreach (var h in holes)
+            {
+                result.BooleanOperation(BooleanOperationType.BoolSubtract, h);
+                h.Dispose();
+            }
+            return result;
+        }
+
+        static Solid3d ExtrudeLoop(Loop loop, double length)
+        {
+            Curve curve;
+            if (loop.IsCircle)
+                curve = new Circle(new Point3d(loop.Center.X, loop.Center.Y, 0), Vector3d.ZAxis, loop.Radius);
+            else
+            {
+                var pl = new Polyline();
+                for (int i = 0; i < loop.Points.Count; i++)
+                    pl.AddVertexAt(i, new Point2d(loop.Points[i].X, loop.Points[i].Y), 0, 0, 0);
+                pl.Closed = true;
+                curve = pl;
+            }
+            var curves = new DBObjectCollection { curve };
+            DBObjectCollection regions = Region.CreateFromCurves(curves);
+            if (regions.Count == 0) throw new InvalidOperationException("Não consegui fechar a seção.");
+            var region = (Region)regions[0];
+            var solid = new Solid3d();
+            solid.Extrude(region, length, 0.0);
+            foreach (DBObject o in regions) o.Dispose();
+            curve.Dispose();
+            return solid;
+        }
+    }
+}

@@ -1,0 +1,11 @@
+# Materiais (aço). fy e fu em MPa. Edite à vontade (separador ;).
+nome;fy;fu;uso
+ASTM A572 Gr.50;345;450;Perfis laminados W/HP (Gerdau: AR 350)
+ASTM A36;250;400;Chapas, cantoneiras, U e I laminados
+ASTM A500 Gr.B;317;400;Tubos retangulares (circulares: fy 290)
+ZAR 230 (NBR 7008);230;310;Perfis dobrados galvanizados
+ZAR 345 (NBR 7008);345;430;Perfis dobrados galvanizados
+CF-26 (NBR 6649);260;410;Perfis dobrados de chapa fina a frio
+SAE 1020;210;380;Barras redondas, correntes, tirantes
+ASTM F1554 Gr.36;250;400;Chumbadores
+ASTM F1554 Gr.55;380;517;Chumbadores

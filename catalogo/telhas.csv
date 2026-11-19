@@ -1,0 +1,36 @@
+# Telhas de aço comerciais. Modelo = altura do trapézio (mm) / largura útil (mm). # = espessura da chapa (mm).
+# Peso das simples = peso linear de mercado (0,43: 3,87 kg/m; 0,50: 4,50 kg/m; 0,65: 5,85 kg/m) / largura útil.
+# Vão máximo entre terças: CONFERIR no catálogo do fabricante para a carga do projeto (NBR 14514).
+# vao_max = vão máximo entre terças ESTIMADO (mm) para sobrecarga usual de cobertura (~0,25 kN/m²), 2 ou mais apoios. CONFIRA o catálogo do fabricante.
+nome;tipo;altura;largura_util;espessura;peso_kgm2;nucleo;obs;vao_max
+TP 25/1020 #0,43;Trapezoidal simples;25;1020;0,43;3,79;;Peso = peso linear / largura útil;1600
+TP 25/1020 #0,50;Trapezoidal simples;25;1020;0,50;4,41;;Peso = peso linear / largura útil;1800
+TP 25/1020 #0,65;Trapezoidal simples;25;1020;0,65;5,74;;Peso = peso linear / largura útil;2100
+TP 35/1050 #0,43;Trapezoidal simples;35;1050;0,43;3,69;;Peso = peso linear / largura útil;2000
+TP 35/1050 #0,50;Trapezoidal simples;35;1050;0,50;4,29;;Peso = peso linear / largura útil;2200
+TP 35/1050 #0,65;Trapezoidal simples;35;1050;0,65;5,57;;Peso = peso linear / largura útil;2500
+TP 40/980 #0,43;Trapezoidal simples;40;980;0,43;3,95;;Peso = peso linear / largura útil;2200
+TP 40/980 #0,50;Trapezoidal simples;40;980;0,50;4,59;;Peso = peso linear / largura útil;2400
+TP 40/980 #0,65;Trapezoidal simples;40;980;0,65;5,97;;Peso = peso linear / largura útil;2800
+TP 40/1020 #0,43;Trapezoidal simples;40;1020;0,43;3,79;;Peso = peso linear / largura útil;2200
+TP 40/1020 #0,50;Trapezoidal simples;40;1020;0,50;4,41;;Peso = peso linear / largura útil;2400
+TP 40/1020 #0,65;Trapezoidal simples;40;1020;0,65;5,74;;Peso = peso linear / largura útil;2800
+Ondulada 17/980 #0,43;Ondulada simples;17;980;0,43;3,95;;Conferir com o fabricante;1200
+Ondulada 17/980 #0,50;Ondulada simples;17;980;0,50;4,59;;Conferir com o fabricante;1400
+Ondulada 17/980 #0,65;Ondulada simples;17;980;0,65;5,97;;Conferir com o fabricante;1600
+Termoacústica EPS 30 mm TP 40/1020 #0,43;Sanduíche EPS;70;1020;0,43;7,75;EPS 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 30 mm TP 40/1020 #0,50;Sanduíche EPS;70;1020;0,50;8,37;EPS 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 50 mm TP 40/1020 #0,43;Sanduíche EPS;90;1020;0,43;8,05;EPS 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 50 mm TP 40/1020 #0,50;Sanduíche EPS;90;1020;0,50;8,67;EPS 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 30 mm TP 40/1020 #0,43;Sanduíche PIR;70;1020;0,43;8,50;PIR 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 30 mm TP 40/1020 #0,50;Sanduíche PIR;70;1020;0,50;9,12;PIR 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 50 mm TP 40/1020 #0,43;Sanduíche PIR;90;1020;0,43;9,30;PIR 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 50 mm TP 40/1020 #0,50;Sanduíche PIR;90;1020;0,50;9,92;PIR 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 30 mm TP 25/1020 #0,43;Sanduíche EPS;55;1020;0,43;7,75;EPS 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 30 mm TP 25/1020 #0,50;Sanduíche EPS;55;1020;0,50;8,37;EPS 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 50 mm TP 25/1020 #0,43;Sanduíche EPS;75;1020;0,43;8,05;EPS 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica EPS 50 mm TP 25/1020 #0,50;Sanduíche EPS;75;1020;0,50;8,67;EPS 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 30 mm TP 25/1020 #0,43;Sanduíche PIR;55;1020;0,43;8,50;PIR 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 30 mm TP 25/1020 #0,50;Sanduíche PIR;55;1020;0,50;9,12;PIR 30 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 50 mm TP 25/1020 #0,43;Sanduíche PIR;75;1020;0,43;9,30;PIR 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500
+Termoacústica PIR 50 mm TP 25/1020 #0,50;Sanduíche PIR;75;1020;0,50;9,92;PIR 50 mm;Peso estimado (telha + bandeja 0,43 + núcleo) — conferir;2500

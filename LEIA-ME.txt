@@ -1,0 +1,396 @@
+HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 2025
+HN Engenharia — uso interno
+=============================================================
+
+NOVO NA 1.4 — COBERTURA REVISTA, VISTA DA TRELIÇA, AUDITORIA DAS LIGAÇÕES
+-----------------------------------------------------------------------
+Assistente de cobertura (HN_COBERTURA)
+* "O que gerar": cobertura completa ou SÓ AS TRELIÇAS (sem terças, correntes, contraventos e telha).
+  Número de treliças = 1 passa a valer: sai uma treliça só.
+* Depois da janela o comando pede o ponto de inserção (apoio A da 1ª treliça) e a direção do vão.
+  Enter = origem e eixo Y, como antes.
+* "Desenhar os apoios": desmarque quando pilar/viga/console já existem; saem só treliça e chapas.
+* Novo apoio VIGA METÁLICA: sobre a mesa (calço + 2 parafusos no eixo do banzo) ou pela lateral
+  (chapa de topo da treliça parafusada na ALMA; a treliça desce para caber abaixo da mesa superior).
+* VIGA DE CONCRETO PELA LATERAL corrigida: antes saía uma chapa em cima da viga e a treliça solta ao lado.
+  Agora é um insert na face da viga, limitado à altura dela; avisa se a treliça é mais alta que a viga.
+* O banzo inferior avança até cobrir a chapa de apoio (antes metade da chapa ficava sem treliça em cima).
+* Chapa de apoio sobre concreto, três soluções: 2 chumbadores passantes no eixo do banzo (porca dentro do U),
+  4 nos cantos por fora do banzo, ou insert com chumbadores soldados por baixo. Antes os 4 chumbadores
+  atravessavam o banzo.
+* Chapa lateral em apoio metálico: parafusos por dentro do U do fechamento (antes batiam nas abas).
+  Em concreto: insert com chumbadores soldados atrás, sem nada do lado da treliça.
+  "Duas chapas" agora gera mesmo duas chapas (uma em cada banzo).
+* A geometria da janela e a do modelo passam a sair da mesma rotina (CoverLayout).
+Chumbadores
+* Ponta à escolha: DOBRA DE 90° ou GANCHO DE 180° (ou reta com placa / roscada). Placa de base: campo
+  "Ponta do chumbador (dobra)" e "Perna da dobra". Cobertura: campo "Chumbadores: ponta (dobra)".
+Desenhos
+* HN_DES_TRELICA (botão "Treliça: vista frontal + apoio…"): clique uma barra; saem a vista frontal da
+  treliça inteira (painéis, alturas, inclinação, perfis) e o detalhe de cada apoio.
+* Desenhos avulsos arrumados em faixas por tipo, com nome da faixa, títulos alinhados pela base e
+  espaçamento proporcional à escala (antes era uma fila única alinhada por cima).
+* Detalhes recortados só identificam os perfis que aparecem na janela.
+Ligações (auditoria)
+* Chapa de extremidade viga × pilar e cumeeira: o padrão passa a ter uma linha de parafusos junto de CADA
+  mesa (antes, em viga com menos de 400 mm, só havia parafusos na mesa de cima).
+ATENÇÃO: tudo acima foi compilado e conferido num simulador fora do CAD (geometria real das peças), mas
+ainda não rodou dentro do ZWCAD.
+
+NOVO NA 1.3 — AJUSTES DO PRIMEIRO TESTE NO ZWCAD + MEZANINO
+----------------------------------------------------------
+Assistentes
+* Galpão: beiral lateral e beiral de oitão (aba Cobertura). Treliça: o banzo superior avança em balanço.
+  Alma cheia: toco da viga soldado no pilar. Entram terças e telha no balanço.
+* Treliça (galpão e cobertura): a extremidade é fechada com o MESMO perfil dos banzos (opção ligada por padrão).
+* Presilhas das cantoneiras duplas: só as necessárias — nenhuma até 450 mm, 1 até 900 mm, 2 nos terços acima
+  disso (mais só se a NBR 8800 pedir). Dá para fixar 1, 2 ou 3 por barra.
+* NOVO: Assistente de mezanino (HN_MEZANINO) — pilares, vigas principais nas linhas de pilares, secundárias no
+  mesmo nível, piso (steel deck, painel wall ou chapa xadrez), contravento opcional, placas de base,
+  viga × pilar e viga × viga. Guarda-corpo e escada ainda não.
+
+Ligações
+* Suporte de terça: o padrão agora é a cantoneira parafusada na terça E no banzo, com enrijecedor no meio
+  (como nos projetos GALPÃO e BK). As outras soluções continuam na lista.
+* Mão-francesa × banzo: a cantoneira sobe por fora do banzo (antes atravessava). Padrão do perfil: L 2" x 3/16".
+* Placa de base: arranjo personalizado dos chumbadores (nx na largura × ny no comprimento, no contorno).
+* Chapa de topo do pilar: duas opções soldadas (sem parafusos), com ou sem nervuras.
+* Editar ligação de pilar treliçado (placa de base / chapa de topo): a chapa não gira nem sai do eixo.
+
+Desenhos
+* Elevações (pórticos e filas): a janela usa só as peças da própria elevação e a escala fica entre 1:25 e 1:100
+  (1:200 só em galpão muito comprido) — acabou o 1:500. Uma chamada por função e perfil, na coluna à direita.
+  Contraventos e correntes que atravessam a vista não são mais desenhados em cima dos pilares.
+* Plantas: peça solta longe da malha de eixos não encolhe mais o desenho.
+* NOVO: HN_DES_VISTA (botão "Desenho específico…") — você pede UM desenho: a elevação de um eixo, um corte por
+  dois pontos, as peças que selecionar (uma treliça, um nó) ou o detalhe de UMA ligação.
+
+Janelas
+* Botões da paleta em duas colunas: a linha cresce com o texto. Verificações quebram linha em vez de cortar.
+  Rótulos longos, listas e a dica do rodapé também.
+* A versão mostrada na paleta agora vem do próprio DLL.
+
+A CONFERIR NESTE TESTE (escrito sem ver no ZWCAD)
+* fechamento da ponta da treliça: posição e giro do U;
+* suporte de terça padrão: parafusos e enrijecedor no lugar;
+* mezanino: giro dos pilares e recorte das secundárias na principal;
+* chamadas das elevações no desenho gerado.
+
+NOVO NA 1.2 — IMPORTAR DO CYPE 3D PELO RELATÓRIO HTML
+-----------------------------------------------------
+Calibrado com o modelo GALPÃO (relatório do CYPE 3D + IFC do Tekla).
+
+* Comando HN_IMPORTAR_CYPE (botão "Importar do CYPE 3D"): aceita o relatório HTML
+  (CYPE 3D › Listagens › Exportar HTML) além do CIS/2. Marque na listagem:
+    - Estrutura › Geometria › Nós
+    - Estrutura › Geometria › Barras › Descrição (e Características mecânicas)
+    - Resultados › Nós › Reações › Envoltórias   (opcional: tabela de cargas nas fundações)
+* As barras entram já por PEÇA (coluna "Peça (Ni/Nf)"): pilar inteiro, terça inteira, banzo inteiro.
+* Perfis casados com o catálogo: 1º pelo nome, 2º pela forma e medidas (até 6% na pior medida).
+  Ex.: C150X60X20X3.04 → Ue 150x60x20x3,00 ; R 12 → BR 1/2" ; L 1 1/2 X 1/8 → L 1 1/2" x 1/8".
+* Perfil duplo (2xL) vira duas cantoneiras afastadas pela distância informada no CYPE.
+  CONFERIR NO PRIMEIRO TESTE: lado das abas da segunda cantoneira.
+* Função proposta para cada peça (pilar, pilar de oitão, banzo superior/inferior, diagonal,
+  montante, terça, longarina, viga, corrente, contravento). A janela de importação mostra os
+  grupos e deixa trocar a função antes de criar as peças.
+* Reações de apoio (envoltória "Concreto em fundações", convertidas para kN e kN·m) ficam
+  guardadas no projeto e saem em HN_LEGENDAS › Notas como "CARGAS NAS FUNDAÇÕES", com o eixo.
+* Catálogo: incluídos U 125x50x6 e U 100x50x3,75 (dobrados).
+
+1.2.1 — ajustes com o segundo modelo (BK: edificação com vigas W, treliças leves e totem)
+* Alma de treliça reconhecida por geometria (peça curta, de uma barra, bem inclinada), não só
+  por ser cantoneira: treliças com diagonais em Ue/U agora saem como Diagonal, e não como banzo.
+* Pilar de oitão só quando o pilar está sob uma treliça; em edificação com vigas, pilar interno
+  continua sendo Pilar.
+* Ue horizontal abaixo da cobertura vira Longarina.
+* Perfil sem igual no catálogo: a janela mostra o mais próximo ("≈ ...") para confirmar,
+  em vez de ficar em branco.
+
+NOVO NA 1.1 (ligações: mais opções, com galeria de figuras)
+- GALERIA EM TODA LIGAÇÃO: ao chamar uma ligação abre primeiro uma janela com as soluções possíveis, um cartão para
+  cada uma (croqui + nome + para que serve). Clique para escolher, duplo clique ou "Continuar" para seguir. Depois
+  vem a janela de parâmetros de sempre, com tudo editável (chapa, parafusos, bordas, soldas) e a figura acompanhando.
+  Editar ligação (HN_EDITARLIGACAO) também passa pela galeria, para trocar de solução.
+- TODAS AS LIGAÇÕES (HN_LIGACAO, aba Ligações): galeria geral com as 13 famílias; escolha o que quer ligar.
+- VIGA × VIGA (HN_LIGVIGAVIGA) — novo: clique a viga secundária perto da ponta e depois a principal.
+  Soluções: chapa simples (aleta), cantoneira dupla, chapa de topo na alma da principal, assento.
+  Recorte da secundária: mesa superior, as duas mesas ou sem recorte — proposto pelos níveis das duas vigas, com
+  comprimento e altura editáveis e aviso quando sobra pouca alma. O recorte entra no detalhe e nas verificações;
+  o sólido 3D da viga não é cortado.
+- VIGA × PILAR: nova solução "Talas de mesa + chapa de alma" (rígida, toda parafusada em obra): uma tala sobre cada
+  mesa, soldada no pilar na oficina, 4 parafusos em cada; a alma vai numa aleta. Agora são 7 soluções.
+- CHAPA GUSSET (HN_GUSSET) — novo: para contravento, agulha ou mão-francesa em cantoneira, U ou barra chata.
+  Selecione as barras; em cada ponta nasce uma chapa soldada na face do pilar/viga/banzo mais próximo, no plano da
+  barra, com 2 a 4 parafusos na linha do eixo (ou com a barra soldada em obra). A ponta da barra é recuada para a folga.
+  Campos: espessura, largura, folga até o apoio, parafuso, quantidade, espaçamento, borda, comprimento de solda.
+- CONTRAVENTO × ESTRUTURA: a galeria reúne barra redonda (chapa perpendicular, com ou sem nervura) e cantoneira/U
+  (gusset parafusada ou soldada); escolher gusset leva direto ao HN_GUSSET.
+- MÃO-FRANCESA: a galeria mostra chapa transversal, cantoneira com nervura e gusset no plano (para mão-francesa
+  já lançada).
+- AGULHA × ESTRUTURA: nova solução "Chapa gusset soldada no apoio (2 parafusos)". Correção: o campo "Solução" da
+  agulha estava na janela do suporte de longarina; voltou para a janela da agulha.
+- LIGAÇÕES SOLDADAS COM ENTALHES:
+  · Viga × pilar "Soldada direta": novos campos na aba Solda — solda das mesas (penetração total com entalhe de
+    acesso, ou filete dos dois lados), comprimento, altura e raio do entalhe de acesso na alma, perna do filete da
+    alma e solda de oficina ou de campo. Verificações: entalhe ≥ 1,5 tw e 38 mm de comprimento, ≥ tw e 19 mm de
+    altura (até 50 mm), raio ≥ 10 mm (AWS D1.1 / AISC 360 J1.6); filete da alma pela Tabela 10 da NBR 8800.
+    Com a solução soldada escolhida, os campos de chapa e parafuso somem da janela.
+  · Viga × viga "Soldada direta na alma" (nova): alma da secundária com filete dos dois lados na alma da principal,
+    mesas recortadas; campo novo "Raio do canto do recorte" (mínimo 12 mm) em todos os recortes.
+  · Gusset soldada (barra soldada em obra na chapa) para contravento, agulha e mão-francesa.
+  · As soldas, os entalhes e os recortes saem no quadro DADOS do detalhe e na descrição da ligação na lista.
+    O sólido 3D da viga ainda não é cortado no entalhe nem no recorte.
+- Detalhes de viga × viga e de gusset entram nos desenhos de ligação (HN_DES_LIGACOES e pranchas).
+ATENÇÃO: os croquis da galeria e as verificações foram testados fora do CAD. A construção 3D das soluções novas
+(viga × viga, talas, gusset) foi escrita sem o ZWCAD: confira a posição das chapas no primeiro uso e mande print
+do que sair fora do lugar.
+
+HN METAL DET 1.0
+=============================================================
+
+NOVO NA 1.0 (o plugin passa a se chamar HN METAL DET)
+- Nome e cor: "HN METAL DET" na paleta e nas janelas, sinal em azul (igual ao HN METAL de cálculo).
+  A DLL e a pasta continuam HN_METAL (C:\HN_METAL\bin\HN_METAL.dll), para não quebrar o carregamento automático.
+- DESENHOS POR COMANDO (aba Pranchas › Desenhos) — não é mais preciso gerar o jogo de pranchas para ter um desenho:
+  · Gerar desenhos (HN_DESENHO): lista tudo o que o modelo permite desenhar — planta de eixos, locação, plantas,
+    elevações, peças, ligações e chapas — com a escala proposta para cada um. Marque, troque a escala se quiser
+    (as cotas e os textos são refeitos na escala nova) e mande desenhar. Se uma peça ou ligação estiver selecionada
+    antes do comando, os desenhos dela já vêm marcados.
+  · Atalhos: Ligações (HN_DES_LIGACOES), Peças (HN_DES_PECAS), Chapas (HN_DES_CHAPAS), gerais (HN_DES_GERAIS).
+  · Cada desenho sai no Model, em verdadeira grandeza, à direita do modelo, com cotas, chamadas, solda, eixos,
+    níveis, TÍTULO e ESCALA embaixo. Ficam em camadas HND_* e NÃO são apagados quando você gera as pranchas.
+    Para pôr na prancha: crie a viewport e use a escala escrita no título.
+- ESCALA PELO TIPO DE DESENHO (não mais "a que cabe na folha"):
+    eixos 1:100 (1:50 a 1:200) · locação, plantas 1:50 (1:50 a 1:200) · elevações 1:50 (1:25 a 1:100)
+    peças 1:20 (1:10 a 1:50) · cortes de peça e ligações 1:10 (1:5 a 1:20) · chapas 1:5 (1:2 a 1:10)
+  O programa sobe dentro da faixa se o desenho for grande e desce se ficar pequeno. Série de escalas: NBR 8196
+  (1, 2, 5, 10, 20, 50, 100, 200) mais 1:25 e 1:75 (desligue com escalas_extra=0 em catalogo\plotagem.cfg).
+  Saíram 1:15, 1:125, 1:150, 1:250 e 1:300. Os textos continuam com 5 mm e os títulos com 10 mm no papel.
+- VISTA INTERROMPIDA: viga, pilar, terça e longarina de seção constante saem com o trecho liso cortado (duas linhas
+  de ruptura) e as pontas em escala legível; a cota que atravessa o corte mostra o comprimento real.
+  Treliça continua inteira. Desligue com vista_interrompida=0 em plotagem.cfg.
+- CROQUIS DE CHAPAS: um desenho por chapa diferente (CH1, CH2…), de face, com contorno e furação cotados em cadeia,
+  chamada dos furos por diâmetro, espessura, aço, quantidade, peso e em que ligações entra. Também viram a prancha
+  "CROQUIS DE CHAPAS" no gerador de pranchas.
+- PLANTAS COM EIXOS: locação, cobertura e a nova planta de eixos têm as linhas de eixo (traço-ponto) e os balões
+  com o rótulo, além das cotas da malha.
+- COTAR SELEÇÃO (HN_COTAR): selecione qualquer desenho do Model (linhas, polilinhas, círculos, arcos) e o programa
+  cota sozinho — parciais por dentro e total por fora, embaixo e à esquerda, chamada "n FUROS Ø d" — na escala
+  proposta pelo tamanho (você confirma ou troca). Opcional: título com a escala embaixo.
+- LEGENDA E NOTAS (HN_LEGENDAS): insere a legenda (cores das famílias, hachuras, aresta oculta, símbolo de solda) e
+  as notas gerais do projeto como desenho solto, na prancha atual (mm de papel) ou no Model (na escala informada),
+  com 175 mm de largura (a coluna do carimbo). São textos e linhas comuns, para você posicionar e editar.
+- Referências da norma atualizadas para a NBR 8800:2024.
+- O gerador automático de pranchas continua como estava (agora com as escalas da série nova) e fica em segundo plano.
+ATENÇÃO: como nas versões anteriores, a parte que fala com o ZWCAD foi escrita sem o ZWCAD para compilar aqui.
+A lógica dos desenhos (escalas, vista interrompida, croquis, cotagem) foi testada fora do CAD. Se o build.bat
+acusar erro, mande as mensagens.
+
+HN METAL 0.9
+=============================================================
+
+O QUE TEM NESTA VERSÃO (Fase 1)
+- Paleta lateral com roteiro do projeto, dicas e avisos
+- Dados da obra (gravados no DWG)
+- Eixos com modelos rápidos e pré-visualização
+- Níveis com modelos (galpão, mezanino, edifício) e malha 3D de referência
+- Vistas de trabalho: planta por nível, elevação por eixo, 3D
+- Pilares (um a um ou em todos os cruzamentos), vigas contínuas, barras
+- Catálogo: W/HP Gerdau, U laminado, Ue e U dobrados, cantoneiras, tubos, barras redondas
+- Propriedades de várias peças de uma vez, copiar propriedades, atualizar peças
+- Lista de material com exportação para Excel
+- Avisos: unidades, perfis fora do catálogo, peças duplicadas, escaladas ou curtas
+
+NOVO NA 0.2
+- Bibliotecas: Gerdau (padrão) + Comercial onde a Gerdau não tem; biblioteca própria editável
+- Tabelas de chumbadores, parafusos, chapas e telhas comerciais
+- Assistente de galpão (alma cheia ou treliça, 1 ou 2 águas) com terças, correntes,
+  mãos-francesas, longarinas, contraventos com esticadores, telhas e ligações
+- Ligações: placa de base, chapa de topo, viga x pilar, cumeeira, suporte de terça,
+  enrijecedores, esticador; editar e apagar ligação
+- Verificações NBR 8800 ao vivo nas janelas e no comando HN_VERIFICAR
+- Lista de material com chapas, parafusos, chumbadores, graute, blocos e telhas
+
+NOVO NA 0.9 (ajustes da aprovação dos desenhos)
+- Padrão de desenho técnico em todas as pranchas (NBR 8402 / NBR 10126):
+  · textos maiores: cotas, chamadas e nomes de perfis 5 mm, títulos 10 mm, escala 5 mm, notas e tabelas 3,5 mm
+    (ajuste em catalogo\plotagem.cfg: texto=5 e titulo=10 — notas e espaçamentos acompanham);
+  · cotas: 1ª linha a 10 mm do objeto e as seguintes a cada 7 mm; parciais por dentro e total por fora;
+    linhas seguintes a cada 8 mm com texto 5 mm; linha de chamada afastada 1,5 mm e passando 2 mm; traço oblíquo 2,5 mm; texto 1 mm acima da linha;
+    cota pequena com o texto por fora. O estilo HN_COTA e o HN_TEXTO são atualizados também em DWGs antigos.
+  · chamadas numa coluna à direita do desenho, empilhadas em ordem de altura — nenhum texto sobre outro;
+    a linha de chamada sai da peça com um trecho curto a 45° e segue na horizontal (sempre visível);
+    o símbolo de solda procura posição livre; a viewport cresce para caber todas as anotações.
+- Detalhes de ligação em escala 1/5 a 1/10 e SEMPRE com vista complementar, orientadas pelas barras da ligação:
+  · placa de base: planta + elevação A + elevação B, com símbolo de nível (base da placa e topo do bloco,
+    cota real do projeto) e o GABARITO DOS CHUMBADORES (chapa de montagem com furos e entalhes nos eixos);
+  · viga × pilar, cumeeira e chapa de topo: elevação + CORTE A-A (chapa de frente com a furação e os
+    enrijecedores do pilar);
+  · suporte de terça e de longarina: vista pela terça + vista lateral;
+  · mão-francesa (novo detalhe): vista no plano das mãos-francesas, com a COTA DO ÂNGULO com o banzo e o
+    COMPRIMENTO DE CORTE (C = …), + vista lateral da chapa no banzo.
+- Mão-francesa com 2 parafusos em cada ponta (padrão; campo "Parafusos em cada ponta" = 2 ou 1). A chapa sob o
+  banzo cresce para envolver os furos; a pré-visualização mostra o ângulo e o comprimento de corte.
+- Viga × pilar: novas variantes "Chapa de topo faceada" e "Assento + cantoneira de topo"; a viga pode chegar na
+  mesa ou na alma do pilar; enrijecedores do pilar (ligado por padrão em pilar I) aparecem e são cotados no corte.
+- Pranchas de peças (treliças, pilares, vigas): treliça inteira; pano superior com o banzo inferior tracejado e
+  as chapas das mãos-francesas; lateral em escala própria (maior) e cotada; frontal com cotas dos nós do banzo
+  inferior (embaixo) e do superior (em cima), alturas nas pontas e totais; nome de cada perfil uma vez por função.
+- QUADRO DE PEÇAS nas pranchas de peças (marca, quantidade, descrição, comprimento, peso unitário e total).
+- Folha mais bem aproveitada: as fileiras de vistas e as vistas se distribuem no espaço livre.
+- Notas e legenda sempre dentro da moldura (quebra de linha pela largura da coluna; a letra só reduz se faltar
+  espaço). Contorno das viewports em camada que não plota.
+- Identidade visual do HN Sistema v3.1 (design system da HN Engenharia) nas janelas e na paleta:
+  faixa do topo escura com o símbolo HN, linha de cota sob o título e rótulo em mono com losango; sinal em
+  petróleo (programa gratuito) nos botões principais, seleção e destaques; Archivo nos títulos, IBM Plex Sans no
+  texto e IBM Plex Mono nos rótulos/tabelas (se não estiverem instaladas, usa Segoe UI/Consolas); tabelas com
+  cabeçalho escuro e linhas zebradas; estados sempre com cor E forma (● atende, ▲ atenção, ■ não atende);
+  tema claro/escuro seguindo o Windows. As pré-visualizações dos desenhos continuam em "papel" branco.
+- PENDENTES_PRANCHAS.md: lista do conteúdo mínimo das pranchas de detalhamento, a implementar na próxima etapa.
+- Carimbo no padrão do DWG base (HN) e logo oficial (vetorizado; catalogo\logo_hn.jpg como reserva).
+
+NOVO NA 0.8
+- Os desenhos 2D das pranchas (vistas, peças, detalhes de ligação) agora são gerados no MODEL,
+  em verdadeira grandeza, numa área à direita do modelo 3D (cada vista numa moldura cinza que não
+  plota, com o nome da prancha). Cada prancha tem uma viewport travada na escala olhando esse
+  desenho. Edite à vontade no Model: a prancha mostra na hora. Gerar as pranchas de novo apaga e
+  refaz tudo o que está nas camadas HN2D_* (salve à parte o que quiser manter).
+- Anotação automática no Model, no tamanho certo para a escala:
+  · cotas gerais, dos painéis das treliças e das chapas vistas de frente (largura, altura e furação);
+  · chamadas com linha de chamada para chapas, parafusos ("4 × A325 3/4\" x 2\"") e chumbadores;
+  · fio de solda (seta, linha de referência, triângulo de filete, perna pela NBR 8800 Tab. 10,
+    círculo de todo o contorno nas placas de base, chapas de topo e de extremidade, E70XX);
+  · nomes dos perfis, eixos e níveis.
+- LEGENDA em toda prancha, acima do carimbo: cores das famílias, chapas, parafusos, aço cortado
+  (ANSI31), concreto (AR-CONC), aresta oculta e símbolo de solda.
+- Títulos e escala continuam na prancha, abaixo de cada viewport.
+
+NOVO NA 0.7
+- VISTAS 2D PRÓPRIAS em todas as pranchas: o programa projeta cada perfil e cada chapa/parafuso
+  e desenha direto na folha, na escala, do fundo para a frente — preenchimento claro na cor da
+  família, hachura de aço (ANSI31) nas seções cortadas, concreto com AR-CONC, arestas ocultas
+  tracejadas. Sai igual no PDF e no DWG (não depende mais do estilo visual das janelas).
+  catalogo\plotagem.cfg: vistas2d=0 volta ao modo antigo; ocultas, hachura_aco, hachura_concreto.
+- PRANCHAS DE PEÇAS: cada treliça, pilar, pilar treliçado, viga, terça, frechal e longarina em
+  PANO SUPERIOR (planta), VISTA FRONTAL e VISTA LATERAL, com as chapas e parafusos da peça,
+  cotas gerais, cotas dos painéis (treliças) e nome dos perfis. Peças iguais saem uma vez,
+  com a quantidade ("TRELIÇA TR1 — 6 UNID.").
+- Variantes de ligação (manuais CBCA/Gerdau de ligações e galpões):
+  · Viga × pilar: chapa de topo (estendida/faceada), cantoneira dupla parafusada, chapa simples
+    (aleta), soldada direta; mísula inferior, superior ou ambas.
+  · Placa de base: nervuras laterais, em cruz, em continuação das mesas ou em quadro; barra de
+    cisalhamento (chapa ou toco de perfil); chumbador J, L com ângulo livre, reto com placa ou
+    reto roscado; rotulado com 2 chumbadores.
+  · Apoio de treliça no pilar: chapa de topo, ou chapa de topo com nervuras.
+  · Suporte de terça: chapa, cantoneira, chapa dobrada (L) ou chapa com nervura.
+  · Suporte de longarina: chapa horizontal, cantoneira na face do pilar, cantoneira com nervura.
+  · Contravento (barra redonda): chapa perpendicular, ou com nervuras.
+  · Corrente: arruela + porca na alma, ou barra com chapa soldada na ponta parafusada na alma.
+  · Agulha: parafusada direto na alma, ou com chapa soldada na ponta.
+  · Mão-francesa: chapa transversal ou cantoneira com nervura (v0.6).
+  Todas aparecem na janela de cada ligação (campo "Tipo"/"Solução") e os assistentes de galpão
+  e cobertura já perguntam qual usar.
+- Símbolo de nível à esquerda, à direita ou dos dois lados (nivel_lado em plotagem.cfg).
+- Auditoria de pranchas reconhece as vistas 2D.
+
+NOVO NA 0.6
+- Pré-visualização em todos os assistentes e edições: a figura acompanha a aba aberta
+  (Apoios/Placa de base → planta + corte da placa; Ligação no montante → chapa contínua;
+  Treliça/Pórtico → corte do banzo com as diagonais encaixadas; Fechamento → elevação da parede).
+  Novas figuras: mão-francesa, suporte de longarina, corrente na alma e agulha.
+- Apoios nos assistentes: tipo (rotulado com 2 chumbadores no eixo / engastado / engastado
+  reforçado), B × L × espessura da placa, nervuras, quantidade/diâmetro/forma dos chumbadores,
+  borda, graute e bloco. Placa de base aceita 2 chumbadores (rotulado).
+- Cobertura: chapa de apoio sobre concreto com dimensões, 2 ou 4 chumbadores e nervuras sob o
+  banzo; treliça apoiada pelo montante ou em balanço com CHAPA CONTÍNUA ÚNICA (todo o montante,
+  pegando a treliça inteira), com largura, espessura, sobra, colunas/linhas de parafusos ou
+  chumbadores e nervuras na altura dos banzos.
+- Mão-francesa refeita: a cantoneira é girada para a aba ficar plana na alma da terça e numa
+  chapa transversal sob o banzo (uma chapa para os dois lados) — ou cantoneira com nervura,
+  como o apoio de terça do projeto BK. Avisa se a inclinação ficar fora de 35° a 55°.
+- Diagonais/montantes em U/Ue: encaixados entre as abas do banzo, como a cantoneira dupla.
+- Montantes iguais às diagonais por padrão (desmarque para escolher outro perfil).
+- Perfis sempre comerciais: nomes digitados são casados com o catálogo ("W150x13" = "W150x13,0");
+  perfil fora do catálogo aparece em vermelho e entra como erro nas verificações.
+- Cores novas: a cor diz a família (vermelho pilares, azul vigas/treliças, verde terças,
+  oliva longarinas, roxo/magenta travamentos, aço-escuro chapas, cinza concreto). Desenhos da
+  0.5 são atualizados ao abrir o comando (camadas recoloridas por você não mudam).
+- Concreto sempre cinza com hachura AR-CONC nas faces (sai no DWG e no PDF); detalhes das
+  pranchas sombreados como as demais vistas.
+- Telas mais legíveis: botão desabilitado não fica mais escuro com texto apagado; seleção clara
+  nas listas e grades; textos do carimbo/notas e da barra inferior da pré-visualização de
+  pranchas não passam mais por cima uns dos outros.
+
+NOVO NA 0.5
+- Treliças: banzo U/Ue com alma por fora e abas para dentro (terça apoia na alma); diagonais e
+  montantes em cantoneira dupla encostada nas abas, ponta a 5 mm da alma, presilhas pela NBR 8800
+- Pilar treliçado no assistente de galpão (2 banzos U, L dupla, placa de base única)
+- Fechamento lateral, frontal e de fundo: toda a altura ou faixa de/até; pilares de oitão;
+  longarinas Ue com abertura para baixo + suporte soldado no pilar; telhas de fechamento
+- Mão-francesa do banzo inferior à terça (chapa no banzo + parafusos), terça sim/terça não, 2 lados
+- Correntes presas na alma das terças (arruela + porca); agulhas/escoras parafusadas (HN_AGULHA);
+  longarinas avulsas com suporte (HN_LONGARINA); travamentos separados das barras comuns
+- Assistente de cobertura (HN_COBERTURA): pilar metálico, pilar de concreto, console, viga de
+  concreto; apoio pelo banzo ou montante; biapoiada, com balanço, marquise ou contínua; furo oblongo
+- Grupos de peças iguais: alterar uma pergunta se aplica ao grupo; HN_GRUPOS sugere (treliças,
+  pilares, peças soltas, ligações); Editar ligação oferece aplicar às ligações iguais
+- Cada função tem sua camada (pilares, treliças, terças, longarinas, correntes, agulhas,
+  contraventos, mãos-francesas...) — aba Visibilidade liga/desliga; HN_ATUALIZARCAMADAS
+- Copiar propriedades copia também a função; janela de propriedades com "Função"
+- Verificação: esbeltez por função (comprimidas 200, tracionadas 300), presilhas de L dupla,
+  terças × vão estimado da telha (coluna vao_max em catalogo\telhas.csv — confirmar fabricante)
+
+NOVO NA 0.4
+- Plotagem revista: impressora do ZWCAD é .pc5 ("DWG to PDF.pc5"); um PDF por prancha
+  no padrão "01 - ESTMET - TÍTULO - R00.pdf"; DWG geral "00 - ESTMET - OBRA - R00.dwg"
+  (opcional: um DWG por prancha, dwg_por_prancha=1); registro Pranchas\plotagem_log.txt
+- Carimbo HN igual ao oficial (logo vetorizada, faixa PROJETO ESTRUTURAL, título, obra,
+  endereço, proprietário, projeto, assinatura, prancha, desenho, data, escala)
+- Notas no padrão HN (tabela de filete, especificações de solda, materiais, pintura, notas)
+- Títulos "TÍTULO / ESCALA 1/50", níveis em pílula (+5.358), balões de eixo, cotas vermelhas,
+  nome dos perfis nas elevações, vistas coloridas por tipo de peça (conceitual)
+- Pré-visualização: unir com a próxima prancha e otimizar folhas
+- Ligação contravento × pilar/viga: chapa soldada + barra roscada com arruela, porca e contraporca
+  (HN_CHAPACONTRAVENTO, no assistente e no HN_CONTRAVENTO); verificação cobra a falta dela
+- Contraventamento: extremos, extremos e central, alternado (liga/salta), todos, a cada N, lista
+- Vistas e estilos: VT VF VL VI · D1 arame · D2 conceitual · D3 realista · D4 unifilar ·
+  V1/V2/V3 janelas lado a lado; paleta em abas (Modelar / Ligações / Pranchas)
+- Mais leve: peças iguais compartilham definição; paleta só recalcula após comandos que mudam o modelo
+
+NOVO NA 0.3
+- Importar do Cype3D por CIS/2 (Arquivo › Exportar › CIS/2), sem BIMserver:
+  troca de seções por perfis HN, eixos e níveis deduzidos dos pilares
+- Verificar estrutura: auditoria completa com "onde está", correção sugerida,
+  correção automática com um clique e aprovação registrada no desenho
+- Gerar pranchas: pré-visualização editável (vistas arrastáveis, escala, títulos,
+  carimbo, notas), layouts NBR 16752 com janelas em escala olhando o modelo 3D,
+  carimbo HN preenchido, notas de projeto automáticas, cotas, eixos e níveis
+- Auditar pranchas: conferência automática + checklist visual e aprovação
+- Plotar: PDF único com todas as pranchas + cópia DWG na pasta Pranchas
+- catalogo\plotagem.cfg: impressora PDF, tabela de penas e pasta de saída
+
+PRIMEIRA INSTALAÇÃO (uma vez por computador)
+1. Instale o .NET SDK 8 (gratuito): https://dotnet.microsoft.com/download
+   (escolha ".NET SDK 8 — Windows x64")
+2. Feche o ZWCAD.
+3. Dê dois cliques em build.bat. Ele compila e copia tudo para C:\HN_METAL.
+   Se o ZWCAD 2025 estiver em outra pasta, edite a linha "set ZWDIR=" do build.bat.
+4. Abra o ZWCAD 2025, digite NETLOAD e escolha C:\HN_METAL\bin\HN_METAL.dll
+   Se o ZWCAD perguntar sobre segurança, escolha carregar sempre.
+5. A paleta HN METAL abre do lado esquerdo. Daí em diante ele carrega sozinho.
+
+SE A COMPILAÇÃO DER ERRO
+Copie as mensagens de erro da janela preta e mande para o Claude.
+Esta versão foi escrita sem acesso ao ZWCAD; ajustes finos na API são esperados no primeiro teste.
+
+ATUALIZAR
+Feche o ZWCAD e rode build.bat de novo com os arquivos novos.
+
+PASTAS
+C:\HN_METAL\bin        HN_METAL.dll
+C:\HN_METAL\catalogo   bibliotecas de perfis, fixação, telhas e materiais (.csv, separador ;)
+C:\HN_METAL\ajuda      guia rápido (comando HN_AJUDA)
+
+IMPORTANTE SOBRE O CATÁLOGO
+W/HP: tabela oficial Gerdau. U, I e cantoneiras laminados: série americana. Dobrados: NBR 6355.
+Tubos, barras e telhas: tabelas comerciais. Confira com os fornecedores antes de usar em projeto.

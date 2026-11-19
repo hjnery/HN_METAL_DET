@@ -1,0 +1,3 @@
+nome=Comercial — tubos e barras
+descricao=Tubos quadrados, retangulares e circulares, barras redondas e chatas nas bitolas mais comerciais.
+editavel=0
