@@ -485,7 +485,7 @@ namespace HnMetal.Core
         /// Desenho por solicitação: só as peças escolhidas (barras e/ou peças de ligação), em vista frontal (plano do
         /// conjunto) e lateral, justas ao desenho, cotadas e com chamadas. byPlane = true também gera a vista de cima.
         /// </summary>
-        public static List<SheetView> SelectionViews(ModelSnapshot snap, IEnumerable<string> memberHandles, IEnumerable<string> partHandles, string title, bool small = false, V3? dirOverride = null, IEnumerable<string> contextParts = null, double pad = 400, int maxCallouts = 40)
+        public static List<SheetView> SelectionViews(ModelSnapshot snap, IEnumerable<string> memberHandles, IEnumerable<string> partHandles, string title, bool small = false, V3? dirOverride = null, IEnumerable<string> contextParts = null, double pad = 400, int maxCallouts = 40, IEnumerable<V3> chainPoints = null, bool partialY = true)
         {
             var res = new List<SheetView>();
             var hm = new HashSet<string>(memberHandles ?? new string[0]); var hp = new HashSet<string>(partHandles ?? new string[0]);
@@ -586,8 +586,16 @@ namespace HnMetal.Core
                         }
                         var xs = Distinct(ms.SelectMany(m => new[] { (A(m) - vv.Target).Dot(r), (B(m) - vv.Target).Dot(r) }).Where(q => q > bb[0] + 80 && q < bb[2] - 80));
                         var ys = Distinct(ms.SelectMany(m => new[] { (A(m) - vv.Target).Dot(u), (B(m) - vv.Target).Dot(u) }).Where(q => q > bb[1] + 80 && q < bb[3] - 80));
-                        if (xs.Count >= 1 && xs.Count <= 14) { xs.Insert(0, bb[0]); xs.Add(bb[2]); ch.Add(new Annot2D.Chain(0, xs, bb[1], false)); }
-                        if (ys.Count >= 1 && ys.Count <= 4) { ys.Insert(0, bb[1]); ys.Add(bb[3]); ch.Add(new Annot2D.Chain(1, ys, bb[0], false)); }
+                        if (chainPoints != null)
+                        {
+                            // pontos de cota dados por quem pediu a vista (nós da treliça): a cadeia sai inteira sempre que
+                            // o texto da cota couber entre as linhas de chamada no papel (9 mm), não importa quantos nós
+                            xs = Distinct(chainPoints.Select(q => (q - vv.Target).Dot(r)).Where(q => q > bb[0] + 5 && q < bb[2] - 5));
+                            double minGap = xs.Count > 1 ? xs.Zip(xs.Skip(1), (a, b) => b - a).Min() : double.MaxValue;
+                            if (xs.Count >= 1 && minGap / vv.Scale >= 9) { xs.Insert(0, bb[0]); xs.Add(bb[2]); ch.Add(new Annot2D.Chain(0, xs, bb[1], false)); }
+                        }
+                        else if (xs.Count >= 1 && xs.Count <= 14) { xs.Insert(0, bb[0]); xs.Add(bb[2]); ch.Add(new Annot2D.Chain(0, xs, bb[1], false)); }
+                        if (partialY && ys.Count >= 1 && ys.Count <= 4) { ys.Insert(0, bb[1]); ys.Add(bb[3]); ch.Add(new Annot2D.Chain(1, ys, bb[0], false)); }
                         ch.Add(new Annot2D.Chain(0, new List<double> { bb[0], bb[2] }, bb[1], true));
                         ch.Add(new Annot2D.Chain(1, new List<double> { bb[1], bb[3] }, bb[0], true));
                         return ch;
@@ -728,7 +736,9 @@ namespace HnMetal.Core
             sup = snap.Parts.Where(p => supIds.Contains(p.Data.ConnId)).ToList();
 
             // ---- vista frontal da treliça inteira
-            var fv = SelectionViews(snap, hm, sup.Select(p => p.Handle), name, false, n, null, 400, 0).FirstOrDefault();
+            // cotas de painel: eixo de cada montante (as duas cantoneiras do montante dão o mesmo ponto)
+            var nodePts = ms.Where(m => Roles.Of(m.Data) == Roles.Montante).Select(m => A(m).Z < B(m).Z ? A(m) : B(m)).ToList();
+            var fv = SelectionViews(snap, hm, sup.Select(p => p.Handle), name, false, n, null, 400, 0, nodePts, false).FirstOrDefault();
             if (fv != null)
             {
                 fv.Title = name + " — VISTA FRONTAL";
@@ -758,6 +768,11 @@ namespace HnMetal.Core
                         double yb = bots.Average(m => ((A(m) + B(m)) * 0.5 - fv.Target).Dot(u));
                         var left = tp.OrderBy(q => q[0]).First(); var high = tp.OrderByDescending(q => q[1]).First();
                         fv.Dims.Add(new[] { left[0], yb, left[0], left[1], left[0] - 9 * S, 1.0 });
+                        // fora a fora dos banzos, na ponta direita
+                        double Depth(MemberSnap m) { var q = Catalog.Find(m.Data.Profile); return q == null ? 0 : (q.Shape == ShapeKind.U || q.Shape == ShapeKind.UD || q.Shape == ShapeKind.UE) ? q.Bf : q.D; }
+                        var right = tp.OrderByDescending(q => q[0]).First();
+                        double dT = Depth(tops[0]) / 2, dB = Depth(bots[0]) / 2;
+                        fv.Dims.Add(new[] { right[0], yb - dB, right[0], right[1] + dT, right[0] + 9 * S, 1.0 });
                         if (Math.Abs(high[0] - left[0]) > 800 && high[1] - left[1] > 30)
                             fv.Dims.Add(new[] { high[0], yb, high[0], high[1], high[0] - 7 * S, 1.0 });
                     }
