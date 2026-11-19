@@ -64,6 +64,7 @@ namespace HnMetal.Cad
             if (a.DistanceTo(b) < 10) return null;
             string label = string.IsNullOrEmpty(m.Note) ? m.Role : m.Note;
             if (!Grouping) m.Group = "";
+            { string st = CoverDef.Steel(p); if (st != null && !p["tipo"].StartsWith("Alma") && (m.Role == Roles.BanzoSup || m.Role == Roles.BanzoInf || m.Role == Roles.Diagonal || m.Role == Roles.Montante)) m.Material = st; }
             if (string.IsNullOrEmpty(m.Material)) m.Material = MaterialFor(m.Profile);
             string prof = m.Profile;
             try
@@ -82,7 +83,7 @@ namespace HnMetal.Cad
             var k = new TrussKit(db, tr, normal, AddData)
             {
                 Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? group : "",
-                FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha"))
+                FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha")), BarLength = p["emenda"] == "0" ? 0 : p.Num("barra", 0)
             };
             return k;
         }
@@ -612,6 +613,7 @@ namespace HnMetal.Cad
                 bool fromTopA;
                 if (type.StartsWith("Pratt")) fromTopA = leftHalf;          // diagonais descem para o centro do vão
                 else if (type.StartsWith("Howe")) fromTopA = !leftHalf;
+                else if (type.StartsWith("Sentido")) fromTopA = type.EndsWith("início");
                 else fromTopA = k % 2 == 1;
                 // nó soldado direto: a diagonal é deslocada no banzo para não tocar no montante (ou no fechamento)
                 bool endA = p.Bool("postBanzo") && k == 0, endB = p.Bool("postBanzo") && k == n - 1;
@@ -621,6 +623,11 @@ namespace HnMetal.Cad
                 kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : wm, ref nb, chB, endB ? wp : wm);
                 kit.Web(p["diag"], na, chA, nb, chB, Roles.Diagonal, "Diagonais");
             }
+            // emendas de fábrica dos banzos, desencontradas
+            kit.SpliceChord(cBot, nodes.Select(y => P(x, y, zb)), true);
+            kit.SpliceChord(cTopL, nodes.Where(y => !L.TwoWaters || y <= yR + 1).Select(y => P(x, y, L.TopChordZ(y))), false);
+            if (cTopR != null) kit.SpliceChord(cTopR, nodes.Where(y => y >= yR - 1).Select(y => P(x, y, L.TopChordZ(y))), false);
+            if (kit.SpliceCount > 0) Inc("Emendas de banzo (talas)", kit.SpliceCount);
             KitDone(kit);
         }
     }

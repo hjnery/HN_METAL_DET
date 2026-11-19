@@ -164,7 +164,8 @@ namespace HnMetal.Cad
                 if (p.D > gap + 0.5)
                 {
                     double dch = Math.Min(cA.Prof.D, cB.Prof.D);
-                    if (Math.Abs(p.D - dch) <= 1)
+                    if (Math.Abs(p.D - dch) <= 1 && (note ?? "").Contains("sobre os apoios")) { }   // escolha do usuário: sem aviso
+                    else if (Math.Abs(p.D - dch) <= 1)
                         Warnings.Add($"{prof} com a mesma altura do banzo: fica alinhado por fora das abas (topo cortado e soldado na alma).");
                     else
                         Warnings.Add($"{prof} ({p.D:0} mm) não cabe entre as abas do banzo (vão livre {gap:0} mm). Use um U/Ue de altura até {Math.Floor(gap):0} mm.");

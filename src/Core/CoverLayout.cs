@@ -15,6 +15,10 @@ namespace HnMetal.Core
         public double YStart, YEnd, Zb, H0, S, Dbs, Dbi;
         /// <summary>Pontas do banzo inferior: quando a treliça senta SOBRE o apoio, o banzo avança até cobrir a chapa de apoio.</summary>
         public double BotStart, BotEnd;
+        /// <summary>Prolongamento dos DOIS banzos além do nó extremo, até a chapa do apoio lateral (mm).</summary>
+        public double StubStart, StubEnd;
+        public double TopStart => YStart - StubStart;
+        public double TopEnd => YEnd + StubEnd;
         public readonly List<string> Warnings = new List<string>();
         public bool Lateral, Cantilever, TwoWaters, Flat;
         public int N;
@@ -35,6 +39,7 @@ namespace HnMetal.Core
             Esp = p.Num("esp");
             Dbs = ChordDepth(Catalog.Find(p["bs"]));
             Dbi = ChordDepth(Catalog.Find(p["bi"]));
+            if (p.Bool("h0Fora")) H0 = Math.Max(60, H0 - (Dbs + Dbi) / 2);      // altura dada fora a fora -> entre eixos
             SupportsY.Add(0);
             if (!Cantilever) { double acc = 0; foreach (var v in Spans) { acc += v; SupportsY.Add(acc); } }
             double L = Spans.Sum(), half = SupportHalf;
@@ -45,8 +50,11 @@ namespace HnMetal.Core
             if (p["sistema"].StartsWith("Biapoiada com")) { YStart = -p.Num("balE"); YEnd = L + p.Num("balD"); }
             if (Lateral)
             {
-                if (YStart >= 0) YStart = half;
-                if (!Cantilever && YEnd <= L) YEnd = L - half;
+                // apoio pelo montante: os banzos vão até a chapa na face do apoio; o primeiro nó (e o fechamento) pode
+                // ficar recuado da chapa ("recuoNo")
+                double rec = Cantilever ? 0 : Math.Max(0, p.Num("recuoNo"));
+                if (YStart >= 0) { YStart = half + rec; StubStart = rec; }
+                if (!Cantilever && YEnd <= L) { YEnd = L - half - rec; StubEnd = rec; }
             }
             double zA = p.Num("zApoio");
             Zb = Lateral ? zA - H0 : zA + p.Num("tApoio") + Dbi / 2;
@@ -69,7 +77,7 @@ namespace HnMetal.Core
                     if (H0 + Dbs / 2 + Dbi / 2 > livre) Warnings.Add($"Treliça ({H0 + Dbs / 2 + Dbi / 2:0} mm) mais alta que a alma livre da viga {p["vigaMet"]} ({livre:0} mm): a chapa pega só o trecho da alma e o banzo inferior fica abaixo da viga. Verifique o apoio pelo montante ou use viga mais alta.");
                 }
             }
-            BotStart = YStart; BotEnd = YEnd;
+            BotStart = YStart - StubStart; BotEnd = YEnd + StubEnd;
             if (!Lateral && !Cantilever)
             {
                 double over = BearingHalf;
@@ -157,6 +165,7 @@ namespace HnMetal.Core
         {
             string type = P["trel"];
             if (type.StartsWith("Warren")) return k % 2 == 1;
+            if (type.StartsWith("Sentido")) return type.EndsWith("início");     // topo no nó inicial = sobe para o início
             double mid = (ya + yb) / 2;
             double left = SupportsY.Where(y => y <= mid).DefaultIfEmpty(double.NaN).Max();
             double right = SupportsY.Where(y => y >= mid).DefaultIfEmpty(double.NaN).Min();

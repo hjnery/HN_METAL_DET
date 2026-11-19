@@ -36,7 +36,10 @@ namespace HnMetal.Core
                 FieldDef.Prof("Pórtico", "ptMont", "Pilar treliçado: montantes", "").When(p => p["pilarTipo"].StartsWith("Pilar tre") && !p.Bool("ptMontIgual")),
                 FieldDef.Num("Pórtico", "ptPasso", "Pilar treliçado: passo dos montantes", "mm", "Usual: igual à largura (diagonais a ~45°).").When(p => p["pilarTipo"].StartsWith("Pilar tre")),
                 FieldDef.Prof("Pórtico", "viga", "Viga de cobertura", "").When(alma),
-                FieldDef.Pick("Pórtico", "trel", "Tipo de treliça", () => new[] { "Pratt", "Howe", "Warren com montantes" }, "Pratt: diagonais tracionadas para carga de gravidade.").When(trel),
+                FieldDef.Pick("Pórtico", "trel", "Tipo de treliça", () => CoverDef.TrussTypes, "Pratt: diagonais tracionadas para carga de gravidade. Sentido único: todas para o mesmo lado.").When(trel),
+                FieldDef.Check("Pórtico", "emenda", "Emendar os banzos na fábrica (barra comercial)", "Banzo mais comprido que a barra é emendado com tala soldada por dentro da alma, longe dos nós.").When(trel),
+                FieldDef.Num("Pórtico", "barra", "Comprimento da barra comercial dos banzos", "mm", "Usual: 6000 mm (dobrado) ou 12000 mm (laminado).").When(p => trel(p) && p["emenda"] != "0"),
+                FieldDef.Pick("Pórtico", "aco", "Aço dos perfis da treliça", () => CoverDef.Steels, "").When(trel),
                 FieldDef.Num("Pórtico", "h0", "Altura da treliça no apoio", "mm", "Distância entre eixos dos banzos sobre o pilar.").When(trel),
                 FieldDef.Num("Pórtico", "paineis", "Número de painéis (0 = automático)", "", "Automático: painéis de cerca de 1,5 m.").When(trel),
                 FieldDef.Prof("Pórtico", "bs", "Banzo superior", "").When(trel),
@@ -162,7 +165,7 @@ namespace HnMetal.Core
             p["maof"] = "Terça sim, terça não"; p["perfilMaof"] = "L 2\" x 3/16\"";
             p.Set("agrupar", true); p["pilarTipo"] = "Perfil simples";
             p.Set("ptLarg", 400); p["ptBanzo"] = "U 150x60x3"; p["ptDiag"] = "L 1 1/2\" x 3/16\""; p["ptMont"] = "L 1 1/2\" x 3/16\""; p.Set("ptPasso", 400);
-            p.Set("postBanzo", true); p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("contraflecha", 0); p.Set("presilhas", true); p["presN"] = TieOptions[0]; p.Set("lKneeB", true);
+            p.Set("postBanzo", true); p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("contraflecha", 0); p.Set("emenda", true); p.Set("barra", 6000); p["aco"] = CoverDef.Steels[0]; p.Set("presilhas", true); p["presN"] = TieOptions[0]; p.Set("lKneeB", true);
             p.Set("fechLat", true); p.Set("fechFrente", false); p.Set("fechFundo", false); p["fechAltura"] = "Toda a altura"; p.Set("fechDe", 0); p.Set("fechAte", 0);
             p["perfilLong"] = "Ue 150x60x20x2,25"; p.Set("smaxLong", 1800); p.Set("lGirt", true); p["telhaFech"] = "Não desenhar";
             p.Set("oitao", true); p["perfilOitao"] = "W150x13,0"; p.Set("espOitao", 6000);

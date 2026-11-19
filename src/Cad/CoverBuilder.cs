@@ -48,6 +48,7 @@ namespace HnMetal.Cad
         Point3d P(double x, double y, double z) => Origin + EX * x + EY * y + Vector3d.ZAxis * z;
         double LY(Point3d q) => (q - Origin).DotProduct(EY);
         bool only, drawSup;
+        string steel;
         CoverLayout lay;
         bool Grouping => p.Bool("agrupar");
 
@@ -55,6 +56,7 @@ namespace HnMetal.Cad
         {
             if (a.DistanceTo(b) < 10) return null;
             if (!Grouping) m.Group = "";
+            if (steel != null && (m.Role == Roles.BanzoSup || m.Role == Roles.BanzoInf || m.Role == Roles.Diagonal || m.Role == Roles.Montante)) m.Material = steel;
             if (string.IsNullOrEmpty(m.Material)) m.Material = ShedMaterials.For(m.Profile);
             string label = string.IsNullOrEmpty(m.Note) ? m.Role : m.Note;
             try { var id = MemberFactory.Create(db, tr, m, a, b); Inc(label); return MemberGeo.Read(tr, id); }
@@ -81,6 +83,7 @@ namespace HnMetal.Cad
             yStart = lay.YStart; yEnd = lay.YEnd; zb = lay.Zb;
             only = CoverDef.OnlyTrusses(p) || n < 2;
             drawSup = p["apGerar"] != "0";
+            steel = CoverDef.Steel(p);
             foreach (var w in lay.Warnings) Note(w);
             if (cantilever && p.Num("incl") / 100.0 - s > 1e-6 && !flat) Problems.Add($"Marquise: inclinação reduzida para {s * 100:0.#}% (altura mínima de 30 cm na ponta).");
         }
@@ -148,13 +151,13 @@ namespace HnMetal.Cad
                     double yr = RidgeY;
                     var nA = N(yStart, yr); if (nA.Z < 0) nA = -nA;
                     var nB = N(yr, yEnd); if (nB.Z < 0) nB = -nB;
-                    cTopA = kit.Chord(p["bs"], P(x, yStart, TopZ(yStart)), P(x, yr, TopZ(yr)), -nA, Roles.BanzoSup, "Banzos superiores");
-                    cTopB = kit.Chord(p["bs"], P(x, yEnd, TopZ(yEnd)), P(x, yr, TopZ(yr)), -nB, Roles.BanzoSup, "Banzos superiores");
+                    cTopA = kit.Chord(p["bs"], P(x, lay.TopStart, TopZ(lay.TopStart)), P(x, yr, TopZ(yr)), -nA, Roles.BanzoSup, "Banzos superiores");
+                    cTopB = kit.Chord(p["bs"], P(x, lay.TopEnd, TopZ(lay.TopEnd)), P(x, yr, TopZ(yr)), -nB, Roles.BanzoSup, "Banzos superiores");
                 }
                 else
                 {
                     var nA = N(yStart, yEnd); if (nA.Z < 0) nA = -nA;
-                    cTopA = kit.Chord(p["bs"], P(x, yStart, TopZ(yStart)), P(x, yEnd, TopZ(yEnd)), -nA, Roles.BanzoSup, "Banzos superiores");
+                    cTopA = kit.Chord(p["bs"], P(x, lay.TopStart, TopZ(lay.TopStart)), P(x, lay.TopEnd, TopZ(lay.TopEnd)), -nA, Roles.BanzoSup, "Banzos superiores");
                 }
                 tops.Add(new[] { cTopA, cTopB });
                 bottoms.Add(cBot?.Geo);
@@ -167,7 +170,9 @@ namespace HnMetal.Cad
                         bool first = y == nodes.First(), last = y == nodes.Last();
                         if ((first || last) && postOn &&
                             kit.EndPost(p["bs"], P(x, y, zb), cBot, P(x, y, TopZ(y)), TopAt(y), first ? EY : -EY, Roles.Montante, "Fechamentos de extremidade da treliça") != null) continue;
-                        kit.Web(CoverDef.Mont(p), P(x, y, zb), cBot, P(x, y, TopZ(y)), TopAt(y), Roles.Montante, "Montantes");
+                        // em cima de um apoio (fora das pontas): montante com o perfil dos banzos, se pedido
+                        bool onSup = p.Bool("postApoio") && !lateral && supportsY.Any(sy => Math.Abs(sy - y) < 1);
+                        kit.Web(onSup ? p["bs"] : CoverDef.Mont(p), P(x, y, zb), cBot, P(x, y, TopZ(y)), TopAt(y), Roles.Montante, onSup ? "Montantes sobre os apoios" : "Montantes");
                     }
                     for (int k = 0; k + 1 < nodes.Count; k++)
                     {
@@ -175,10 +180,11 @@ namespace HnMetal.Cad
                         bool fromTopA = DiagonalFromTopA(ya, yb2, k);
                         // nó soldado direto: a diagonal é deslocada no banzo para não tocar no montante (ou no fechamento)
                         bool endA = postOn && k == 0, endB = postOn && k + 2 == nodes.Count;
-                        double wm = TrussKit.WidthInPlane(Catalog.Find(CoverDef.Mont(p))) / 2, wp = TrussKit.WidthInPlane(Catalog.Find(p["bs"]));
+                        double wm0 = TrussKit.WidthInPlane(Catalog.Find(CoverDef.Mont(p))) / 2, wp = TrussKit.WidthInPlane(Catalog.Find(p["bs"]));
+                        double MontHalf(double yy) => p.Bool("postApoio") && !lateral && supportsY.Any(sy => Math.Abs(sy - yy) < 1) ? wp / 2 : wm0;
                         ChordInfo chA = fromTopA ? TopAt(ya) : cBot, chB = fromTopA ? cBot : TopAt(yb2);
                         Point3d na = fromTopA ? P(x, ya, TopZ(ya)) : P(x, ya, zb), nb = fromTopA ? P(x, yb2, zb) : P(x, yb2, TopZ(yb2));
-                        kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : wm, ref nb, chB, endB ? wp : wm);
+                        kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : MontHalf(nodes[k]), ref nb, chB, endB ? wp : MontHalf(nodes[k + 1]));
                         kit.Web(p["diag"], na, chA, nb, chB, Roles.Diagonal, "Diagonais");
                     }
                 }

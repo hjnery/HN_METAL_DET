@@ -14,6 +14,9 @@ namespace HnMetal.Core
     {
         public static readonly string[] Systems = { "Biapoiada", "Biapoiada com balanço", "Engastada e livre (marquise)", "Contínua (vários vãos)" };
         public static readonly string[] Supports = { "Pilar metálico", "Pilar de concreto", "Console de concreto", "Viga de concreto", "Viga metálica" };
+        public static readonly string[] TrussTypes = { "Pratt", "Howe", "Warren com montantes", "Sentido único: diagonais sobem para o fim", "Sentido único: diagonais sobem para o início" };
+        public static readonly string[] Steels = { "Automático (pelo tipo de perfil)", "ASTM A36", "ASTM A572 Gr.50", "ZAR 345 (NBR 7008)", "CF-26 (NBR 6650)" };
+        public static string Steel(ConnParams p) { string a = p["aco"] ?? ""; return a.Length == 0 || a.StartsWith("Autom") ? null : a; }
         public static readonly string[] Scopes = { "Cobertura completa (treliças, terças, travamentos e telha)", "Só as treliças (sem terças, travamentos e telha)" };
         public static readonly string[] InsertTypes =
         {
@@ -84,7 +87,11 @@ namespace HnMetal.Core
                 FieldDef.Num("Ligação no montante", "engE", "Borda dos furos", "mm", "").When(lat),
                 FieldDef.Check("Ligação no montante", "engNerv", "Nervuras (enrijecedores) na altura dos banzos", "Chapas horizontais soldadas na chapa contínua, alinhadas com os banzos.").When(p => lat(p) && p["engTipo"].StartsWith("Chapa cont")),
 
-                FieldDef.Pick("Treliça", "trel", "Tipo de treliça", () => new[] { "Pratt", "Howe", "Warren com montantes" }, ""),
+                FieldDef.Pick("Treliça", "trel", "Tipo de treliça", () => TrussTypes, "Pratt e Howe invertem as diagonais no meio do vão. Sentido único: todas as diagonais para o mesmo lado (usual em treliça de uma água)."),
+                FieldDef.Check("Treliça", "postApoio", "Montante sobre os apoios com o perfil dos banzos", "No nó em cima de cada apoio (quando não é a ponta da treliça) o montante sai em U, como os banzos, em vez da cantoneira dupla.").When(p => !(p["apoioPor"].StartsWith("Montante") || p["sistema"].StartsWith("Engastada"))),
+                FieldDef.Check("Treliça", "h0Fora", "Altura medida fora a fora dos banzos", "Marcado: a altura acima é a da treliça pronta (face de fora do banzo inferior à face de fora do superior). Desmarcado: entre eixos."),
+                FieldDef.Num("Treliça", "recuoNo", "Distância da chapa de apoio ao primeiro nó", "mm", "Apoio pelo montante: os banzos passam do fechamento e seguem até a chapa na face do apoio. 0 = fechamento encostado na chapa.").When(p => p["apoioPor"].StartsWith("Montante") && !p["sistema"].StartsWith("Engastada")),
+                FieldDef.Pick("Treliça", "aco", "Aço dos perfis da treliça", () => Steels, "Automático: A36 para laminados e U dobrado, ZAR 345 para Ue. Escolha o aço do cálculo para gravar nas peças e na lista."),
                 FieldDef.Num("Treliça", "h0", "Altura da treliça (entre eixos dos banzos) no apoio", "mm", ""),
                 FieldDef.Num("Treliça", "painel", "Comprimento aproximado do painel", "mm", "Usual 1000 a 1500 mm; os apoios sempre caem num nó."),
                 FieldDef.Prof("Treliça", "bs", "Banzo superior", "U/Ue: alma por fora, abas para dentro."),
@@ -136,7 +143,7 @@ namespace HnMetal.Core
             p.Set("concB", 200); p.Set("concH", 400); p.Set("consProj", 250); p.Set("consAlt", 400); p.Set("vigaB", 200); p.Set("vigaH", 500);
             p["fixo"] = "Um fixo e os outros móveis (furo oblongo)"; p.Set("tApoio", 12.5); p["chumb"] = Settings.LastAnchor;
             p["trel"] = "Pratt"; p.Set("h0", 800); p.Set("painel", 1250);
-            p["bs"] = "U 150x60x3"; p["bi"] = "U 150x60x3"; p["diag"] = "L 1 1/2\" x 3/16\""; p["mont"] = "L 1 1/2\" x 3/16\""; p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("contraflecha", 0); p.Set("emenda", true); p.Set("barra", 6000); p.Set("presilhas", true); p["presN"] = ShedDef.TieOptions[0]; p.Set("postBanzo", true);
+            p["bs"] = "U 150x60x3"; p["bi"] = "U 150x60x3"; p["diag"] = "L 1 1/2\" x 3/16\""; p["mont"] = "L 1 1/2\" x 3/16\""; p.Set("folga", 5); p.Set("folgaNo", 12); p.Set("contraflecha", 0); p.Set("postApoio", false); p.Set("h0Fora", false); p.Set("recuoNo", 0); p["aco"] = Steels[0]; p.Set("emenda", true); p.Set("barra", 6000); p.Set("presilhas", true); p["presN"] = ShedDef.TieOptions[0]; p.Set("postBanzo", true);
             p["terca"] = "Ue 150x60x20x2,65"; p.Set("smax", 1700);
             p["telha"] = Catalog.RoofSheets.FirstOrDefault(r => r.Name.StartsWith("TP 40/980 #0,50"))?.Name ?? "Não desenhar";
             p.Set("lCleat", true); p["corr"] = "Automático"; p["barraCorr"] = "BR 3/8\"";
