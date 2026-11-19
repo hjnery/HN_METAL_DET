@@ -235,6 +235,7 @@ namespace HnMetal.UI
             body.Controls.Add(SectionTitle("CONFERIR"));
             body.Controls.Add(Grid2(
                 Btn("Lista de material", () => Run("HN_LISTA"), "Perfis, chapas, parafusos, chumbadores, graute e telhas, com exportação para Excel.", primary: true),
+                Btn("Marcar peças", () => Run("HN_MARCAS"), "Grava a marca em cada peça (BS1, MT1, DG2…): iguais com a mesma marca, numeração que não muda depois. Os assistentes já marcam ao gerar; use aqui depois de lançar ou alterar peças à mão."),
                 Btn("Verificar NBR 8800", () => Run("HN_VERIFICAR"), "Confere todas as ligações (bordas, espaçamentos, folgas) e a esbeltez das barras. Lista na linha de comando."),
                 Btn("Ajuda", () => Run("HN_AJUDA"), "Guia rápido do HN METAL DET com o passo a passo de um galpão.")));
 

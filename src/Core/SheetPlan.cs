@@ -485,7 +485,7 @@ namespace HnMetal.Core
         /// Desenho por solicitação: só as peças escolhidas (barras e/ou peças de ligação), em vista frontal (plano do
         /// conjunto) e lateral, justas ao desenho, cotadas e com chamadas. byPlane = true também gera a vista de cima.
         /// </summary>
-        public static List<SheetView> SelectionViews(ModelSnapshot snap, IEnumerable<string> memberHandles, IEnumerable<string> partHandles, string title, bool small = false, V3? dirOverride = null, IEnumerable<string> contextParts = null, double pad = 400, int maxCallouts = 40, IEnumerable<V3> chainPoints = null, bool partialY = true)
+        public static List<SheetView> SelectionViews(ModelSnapshot snap, IEnumerable<string> memberHandles, IEnumerable<string> partHandles, string title, bool small = false, V3? dirOverride = null, IEnumerable<string> contextParts = null, double pad = 400, int maxCallouts = 40, IEnumerable<V3> chainPoints = null, bool partialY = true, V3? sideOverride = null)
         {
             var res = new List<SheetView>();
             var hm = new HashSet<string>(memberHandles ?? new string[0]); var hp = new HashSet<string>(partHandles ?? new string[0]);
@@ -532,6 +532,8 @@ namespace HnMetal.Core
                 front = dirOverride.Value.Unit;
                 side = Math.Abs(front.Z) > 0.9 ? new V3(1, 0, 0) : front.Cross(new V3(0, 0, 1)).Unit;
             }
+
+            if (sideOverride.HasValue && sideOverride.Value.Len > 0.5) side = sideOverride.Value.Unit;
 
             double size = 0;
             SheetView Mk(string t, V3 dir)
@@ -863,7 +865,10 @@ namespace HnMetal.Core
                     fv.Marks.Add(mk);
                     var oldRe = fv.Reannotate; fv.Reannotate = () => { oldRe?.Invoke(); fv.Marks.Add(mk); };
                 }
-                var dv = SelectionViews(snap, mem, ps.Select(p => p.Handle), $"{name} — DETALHE DO APOIO {letter}", true, n, ctx, 350);
+                // vista lateral: o observador fica DENTRO do vão, olhando para o apoio (a chapa aparece na frente do concreto)
+                double mid = (s0 + s1) / 2;
+                V3 eye = (c - o).Dot(along) < mid ? along : along * -1;
+                var dv = SelectionViews(snap, mem, ps.Select(p => p.Handle), $"{name} — DETALHE DO APOIO {letter}", true, n, ctx, 350, 40, null, true, eye);
                 for (int q = 0; q < dv.Count; q++)
                 {
                     if (q == 1 && k > 0) break;                   // vista lateral só no primeiro apoio

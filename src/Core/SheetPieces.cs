@@ -121,10 +121,11 @@ namespace HnMetal.Core
             var rows = new List<string[]>();
             string Kg(double v) => v > 0 ? v.ToString("0.0", PtBr) : "—";
             // barras: uma linha por MARCA (a mesma da lista de material)
-            foreach (var r in MarkList.Build(asm.Members.Select(x => x.Data)))
+            foreach (var r in MarkList.Build(asm.Members, snap.Parts))
             {
                 int n = r.Count * asm.Count;
-                rows.Add(new[] { r.Mark, n.ToString(), $"{(r.Profile ?? "").ToUpperInvariant()} ({(r.Role ?? "").ToUpperInvariant()})", r.LengthMm.ToString("0", PtBr), Kg(r.KgUnit), Kg(r.KgUnit * n) });
+                string bars = string.IsNullOrEmpty(r.Bars) ? "" : " — " + r.Bars.ToUpperInvariant();
+                rows.Add(new[] { r.Mark, n.ToString(), $"{(r.Profile ?? "").ToUpperInvariant()} ({(r.Role ?? "").ToUpperInvariant()}){bars}", r.LengthMm.ToString("0", PtBr), Kg(r.KgUnit), Kg(r.KgUnit * n) });
             }
             var ps = snap.Parts.Where(p => parts.Contains(p.Handle) && (p.Data.Kind == PartKind.Chapa || p.Data.Kind == PartKind.Parafuso || p.Data.Kind == PartKind.Chumbador || p.Data.Kind == PartKind.Esticador) && !string.IsNullOrEmpty(p.Data.Spec)).ToList();
             int k = 1;
@@ -318,7 +319,9 @@ namespace HnMetal.Core
         {
             var list = new List<SheetView>();
             var plates = snap.Parts.Where(p => p.Data.Kind == PartKind.Chapa && (p.Data.Shape ?? "").StartsWith("PL|") && !(p.Data.Shape ?? "").Contains("&") && p.M != null && p.M.Length >= 16).ToList();
-            var groups = plates.GroupBy(p => p.Data.Spec + "#" + p.Data.Material + "#" + p.Data.Shape)
+            // forma "PL|z0|espessura|contorno|furos": z0 é só de que lado do plano de referência a chapa foi criada
+            string ShapeKey(string sh) { var f = (sh ?? "").Split('|'); if (f.Length > 2) f[1] = "0"; return string.Join("|", f); }
+            var groups = plates.GroupBy(p => p.Data.Spec + "#" + p.Data.Material + "#" + ShapeKey(p.Data.Shape))
                                .OrderBy(g => g.First().Data.Thickness).ThenByDescending(g => g.First().Data.AreaMm2).ToList();
             int n = 0;
             foreach (var g in groups)

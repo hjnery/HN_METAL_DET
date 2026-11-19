@@ -80,6 +80,8 @@ namespace HnMetal.Core
         public int Count;
         public double LengthMm, KgUnit, KgTotal, PaintM2;      // pintura: área externa total das peças da linha
         public bool UnknownProfile;
+        /// <summary>Banzo emendado na fábrica: as barras que o formam (ex.: "3 barras: 6000 + 5931 + 5344").</summary>
+        public string Bars = "";
     }
 
     public static class MarkList
@@ -111,6 +113,32 @@ namespace HnMetal.Core
                     };
                 })
                 .OrderBy(r => Ord(r.Mark)).ThenBy(r => Num(r.Mark)).ThenBy(r => r.Mark, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>
+        /// Lista por marca a partir do modelo lido, com as barras de cada banzo emendado na fábrica (posição das talas
+        /// ao longo da peça): é o que a fábrica precisa para cortar.
+        /// </summary>
+        public static List<MarkRow> Build(IEnumerable<MemberSnap> members, IEnumerable<PartSnap> parts)
+        {
+            var ms = members.ToList();
+            var rows = Build(ms.Select(m => m.Data));
+            var talas = (parts ?? new PartSnap[0]).Where(p => p.Data.ConnType == ChordSplice.ConnType).ToList();
+            if (talas.Count == 0) return rows;
+            foreach (var r in rows)
+            {
+                var m = ms.FirstOrDefault(x => x.Data.Mark == r.Mark);
+                if (m == null) continue;
+                var mine = talas.Where(t => (t.Data.Hosts ?? "").Split(',').Any(h => h.Trim() == m.Handle)).ToList();
+                if (mine.Count == 0) continue;
+                V3 a = new V3(m.X1, m.Y1, m.Z1), b = new V3(m.X2, m.Y2, m.Z2); V3 d = (b - a).Unit; double len = a.Dist(b);
+                var pos = new List<double>();
+                foreach (var t in mine)
+                    if (Draw2D.PartBox(t, out V3 lo, out V3 hi)) pos.Add(((lo + hi) * 0.5 - a).Dot(d));
+                var segs = ChordSplice.Segments(len, pos.Where(x => x > 1 && x < len - 1));
+                r.Bars = $"{segs.Count} barras: " + string.Join(" + ", segs.Select(x => Math.Round(x).ToString("0")));
+            }
+            return rows;
         }
 
         public static double TotalKg(IEnumerable<MarkRow> rows) => rows.Sum(r => r.KgTotal);

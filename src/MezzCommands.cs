@@ -52,6 +52,7 @@ namespace HnMetal
                     DwgStore.SaveProject(db, tr, proj);
                     if (p.Bool("eixos")) GridDrawer.Redraw(db, tr, proj);
                     b.Build();
+                    try { MarkWriter.Apply(db, tr); } catch (System.Exception exM) { b.Problems.Add("Marcas não gravadas: " + exM.Message); }
                     tr.Commit();
                 }
             }

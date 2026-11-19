@@ -63,6 +63,18 @@ namespace HnMetal.Core
             return Math.Abs(a) / 2;
         }
 
+        /// <summary>
+        /// Texto da chamada: a especificação sem a explicação entre parênteses nem a observação depois do travessão
+        /// (essas ficam no quadro de peças e no croqui da chapa). Evita chamada que não cabe na folha.
+        /// </summary>
+        public static string ShortSpec(string spec)
+        {
+            string t = (spec ?? "").Trim();
+            int i = t.IndexOf(" — ", StringComparison.Ordinal); if (i > 12) t = t.Substring(0, i);
+            int j = t.IndexOf(" (", StringComparison.Ordinal); if (j > 12) t = t.Substring(0, j);
+            return t.Trim();
+        }
+
         public static void Build(ModelSnapshot snap, SheetView v, int maxCallouts = 40, List<Chain> extra = null)
         {
             if (v.Prims == null || v.Prims.Count == 0) return;
@@ -96,13 +108,13 @@ namespace HnMetal.Core
                 if (pd.Kind == PartKind.Chapa && g.Area < minArea) continue;
                 string spec = (pd.Spec ?? "").Trim();
                 if (spec.Length == 0) continue;
-                string key = pd.Kind == PartKind.Chapa ? spec : (pd.ConnId + "|" + spec);
-                if (!seenSpec.Add(key)) continue;
-                string text = spec;
+                // uma chamada por especificação na vista: fixadores iguais de ligações vizinhas somam na mesma chamada
+                if (!seenSpec.Add(spec)) continue;
+                string text = ShortSpec(spec);
                 if (pd.Kind == PartKind.Parafuso || pd.Kind == PartKind.Chumbador)
                 {
-                    int count = groups.Values.Count(x => x.Part != null && x.Part.ConnId == pd.ConnId && x.Part.Spec == pd.Spec);
-                    text = (count > 1 ? $"{count} × " : "") + spec;
+                    int count = groups.Values.Count(x => x.Part != null && x.Part.Kind == pd.Kind && x.Part.Spec == pd.Spec);
+                    text = (count > 1 ? $"{count} × " : "") + text;
                 }
                 var c = Centroid(g.Pts);
                 v.Callouts.Add(Tuple.Create(c[0], c[1], text.ToUpperInvariant()));

@@ -79,6 +79,29 @@ namespace HnMetal
 
         // ================================================================== VERIFICAR ESTRUTURA
 
+        /// <summary>
+        /// HN_MARCAS — grava nas peças as marcas (BS1, DG2…). Peças iguais ficam com a mesma marca; as já marcadas não
+        /// mudam. Opção Renumerar apaga tudo e numera de novo (use antes da primeira emissão, não depois).
+        /// </summary>
+        [CommandMethod("HN_MARCAS")]
+        public void MarksCmd() => Guard.Run("HN_MARCAS", () =>
+        {
+            var doc = ZwApp.DocumentManager.MdiActiveDocument; var ed = doc.Editor; var db = doc.Database;
+            var ko = new PromptKeywordOptions("\nMarcas das peças [Completar/Renumerar] <Completar>: ") { AllowNone = true };
+            ko.Keywords.Add("Completar"); ko.Keywords.Add("Renumerar");
+            var kr = ed.GetKeywords(ko);
+            if (kr.Status == PromptStatus.Cancel) return;
+            bool ren = kr.Status == PromptStatus.OK && kr.StringResult == "Renumerar";
+            int n;
+            using (doc.LockDocument())
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                n = HnMetal.Cad.MarkWriter.Apply(db, tr, ren);
+                tr.Commit();
+            }
+            ed.WriteMessage($"\n[HN METAL DET] {n} peça(s) receberam marca. Veja em HN_PROPRIEDADES, no quadro de peças e na lista de material.");
+        });
+
         [CommandMethod("HN_VERIFICAR_ESTRUTURA", CommandFlags.Modal | CommandFlags.Redraw)]
         public void VerifyStructureCmd() => VerifyStructure(Doc);
 
@@ -204,7 +227,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_PRANCHAS")]
-        public void SheetsCmd()
+        public void SheetsCmd() => Guard.Run("HN_PRANCHAS", SheetsCmdCore);
+
+        void SheetsCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
             var proj = LoadProj(db);

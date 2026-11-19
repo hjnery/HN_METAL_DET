@@ -136,6 +136,7 @@ namespace HnMetal
                     DwgStore.SaveProject(db, tr, proj);
                     if (p.Bool("eixos")) GridDrawer.Redraw(db, tr, proj);
                     builder.Build();
+                    try { MarkWriter.Apply(db, tr); } catch (System.Exception exM) { builder.Problems.Add("Marcas não gravadas: " + exM.Message); }
                     tr.Commit();
                     b = builder;
                 }
@@ -168,7 +169,9 @@ namespace HnMetal
         // ------------------------------------------------------------------ ligações
 
         [CommandMethod("HN_PLACABASE", CommandFlags.UsePickSet)]
-        public void BasePlateCmd()
+        public void BasePlateCmd() => Guard.Run("HN_PLACABASE", BasePlateCmdCore);
+
+        void BasePlateCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var cols = SelectGeos(doc, "\nSelecione os pilares que recebem placa de base: ", g => g.IsVertical);
@@ -192,7 +195,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_CHAPATOPO", CommandFlags.UsePickSet)]
-        public void CapPlateCmd()
+        public void CapPlateCmd() => Guard.Run("HN_CHAPATOPO", CapPlateCmdCore);
+
+        void CapPlateCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var cols = SelectGeos(doc, "\nSelecione os pilares que recebem chapa de topo (apoio de treliça/viga): ", g => g.IsVertical);
@@ -211,7 +216,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_LIGVIGAPILAR")]
-        public void EndPlateCmd()
+        public void EndPlateCmd() => Guard.Run("HN_LIGVIGAPILAR", EndPlateCmdCore);
+
+        void EndPlateCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var beam = PickGeo(doc, "\nClique a VIGA perto da ponta que será ligada: ", out var pick);
@@ -237,7 +244,9 @@ namespace HnMetal
         // ------------------------------------------------------------------ viga × viga
 
         [CommandMethod("HN_LIGVIGAVIGA")]
-        public void BeamBeamCmd()
+        public void BeamBeamCmd() => Guard.Run("HN_LIGVIGAVIGA", BeamBeamCmdCore);
+
+        void BeamBeamCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var beam = PickGeo(doc, "\nClique a viga SECUNDÁRIA perto da ponta que chega na principal: ", out var pick);
@@ -314,7 +323,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_CUMEEIRA")]
-        public void RidgeCmd()
+        public void RidgeCmd() => Guard.Run("HN_CUMEEIRA", RidgeCmdCore);
+
+        void RidgeCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var a = PickGeo(doc, "\nClique a primeira viga perto da cumeeira: ", out var pa);
@@ -339,7 +350,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_SUPORTETERCA", CommandFlags.UsePickSet)]
-        public void CleatCmd()
+        public void CleatCmd() => Guard.Run("HN_SUPORTETERCA", CleatCmdCore);
+
+        void CleatCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var purlins = SelectGeos(doc, "\nSelecione as TERÇAS: ", g => !g.IsVertical);
@@ -373,7 +386,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_ENRIJECEDOR")]
-        public void StiffenerCmd()
+        public void StiffenerCmd() => Guard.Run("HN_ENRIJECEDOR", StiffenerCmdCore);
+
+        void StiffenerCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var m = PickGeo(doc, "\nClique o perfil I no ponto onde vão os enrijecedores: ", out var pick);
@@ -393,7 +408,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_ESTICADOR", CommandFlags.UsePickSet)]
-        public void TurnbuckleCmd()
+        public void TurnbuckleCmd() => Guard.Run("HN_ESTICADOR", TurnbuckleCmdCore);
+
+        void TurnbuckleCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var rods = SelectGeos(doc, "\nSelecione as barras redondas (contraventos, tirantes): ", g => g.Profile?.Shape == ShapeKind.BR);
@@ -476,7 +493,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_CONTRAVENTO")]
-        public void BracingCmd()
+        public void BracingCmd() => Guard.Run("HN_CONTRAVENTO", BracingCmdCore);
+
+        void BracingCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             string prof = AskProfileKw(ed, "barras do contravento", "BR 5/8\"");
@@ -529,7 +548,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_CHAPACONTRAVENTO")]
-        public void RodPlateCmd()
+        public void RodPlateCmd() => Guard.Run("HN_CHAPACONTRAVENTO", RodPlateCmdCore);
+
+        void RodPlateCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var rods = SelectGeos(doc, "\nSelecione as barras redondas dos contraventos: ", g => g.Profile?.Shape == ShapeKind.BR);
@@ -555,7 +576,9 @@ namespace HnMetal
         /// banzo até a alma da terça, com chapa soldada no banzo e um parafuso em cada ponta (janela pré-preenchida).
         /// </summary>
         [CommandMethod("HN_MAOFRANCESA")]
-        public void KneeBraceCmd()
+        public void KneeBraceCmd() => Guard.Run("HN_MAOFRANCESA", KneeBraceCmdCore);
+
+        void KneeBraceCmdCore()
         {
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             string prof = AskProfileKw(ed, "mãos-francesas", "L 1 1/2\" x 3/16\"");
@@ -654,7 +677,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_EDITARLIGACAO")]
-        public void EditConnCmd()
+        public void EditConnCmd() => Guard.Run("HN_EDITARLIGACAO", EditConnCmdCore);
+
+        void EditConnCmdCore()
         {
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             var pd = PickPart(doc, "\nClique uma peça da ligação a editar: ", out string connId);
@@ -782,7 +807,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_APAGARLIGACAO")]
-        public void EraseConnCmd()
+        public void EraseConnCmd() => Guard.Run("HN_APAGARLIGACAO", EraseConnCmdCore);
+
+        void EraseConnCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
             var pd = PickPart(doc, "\nClique uma peça da ligação a apagar: ", out string connId);
@@ -797,7 +824,9 @@ namespace HnMetal
         }
 
         [CommandMethod("HN_VERIFICAR")]
-        public void VerifyCmd()
+        public void VerifyCmd() => Guard.Run("HN_VERIFICAR", VerifyCmdCore);
+
+        void VerifyCmdCore()
         {
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             int conns = 0, err = 0, warn = 0;
