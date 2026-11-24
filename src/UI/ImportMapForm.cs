@@ -18,6 +18,8 @@ namespace HnMetal.UI
         readonly TextBox tX = new TextBox { Width = 80, Text = "0" }, tY = new TextBox { Width = 80, Text = "0" }, tZ = new TextBox { Width = 80, Text = "0" };
         readonly Label lInfo = new Label { AutoSize = false, Font = Theme.Base };
         readonly Label lMiss = new Label { AutoSize = true, Font = Theme.Bold };
+        readonly CheckBox chkTruss = new CheckBox { Text = "Reconstruir as treliças para fabricação", Checked = true, AutoSize = true };
+        readonly CheckBox chkPurl = new CheckBox { Text = "Terças sobre os banzos", Checked = true, AutoSize = true };
         public CisImporter.Options Options = new CisImporter.Options();
         DataGridView _roles;
 
@@ -91,6 +93,12 @@ namespace HnMetal.UI
 
             chkGrid.Location = new Point(16, 484 + dy);
             Controls.Add(chkGrid);
+            // o modelo de cálculo vem em eixos; marcadas, estas opções montam as peças como serão fabricadas
+            chkTruss.Location = new Point(330, 484 + dy); Controls.Add(chkTruss);
+            chkPurl.Location = new Point(620, 484 + dy); Controls.Add(chkPurl);
+            var tip = new ToolTip();
+            tip.SetToolTip(chkTruss, "Banzos contínuos em U deitado (abas para dentro), cantoneiras duplas dentro das abas, folga no nó, presilhas, emendas de fábrica e marcas. Desmarcado: cada barra entra no eixo, como no cálculo.");
+            tip.SetToolTip(chkPurl, "Sobe cada terça para cima do banzo superior (ou da viga) e gira a alma com a água. No cálculo todas estão no eixo do banzo.");
             var lo = new Label { Text = "Deslocar a estrutura (mm):   X", AutoSize = true, Location = new Point(16, 516 + dy) };
             Controls.Add(lo);
             tX.Location = new Point(200, 512 + dy); Controls.Add(tX);
@@ -113,6 +121,7 @@ namespace HnMetal.UI
                     foreach (var b in (System.Collections.Generic.List<CisBar>)row.Tag) b.Role = role == "(pela forma)" ? "" : role;
                 }
                 Options.CreateGrid = chkGrid.Checked;
+                Options.RebuildTrusses = chkTruss.Checked; Options.PurlinsOnTop = chkPurl.Checked;
                 DialogResult = DialogResult.OK; Close();
             };
             bCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };

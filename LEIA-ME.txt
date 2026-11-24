@@ -2,6 +2,26 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 1.7 — IMPORTAÇÃO DO CYPE 3D REFEITA
+------------------------------------------
+Antes a importação punha cada barra do cálculo no eixo, de nó a nó: banzo em U com a alma em pé e picado em trechos,
+cantoneiras duplas no meio do plano sem tocar o banzo, diagonais e montantes atravessando banzos e uns aos outros,
+terças dentro do banzo superior, pilar entrando no banzo, nenhuma marca.
+Agora (HN_IMPORTAR_CYPE, com "Reconstruir as treliças para fabricação" e "Terças sobre os banzos" marcados):
+* As treliças são RECONHECIDAS (banzos, diagonais e montantes de um mesmo plano, ligados) e refeitas com o mesmo
+  motor do assistente: banzo contínuo em U deitado com as abas para dentro, cantoneira dupla (ou Ue) entre as abas,
+  folga de 12 mm no nó, fechamento em U nas pontas, presilhas, emendas de fábrica por barra de 6 m.
+* Terças sobem para cima do banzo superior (ou da viga) e giram com a água.
+* Pilar que morria no eixo do banzo inferior para na face de baixo dele; a viga de travamento desce junto.
+* Alma do pilar no plano do pórtico (pilar de oitão a 90°): é uma suposição, confira.
+* Todas as peças saem marcadas. HN_DES_TRELICA funciona numa treliça importada (vista frontal + nó típico).
+* Aviso quando há terça única exatamente na cumeeira (padrão HN: terça dupla).
+O que a importação ainda NÃO faz: ligações (placas de base, chapas de topo, suportes de terça: lance com os comandos
+de ligação ou "Ligar automático"); longarinas de fechamento continuam no eixo; treliça com banzo que não é U/Ue entra
+como barras simples; do STP só vêm os perfis U (o CYPE não exporta as cantoneiras): use o relatório HTML.
+Conferido com os relatórios do GALPÃO (3 treliças) e do BK (5 treliças): tests\ImportacaoTests, 114 testes no total.
+ATENÇÃO: ainda não rodou dentro do ZWCAD.
+
 NOVO NA 1.6 — ETAPA 3 (P1) E AUDITORIA CONTÍNUA
 ----------------------------------------------
 Gerador de treliças

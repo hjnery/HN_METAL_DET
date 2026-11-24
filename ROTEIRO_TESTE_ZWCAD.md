@@ -1,7 +1,7 @@
-# HN METAL DET 1.6 — roteiro de teste no ZWCAD 2025
+# HN METAL DET 1.7 — roteiro de teste no ZWCAD 2025
 
 Compilar com `build.bat`, abrir um desenho novo em milímetros e carregar com `NETLOAD` (saida\bin\HN_METAL.dll).
-A paleta deve mostrar **v1.6.0**. Use Ctrl+Z para desfazer cada geração.
+A paleta deve mostrar **v1.7.0**. Use Ctrl+Z para desfazer cada geração.
 
 ## Preparação: a treliça de referência (TRELICA_130)
 `HN_COBERTURA` e preencher:
@@ -55,6 +55,18 @@ Gerar. Enter no ponto de inserção e na direção.
 | 18 | N-02 | `HN_COBERTURA`: 1 água, tipo "Sentido único: diagonais sobem para o fim" | Todas as diagonais inclinadas para o mesmo lado. |
 | 19 | N-03 | `HN_MARCAS` → Completar, depois de desenhar uma viga com HN_VIGA | Mensagem "1 peça(s) receberam marca"; a viga fica V1. |
 | 20 | S-01 | Rodar `HN_CHAPATOPO` e clicar numa linha qualquer (não é peça) | Mensagem do próprio programa, sem erro cru do ZWCAD. |
+
+## Importação do CYPE 3D (1.7)
+
+Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar marcadas as três opções e Importar.
+
+| # | O que fazer | Resultado esperado |
+|---|---|---|
+| 21 | Ler a linha de comando | "3 treliça(s) reconstruída(s)…", "26 terça(s) posicionada(s) sobre o banzo", "8 pilar(es) cortado(s)…", "4 viga(s) de travamento rebaixada(s)", "335 peças marcadas". Aviso de 2 terças únicas na cumeeira. |
+| 22 | Vista de frente de um pórtico, zoom na ponta da treliça | Banzos em U deitado (faixa de 50 mm de altura), cantoneiras entre as abas, diagonal parando antes do montante, fechamento em U na ponta, terça em cima do banzo, pilar terminando embaixo do banzo. |
+| 23 | Vista de cima de um banzo (ou corte) | Duas cantoneiras por barra, uma em cada aba do U, com presilhas entre elas. |
+| 24 | "Treliça: vista frontal + apoio…" numa diagonal | Vista frontal com 22 painéis cotados e dois detalhes de nó típico. Mensagem dizendo que não há peças de apoio (as ligações de apoio ainda não foram lançadas). |
+| 25 | Repetir a importação com "Reconstruir as treliças" desmarcado | Comportamento antigo: barras no eixo. Serve para comparar. |
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).

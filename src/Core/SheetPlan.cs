@@ -822,7 +822,7 @@ namespace HnMetal.Core
             }
 
             // ---- detalhes dos apoios, da esquerda para a direita na vista
-            if (sup.Count == 0) { msg = "Não achei peças de apoio (chapa, chumbadores) junto desta treliça: saiu só a vista frontal."; return res; }
+            if (sup.Count == 0) { msg = "Não achei peças de apoio (chapa, chumbadores) junto desta treliça: saíram a vista frontal e os nós típicos, sem o detalhe do apoio."; return res; }
             V3 right = fv != null ? RightOf(fv) : along;
             var groups = sup.GroupBy(p => p.Data.ConnId).Select(g => { ConnBox(g, out V3 lo, out V3 hi); return new { Parts = g.ToList(), C = (lo + hi) * 0.5, Lo = lo, Hi = hi }; }).ToList();
             // ligações do mesmo apoio (ex.: duas chapas laterais) ficam no mesmo detalhe
@@ -906,7 +906,9 @@ namespace HnMetal.Core
         {
             var res = new List<SheetView>();
             V3 A(MemberSnap m) => new V3(m.X1, m.Y1, m.Z1); V3 B(MemberSnap m) => new V3(m.X2, m.Y2, m.Z2);
-            bool IsL(MemberSnap m) => Catalog.Find(m.Data.Profile)?.Shape == ShapeKind.L;
+            // montante comum (cantoneira ou Ue); os fechamentos e montantes com o perfil do banzo ficam de fora
+            var chordProfs = new HashSet<string>(ms.Where(m => Roles.Of(m.Data) == Roles.BanzoSup || Roles.Of(m.Data) == Roles.BanzoInf).Select(m => m.Data.Profile));
+            bool IsL(MemberSnap m) => !chordProfs.Contains(m.Data.Profile);
             var monts = ms.Where(m => Roles.Of(m.Data) == Roles.Montante && IsL(m)).ToList();
             var diags = ms.Where(m => Roles.Of(m.Data) == Roles.Diagonal).ToList();
             if (monts.Count == 0 || diags.Count == 0) return res;
