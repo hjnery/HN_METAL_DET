@@ -41,7 +41,7 @@ Gerar. Enter no ponto de inserção e na direção.
 | 9 | D-01, D-02 | "Gerar desenhos" → Peças | UMA peça "TRELIÇA TR1" (sem "2 UNID." e sem TR2): pano superior, vista lateral (corte de 260 x 1432, não a treliça em pé) e vista frontal com tudo. |
 | 10 | D-04 | `HN_PRANCHAS` e abrir a prancha da lista de material | Tabela "LISTA DE MATERIAL — PERFIS, POR MARCA": MARCA, QTD, PERFIL, MATERIAL, COMPR., kg/UN, kg TOTAL, PINT. (m²). Subtotal de perfis com a área de pintura e TOTAL GERAL DE AÇO. |
 | 11 | D-06 | Apagar, gerar de novo com Contraflecha = 0 e repetir o passo 6 | A nota de contraflecha não aparece. |
-| 12 | I-01 | `HN_IMPORTAR_CIS` e escolher TRELICA_130.stp | Janela de mapeamento com 1 seção (U150X50X3.0 → U 150x50x3) e 5 barras. Antes: "nenhuma barra". |
+| 12 | I-01 | `HN_IMPORTAR_CYPE`, selecionar **TRELICA_130.stp e Tela_atual.dxf juntos** (Ctrl+clique) | Linha de comando: "Origem: CYPE 3D (DXF 3D + STP)". Janela de mapeamento com 57 barras. Depois de importar: 110 peças, 1 treliça reconstruída, "4 chapa(s) de ancoragem e 16 chumbador(es) trazidos do cálculo". (Na 1.7, só com o STP: 5 barras soltas.) |
 | 13 | S-03 | Rodar o passo 6 duas vezes seguidas | Os desenhos da segunda vez ficam à direita dos primeiros, em faixas por tipo, sem sobrepor. Se sair empilhado ou fora de lugar, mande o print: esta parte nunca rodou no ZWCAD. |
 
 ## Passos novos da 1.6
@@ -70,3 +70,13 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
+
+## Importação STP + DXF 3D (1.8)
+
+| # | O que fazer | O que deve acontecer |
+|---|---|---|
+| 26 | `HN_IMPORTAR_CYPE`, escolher **só** TRELICA_130.stp, com o DXF na mesma pasta | Pergunta "Achei o DXF 3D do mesmo modelo na pasta… Importar os dois juntos?". Sim → igual ao passo 12. |
+| 27 | Mesmo comando, só o STP, respondendo Não | Aviso na linha de comando: "Só o STP: o CIS/2 do CYPE não traz cantoneiras duplas, chapas nem chumbadores". Entram 5 barras. |
+| 28 | Depois do passo 12, olhar o modelo de frente | Banzos U 150x50x3 contínuos de 17 700; 26 montantes e 27 diagonais em 2L 2" x 1/4" entre as abas, nenhum atravessando o outro; fechamento em U nas duas pontas; chapa 250 x 150 com 4 chumbadores Ø 1/2" na ponta de cada banzo. |
+| 29 | `HN_DES_TRELICA` clicando numa diagonal | Vista frontal 1:25 com a cadeia de painéis de 648, nó típico 1:5 e DETALHE DO APOIO A/B mostrando a chapa de ancoragem e os chumbadores com chamada de texto. |
+| 30 | Ler o relatório da importação na linha de comando (F2) | Três avisos: chapa 9 → 9,5 mm; chumbador Ø 1/2" fora do catálogo; ganchos que se cruzam no modelo do CYPE. |

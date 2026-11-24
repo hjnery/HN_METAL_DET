@@ -27,8 +27,21 @@ namespace HnMetal.Core
         public double Gap;                     // afastamento entre os perfis do duplo (mm)
     }
 
+    /// <summary>Chumbador de uma chapa de ancoragem: ponto na face da chapa do lado do concreto.</summary>
+    public class CisAnchor { public V3 At; public double D, Length, Leg; public V3 HookDir; public bool Hook; }
+
+    /// <summary>Chapa de ancoragem lida do cálculo: centro, normal (do concreto para o aço), eixos e medidas.</summary>
+    public class CisPlate
+    {
+        public V3 Center, Normal, U, V;
+        public double W, H, T;
+        public List<CisAnchor> Anchors = new List<CisAnchor>();
+    }
+
     public class CisBar
     {
+        /// <summary>STP de projeto: ponto de inserção da peça e eixo Y local da seção (para saber de que lado do nó ela fica).</summary>
+        public V3? LocalY;
         public int Id;
         public string Name = "";
         public CisNode N1, N2;
@@ -56,6 +69,8 @@ namespace HnMetal.Core
         public string Source = "";
         public List<SupportReaction> Reactions = new List<SupportReaction>();
         public bool SpanAlongY = true;
+        /// <summary>Chapas de ancoragem com chumbadores lidas do modelo de cálculo (DXF 3D do CYPE).</summary>
+        public List<CisPlate> Plates = new List<CisPlate>();
 
         public static CisModel Read(string path, double forceUnitToMm = 0)
         {
@@ -237,7 +252,7 @@ namespace HnMetal.Core
                 if (len <= 0) continue;
                 var T = Placement(f, cs);
                 V3 a0 = T.O * m.UnitToMm, b0 = T.Point(new V3(len, 0, 0)) * m.UnitToMm;
-                var b = new CisBar { Id = e.Id, N1 = Node(a0), N2 = Node(b0) };
+                var b = new CisBar { Id = e.Id, N1 = Node(a0), N2 = Node(b0), LocalY = T.Y };
                 if (sec != null && secById.TryGetValue(sec.Id, out var csx)) b.Section = csx;
                 var mat = f.FindRef(part.AllArgs, x => x.StartsWith("MATERIAL"));
                 if (mat != null) b.Material = mat.AllArgs.OfType<string>().FirstOrDefault(t => t.Length > 0) ?? "";

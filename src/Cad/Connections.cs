@@ -195,7 +195,7 @@ namespace HnMetal.Cad
         /// Chumbador de insert: soldado atrás da chapa (sem porca), entra "length" no concreto na direção "into" e
         /// termina em dobra de 90° ou gancho de 180° virado para "hook". "at" = ponto na face de trás da chapa.
         /// </summary>
-        public static void InsertAnchor(Database db, Transaction tr, string connId, string connType, AnchorSpec a, double length, string kind, Point3d at, Vector3d into, Vector3d hook, double proj = 0)
+        public static void InsertAnchor(Database db, Transaction tr, string connId, string connType, AnchorSpec a, double length, string kind, Point3d at, Vector3d into, Vector3d hook, double proj = 0, double leg = 0)
         {
             into = into.GetNormal();
             Vector3d side = hook - into * hook.DotProduct(into);
@@ -204,7 +204,7 @@ namespace HnMetal.Cad
             // sólido no sistema da própria peça (origem em "at"): a peça fica localizada no ponto do chumbador
             Point3d o = Point3d.Origin;
             var s = PartFactory.CylinderBetween(a.D / 2, o - into * proj, o + into * length);
-            AnchorHook(s, a, kind, o + into * length, into, side);
+            AnchorHook(s, a, kind, o + into * length, into, side, 90, leg);
             if (proj > 0) PartFactory.Unite(s, PartFactory.CylinderBetween(a.D / 2 * 1.7, o - into * (proj - 4), o - into * (proj - 4 - a.D)));   // porca
             var ap = Part(PartKind.Chumbador, connId, connType, AnchorName(kind, a, length + proj), AnchorName(kind, a, length + proj), "ASTM F1554 Gr.36");
             ap.Length = length + proj;

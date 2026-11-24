@@ -29,7 +29,7 @@ namespace HnMetal.Cad
         }
 
         /// <summary>Resumo do que foi feito, para testes e para a mensagem ao usuário.</summary>
-        public class Result { public int Created, Trusses, TrussBars, PurlinsLifted, ColumnsTrimmed, BeamsLowered, RawBars; public List<string> Log = new List<string>(); }
+        public class Result { public int Created, Trusses, TrussBars, PurlinsLifted, ColumnsTrimmed, BeamsLowered, RawBars, Plates, Anchors; public List<string> Log = new List<string>(); }
 
         public static string Import(Database db, CisModel model, Options opt, out int created)
         {
@@ -89,38 +89,63 @@ namespace HnMetal.Cad
                             foreach (var x in infos) { double dd = Seg(p, x.Item1.A, x.Item1.B); if (dd < bd) { bd = dd; best = x.Item2; run = x.Item1; } }
                             return best;
                         }
+                        // nó de trabalho: onde o eixo da barra de alma cruza o EIXO do banzo. No modelo de cálculo o nó pode
+                        // estar fora dele (banzo desenhado deslocado do nó): sem isso a folga do nó sai errada.
+                        V3 OnChord(V3 p, V3 other, RecRun run)
+                        {
+                            if (run == null) return p;
+                            V3 w = (other - p).Unit, d = (run.B - run.A).Unit, r0 = p - run.A;
+                            double a11 = w.Dot(w), a12 = -w.Dot(d), a22 = d.Dot(d), b1 = -r0.Dot(w), b2 = r0.Dot(d);
+                            double det = a11 * a22 - a12 * a12;
+                            if (Math.Abs(det) < 1e-6) return p;
+                            double sw = (b1 * a22 - a12 * b2) / det;
+                            return Math.Abs(sw) > 120 ? p : p + w * sw;
+                        }
                         // montantes: fechamento (perfil de banzo na ponta da treliça) ou montante comum
                         var postAt = new List<Tuple<V3, double>>();           // nó → largura a vencer pela diagonal
                         foreach (var mb in t.Monts)
                         {
                             V3 a = Nd(mb.N1), b = Nd(mb.N2);
                             if (a.Z > b.Z) { var x = a; a = b; b = x; }
-                            var ca = ChordAt(a, out _); var cb = ChordAt(b, out _);
+                            var ca = ChordAt(a, out var ra); var cb = ChordAt(b, out var rb);
+                            { V3 a2 = OnChord(a, b, ra), b2 = OnChord(b, a, rb); a = a2; b = b2; }
                             string prof = mb.Section?.Mapped;
                             var pr = Catalog.Find(prof);
                             if (ca == null || cb == null || pr == null) continue;
                             double s = a.Dot(t.Along);
                             bool chordLike = pr.Shape == ShapeKind.U || pr.Shape == ShapeKind.UD;
-                            bool atEnd = Math.Abs(s - t.S0) < 30 || Math.Abs(s - t.S1) < 30;
+                            // fechamento = o montante mais de fora de cada ponta (os banzos podem passar dele até a chapa de apoio)
+                            double w0 = t.Monts.Concat(t.Diags).Min(w => Math.Min(Nd(w.N1).Dot(t.Along), Nd(w.N2).Dot(t.Along)));
+                            double w1 = t.Monts.Concat(t.Diags).Max(w => Math.Max(Nd(w.N1).Dot(t.Along), Nd(w.N2).Dot(t.Along)));
+                            bool atStart = Math.Abs(s - w0) < 30, atEnd = atStart || Math.Abs(s - w1) < 30;
                             double wFull = TrussKit.WidthInPlane(pr);
                             if (chordLike && atEnd)
                             {
-                                V3 inw = t.Along * (Math.Abs(s - t.S0) < 30 ? 1 : -1);
-                                var post = kit.EndPost(prof, Pt(a), ca, Pt(b), cb, Vc(inw), Roles.Montante, "Fechamentos de extremidade da treliça");
-                                if (post != null) { postAt.Add(Tuple.Create(a, wFull)); postAt.Add(Tuple.Create(b, wFull)); done.Add(mb); continue; }
+                                V3 inw = t.Along * (atStart ? 1 : -1);
+                                // modelo de malha: o eixo lido é o centro do perfil; o fechamento é criado pela face de fora
+                                V3 shift = model.Source.Contains("DXF") ? inw * (-wFull / 2) : new V3(0, 0, 0);
+                                var post = kit.EndPost(prof, Pt(a + shift), ca, Pt(b + shift), cb, Vc(inw), Roles.Montante, "Fechamentos de extremidade da treliça");
+                                if (post != null) { postAt.Add(Tuple.Create(a + shift, wFull)); postAt.Add(Tuple.Create(b + shift, wFull)); done.Add(mb); continue; }
                             }
                             var made = kit.Web(prof, Pt(a), ca, Pt(b), cb, Roles.Montante, chordLike ? "Montantes sobre os apoios" : "Montantes");
                             if (made.Count > 0) { postAt.Add(Tuple.Create(a, wFull / 2)); postAt.Add(Tuple.Create(b, wFull / 2)); done.Add(mb); }
                         }
-                        double MontAt(V3 p) { double w = 0; foreach (var x in postAt) if (x.Item1.Dist(p) < 30) w = Math.Max(w, x.Item2); return w; }
+                        // montante do nó: o mais próximo, até 120 mm (em modelo de malha o eixo desenhado da cantoneira não passa pelo nó)
+                        double MontAt(V3 p, out V3 at) { double w = 0, bd = 120; at = p; foreach (var x in postAt) { double dd = x.Item1.Dist(p); if (dd < bd) { bd = dd; w = x.Item2; at = x.Item1; } } return w; }
                         foreach (var dg in t.Diags)
                         {
                             V3 a = Nd(dg.N1), b = Nd(dg.N2);
-                            var ca = ChordAt(a, out _); var cb = ChordAt(b, out _);
+                            var ca = ChordAt(a, out var ra); var cb = ChordAt(b, out var rb);
+                            { V3 a2 = OnChord(a, b, ra), b2 = OnChord(b, a, rb); a = a2; b = b2; }
                             string prof = dg.Section?.Mapped;
                             if (ca == null || cb == null || Catalog.Find(prof) == null) continue;
+                            // a folga é medida a partir do eixo do montante daquele nó: a diagonal parte de lá
+                            double ma = MontAt(a, out V3 pa), mb2 = MontAt(b, out V3 pb);
+                            V3 da = ra != null ? (ra.B - ra.A).Unit : new V3(0, 0, 0), dbv = rb != null ? (rb.B - rb.A).Unit : new V3(0, 0, 0);
+                            if (ma > 0) a = a + da * (pa - a).Dot(da);
+                            if (mb2 > 0) b = b + dbv * (pb - b).Dot(dbv);
                             Point3d na = Pt(a), nb = Pt(b);
-                            kit.DiagonalNodes(prof, ref na, ca, MontAt(a), ref nb, cb, MontAt(b));
+                            kit.DiagonalNodes(prof, ref na, ca, ma, ref nb, cb, mb2);
                             if (kit.Web(prof, na, ca, nb, cb, Roles.Diagonal, "Diagonais").Count > 0) done.Add(dg);
                         }
                         // emendas de fábrica dos banzos (desencontradas: inferior conta pela outra ponta)
@@ -258,6 +283,59 @@ namespace HnMetal.Cad
                 if (res.BeamsLowered > 0) log.Add($"{res.BeamsLowered} viga(s) de travamento rebaixada(s) para baixo do banzo inferior (topo na cota do topo do pilar).");
                 int webLeft = model.Bars.Count(b => !done.Contains(b) && (b.Role == Roles.Diagonal || b.Role == Roles.Montante || b.Role == Roles.BanzoSup || b.Role == Roles.BanzoInf));
                 if (webLeft > 0) log.Add($"{webLeft} barra(s) de treliça ficaram como barra simples no eixo (não liguei a um banzo): confira.");
+
+                // ---------------------------------------------------------------- 3) ligações de apoio do cálculo
+                var foraCat = new HashSet<string>(); bool cruza = false; var espTroca = new HashSet<string>();
+                foreach (var pl in model.Plates)
+                {
+                    try
+                    {
+                        string id = Connections.NewId();
+                        bool lateral = Math.Abs(pl.Normal.Z) < 0.5;
+                        string type = lateral ? "APOIO_LATERAL" : "APOIO_TRELICA";
+                        double t = Catalog.CommercialThickness(pl.T);
+                        if (Math.Abs(t - pl.T) > 0.3 && espTroca.Add($"{pl.T:0.#}")) log.Add($"Chapa de ancoragem de {pl.T:0.#} mm no CYPE: adotada a espessura comercial {t:0.##} mm (igual ou acima da calculada).");
+                        // face do lado do concreto e eixos da chapa (z local = do concreto para o aço)
+                        V3 n = pl.Normal.Unit, u = pl.U, v = n.Cross(u).Unit;
+                        V3 back = pl.Center - n * (pl.T / 2);
+                        var holes = pl.Anchors.Select(a => Tuple.Create(new P2((a.At - back).Dot(u) + pl.W / 2, (a.At - back).Dot(v) + pl.H / 2), a.D + 1.5)).ToList();
+                        var pd = new PartData
+                        {
+                            Kind = PartKind.Chapa, ConnId = id, ConnType = type, Material = "ASTM A36", Thickness = t,
+                            Spec = $"Chapa de ancoragem CH {t:0.##} x {pl.W:0} x {pl.H:0} (do cálculo, CYPE 3D)", Group = $"CH {t:0.##}", AreaMm2 = pl.W * pl.H
+                        };
+                        pd.WeightKg = pd.AreaMm2 * t * 7.85e-6;
+                        PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, pl.W, pl.H), t, holes), PartFactory.FrameOf(Pt(back - u * (pl.W / 2) - v * (pl.H / 2)), Vc(u), Vc(v)));
+                        res.Plates++;
+                        foreach (var a in pl.Anchors)
+                        {
+                            // bitola do cálculo: a do catálogo se bater (±1 mm); senão a comercial em polegada mais próxima, sem engrossar nem afinar
+                            var spec = Catalog.Anchors.OrderBy(x => Math.Abs(x.D - a.D)).FirstOrDefault();
+                            if (spec == null || Math.Abs(spec.D - a.D) > 1.0)
+                            {
+                                int n8 = Math.Max(2, (int)Math.Round(a.D / 3.175));
+                                double dc = n8 * 3.175; int num = n8, den = 8; while (num % 2 == 0 && den > 1) { num /= 2; den /= 2; }
+                                string nm = (den == 1 ? num.ToString() : (num > den ? (num / den) + " " + (num % den) + "/" + den : num + "/" + den)) + "\"";
+                                spec = new AnchorSpec { Name = nm, Inch = nm.TrimEnd('"'), D = dc, HoleInPlate = dc + 1.5, WasherSide = 40, WasherT = 6.3, Thread = 75, MinEmbed = 12 * dc };
+                                if (foraCat.Add(nm)) log.Add($"Chumbador Ø {nm} do cálculo não está no catálogo de chumbadores (catalogo\\fixacao\\chumbadores.csv): mantida a bitola do CYPE.");
+                            }
+                            string kind = a.Hook ? "L" : "Reto";
+                            Vector3d hook = a.Hook ? Vc(a.HookDir) : Vc(u);
+                            Connections.InsertAnchor(db, tr, id, type, spec, Math.Round(a.Length), kind, Pt(a.At), Vc(n * -1), hook, t + spec.D + 12, a.Hook ? Math.Round(a.Leg) : 0);
+                            res.Anchors++;
+                        }
+                        // ganchos de um mesmo chumbador que se cruzam (dobras viradas uma para a outra na mesma linha)
+                        var hk = pl.Anchors.Where(a => a.Hook).ToList();
+                        for (int i = 0; i < hk.Count && !cruza; i++) for (int j = i + 1; j < hk.Count; j++)
+                        {
+                            V3 dd = hk[j].At - hk[i].At; double along = dd.Dot(hk[i].HookDir), dist = dd.Len;
+                            if (hk[i].HookDir.Dot(hk[j].HookDir) < -0.9 && along > 0 && Math.Abs(dist - along) < hk[i].D && hk[i].Leg + hk[j].Leg > dist - hk[i].D) { cruza = true; break; }
+                        }
+                    }
+                    catch (Exception ex) { log.Add("Chapa de ancoragem: " + ex.Message); }
+                }
+                if (cruza) log.Add("ATENÇÃO: no modelo do CYPE os ganchos dos chumbadores de uma mesma chapa apontam um para o outro e se cruzam (pernas somadas maiores que a distância entre eles). Trazidos como estão; gire os ganchos ou confirme com o calculista antes de fabricar.");
+                if (res.Plates > 0) log.Add($"{res.Plates} chapa(s) de ancoragem e {res.Anchors} chumbador(es) trazidos do cálculo, na posição e com as medidas do CYPE 3D.");
 
                 if (opt.Marks) { try { int nm = MarkWriter.Apply(db, tr); log.Add($"{nm} peças marcadas (BS, BI, MT, DG, P, V, T…)."); } catch (Exception ex) { log.Add("Marcas não gravadas: " + ex.Message); } }
 

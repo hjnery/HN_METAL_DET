@@ -50,20 +50,24 @@ namespace HnMetal.Core
                 {
                     var bars = g.ToList();
                     if (!bars.Any(IsWeb) || bars.Count(IsChord) < 2) continue;
-                    // componentes ligados por nó
-                    string K(CisNode q) => $"{Math.Round(q.X)}|{Math.Round(q.Y)}|{Math.Round(q.Z)}";
+                    // componentes ligados: a ponta de uma barra encosta (até 60 mm) no eixo de outra. Não exige nó comum:
+                    // em modelo vindo de malha 3D o eixo do banzo não passa exatamente pelo nó das diagonais.
+                    double SegD(V3 q, V3 a, V3 c) { V3 d = c - a; double l2 = d.Dot(d); double u = l2 < 1e-9 ? 0 : Math.Max(0, Math.Min(1, (q - a).Dot(d) / l2)); return q.Dist(a + d * u); }
+                    bool Touch(CisBar x, CisBar y)
+                    {
+                        V3 a = P(x.N1), b = P(x.N2), c = P(y.N1), d = P(y.N2);
+                        return Math.Min(Math.Min(SegD(a, c, d), SegD(b, c, d)), Math.Min(SegD(c, a, b), SegD(d, a, b))) < 60;
+                    }
                     var left = new List<CisBar>(bars);
                     while (left.Count > 0)
                     {
                         var comp = new List<CisBar> { left[0] }; left.RemoveAt(0);
-                        var keys = new HashSet<string> { K(comp[0].N1), K(comp[0].N2) };
                         bool grew = true;
                         while (grew)
                         {
                             grew = false;
                             for (int i = left.Count - 1; i >= 0; i--)
-                                if (keys.Contains(K(left[i].N1)) || keys.Contains(K(left[i].N2)))
-                                { keys.Add(K(left[i].N1)); keys.Add(K(left[i].N2)); comp.Add(left[i]); left.RemoveAt(i); grew = true; }
+                                if (comp.Any(c => Touch(c, left[i]))) { comp.Add(left[i]); left.RemoveAt(i); grew = true; }
                         }
                         if (!comp.Any(b => b.Role == Roles.BanzoSup) || !comp.Any(b => b.Role == Roles.BanzoInf) || comp.Count(IsWeb) < 2) continue;
                         V3 along = new V3(n.Y, n.X, 0);

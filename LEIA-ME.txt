@@ -2,6 +2,31 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 1.8 — CYPE 3D: STP + DXF 3D JUNTOS, COM AS LIGAÇÕES DO CÁLCULO
+----------------------------------------------------------------------
+Por que a 1.7 "não funcionava" na TRELICA_130: o STP (CIS/2) que o CYPE 3D exporta só leva as barras de perfil
+simples. Na TRELICA_130 são 5 barras (os banzos e os dois fechamentos em U). As 53 barras de cantoneira dupla
+(diagonais e montantes), as chapas e os chumbadores NÃO estão no STP. Eles estão no DXF 3D, como malha.
+Agora o HN_IMPORTAR_CYPE lê os dois arquivos do mesmo modelo:
+* Na janela de abrir, selecione o STP e o DXF 3D juntos (Ctrl+clique). Se escolher só um, o programa procura o
+  par na mesma pasta e pergunta; se não achar, pede para você apontar.
+* Do DXF 3D vêm TODAS as peças, na posição real do CYPE: perfil reconhecido pela geometria da malha (L, 2L com o
+  afastamento, U, I), função pela posição (banzo, montante, diagonal, pilar).
+* Do STP vêm o nome exato do perfil e o aço das barras que ele contém.
+* A treliça é reconstruída para fabricação como na 1.7 (banzo contínuo em U deitado, cantoneira dupla entre as
+  abas, folga de 12 mm no nó, presilhas, emendas por barra de 6 m, marcas).
+* LIGAÇÕES DO CYPE: as chapas de ancoragem e os chumbadores vêm do cálculo, na posição, com a bitola, o
+  comprimento e o gancho do CYPE, e entram no detalhe do apoio do HN_DES_TRELICA e na lista de material.
+O relatório de importação avisa, sem mudar nada sozinho:
+* chapa em espessura não comercial (ex.: 9 mm vira 9,5 mm, igual ou acima da calculada);
+* chumbador com bitola fora do catálogo (mantida a do CYPE);
+* ganchos de chumbadores que se cruzam no modelo do CYPE (é o caso da TRELICA_130: confirme com o cálculo).
+Só o STP ou só o DXF 3D continuam funcionando, com aviso do que fica faltando. O relatório HTML continua valendo
+para galpões inteiros (GALPÃO, BK), mas não traz ligações.
+CORREÇÃO de uma informação minha: a TRELICA_130 NÃO tem 1 300 mm fora a fora. No CYPE o nó fica no centro de
+gravidade do U deitado; 1 300 é entre nós e a altura física é cerca de 1 322,6 mm. A importação segue o CYPE.
+Ainda NÃO vem do CYPE: soldas e chapas de nó (o CYPE não as modela nesta treliça); os nós seguem o padrão HN.
+
 NOVO NA 1.7 — IMPORTAÇÃO DO CYPE 3D REFEITA
 ------------------------------------------
 Antes a importação punha cada barra do cálculo no eixo, de nó a nó: banzo em U com a alma em pé e picado em trechos,

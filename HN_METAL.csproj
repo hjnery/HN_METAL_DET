@@ -17,7 +17,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>HN_METAL</AssemblyName>
     <RootNamespace>HnMetal</RootNamespace>
-    <Version>1.7.0</Version>
+    <Version>1.8.0</Version>
     <Company>HN Engenharia</Company>
     <Product>HN METAL DET</Product>
     <Description>Plugin de detalhamento de estruturas metálicas para ZWCAD</Description>

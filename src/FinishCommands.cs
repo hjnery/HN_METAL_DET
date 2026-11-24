@@ -149,27 +149,52 @@ namespace HnMetal
         public void ImportCisCmd()
         {
             var doc = Doc; var ed = doc.Editor;
-            string file;
+            var files = new System.Collections.Generic.List<string>();
             using (var dlg = new WF.OpenFileDialog
             {
-                Title = "Relatório HTML do CYPE 3D (Listagens › Exportar HTML) ou arquivo CIS/2",
-                Filter = "CYPE 3D (*.html;*.htm;*.stp;*.step;*.cis;*.p21)|*.html;*.htm;*.stp;*.step;*.cis;*.p21|Relatório HTML (*.html;*.htm)|*.html;*.htm|CIS/2 / STEP (*.stp;*.step;*.cis;*.p21)|*.stp;*.step;*.cis;*.p21|Todos os arquivos (*.*)|*.*"
+                Title = "CYPE 3D — selecione o STP e o DXF 3D do mesmo modelo (Ctrl+clique), ou o relatório HTML",
+                Multiselect = true,
+                Filter = "CYPE 3D (*.stp;*.step;*.cis;*.p21;*.dxf;*.html;*.htm)|*.stp;*.step;*.cis;*.p21;*.dxf;*.html;*.htm|CIS/2 / STEP (*.stp;*.step;*.cis;*.p21)|*.stp;*.step;*.cis;*.p21|DXF 3D (*.dxf)|*.dxf|Relatório HTML (*.html;*.htm)|*.html;*.htm|Todos os arquivos (*.*)|*.*"
             })
             {
                 if (dlg.ShowDialog() != WF.DialogResult.OK) return;
-                file = dlg.FileName;
+                files.AddRange(dlg.FileNames);
             }
-            CisModel model;
-            try { model = CypeReport.LooksLike(file) ? CypeReport.Read(file) : CisModel.Read(file); }
+            // um só arquivo STP ou DXF: procura o par na mesma pasta e pergunta
+            if (files.Count == 1 && (CypeInput.IsStp(files[0]) || CypeInput.IsDxf(files[0])))
+            {
+                string pair = CypeInput.FindPair(files[0]);
+                string falta = CypeInput.IsStp(files[0]) ? "DXF 3D" : "STP (CIS/2)";
+                if (pair != null)
+                {
+                    if (WF.MessageBox.Show($"Achei o {falta} do mesmo modelo na pasta:\n\n{Path.GetFileName(pair)}\n\nImportar os dois juntos? (recomendado: o STP dá perfil e aço exatos; o DXF 3D traz cantoneiras duplas, chapas e chumbadores)", "HN METAL DET — Importar do Cype3D", WF.MessageBoxButtons.YesNo, WF.MessageBoxIcon.Question) == WF.DialogResult.Yes)
+                        files.Add(pair);
+                }
+                else if (WF.MessageBox.Show($"Para a importação completa falta o {falta} do mesmo modelo.\n\nSelecionar agora?", "HN METAL DET — Importar do Cype3D", WF.MessageBoxButtons.YesNo, WF.MessageBoxIcon.Question) == WF.DialogResult.Yes)
+                {
+                    using (var d2 = new WF.OpenFileDialog
+                    {
+                        Title = falta + " do mesmo modelo",
+                        InitialDirectory = Path.GetDirectoryName(files[0]),
+                        Filter = CypeInput.IsStp(files[0]) ? "DXF 3D (*.dxf)|*.dxf" : "CIS/2 / STEP (*.stp;*.step;*.cis;*.p21)|*.stp;*.step;*.cis;*.p21"
+                    })
+                        if (d2.ShowDialog() == WF.DialogResult.OK) files.Add(d2.FileName);
+                }
+            }
+            string file = string.Join(" + ", files.Select(Path.GetFileName));
+            CisModel model; string hint;
+            try { model = CypeInput.Read(files, out hint); }
             catch (System.Exception ex) { Msg(ed, "Não consegui ler o arquivo: " + ex.Message); return; }
+            ed.WriteMessage("\n  Origem: " + model.Source);
+            if (hint != "") ed.WriteMessage("\n  ATENÇÃO: " + hint);
             foreach (var l in model.Log.Take(15)) ed.WriteMessage("\n  " + l);
             if (model.Bars.Count == 0)
             {
-                Msg(ed, "Nenhuma barra encontrada. No relatório HTML marque \"Geometria › Nós\" e \"Barras › Descrição\"; no CIS/2 confirme que é LPM6 do CYPE 3D.");
+                Msg(ed, "Nenhuma barra encontrada. " + (hint != "" ? hint : "Exporte do CYPE 3D o STP (CIS/2) e o DXF 3D do mesmo modelo e selecione os dois; ou o relatório HTML com \"Geometria › Nós\" e \"Barras › Descrição\"."));
                 return;
             }
             CisImporter.Options opt;
-            using (var f = new ImportMapForm(model, Path.GetFileName(file)))
+            using (var f = new ImportMapForm(model, file))
             {
                 if (ZwApp.ShowModalDialog(f) != WF.DialogResult.OK) return;
                 opt = f.Options;

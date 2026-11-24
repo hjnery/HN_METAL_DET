@@ -160,5 +160,97 @@ namespace HnMetal.Tests
             Assert.Contains(g.Log, l => l.StartsWith("2 terça(s) exatamente na cumeeira"));      // duas águas: 2 vãos de terça na cumeeira
             Assert.DoesNotContain(b.Log, l => l.Contains("cumeeira"));                           // BK é de uma água
         }
+
+        // ------------------------------------------------------------------ STP + DXF 3D (TRELICA_130)
+        static CisModel Trelica130Cype()
+        {
+            Apoio.Catalogo();
+            var stp = CisModel.Read(Apoio.Dado("TRELICA_130.stp")); CisModel.AutoMap(stp);
+            return CypeDxf.Read(Apoio.Dado("TRELICA_130_tela.dxf"), stp);
+        }
+
+        [Fact]
+        public void DXF_3D_reconhece_barras_perfis_e_funcoes_da_TRELICA_130()
+        {
+            var m = Trelica130Cype();
+            int N(string role, string prof, int mult) => m.Bars.Count(b => b.Role == role && b.Section.Mapped == prof && b.Multiple == mult);
+            Assert.Equal(1, N(Roles.BanzoSup, "U 150x50x3", 1)); Assert.Equal(1, N(Roles.BanzoInf, "U 150x50x3", 1));
+            Assert.Equal(2, N(Roles.Montante, "U 150x50x3", 1));
+            Assert.Equal(26, N(Roles.Montante, "L 2\" x 1/4\"", 2));                 // cantoneira dupla reconhecida pela malha
+            Assert.Equal(27, N(Roles.Diagonal, "L 2\" x 1/4\"", 2));
+            Assert.Equal(57, m.Bars.Count);
+            // os dois banzos vão de chapa a chapa (o toco de 100 mm do STP/DXF entra no banzo inferior)
+            Assert.All(m.Bars.Where(b => b.Role.StartsWith("Banzo")), b => { Assert.Equal(-100, Math.Min(b.N1.Y, b.N2.Y), 0); Assert.Equal(17600, Math.Max(b.N1.Y, b.N2.Y), 0); });
+            // perfil e material do STP nas peças que ele tem
+            Assert.All(m.Bars.Where(b => b.Section.Mapped == "U 150x50x3"), b => Assert.Equal("A-36", b.Material));
+        }
+
+        [Fact]
+        public void DXF_3D_traz_as_chapas_de_ancoragem_e_os_chumbadores()
+        {
+            var m = Trelica130Cype();
+            Assert.Equal(4, m.Plates.Count);
+            foreach (var p in m.Plates)
+            {
+                Assert.Equal(9, p.T, 0);
+                Assert.Equal(new[] { 150.0, 250.0 }, new[] { Math.Round(p.W), Math.Round(p.H) }.OrderBy(x => x).ToArray());
+                Assert.Equal(4, p.Anchors.Count);
+                Assert.All(p.Anchors, a => { Assert.Equal(12.7, a.D, 1); Assert.InRange(a.Length, 400, 420); Assert.True(a.Hook); Assert.InRange(a.Leg, 95, 110); });
+                Assert.True(Math.Abs(p.Normal.Y) > 0.9);                                 // chapas na face dos apoios, normais ao vão
+            }
+        }
+
+        [Fact]
+        public void STP_mais_DXF_importa_a_TRELICA_130_completa_para_fabricacao()
+        {
+            var m = Trelica130Cype(); var db = new Database();
+            var r = CisImporter.ImportEx(db, m, new CisImporter.Options { CreateGrid = false });
+            var s = ModelReader.Snapshot(db);
+            Assert.Equal(1, r.Trusses); Assert.Equal(0, r.RawBars);
+            int N(string role, string prof) => s.Members.Count(x => Roles.Of(x.Data) == role && x.Data.Profile == prof);
+            Assert.Equal(1, N(Roles.BanzoSup, "U 150x50x3")); Assert.Equal(1, N(Roles.BanzoInf, "U 150x50x3"));
+            Assert.Equal(2, N(Roles.Montante, "U 150x50x3"));
+            Assert.Equal(52, N(Roles.Montante, "L 2\" x 1/4\"")); Assert.Equal(54, N(Roles.Diagonal, "L 2\" x 1/4\""));
+            Assert.All(s.Members.Where(x => Roles.Of(x.Data).StartsWith("Banzo")), x => Assert.Equal(17700, x.Data.Length, 0));
+            // ligações do cálculo
+            Assert.Equal(4, r.Plates); Assert.Equal(16, r.Anchors);
+            Assert.Equal(4, s.Parts.Count(p => (p.Data.Spec ?? "").StartsWith("Chapa de ancoragem CH 9.5 x")));
+            Assert.Equal(16, s.Parts.Count(p => p.Data.Kind == PartKind.Chumbador));
+            // bitola do cálculo mantida (1/2", fora do catálogo de chumbadores) e avisos de engenharia no relatório
+            Assert.All(s.Parts.Where(p => p.Data.Kind == PartKind.Chumbador), p => Assert.Contains("1/2\"", p.Data.Spec ?? ""));
+            Assert.Contains(r.Log, l => l.Contains("ganchos") && l.Contains("se cruzam"));
+            Assert.Contains(r.Log, l => l.Contains("espessura comercial 9.5"));
+            // nó sem interferência e tudo marcado
+            double Larg(MemberSnap q) { var c = Catalog.Find(q.Data.Profile); return c.Shape == ShapeKind.L ? Math.Max(c.Bf, c.D) : c.Bf; }
+            var diag = s.Members.Where(x => Roles.Of(x.Data) == Roles.Diagonal).ToList(); var mont = s.Members.Where(x => Roles.Of(x.Data) == Roles.Montante).ToList();
+            double menor = double.MaxValue;
+            foreach (var d in diag) foreach (var q in mont)
+                if (Math.Min(Math.Abs(d.Y1 - q.Y1), Math.Abs(d.Y2 - q.Y1)) < 400) menor = Math.Min(menor, Geo.Dist(Geo.Faixa(d, Larg(d)), Geo.Faixa(q, Larg(q))));
+            Assert.True(menor >= 11.5, $"menor folga = {menor:0.0} mm");
+            Assert.All(s.Members, x => Assert.False(string.IsNullOrEmpty(x.Data.Mark)));
+            // desenhos: vista frontal, nó típico e detalhe do apoio com as chapas do CYPE
+            var vs = SheetPlanner.TrussViews(s, diag[0].Handle, out _);
+            Assert.Contains(vs, v => v.Title.EndsWith("VISTA FRONTAL") && !v.Title.Contains("DETALHE"));
+            Assert.Contains(vs, v => v.Title.Contains("NÓ TÍPICO"));
+            Assert.Contains(vs, v => v.Title.Contains("DETALHE DO APOIO A"));
+        }
+        [Fact]
+        public void Entrada_do_CYPE_acha_o_par_e_avisa_o_que_falta()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "hn_par_" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+            try
+            {
+                string stp = Path.Combine(dir, "TRELICA_130.stp"), dxf = Path.Combine(dir, "Tela_atual.dxf");
+                File.Copy(Apoio.Dado("TRELICA_130.stp"), stp); File.Copy(Apoio.Dado("TRELICA_130_tela.dxf"), dxf);
+                Assert.Equal(dxf, CypeInput.FindPair(stp)); Assert.Equal(stp, CypeInput.FindPair(dxf));
+                var so = CypeInput.Read(new[] { stp }, out string h1);
+                Assert.Equal(5, so.Bars.Count); Assert.Contains("DXF 3D", h1);
+                var d = CypeInput.Read(new[] { dxf }, out string h2);
+                Assert.Equal(57, d.Bars.Count); Assert.Contains("STP", h2);
+                var j = CypeInput.Read(new[] { dxf, stp }, out string h3);
+                Assert.Equal(57, j.Bars.Count); Assert.Equal(4, j.Plates.Count); Assert.Equal("", h3);
+            }
+            finally { Directory.Delete(dir, true); }
+        }
     }
 }
