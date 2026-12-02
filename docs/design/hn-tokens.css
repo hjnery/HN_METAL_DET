@@ -1,0 +1,202 @@
+/* =====================================================================
+   HN SISTEMA · hn-tokens.css · versão 3.3
+   Fonte única do design system da HN Engenharia.
+   Vale para tudo: site, programas web e desktop, PDFs, Instagram,
+   apresentações, relatórios e documentos.
+   Documento completo: "HN Sistema v3 · Design System"
+   https://claude.ai/artifact/61n2Lnbyw9QLqF5Rdk6Vh8
+
+   REGISTRO DE VERSÕES
+   3.3 (18/11/2026) fundo suave do sinal para programas pagos
+       (--hn-pago-soft, claro e escuro) e --hn-acc-soft, que aponta para o
+       suave do sinal em uso (petróleo ou azul): linha selecionada, seção
+       aberta, destaque de leitura. Nada mais mudou.
+       Arquivo novo; a versão 3.2 deve ser descartada.
+   3.2 (09/11/2026) logo oficial do manual (positivo e negativo, completo e
+       símbolo); fontes separadas: Archivo nos títulos, IBM Plex no texto e nos
+       números, Univers-Black só dentro do logo; filtro de inversão do logo
+       removido (usar o arquivo negativo); nome em textos sempre "HN Engenharia".
+   3.1 (06/11/2026) estados unificados (verde #1A7F37, amarelo #F2B705 só como
+       preenchimento, vermelho #D62B3A; no escuro #3FB950 e #FF5A5F com texto
+       escuro); seis sinais de identidade; três larguras da Archivo (88/108/122);
+       escala de espaço e movimento; paleta de gráficos.
+   3.0 (06/11/2026) base: Archivo + IBM Plex, petróleo (marca/gratuitos),
+       azul (pagos), mapa de referências por situação, visualizador 3D/BIM.
+
+   REGRAS QUE NÃO ESTÃO NOS NÚMEROS
+   - Nome em textos, títulos e assinaturas: "HN Engenharia".
+   - Logo: sempre o arquivo original, nunca redesenhar nem recortar a forma.
+     Positivo = preto sobre claro (logo-hn-completo-preto.svg).
+     Negativo = branco sobre escuro (logo-hn-completo-branco.svg).
+     Símbolo sozinho (logo-hn-simbolo-*.svg) só quando o completo não cabe.
+     Completo com no mínimo 120 px de largura (30 mm impresso); abaixo disso,
+     o símbolo. Respiro = 1/4 da altura do símbolo em todos os lados.
+     Não trocar o logo do topo do site pelo símbolo.
+   - Tipografia do logo: Univers-Black, só dentro do arquivo do logo.
+     Fora do logo, valem Archivo (títulos) e IBM Plex (texto e números).
+   - Cor de sinal: petróleo = marca e programas gratuitos; azul = programas
+     pagos (por ora o CALCSAP). Petróleo e azul nunca indicam estado.
+   - Estados: atende = verde + círculo; atenção = amarelo + triângulo;
+     não atende = vermelho + quadrado. Sempre cor + forma. Nos gráficos por
+     elemento: verde até 90% de aproveitamento, amarelo 90–100%, vermelho acima.
+   - Seis sinais em toda peça: (1) faixa HN escura com grade de prancha e marca
+     no canto inferior esquerdo; (2) logo original grande em branco na faixa;
+     (3) canto superior direito recortado com traço de sinal no topo;
+     (4) linha de cota vermelha sob o título principal; (5) rótulo mono em
+     caixa alta aberto por losango, só como rótulo de seção; (6) títulos em
+     Archivo, números em IBM Plex Mono e estados com forma.
+   - Tema dos programas segue o sistema (claro/escuro); densidade equilibrada.
+     Topo e abertura sempre escuros.
+   - Movimento: cinematográfico no site; nos programas, só nos gráficos.
+     Respeitar "reduzir animações".
+   - Ícones: Lucide na interface; ícones HN de engenharia no mesmo padrão
+     (grade 24 px, traço 2 px arredondado). Cada programa tem ícone único.
+   - Títulos em letras normais, sem caixa alta. Em melhorias visuais do site,
+     não alterar textos. Lajes nervuradas = "lajes treliçadas".
+   - Instagram: sempre sugerir e pedir autorização antes de seguir ou mudar.
+   - Para programas desktop (Tkinter etc.) e PDFs, usar os mesmos hex abaixo.
+   ===================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+:root{
+  /* ---------- superfícies e texto (claro) ---------- */
+  --bg:#F3F5F4;
+  --paper:#FFFFFF;
+  --ink:#0F1417;
+  --ink-2:#2C363B;
+  --muted:#5A656B;
+  --line:#D5DBDA; --line-2:#B6C1C0;
+  --shadow:0 1px 2px rgba(15,20,23,.05),0 12px 32px -18px rgba(15,20,23,.28);
+
+  /* ---------- faixa HN (sempre escura) ---------- */
+  --hn-dark:#0A0F12; --hn-dark-2:#111A1F; --hn-dark-3:#18232A;
+  --hn-on-dark:#E8EEEF; --hn-on-dark-m:#93A3AA; --hn-dline:rgba(255,255,255,.09);
+
+  /* ---------- marca e sinal ---------- */
+  --hn-petroleo:#0F6F6A;
+  --hn-petroleo-2:#0B5753;
+  --hn-petroleo-soft:#E0F1EE;
+  --hn-sinal:#5FD0C3;
+  --hn-pago:#1D5FB0;
+  --hn-pago-sinal:#7FB2FF;
+  --hn-pago-soft:#E8EFF8;
+  --hn-cota:#C8432E;
+  --hn-acc:var(--hn-petroleo); --hn-sig:var(--hn-sinal); --hn-acc-soft:var(--hn-petroleo-soft);
+
+  /* ---------- estados (sempre com forma) ---------- */
+  --hn-ok:#1A7F37; --hn-ok-soft:#E8F5EC;
+  --hn-caut:#F2B705; --hn-caut-ink:#3A2C00; --hn-caut-txt:#8A6A00; --hn-caut-soft:#FFF6D6;
+  --hn-crit:#D62B3A; --hn-crit-soft:#FDECEE;
+  --hn-on-estado:#FFFFFF;
+
+  /* ---------- paleta de gráficos ---------- */
+  --hn-c1:#0F6F6A; --hn-c2:#1D5FB0; --hn-c3:#B07A2A; --hn-c4:#7A4E9B; --hn-c5:#5A656B; --hn-c6:#B4532A;
+  --hn-s1:#E0F1EE; --hn-s2:#A8D8D1; --hn-s3:#62B3A9; --hn-s4:#2C8A80; --hn-s5:#0F5F5A; --hn-s6:#0A3F3C;
+
+  /* ---------- tipografia ---------- */
+  --hn-f-titulo:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --hn-f-texto:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --hn-f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --hn-w-prog:88%;
+  --hn-w-norm:108%;
+  --hn-w-exp:122%;
+
+  /* ---------- espaço, forma, movimento ---------- */
+  --hn-e1:4px; --hn-e2:8px; --hn-e3:12px; --hn-e4:16px; --hn-e5:24px; --hn-e6:32px; --hn-e7:48px; --hn-e8:64px; --hn-e9:104px;
+  --hn-largura-max:1280px;
+  --hn-raio:2px;
+  --hn-corte:12px;
+  --hn-t-rapido:150ms; --hn-t:250ms; --hn-t-dados:400ms; --hn-t-entrada:900ms;
+  --hn-curva:cubic-bezier(.2,.7,.2,1);
+
+  /* ---------- logo ---------- */
+  --hn-logo-h:84px;
+  --hn-logo-min-w:120px;
+
+  /* ---------- nomes curtos (compatibilidade com páginas existentes) ---------- */
+  --dark:var(--hn-dark); --accent:var(--hn-acc); --accent-2:var(--hn-petroleo-2); --accent-soft:var(--hn-petroleo-soft);
+  --accent-on-dark:var(--hn-sinal); --paid:var(--hn-pago); --cota:var(--hn-cota);
+  --f-display:var(--hn-f-titulo); --f-body:var(--hn-f-texto); --f-mono:var(--hn-f-num);
+  --r:var(--hn-raio); --cut:var(--hn-corte);
+  --st-normal:var(--hn-ok); --st-caution:var(--hn-caut-txt); --st-critical:var(--hn-crit);
+}
+
+/* ---------- tema escuro: segue o sistema, ou força com data-theme="dark" ---------- */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1215; --paper:#131B20; --ink:#E7ECEE; --ink-2:#C3CDD1; --muted:#97A3AA; --line:#24313A; --line-2:#33434D;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 36px -20px rgba(0,0,0,.8);
+  --hn-acc:#4FC2B6; --hn-petroleo-2:#5FD0C3; --hn-petroleo-soft:#12302D; --hn-cota:#E5735F; --hn-pago:#6BA6EE; --hn-pago-soft:#12233A;
+  --hn-ok:#3FB950; --hn-ok-soft:#10261A; --hn-caut-txt:#F2B705; --hn-caut-soft:#2B240C; --hn-crit:#FF5A5F; --hn-crit-soft:#341517; --hn-on-estado:#0A0F12;
+  --hn-c1:#4FC2B6; --hn-c2:#6BA6EE; --hn-c3:#E0B25A; --hn-c4:#B08AD6; --hn-c5:#97A3AA; --hn-c6:#E07A50;
+  --st-caution:var(--hn-caut); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1215; --paper:#131B20; --ink:#E7ECEE; --ink-2:#C3CDD1; --muted:#97A3AA; --line:#24313A; --line-2:#33434D;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 16px 36px -20px rgba(0,0,0,.8);
+  --hn-acc:#4FC2B6; --hn-petroleo-2:#5FD0C3; --hn-petroleo-soft:#12302D; --hn-cota:#E5735F; --hn-pago:#6BA6EE; --hn-pago-soft:#12233A;
+  --hn-ok:#3FB950; --hn-ok-soft:#10261A; --hn-caut-txt:#F2B705; --hn-caut-soft:#2B240C; --hn-crit:#FF5A5F; --hn-crit-soft:#341517; --hn-on-estado:#0A0F12;
+  --hn-c1:#4FC2B6; --hn-c2:#6BA6EE; --hn-c3:#E0B25A; --hn-c4:#B08AD6; --hn-c5:#97A3AA; --hn-c6:#E07A50;
+  --st-caution:var(--hn-caut); color-scheme:dark}
+
+/* programas pagos: mesma assinatura, sinal azul (usar <html data-hn="pago">) */
+[data-hn="pago"]{--hn-acc:var(--hn-pago); --hn-sig:var(--hn-pago-sinal); --hn-acc-soft:var(--hn-pago-soft); --accent:var(--hn-pago)}
+@media (max-width:760px){:root{--hn-logo-h:72px}}
+
+/* =====================================================================
+   LOGO (arquivos oficiais, não recriar)
+   Positivo: logo-hn-completo-preto.svg · logo-hn-simbolo-preto.svg
+   Negativo: logo-hn-completo-branco.svg · logo-hn-simbolo-branco.svg
+   Usar o arquivo da cor certa. Não inverter com filtro.
+   ===================================================================== */
+.hn-logo{height:var(--hn-logo-h);width:auto;flex:none;display:block}
+.hn-logo[data-cor="negativo"]{color:#FFFFFF}
+
+/* =====================================================================
+   OS SEIS SINAIS
+   ===================================================================== */
+/* 1. Faixa HN: escuro + grade de prancha + marca no canto inferior esquerdo */
+.hn-faixa{--hn-cota:#E5735F;position:relative;background-color:var(--hn-dark)!important;color:var(--hn-on-dark);isolation:isolate}
+.hn-faixa::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/40px 40px}
+.hn-marca{position:absolute;left:0;bottom:0;width:120px;height:3px;background:var(--hn-sig);pointer-events:none;z-index:2}
+/* 3. Canto recortado com traço de sinal no topo */
+.hn-cut{clip-path:polygon(0 0,calc(100% - var(--hn-corte)) 0,100% var(--hn-corte),100% 100%,0 100%)}
+/* 4. Linha de cota sob o título principal */
+.hn-cota{display:block;width:min(180px,50%);height:9px;margin-top:14px;
+  background:linear-gradient(var(--hn-cota),var(--hn-cota)) 0 50%/100% 1px no-repeat,linear-gradient(var(--hn-cota),var(--hn-cota)) 0 0/1px 100% no-repeat,linear-gradient(var(--hn-cota),var(--hn-cota)) 100% 0/1px 100% no-repeat;opacity:.9}
+/* 5. Rótulo de seção com losango (caixa alta permitida só aqui) */
+.hn-rotulo{font:500 .72rem/1.2 var(--hn-f-num);letter-spacing:.14em;text-transform:uppercase;color:var(--hn-acc);display:inline-flex;gap:10px;align-items:center}
+.hn-rotulo::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg);flex:none}
+/* 6. Estados com cor e forma */
+.hn-estado{display:inline-flex;align-items:center;gap:6px;font:500 .78em var(--hn-f-num);padding:2px 8px;border-radius:var(--hn-raio);color:var(--hn-on-estado);white-space:nowrap}
+.hn-estado::before{content:"";width:7px;height:7px;background:currentColor;flex:none}
+.hn-estado.ok{background:var(--hn-ok)}.hn-estado.ok::before{border-radius:50%}
+.hn-estado.atencao{background:var(--hn-caut);color:var(--hn-caut-ink)}.hn-estado.atencao::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hn-estado.critico{background:var(--hn-crit)}
+
+/* =====================================================================
+   COMPONENTES BÁSICOS
+   ===================================================================== */
+.hn-titulo{font-family:var(--hn-f-titulo);font-stretch:var(--hn-w-norm);font-weight:700;letter-spacing:-.02em;line-height:1.06;text-wrap:balance}
+.hn-num{font-family:var(--hn-f-num);font-variant-numeric:tabular-nums}
+.hn-btn{display:inline-flex;align-items:center;gap:10px;font:600 .94rem/1 var(--hn-f-texto);padding:14px 22px;border-radius:var(--hn-raio);border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;
+  transition:background var(--hn-t-rapido),color var(--hn-t-rapido),box-shadow var(--hn-t)}
+.hn-btn.solid{background:var(--hn-acc);border-color:var(--hn-acc);color:#fff}
+.hn-btn.solid:hover{filter:brightness(.9);box-shadow:0 8px 22px -10px var(--hn-acc)}
+/* moldura: contorno 1 px, canto recortado, linha de 2 px no topo que se desenha */
+.hn-frame{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:0;
+  clip-path:polygon(0 0,calc(100% - var(--hn-corte)) 0,100% var(--hn-corte),100% 100%,0 100%)}
+.hn-frame::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--hn-acc);transform-origin:left;
+  animation:hn-desenha var(--hn-t-entrada) var(--hn-curva) .15s both}
+@keyframes hn-desenha{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* campo: fundo preenchido, rótulo acima, barra de foco de 2 px */
+.hn-campo{background:var(--bg);border:0;border-bottom:1px solid var(--line-2);padding:10px 12px;font:400 1rem var(--hn-f-texto);color:var(--ink)}
+.hn-campo:focus{outline:none;box-shadow:inset 0 -2px 0 var(--hn-acc)}
+/* tabela: cabeçalho mono fixo, zebra, números tabulares */
+.hn-tabela{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.hn-tabela th{position:sticky;top:0;background:var(--paper);font:500 .72rem var(--hn-f-num);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2)}
+.hn-tabela td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.hn-tabela tr:nth-child(even) td{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+:focus-visible{outline:2px solid var(--hn-acc);outline-offset:3px}
+
+@media (prefers-reduced-motion:reduce){.hn-desenha,.hn-frame::before{animation:none!important;stroke-dasharray:none!important}}

@@ -1,5 +1,7 @@
 # HN METAL DET — instruções para o Claude Code
 
+> **Comece por `docs/PROXIMOS_PASSOS.md`**: estado atual, pendências por ID e a tarefa em andamento.
+
 Plugin de detalhamento de estruturas metálicas para **ZWCAD 2025** (.NET Framework 4.8, C#), da **HN Engenharia**
 (Teresina-PI). Responsável técnico: Henrique Nery, CREA RNP 0711938121. Uso interno do escritório, não comercial.
 
@@ -46,7 +48,7 @@ dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1
 - Testes em série (`DisableTestParallelization`): o catálogo é estático.
 - Dados de referência em `tests/dados/` (TRELICA_130 STP + DXF 3D do CYPE, listas reduzidas dos relatórios do
   GALPÃO e do BK). Os HTML completos do CYPE (49 MB) não estão no repositório: casos `imp`/`cmp` do simulador
-  esperam esses arquivos em `tools/zwsim/entradas/`.
+  esperam esses arquivos em `tools/zwsim/entradas/`: rode `sh referencias/preparar.sh` (descompacta de `referencias/`).
 - `tests/AuditoriaTests.cs` é a auditoria contínua (60 combinações do gerador de cobertura): manter crescendo.
 
 ## Padrões HN (decisões dele — não mudar sem perguntar)
@@ -64,8 +66,8 @@ dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1
 - Ao editar uma ligação, manter a posição e mudar só o que foi pedido.
 - Catálogo: Gerdau primeiro, comercial onde a Gerdau não tem.
 - Interface "com cara séria de programa de engenharia"; identidade HN (azul #1D5FB0 no HN METAL; Archivo nos
-  títulos, IBM Plex no texto). Antes de gerar material da HN, ler o hn-tokens.css v3.3 no Google Drive
-  (id 1zDBHXD8GtnML3xBLWrkRWQn0DiWmfh3m).
+  títulos, IBM Plex no texto). Tokens do design system: `docs/design/hn-tokens.css` (v3.3, cópia do Drive,
+  id 1zDBHXD8GtnML3xBLWrkRWQn0DiWmfh3m; se ele publicar versão nova, atualizar a cópia).
 - Carimbo: CREA **RNP 0711938121** (só o RNP).
 
 ## Ordem das rodadas pelo Code (decisão de 02/12/2026)
