@@ -35,10 +35,14 @@ dotnet test tests                 # xunit net8; compila src/Core + parte de src/
 dotnet build tools/typecheck      # plugin inteiro (net48) contra ZWCAD.NetApi do NuGet: pega erro de API
 cd tools/zwsim && python3 make.py trelica130 && dotnet run    # SVGs em tools/zwsim/out
 python3 tools/imagens/svg2png.py in.svg out.png 1500           # PNG (Playwright/Chromium)
+dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1000x24" mono bin/uishot.exe out
+                                  # abre as janelas reais (WinForms no Mono) e salva PNG: antes/depois da interface
 ```
 - `tests/ZwSimStub.cs` simula a API do ZWCAD em memória (Database, Transaction, Solid3d, XData…). Se um arquivo de
   `src/Cad` novo precisar entrar nos testes, inclua-o em `tests/HN_METAL.Tests.csproj` e em `tools/zwsim/zwsim.csproj`
   e complete o stub.
+- O `uishot` precisa de `mono-runtime libmono-system-windows-forms4.0-cil libgdiplus` (apt). O Mono desenha os
+  controles no estilo clássico: serve para layout e conteúdo, não para o acabamento exato do Windows.
 - Testes em série (`DisableTestParallelization`): o catálogo é estático.
 - Dados de referência em `tests/dados/` (TRELICA_130 STP + DXF 3D do CYPE, listas reduzidas dos relatórios do
   GALPÃO e do BK). Os HTML completos do CYPE (49 MB) não estão no repositório: casos `imp`/`cmp` do simulador

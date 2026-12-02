@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Abre as janelas reais do plugin fora do ZWCAD e salva PNG de cada uma (Mono + Xvfb no Linux).
+       dotnet build tools/uishot && cd tools/uishot && xvfb-run -a mono bin/uishot.exe out   -->
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net48</TargetFramework><LangVersion>10</LangVersion><Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>bin/</OutputPath>
+    <NoWarn>CS0618;CS0649;CS0169;CS0414;CS0219;CS0168;CS0162</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../src/Core/**/*.cs" />
+    <Compile Include="../../src/UI/*.cs" Exclude="../../src/UI/GroupsForm.cs;../../src/UI/ImportMapForm.cs;../../src/UI/MainPalette.cs;../../src/UI/PaletteHost.cs;../../src/UI/SheetAuditForm.cs;../../src/UI/MemberPropsForm.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+</Project>
