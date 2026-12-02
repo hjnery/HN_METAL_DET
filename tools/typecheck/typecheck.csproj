@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compila TODO o plugin (net48) contra o pacote ZWCAD.NetApi do NuGet, sem precisar do ZWCAD instalado.
+       Serve só para checar tipos e assinaturas da API (Linux/CI). A DLL que vai para o ZWCAD sai do build.bat.
+       dotnet build tools/typecheck -->
+  <PropertyGroup><TargetFramework>net48</TargetFramework><LangVersion>10</LangVersion><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><OutputType>Library</OutputType><AssemblyName>HN_METAL_typecheck</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="ZWCAD.NetApi" Version="20.25.0" ExcludeAssets="runtime" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+</Project>

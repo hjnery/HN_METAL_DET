@@ -4,3 +4,7 @@ obj/
 tests/bin/
 tests/obj/
 *.user
+tools/zwsim/out/
+tools/zwsim/Program.cs
+tools/zwsim/entradas/
+__pycache__/

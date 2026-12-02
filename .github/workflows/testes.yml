@@ -1,0 +1,30 @@
+name: testes
+on:
+  push:
+  pull_request:
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Testes fora do CAD (xunit + simulador da API)
+        run: dotnet test tests
+      - name: Checagem de tipos do plugin inteiro contra a API do ZWCAD (NuGet)
+        run: dotnet build tools/typecheck
+      - name: Simulador visual (TRELICA_130 STP + DXF)
+        run: |
+          cd tools/zwsim
+          python3 make.py trelica130
+          dotnet run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desenhos-simulador
+          path: tools/zwsim/out/*.svg
+          if-no-files-found: ignore

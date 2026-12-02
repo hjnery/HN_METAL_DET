@@ -1,0 +1,14 @@
+void Truss(string tag, string title, Action<ConnParams> set) {
+  var p = CoverDef.Defaults(); p.Set("ntrel", 2); p["telha"] = "Não desenhar"; set(p);
+  CoverBuilder b = null;
+  try {
+    var snap = Run(title, (db, tr) => { b = new CoverBuilder(db, tr, p); var pj = b.UpdateProject(new ProjectData()); DwgStore.SaveProject(db, tr, pj); b.Build(); }, out _);
+    var pick = snap.Members.First(m => Roles.Of(m.Data) == Roles.Diagonal);
+    var vs = SheetPlanner.TrussViews(snap, pick.Handle, out string msg);
+    Console.WriteLine("   vistas: " + vs.Count + " " + msg);
+    int i = 0; foreach (var v in vs) { Console.WriteLine($"     {v.Title} 1:{v.Scale} prims={v.Prims.Count} dims={v.Dims.Count} call={v.Callouts.Count}"); Save(tag + "_" + (i++), v); }
+  } catch (Exception ex) { Console.WriteLine("   ERRO " + title + ": " + ex.GetType().Name + " " + ex.Message + "\n" + ex.StackTrace); }
+}
+Truss("t1", "TRELICA SOBRE PILAR DE CONCRETO", p => { });
+Truss("t2", "TRELICA PELA LATERAL DE VIGA METALICA", p => { p["apoio"] = CoverDef.Supports[4]; p["apoioPor"] = "Montante extremo (na lateral do apoio)"; p["vigaMet"] = "W460x52,0"; p.Set("h0", 300); });
+Truss("t3", "TRELICA SOBRE PILAR METALICO", p => { p["apoio"] = CoverDef.Supports[0]; });

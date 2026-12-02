@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><NoWarn>CS0618;CS0649;CS0169;CS0414;CS0219;CS0168;CS8632;CS0162</NoWarn><InvariantGlobalization>false</InvariantGlobalization></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="../../tests/ZwSimStub.cs;../../tests/GridStub.cs" />
+    <Compile Include="../../src/Core/**/*.cs" />
+    <Compile Include="../../src/Cad/PartFactory.cs;../../src/Cad/MemberFactory.cs;../../src/Cad/DwgStore.cs;../../src/Cad/ModelReader.cs;../../src/Cad/Connections.cs;../../src/Cad/TrussKit.cs;../../src/Cad/ShedBuilder.cs;../../src/Cad/CoverBuilder.cs;../../src/Cad/MezzBuilder.cs;../../src/Cad/MarkWriter.cs;../../src/Cad/CisImporter.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,26 @@
+void Cover(string tag, string title, Action<ConnParams> set, double yDet = 0, double zDet = 5000) {
+  var p = CoverDef.Defaults(); p.Set("ntrel", 2); p["telha"] = "Não desenhar"; p["maof"] = "Nenhuma"; p.Set("cvCob", false); p["corr"] = "Nenhuma"; set(p);
+  CoverBuilder b = null;
+  try {
+    var snap = Run(title, (db, tr) => { b = new CoverBuilder(db, tr, p); var pj = b.UpdateProject(new ProjectData()); DwgStore.SaveProject(db, tr, pj); b.Build(); }, out _);
+    foreach (var x in b.Problems) Console.WriteLine("   ! " + x);
+    Save(tag + "_a", View(snap, title + " — FRENTE", new V3(0, yDet, zDet), new V3(1, 0, 0), 2200, 2400, 600, 10));
+    Save(tag + "_b", View(snap, title + " — LADO", new V3(0, yDet, zDet), new V3(0, -1, 0), 2200, 2400, 700, 10));
+  } catch (Exception ex) { Console.WriteLine("   ERRO " + title + ": " + ex.GetType().Name + " " + ex.Message + "\n" + ex.StackTrace.Split('\n').FirstOrDefault(l => l.Contains("HnMetal"))); }
+}
+Cover("k1", "CONCRETO, SOBRE O PILAR", p => { });
+Cover("k2", "CONCRETO, PELO MONTANTE (CHAPA CONTINUA)", p => { p["apoioPor"] = "Montante extremo (na lateral do apoio)"; });
+Cover("k3", "CONCRETO, PELO MONTANTE (DUAS CHAPAS)", p => { p["apoioPor"] = "Montante extremo (na lateral do apoio)"; p["engTipo"] = CoverDef.EndTypes[1]; });
+Cover("k4", "PILAR METALICO, SOBRE", p => { p["apoio"] = CoverDef.Supports[0]; });
+Cover("k5", "PILAR METALICO, PELO MONTANTE", p => { p["apoio"] = CoverDef.Supports[0]; p["apoioPor"] = "Montante extremo (na lateral do apoio)"; });
+Cover("k6", "VIGA DE CONCRETO, SOBRE", p => { p["apoio"] = CoverDef.Supports[3]; });
+Cover("k7", "VIGA DE CONCRETO, PELA LATERAL", p => { p["apoio"] = CoverDef.Supports[3]; p["apoioPor"] = "Montante extremo (na lateral do apoio)"; });
+Cover("k8", "CONSOLE DE CONCRETO, SOBRE", p => { p["apoio"] = CoverDef.Supports[2]; });
+Cover("k9", "MARQUISE EM PILAR DE CONCRETO", p => { p["sistema"] = CoverDef.Systems[2]; p["vaos"] = "4000"; p.Set("h0", 900); });
+string LAT = "Montante extremo (na lateral do apoio)";
+Cover("k10", "VIGA METALICA, SOBRE A MESA", p => { p["apoio"] = CoverDef.Supports[4]; });
+Cover("k11", "VIGA METALICA W460, PELA LATERAL (ALMA)", p => { p["apoio"] = CoverDef.Supports[4]; p["apoioPor"] = LAT; p["vigaMet"] = "W460x52,0"; p.Set("h0", 300); });
+Cover("k12", "VIGA DE CONCRETO 20x60, LATERAL, TRELICA h=400", p => { p["apoio"] = CoverDef.Supports[3]; p["apoioPor"] = LAT; p.Set("h0", 400); p.Set("vigaH", 600); });
+Cover("k13", "CONCRETO: 4 CHUMBADORES NOS CANTOS, GANCHO 180", p => { p["insTipo"] = CoverDef.InsertTypes[1]; p["chTipo"] = ConnectionDefs.AnchorShapes[0]; p.Set("concB", 400); });
+Cover("k14", "CONCRETO: INSERT, DOBRA 90", p => { p["insTipo"] = CoverDef.InsertTypes[2]; });
+Cover("k15", "UMA TRELICA SO, SO TRELICAS, SEM DESENHAR APOIO", p => { p.Set("ntrel", 1); p["escopo"] = CoverDef.Scopes[1]; p.Set("apGerar", false); });

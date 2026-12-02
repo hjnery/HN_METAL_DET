@@ -1,0 +1,20 @@
+void T130(string tag, CisModel m) {
+  ModelSnapshot snap = null; string res = "";
+  try { snap = Run("TRELICA 130 " + tag, (db, tr) => { }, out var db0);
+        res = CisImporter.Import(db0, m, new CisImporter.Options { CreateGrid = false }, out int n); snap = ModelReader.Snapshot(db0); }
+  catch (Exception ex) { Console.WriteLine("   ERRO " + ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace); return; }
+  foreach (var l in res.Split('\n').Take(14)) Console.WriteLine("   imp: " + l);
+  foreach (var g in snap.Members.GroupBy(x => Roles.Of(x.Data) + " | " + x.Data.Profile + " | " + x.Data.Mark).OrderBy(g => g.Key)) Console.WriteLine($"   {g.Count(),4} x {g.Key}  L {g.Min(x => x.Data.Length):0}..{g.Max(x => x.Data.Length):0}");
+  Console.WriteLine($"   pecas de ligacao: {snap.Parts.Count}");
+  V3 dir = new V3(1, 0, 0);
+  Save(tag + "_elev", View(snap, "TRELICA 130 (" + tag + "): ELEVACAO", new V3(0, 8750, 650), dir, 19000, 2600, 600, 50));
+  Save(tag + "_ponta", View(snap, "TRELICA 130 (" + tag + "): PONTA", new V3(0, 900, 650), dir, 2600, 2300, 600, 10));
+  Save(tag + "_corte", View(snap, "TRELICA 130 (" + tag + "): CORTE", new V3(0, 700, 650), new V3(0, 1, 0), 900, 2300, 500, 10));
+  var pick = snap.Members.FirstOrDefault(x => Roles.Of(x.Data) == Roles.Diagonal);
+  if (pick == null) { Console.WriteLine("   sem diagonal: sem vistas de trelica"); return; }
+  var vs = SheetPlanner.TrussViews(snap, pick.Handle, out string msg);
+  Console.WriteLine("   vistas: " + vs.Count + " " + msg);
+  int i = 0; foreach (var v in vs) { Console.WriteLine($"     {v.Title} 1:{v.Scale} prims={v.Prims.Count} dims={v.Dims.Count} call={v.Callouts.Count}"); Save(tag + "_v" + (i++), v); }
+}
+T130("so_stp", CisModel.Read("../../tests/dados/TRELICA_130.stp"));
+T130("stp_dxf", CypeInput.Read(new[] { "../../tests/dados/TRELICA_130.stp", "../../tests/dados/TRELICA_130_tela.dxf" }, out _));

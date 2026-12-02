@@ -1,0 +1,33 @@
+void Cmp(string nome, string rel, Action<ConnParams> set) {
+  var m = CypeReport.Read(rel);
+  bool T(CisBar b) => b.Role == Roles.BanzoSup || b.Role == Roles.BanzoInf || b.Role == Roles.Diagonal || b.Role == Roles.Montante;
+  double Pl(CisBar b) => m.SpanAlongY ? (b.N1.X + b.N2.X) / 2 : (b.N1.Y + b.N2.Y) / 2;
+  var g0 = m.Bars.Where(T).GroupBy(b => Math.Round(Pl(b) / 50) * 50).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().ToList();
+  double Len(CisBar b) => Math.Sqrt(Math.Pow(b.N2.X-b.N1.X,2)+Math.Pow(b.N2.Y-b.N1.Y,2)+Math.Pow(b.N2.Z-b.N1.Z,2));
+  string Cls(string role, string prof) { var q = Catalog.Find(prof); bool ch = q != null && TrussKit.IsChannel(q) && q.Shape != ShapeKind.UE; return role == Roles.Montante && ch ? "Fechamento" : role; }
+  var refRows = g0.GroupBy(b => Cls(b.Role, b.Section?.Mapped ?? b.Section?.Suggested ?? "") + "|" + (b.Section?.Mapped ?? b.Section?.Suggested ?? "?"))
+     .ToDictionary(g => g.Key, g => new[] { g.Sum(b => (double)b.Multiple), g.Sum(b => Len(b) * b.Multiple) });
+  var p = CoverDef.Defaults(); p.Set("ntrel", 1); p["escopo"] = CoverDef.Scopes[1]; p.Set("apGerar", false); p["apoio"] = CoverDef.Supports[0]; p.Set("emenda", false); set(p);
+  CoverBuilder b2 = null;
+  var snap = Run(nome, (db, tr) => { b2 = new CoverBuilder(db, tr, p); b2.Build(); }, out _);
+  foreach (var x in b2.Problems.Take(6)) Console.WriteLine("   ! " + x);
+  var our = snap.Members.GroupBy(x => Cls(Roles.Of(x.Data), x.Data.Profile) + "|" + x.Data.Profile).ToDictionary(g => g.Key, g => new[] { (double)g.Count(), g.Sum(x => x.Data.Length) });
+  Console.WriteLine($"   {"funcao | perfil",-44} {"CYPE qtd",9} {"HN qtd",7} {"CYPE m",9} {"HN m",8} {"dif %",7} {"CYPE kg",8} {"HN kg",7}");
+  double kr = 0, ko = 0;
+  foreach (var k in refRows.Keys.Union(our.Keys).OrderBy(x => x)) {
+    refRows.TryGetValue(k, out var r); our.TryGetValue(k, out var o); r = r ?? new double[2]; o = o ?? new double[2];
+    double kgm = Catalog.Find(k.Split('|')[1])?.KgM ?? 0; kr += r[1] / 1000 * kgm; ko += o[1] / 1000 * kgm;
+    Console.WriteLine($"   {k,-44} {r[0],9:0} {o[0],7:0} {r[1] / 1000,9:0.00} {o[1] / 1000,8:0.00} {(r[1] > 0 ? (o[1] - r[1]) / r[1] * 100 : 0),7:0.0} {r[1] / 1000 * kgm,8:0.0} {o[1] / 1000 * kgm,7:0.0}"); }
+  Console.WriteLine($"   TOTAL kg: CYPE {kr:0.0}  HN {ko:0.0}  dif {(ko - kr) / kr * 100:0.0} %");
+  var pick = snap.Members.First(x => Roles.Of(x.Data) == Roles.Diagonal);
+  var fv = SheetPlanner.TrussViews(snap, pick.Handle, out _).FirstOrDefault(); if (fv != null) Save("cmp_" + nome, fv);
+  // referência desenhada em linhas (eixos do CYPE), para sobrepor
+  var sb = new StringBuilder(); double Sp(CisNode n) => m.SpanAlongY ? n.Y : n.X; double s0 = g0.SelectMany(x => new[] { x.N1, x.N2 }).Min(Sp), zmin = g0.SelectMany(x => new[] { x.N1, x.N2 }).Min(n => n.Z), s1 = g0.SelectMany(x => new[] { x.N1, x.N2 }).Max(Sp), zmax = g0.SelectMany(x => new[] { x.N1, x.N2 }).Max(n => n.Z);
+  sb.Append($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='{-300} {-(zmax - zmin) - 300} {s1 - s0 + 600} {zmax - zmin + 600}'><rect x='-300' y='{-(zmax - zmin) - 300}' width='{s1 - s0 + 600}' height='{zmax - zmin + 600}' fill='white'/>");
+  foreach (var x in g0) sb.Append($"<line x1='{Sp(x.N1) - s0:0}' y1='{-(x.N1.Z - zmin):0}' x2='{Sp(x.N2) - s0:0}' y2='{-(x.N2.Z - zmin):0}' stroke='{(x.Role == Roles.Diagonal ? "#C8372D" : x.Role == Roles.Montante ? "#2e8b57" : "#1D5FB0")}' stroke-width='{(x.Role.StartsWith("Banzo") ? 28 : 14)}'/>");
+  sb.Append("</svg>"); File.WriteAllText("out/cmp_" + nome + "_ref.svg", sb.ToString());
+}
+Cmp("GALPAO", "entradas/Relatórios.html", p => { p["sistema"] = CoverDef.Systems[1]; p["vaos"] = "14900"; p.Set("balE", 600); p.Set("balD", 600); p["forma"] = "2 águas"; p.Set("incl", 7.92); p.Set("h0", 552); p.Set("painel", 745); p["trel"] = "Pratt";
+  p["bs"] = "U 125x50x6"; p["bi"] = "U 125x50x6"; p["diag"] = "L 1 1/2\" x 1/8\""; p.Set("montIgual", true); p.Set("zApoio", 4500); });
+Cmp("BK", "entradas/RelatóriosBK.html", p => { p["sistema"] = CoverDef.Systems[0]; p["vaos"] = "9830"; p["forma"] = "1 água"; p.Set("incl", 5.086); p.Set("h0", 300); p.Set("painel", 655.33); p["trel"] = "Pratt";
+  p["bs"] = "U 100x50x3,75"; p["bi"] = "U 100x50x3,75"; p["diag"] = "Ue 75x40x15x2,00"; p.Set("montIgual", true); p.Set("zApoio", 5900); });

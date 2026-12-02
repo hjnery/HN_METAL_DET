@@ -1,0 +1,17 @@
+void Audit(string tag, string title, Func<Database, Transaction, List<string>> build) {
+  try {
+    List<string> probs = null;
+    var snap = Run(title, (db, tr) => { probs = build(db, tr); }, out _);
+    foreach (var x in probs.Distinct().Take(8)) Console.WriteLine("   ! " + x);
+    foreach (var g in snap.Parts.GroupBy(q => q.Data.ConnType).OrderBy(g => g.Key)) {
+      if (g.Key == "CONCRETO" || g.Key == "TELHA" || string.IsNullOrEmpty(g.Key)) continue;
+      var vs = SheetPlanner.ConnectionViews(snap, g.First().Data.ConnId);
+      Console.WriteLine($"   {g.Key}: {g.Select(q => q.Data.ConnId).Distinct().Count()} lig., {vs.Count} vistas");
+      int i = 0; foreach (var v in vs.Take(2)) { if (v.Prims == null || v.Prims.Count == 0) continue; Save(tag + "_" + g.Key + "_" + (i++), v); }
+    }
+  } catch (Exception ex) { Console.WriteLine("   ERRO " + title + ": " + ex.GetType().Name + " " + ex.Message + "\n" + ex.StackTrace); }
+}
+Audit("a1", "GALPAO ALMA CHEIA", (db, tr) => { var p = ShedDef.Defaults(); p.Set("npor", 3); var b = new ShedBuilder(db, tr, p); DwgStore.SaveProject(db, tr, b.UpdateProject(new ProjectData())); b.Build(); return b.Problems; });
+Audit("a2", "GALPAO TRELICA", (db, tr) => { var p = ShedDef.Defaults(); p.Set("npor", 3); p["tipo"] = "Treliça (tesoura)"; var b = new ShedBuilder(db, tr, p); DwgStore.SaveProject(db, tr, b.UpdateProject(new ProjectData())); b.Build(); return b.Problems; });
+Audit("a3", "MEZANINO", (db, tr) => { var p = MezzDef.Defaults(); var b = new MezzBuilder(db, tr, p, Point3d.Origin); DwgStore.SaveProject(db, tr, b.UpdateProject(new ProjectData())); b.Build(); return b.Problems; });
+Audit("a4", "MEZANINO PILAR ATE O TOPO", (db, tr) => { var p = MezzDef.Defaults(); p["topo"] = MezzDef.ColTops[1]; var b = new MezzBuilder(db, tr, p, Point3d.Origin); DwgStore.SaveProject(db, tr, b.UpdateProject(new ProjectData())); b.Build(); return b.Problems; });

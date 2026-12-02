@@ -1,0 +1,32 @@
+void Imp(string tag, string rel) {
+  var m = CypeReport.Read(rel);
+  foreach (var l in m.Log.Take(6)) Console.WriteLine("   log: " + l.Substring(0, Math.Min(230, l.Length)));
+  ModelSnapshot snap = null; string res = "";
+  try { snap = Run("IMPORTACAO " + tag, (db, tr) => { }, out var db0);
+        res = CisImporter.Import(db0, m, new CisImporter.Options { CreateGrid = false }, out int n); snap = ModelReader.Snapshot(db0); }
+  catch (Exception ex) { Console.WriteLine("   ERRO " + ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace.Split('\n').Take(4).Aggregate((a, b) => a + "\n" + b)); return; }
+  foreach (var l in res.Split('\n').Take(12)) Console.WriteLine("   imp: " + l);
+  foreach (var g in snap.Members.GroupBy(x => Roles.Of(x.Data) + " | " + x.Data.Profile).OrderBy(g => g.Key)) Console.WriteLine($"   {g.Count(),4} x {g.Key}  L {g.Min(x => x.Data.Length):0}..{g.Max(x => x.Data.Length):0}");
+  Console.WriteLine($"   pecas de ligacao: {snap.Parts.Count}");
+  double x0 = snap.Members.Min(x => Math.Min(x.X1, x.X2)), x1 = snap.Members.Max(x => Math.Max(x.X1, x.X2)), y0 = snap.Members.Min(x => Math.Min(x.Y1, x.Y2)), y1 = snap.Members.Max(x => Math.Max(x.Y1, x.Y2)), z0 = snap.Members.Min(x => Math.Min(x.Z1, x.Z2)), z1 = snap.Members.Max(x => Math.Max(x.Z1, x.Z2));
+  Console.WriteLine($"   caixa x {x0:0}..{x1:0} y {y0:0}..{y1:0} z {z0:0}..{z1:0}  vao em {(m.SpanAlongY ? "Y" : "X")}");
+  // plano de uma treliça interna
+  var tb = snap.Members.Where(x => Roles.Of(x.Data) == Roles.Diagonal).ToList();
+  if (tb.Count == 0) return;
+  bool sy = m.SpanAlongY;
+  var planes = tb.GroupBy(x => Math.Round((sy ? x.X1 : x.Y1) / 100) * 100).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).ToList();
+  double pl = planes[Math.Min(1, planes.Count - 1)].Key;
+  var d0 = planes[Math.Min(1, planes.Count - 1)].OrderBy(x => sy ? x.Y1 : x.X1).First();
+  V3 dir = sy ? new V3(1, 0, 0) : new V3(0, -1, 0);
+  double sMid = sy ? (y0 + y1) / 2 : (x0 + x1) / 2, sLen = sy ? y1 - y0 : x1 - x0;
+  V3 T(double s, double z) => sy ? new V3(pl, s, z) : new V3(s, pl, z);
+  double zt = tb.Max(x => Math.Max(x.Z1, x.Z2)), zb = tb.Min(x => Math.Min(x.Z1, x.Z2));
+  Save(tag + "_elev", View(snap, tag + ": PORTICO NO PLANO " + pl.ToString("0"), T(sMid, (z0 + zt) / 2), dir, sLen + 1500, zt - z0 + 1500, 400, 50));
+  double sa = sy ? Math.Min(d0.Y1, d0.Y2) : Math.Min(d0.X1, d0.X2);
+  Save(tag + "_no", View(snap, tag + ": PONTA DA TRELICA (FRENTE)", T(sa + 700, (zb + zt) / 2), dir, 2400, zt - zb + 900, 400, 10));
+  V3 dir2 = sy ? new V3(0, 1, 0) : new V3(1, 0, 0);
+  Save(tag + "_corte", View(snap, tag + ": CORTE TRANSVERSAL NA TRELICA", T(sa + 1500, (zb + zt) / 2), dir2, 900, zt - zb + 900, 500, 10));
+  Save(tag + "_planta", View(snap, tag + ": PLANTA", new V3((x0 + x1) / 2, (y0 + y1) / 2, zt), new V3(0, 0, 1), x1 - x0 + 2000, y1 - y0 + 2000, 20000, 100));
+}
+Imp("GALPAO", "entradas/Relatórios.html");
+Imp("BK", "entradas/RelatóriosBK.html");

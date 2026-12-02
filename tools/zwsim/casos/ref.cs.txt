@@ -1,0 +1,40 @@
+{ // ---- A: leitura do STP de referência
+  try { var cm = CisModel.Read("../../tests/dados/TRELICA_130.stp"); CisModel.AutoMap(cm);
+    Console.WriteLine($"A) CIS/2: {cm.Bars.Count} barras, {cm.Sections.Count} secoes");
+    foreach (var cb in cm.Bars) Console.WriteLine($"     {cb.Section?.Name} -> {cb.Section?.Mapped ?? "(sem perfil)"} / sug {cb.Section?.Suggested}  ({cb.N1.X:0},{cb.N1.Y:0},{cb.N1.Z:0}) -> ({cb.N2.X:0},{cb.N2.Y:0},{cb.N2.Z:0}) rot {cb.RotationDeg:0}");
+    foreach (var l in cm.Log.Take(6)) Console.WriteLine("     log: " + l);
+  } catch (Exception ex) { Console.WriteLine("A) ERRO CIS: " + ex.Message); }
+  // ---- B: treliça de referência pelo assistente
+  var p = CoverDef.Defaults(); p.Set("ntrel", 1); p["escopo"] = CoverDef.Scopes[1];
+  p["sistema"] = CoverDef.Systems[0]; p["vaos"] = "17500"; p["forma"] = "Banzos paralelos"; p.Set("h0", 1250); p.Set("painel", 648.15); p["trel"] = "Howe";
+  p["bs"] = "U 150x50x3"; p["bi"] = "U 150x50x3"; p["diag"] = "L 2\" x 1/4\""; p.Set("montIgual", true);
+  p["apoio"] = CoverDef.Supports[1]; p["apoioPor"] = "Montante extremo (na lateral do apoio)"; p["engTipo"] = CoverDef.EndTypes[1];
+  p.Set("concH", 200); p.Set("concB", 300); p.Set("zApoio", 6000);
+  Console.WriteLine("   formas: " + string.Join(" | ", CoverDef.Fields().First(f => f.Key == "forma").Options()));
+  CoverBuilder b = null;
+  var snap = Run("TRELICA 130 (referencia)", (db, tr) => { b = new CoverBuilder(db, tr, p); b.Build(); }, out _);
+  foreach (var x in b.Problems) Console.WriteLine("   ! " + x);
+  foreach (var kv in b.Count) Console.WriteLine($"   {kv.Value,3} {kv.Key}");
+  foreach (var g in snap.Members.GroupBy(m => Roles.Of(m.Data) + " | " + m.Data.Profile + " | " + m.Data.Note)) {
+    var ls = g.Select(m => Math.Sqrt(Math.Pow(m.X2-m.X1,2)+Math.Pow(m.Y2-m.Y1,2)+Math.Pow(m.Z2-m.Z1,2))).ToList();
+    Console.WriteLine($"   {g.Count(),3} x {g.Key}  L {ls.Min():0.#}..{ls.Max():0.#}  marcas: {string.Join(",", g.Select(m => m.Data.Mark).Distinct().Take(4))}  grupos: {string.Join(",", g.Select(m => m.Data.Group).Distinct().Take(3))}"); }
+  foreach (var g in snap.Parts.GroupBy(q => q.Data.ConnType + " | " + q.Data.Spec)) Console.WriteLine($"   {g.Count(),3} x {g.Key}");
+  var bom = Bom.Build(snap.Members.Select(m => m.Data), false);
+  foreach (var r in bom) Console.WriteLine("   BOM " + string.Join(" ; ", r.GetType().GetFields().Select(f => f.Name + "=" + f.GetValue(r))));
+  double z0 = snap.Members.Min(m => Math.Min(m.Z1, m.Z2)), z1 = snap.Members.Max(m => Math.Max(m.Z1, m.Z2));
+  Console.WriteLine($"   eixos dos banzos: z {z0:0.#} .. {z1:0.#}; y {snap.Members.Min(m => Math.Min(m.Y1, m.Y2)):0.#} .. {snap.Members.Max(m => Math.Max(m.Y1, m.Y2)):0.#}");
+  var pick = snap.Members.First(m => Roles.Of(m.Data) == Roles.Diagonal);
+  var vs = SheetPlanner.TrussViews(snap, pick.Handle, out string msg);
+  int i = 0; foreach (var v in vs) { Console.WriteLine($"     {v.Title} 1:{v.Scale} dims={v.Dims.Count} call={v.Callouts.Count} labels={v.Labels.Count} welds={v.Welds.Count}"); Save("r_" + (i++), v); }
+  double zm = (z0 + z1) / 2;
+  Save("r_no_a", View(snap, "NO BANZO SUPERIOR x DIAGONAL x MONTANTE (FRENTE)", new V3(0, 648*5+100, z1 - 120), new V3(1, 0, 0), 700, 500, 300, 5, null, null, true));
+  Save("r_no_b", View(snap, "CORTE NO MONTANTE (AO LONGO DO VAO)", new V3(0, 648*5+100, zm), new V3(0, -1, 0), 500, 1500, 60, 5, null, null, true));
+  Save("r_no_c", View(snap, "NO DO BANZO INFERIOR NO MEIO DO VAO (FRENTE)", new V3(0, 8750+100, z0 + 150), new V3(1, 0, 0), 1500, 500, 300, 5, null, null, true));
+  Save("r_ap_a", View(snap, "EXTREMIDADE (FRENTE)", new V3(0, 350, zm), new V3(1, 0, 0), 1300, 1700, 400, 10, null, null, true));
+  Save("r_ap_b", View(snap, "EXTREMIDADE (DE DENTRO DO VAO)", new V3(0, 150, zm), new V3(0, 1, 0), 700, 1700, 250, 10, null, null, true));
+  // pecas gerais: desenhos de peca do plugin
+  try { var set = SheetPlanner.Plan(snap, "A1"); Console.WriteLine($"   PLANO DE PRANCHAS: {set.Pages.Count} pranchas"); int k = 0;
+    foreach (var pg in set.Pages) { Console.WriteLine($"     [{pg.Number}] {pg.Title}: " + string.Join(" / ", pg.Views.Select(v => v.Title + " 1:" + v.Scale))); foreach (var v in pg.Views) if (v.Prims != null && v.Prims.Count > 0) Save("r_pg" + (k++), v); }
+    Console.WriteLine("   notas: " + set.Notes.Count);
+  } catch (Exception ex) { Console.WriteLine("   ERRO Plan: " + ex.Message + ex.StackTrace.Split('\n').FirstOrDefault()); }
+}

@@ -1,0 +1,70 @@
+using System; using System.IO; using System.Linq; using System.Text; using System.Collections.Generic; using System.Globalization; using HnMetal.Core; using HnMetal.Cad; using ZwSoft.ZwCAD.DatabaseServices; using ZwSoft.ZwCAD.Geometry;
+Catalog.Load("/home/claude/HN_METAL/catalogo");
+var inv = CultureInfo.InvariantCulture; var br = CultureInfo.GetCultureInfo("pt-BR");
+AxisGrid GRID = new AxisGrid();
+string E(string s) => System.Security.SecurityElement.Escape(s);
+string F(double v) => v.ToString("0.##", inv);
+// desenha a vista em mm de papel, como o HN_DESENHO põe no Model (dividido pela escala)
+string Svg(SheetView v, double px = 3.2){
+  double S=v.Scale, pw=v.ModelW/S, ph=v.ModelH/S; var sb=new StringBuilder();
+  double x0=-pw/2, x1=pw/2, y0=-ph/2, y1=ph/2;      // caixa do desenho (papel, y para cima)
+  double minX=x0-8, maxX=x1+8, minY=y0-8, maxY=y1+8;
+  void Ext(double x,double y){ minX=Math.Min(minX,x); maxX=Math.Max(maxX,x); minY=Math.Min(minY,y); maxY=Math.Max(maxY,y); }
+  string L(double a,double b,double c,double d,string col="#0F1417",double w=0.18,string dash=null){ Ext(a,b); Ext(c,d); return $"<line x1='{F(a)}' y1='{F(-b)}' x2='{F(c)}' y2='{F(-d)}' stroke='{col}' stroke-width='{F(w)}' {(dash!=null?$"stroke-dasharray='{dash}'":"")}/>"; }
+  string T(double x,double y,string s,double h,string col="#0F1417",string anchor="start",bool bold=false,double rot=0){ Ext(x,y); Ext(x+(anchor=="start"?1:anchor=="middle"?0.5:0)*s.Length*h*0.62, y+h); Ext(x-(anchor=="end"?1:anchor=="middle"?0.5:0)*s.Length*h*0.62,y);
+    return $"<text x='{F(x)}' y='{F(-y)}' font-size='{F(h*1.33)}' fill='{col}' text-anchor='{anchor}' font-family='Arial' {(bold?"font-weight='700'":"")} {(rot!=0?$"transform='rotate({F(-rot)} {F(x)} {F(-y)})'":"")}>{E(s)}</text>"; }
+  foreach(var p in v.Prims){ string col=$"rgb({p.Rgb[0]},{p.Rgb[1]},{p.Rgb[2]})"; var t=Draw2D.Tint(p.Rgb); string tint=$"rgb({t[0]},{t[1]},{t[2]})"; var dk=Draw2D.Dark(p.Rgb); string dark=$"rgb({dk[0]},{dk[1]},{dk[2]})";
+    if(p.Kind==2){ sb.Append($"<circle cx='{F(p.Pts[0]/S)}' cy='{F(-p.Pts[1]/S)}' r='{F(Math.Max(0.3,p.R/S))}' fill='white' stroke='{dark}' stroke-width='0.2'/>"); continue; }
+    var pts=string.Join(" ",Enumerable.Range(0,p.Pts.Length/2).Select(i=>F(p.Pts[2*i]/S)+","+F(-p.Pts[2*i+1]/S)));
+    if(p.Kind==0) sb.Append($"<polygon points='{pts}' fill='{(p.Fill==Fill2D.None?"none":p.Fill==Fill2D.Concrete?"#dededc":tint)}' stroke='{(p.Outline?dark:"none")}' stroke-width='0.25'/>");
+    else sb.Append($"<polyline points='{pts}' fill='none' stroke='{(p.Hidden?"#8a8f94":dark)}' stroke-width='{(p.Hidden?"0.13":"0.25")}' {(p.Hidden?"stroke-dasharray='1.6 1'":"")}/>"); }
+  string Dim(double a1,double b1,double a2,double b2,double line,bool vert,string txt){ var o=new StringBuilder(); string c="#D62B3A";
+    if(!vert){ o.Append(L(a1,b1+(line<b1?-1.5:1.5),a1,line+(line<b1?-2:2),c,0.13)); o.Append(L(a2,b2+(line<b2?-1.5:1.5),a2,line+(line<b2?-2:2),c,0.13)); o.Append(L(a1,line,a2,line,c,0.15));
+      foreach(var x in new[]{a1,a2}) o.Append(L(x-1.2,line-1.2,x+1.2,line+1.2,c,0.3)); o.Append(T((a1+a2)/2,line+1,txt,Math.Abs(a2-a1)<txt.Length*3.2?3.2:5,"#0F1417","middle")); }
+    else { o.Append(L(a1+(line<a1?-1.5:1.5),b1,line+(line<a1?-2:2),b1,c,0.13)); o.Append(L(a2+(line<a2?-1.5:1.5),b2,line+(line<a2?-2:2),b2,c,0.13)); o.Append(L(line,b1,line,b2,c,0.15));
+      foreach(var y in new[]{b1,b2}) o.Append(L(line-1.2,y-1.2,line+1.2,y+1.2,c,0.3)); o.Append(T(line-1,(b1+b2)/2,txt,Math.Abs(b2-b1)<txt.Length*3.2?3.2:5,"#0F1417","middle",false,90)); }
+    return o.ToString(); }
+  foreach(var d in v.Dims){ bool vert=d[5]>0.5; double val=vert?Math.Abs(d[3]-d[1]):Math.Abs(d[2]-d[0]); if(val/S<0.8) continue;
+    if(v.BreakAxis==(vert?1:0)){ double lo=Math.Min(vert?d[1]:d[0],vert?d[3]:d[2]), hi=Math.Max(vert?d[1]:d[0],vert?d[3]:d[2]); if(lo<v.BreakAt&&hi>v.BreakAt) val+=v.BreakCut; }
+    sb.Append(Dim(d[0]/S,d[1]/S,d[2]/S,d[3]/S,d[4]/S,vert,val.ToString("0",br))); }
+  // planta: eixos com balão e cotas da malha
+  if(v.Kind==ViewKind.Locacao||v.Kind==ViewKind.Cobertura){ var g=GRID; v.BasisOf(out V3 r,out V3 u); var o=new V3(g.OriginX,g.OriginY,v.Target.Z);
+    var xs=g.AxesX.Select(a=>(o+new V3(a.Position,0,0)-v.Target).Dot(r)/S).ToList(); var ys=g.AxesY.Select(a=>(o+new V3(0,a.Position,0)-v.Target).Dot(u)/S).ToList();
+    for(int i=0;i<xs.Count;i++){ sb.Append(L(xs[i],y0-14,xs[i],y1+3,"#6b7378",0.13,"6 1.2 1 1.2")); sb.Append($"<rect x='{F(xs[i]-5)}' y='{F(-(y0-19)-4.5)}' width='10' height='9' rx='4.5' fill='white' stroke='#0F1417' stroke-width='0.25'/>"); sb.Append(T(xs[i],y0-19-1.8,g.AxesX[i].Label,5,"#0F1417","middle")); }
+    for(int i=0;i<ys.Count;i++){ sb.Append(L(x0-14,ys[i],x1+3,ys[i],"#6b7378",0.13,"6 1.2 1 1.2")); sb.Append($"<rect x='{F(x0-24)}' y='{F(-ys[i]-4.5)}' width='10' height='9' rx='4.5' fill='white' stroke='#0F1417' stroke-width='0.25'/>"); sb.Append(T(x0-19,ys[i]-1.8,g.AxesY[i].Label,5,"#0F1417","middle")); }
+    for(int i=0;i+1<xs.Count;i++) sb.Append(Dim(xs[i],y0+6,xs[i+1],y0+6,y0+6,false,(g.AxesX[i+1].Position-g.AxesX[i].Position).ToString("0",br)));
+    for(int i=0;i+1<ys.Count;i++) sb.Append(Dim(x0+6,ys[i],x0+6,ys[i+1],x0+6,true,(g.AxesY[i+1].Position-g.AxesY[i].Position).ToString("0",br)));
+    if(ys.Count>2) sb.Append(Dim(x0+2,ys.First(),x0+2,ys.Last(),x0-2,true,(g.AxesY.Last().Position-g.AxesY.First().Position).ToString("0",br))); }
+  if(v.Kind==ViewKind.Portico||v.Kind==ViewKind.Fila){ var axs=v.AxesH.OrderBy(a=>a.Item2).ToList();
+    foreach(var a in axs){ double x=a.Item2/S; sb.Append(L(x,y0-26,x,y1-2,"#6b7378",0.13,"6 1.2 1 1.2")); sb.Append($"<rect x='{F(x-5)}' y='{F(-(y0-31)-3.3)}' width='10' height='6.5' rx='3.2' fill='white' stroke='#0F1417' stroke-width='0.25'/>"); sb.Append(T(x,y0-31-1.8,a.Item1,5,"#0F1417","middle")); }
+    for(int i=0;i+1<axs.Count;i++) sb.Append(Dim(axs[i].Item2/S,y0-2,axs[i+1].Item2/S,y0-2,y0-10,false,(axs[i+1].Item2-axs[i].Item2).ToString("0",br)));
+    foreach(var l in v.Levels){ double yy=l.Item2/S; if(yy<y0-1||yy>y1+1) continue; double el=(l.Item2+v.Target.Z)/1000; string tx=(el>0.0005?"+":"")+el.ToString("0.000",inv); sb.Append(L(x0-16,yy,x1,yy,"#6b7378",0.13,"6 1.2 1 1.2")); sb.Append(T(x0-18,yy-1.8,tx,5,"#0F1417","end")); } }
+  foreach(var lb in v.Labels) sb.Append(T(lb.Item1/S,lb.Item2/S+1.5,lb.Item4,5,"#0F1417","middle",false,lb.Item3*180/Math.PI));
+  // chamadas: coluna à direita, empilhadas
+  double cx=x1+v.DimR+10, cy=1e9; foreach(var c in v.Callouts.OrderByDescending(c=>c.Item2)){ double ax=c.Item1/S, ay=c.Item2/S; cy=Math.Min(cy-10, ay+6); sb.Append(L(ax,ay,ax+4,ay+4,"#0F1417",0.13)); sb.Append(L(ax+4,ay+4,cx-1,cy+1.5,"#0F1417",0.13)); sb.Append($"<circle cx='{F(ax)}' cy='{F(-ay)}' r='0.5' fill='#0F1417'/>"); sb.Append(T(cx,cy,c.Item3,5)); }
+  foreach(var mk in v.Marks) sb.Append(T(mk.Item1/S,mk.Item2/S,mk.Item3,5,"#0F1417","start"));
+  foreach(var w in v.Welds){ double ax=w[0]/S, ay=w[1]/S; sb.Append(L(ax,ay,ax-8,ay+10,"#0F1417",0.15)); sb.Append(L(ax-8,ay+10,ax-28,ay+10,"#0F1417",0.15)); sb.Append($"<polygon points='{F(ax-20)},{F(-(ay+10))} {F(ax-16)},{F(-(ay+10))} {F(ax-20)},{F(-(ay+6))}' fill='white' stroke='#0F1417' stroke-width='0.15'/>"); sb.Append(T(ax-22,ay+11,F(w[2]),3.5,"#0F1417","end")); }
+  if(v.Info.Count>0){ double tx=cx+(v.Callouts.Count>0?v.Callouts.Max(c=>c.Item3.Length)*3.9+14:0), ty=y1-4; sb.Append(T(tx,ty,"DADOS",5,"#0F1417","start",true)); ty-=7; foreach(var s in v.Info){ sb.Append(T(tx,ty,s,3.5)); ty-=6; } }
+  double tb=minY-14; Ext(x0-v.DimL+v.Title.Length*7.4, tb-10); sb.Append(T(x0-v.DimL,tb,v.Title,10,"#0F1417","start",true)); sb.Append(L(x0-v.DimL-1,tb-1.5,x0-v.DimL+v.Title.Length*6.4,tb-1.5,"#0F1417",0.35)); sb.Append(T(x0-v.DimL+1,tb-8,"ESCALA 1:"+v.Scale.ToString("0",br),5));
+  double W=maxX-minX+16, H=maxY-minY+16;
+  return $"<svg xmlns='http://www.w3.org/2000/svg' viewBox='{F(minX-8)} {F(-maxY-8)} {F(W)} {F(H)}' preserveAspectRatio='xMidYMid meet'><rect x='{F(minX-8)}' y='{F(-maxY-8)}' width='{F(W)}' height='{F(H)}' fill='white'/>"+sb+"</svg>"; }
+Directory.CreateDirectory("out");
+
+// ============ simulador: roda os geradores reais e desenha o modelo resultante
+Directory.CreateDirectory("out");
+ModelSnapshot Run(string name, Action<Database, Transaction> build, out Database dbo) {
+  var db = new Database(); dbo = db;
+  using (var tr = db.TransactionManager.StartTransaction()) { build(db, tr); tr.Commit(); }
+  var s = ModelReader.Snapshot(db); GRID = s.Project.Grid;
+  Console.WriteLine($"== {name}: {s.Members.Count} barras, {s.Parts.Count} peças de ligação");
+  return s;
+}
+SheetView View(ModelSnapshot snap, string title, V3 target, V3 dir, double w, double h, double clip, double scale, Func<MemberSnap,bool> mf = null, Func<PartSnap,bool> pf = null, bool annotate = false) {
+  var v = new SheetView { Title = title, Kind = ViewKind.Detalhe, Target = target, Dir = dir.Unit, ModelW = w, ModelH = h, Scale = scale, Clip = clip > 0, FrontClip = clip, BackClip = -clip };
+  v.Prims = Draw2D.Render(snap, v, mf, pf, true);
+  if (v.Prims.Count == 0) { Console.WriteLine("   (vazio) " + title); return null; }
+  Annot2D.Tighten(v);
+  if (annotate) Annot2D.Build(snap, v, 40);
+  return v;
+}
+void Save(string name, SheetView v){ if(v==null) return; File.WriteAllText("out/"+name+".svg", Svg(v)); }
