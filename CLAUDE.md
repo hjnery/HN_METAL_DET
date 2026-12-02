@@ -47,7 +47,7 @@ dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1
   controles no estilo clássico: serve para layout e conteúdo, não para o acabamento exato do Windows.
 - Testes em série (`DisableTestParallelization`): o catálogo é estático.
 - Dados de referência em `tests/dados/` (TRELICA_130 STP + DXF 3D do CYPE, listas reduzidas dos relatórios do
-  GALPÃO e do BK). Os HTML completos do CYPE (49 MB) não estão no repositório: casos `imp`/`cmp` do simulador
+  GALPÃO e do BK). Os HTML completos do CYPE (49 MB) e os IFC do Tekla ficam compactados em `referencias/`; casos `imp`/`cmp` do simulador
   esperam esses arquivos em `tools/zwsim/entradas/`: rode `sh referencias/preparar.sh` (descompacta de `referencias/`).
 - `tests/AuditoriaTests.cs` é a auditoria contínua (60 combinações do gerador de cobertura): manter crescendo.
 
