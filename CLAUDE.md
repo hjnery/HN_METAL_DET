@@ -55,12 +55,22 @@ python3 tools/imagens/svg2png.py in.svg out.png 1500           # PNG (Playwright
 - Critérios aceitos: folga diagonal × montante **12 mm**; filete mínimo **3 mm** no nó; tala de emenda com espessura
   ≥ a do banzo (mín. 4,75 mm) e 250 mm de comprimento; barra comercial 6 000 mm.
 - Cantoneiras duplas: **ligadas por presilhas, nunca soldadas entre si**; presilhas só as necessárias (NBR 8800).
-  Pendente com ele: 2 ou 3 presilhas no montante de 1 284 mm.
+  Quantidade de presilhas: **calcular pela NBR 8800** (mínimo que atende a esbeltez da cantoneira isolada), não fixar.
 - Terça dupla na cumeeira sempre. Ligação terça × banzo parafusada com enrijecedor no meio.
 - Ao editar uma ligação, manter a posição e mudar só o que foi pedido.
 - Catálogo: Gerdau primeiro, comercial onde a Gerdau não tem.
 - Interface "com cara séria de programa de engenharia"; identidade HN (azul #1D5FB0 no HN METAL; Archivo nos
-  títulos, IBM Plex no texto). Redesenho das telas está suspenso até ele liberar.
+  títulos, IBM Plex no texto). Antes de gerar material da HN, ler o hn-tokens.css v3.3 no Google Drive
+  (id 1zDBHXD8GtnML3xBLWrkRWQn0DiWmfh3m).
+- Carimbo: CREA **RNP 0711938121** (só o RNP).
+
+## Ordem das rodadas pelo Code (decisão de 02/12/2026)
+1. **Redesenho da interface** em duas entregas: (a) tema único e janelas dos assistentes; (b) paleta por etapas.
+   Ele testa no ZWCAD entre uma e outra. Proposta com imagens para aprovação antes de codificar.
+2. **Auditoria do código** (qualidade, sem função nova).
+3. **Fechar o P1 da treliça**: carimbo completo (CREA/ART/revisões/situação), legenda de solda AWS, quadro de perfis,
+   D-10 (detalhes de chapa de topo e contravento com o hospedeiro), presilhas calculadas.
+4. **Projeto-piloto**: TRELICA_130 até prancha DWG/PDF.
 
 ## Importação do CYPE 3D (CYPE 3D 2021, não CYPECAD; sem BIMserver.center)
 - Fluxo padrão: **STP (CIS/2) + DXF 3D do mesmo modelo** (`CypeInput`). O STP só tem barras de perfil simples;
