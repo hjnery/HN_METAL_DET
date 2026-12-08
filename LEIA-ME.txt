@@ -2,6 +2,30 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 1.9 — INTERFACE: TEMA ÚNICO E JANELAS DOS ASSISTENTES (ENTREGA 1 DO REDESENHO)
+----------------------------------------------------------------------
+Só estrutura e visual: nenhum cálculo, critério, campo, texto de campo, valor padrão ou desenho mudou.
+* U-01 Tema único no HN Sistema v3.3 (Theme.cs): faixa escura com grade de prancha, símbolo HN e marca azul no
+  canto; cabeçalho das tabelas claro; mesmo botão, campo e selo em todas as janelas.
+* U-02 Assistentes (cobertura, galpão, mezanino) e ligações: as abas viraram uma LISTA DE SEÇÕES numerada à
+  esquerda. Ela não muda de ordem ao clicar (as abas em duas linhas trocavam de lugar). PgUp/PgDn troca de seção.
+* U-03 Campos em grade: rótulo | valor | unidade. Número alinhado à direita; campo inválido fica vermelho com um
+  quadrado. Lista com opção comprida ocupa a largura toda, sem cortar.
+* U-04 Verificações em tabela: forma + cor (círculo atende, triângulo atenção, quadrado não atende), a norma em
+  coluna própria à direita. A altura segue a quantidade de linhas; o desenho fica com o resto.
+* U-05 Rodapé igual em todas: dica à esquerda, selo de estado e os botões. A ação principal agora é o ÚLTIMO
+  botão à direita (Cancelar · Gerar cobertura).
+* U-06 Desenho em papel branco com a moldura HN (canto recortado e traço azul), também no tema escuro.
+* U-07 Janelas redimensionáveis (com tamanho mínimo) e preparadas para a escala do Windows de 125–150 %.
+  As janelas antigas (dados da obra, bibliotecas, níveis…) ganharam o tema e a escala, sem mudar de arranjo.
+* U-08 Malha de eixos em grade, com as seções Vãos, Nomes dos eixos e Avançado; a mensagem de erro e o resumo
+  (nº de eixos e cruzamentos) aparecem no selo do rodapé.
+* U-09 Galeria de soluções com cartões numerados na moldura HN.
+* Ao confirmar com número inválido, a janela abre a seção onde está o campo errado.
+VERIFICADO SÓ FORA DO CAD: as janelas foram abertas no Linux (Mono), que desenha os controles no estilo antigo.
+O acabamento real e a escala de 150 % precisam do seu teste no Windows (passos 31 a 38 do roteiro).
+A paleta lateral ainda é a antiga: é a entrega 2.
+
 NOVO NA 1.8 — CYPE 3D: STP + DXF 3D JUNTOS, COM AS LIGAÇÕES DO CÁLCULO
 ----------------------------------------------------------------------
 Por que a 1.7 "não funcionava" na TRELICA_130: o STP (CIS/2) que o CYPE 3D exporta só leva as barras de perfil

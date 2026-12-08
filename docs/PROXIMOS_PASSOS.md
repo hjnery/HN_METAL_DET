@@ -1,13 +1,13 @@
-# HN METAL DET — estado em 02/12/2026 e próximos passos
+# HN METAL DET — estado em 08/12/2026 e próximos passos
 
 Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para o Claude Code. Ler junto com
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **1.8.0** (commit `7775a4b`). 119 testes passando fora do CAD; plugin inteiro compila contra a API do
-  ZWCAD 2025 (`tools/typecheck`).
-- **Nada das versões 1.4 a 1.8 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (30 passos).
+- Versão **1.9.0** (branch `claude/redesenho-ui-entrega1`): entrega 1 do redesenho da interface codificada.
+  118 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`).
+- **Nada das versões 1.4 a 1.9 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (38 passos; 31–38 são da interface nova).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -23,29 +23,28 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 3. **Fechar o P1 da treliça** (lista abaixo).
 4. **Projeto-piloto**: TRELICA_130 detalhada até prancha DWG/PDF no padrão HN.
 
-## 1 · Redesenho da interface — entrega 1 (tema único + janelas dos assistentes)
+## 1 · Redesenho da interface
 Pedido original dele: interface, usabilidade e gráficos "no nível de TQS, CYPE, SAFE, RFEM, Tecnometal", com
-"cara séria de programa de engenharia, não infantilizada". Decidiu fazer **tudo, em duas entregas**:
-(a) tema único e janelas dos assistentes; (b) paleta por etapas. Ele testa no ZWCAD entre uma e outra.
+"cara séria de programa de engenharia, não infantilizada". Duas entregas; ele testa no ZWCAD entre uma e outra.
 
-**Processo:** proposta com imagens (antes × depois) para ele aprovar **antes** de codificar. Gerar o "antes" e o
-"depois" com `tools/uishot` (janelas reais no Mono). Perguntas sempre em múltipla escolha.
+**Entrega 1 — FEITA na 1.9.0 (aguardando o teste dele no ZWCAD, passos 31–38).** Proposta aprovada em 02/12
+(`docs/PROPOSTA_UI_ENTREGA1.md`, U-01 a U-09): tema único v3.3 em `Theme.cs`; `SchemaForm` com seções na lateral,
+campos em grade, verificações em tabela e rodapé único; `GridForm` e `VariantForm` no mesmo padrão; janelas
+redimensionáveis e com `AutoScaleMode.Dpi`. Decisões dele: lista lateral numerada; botão principal à direita, depois
+de Cancelar; janelas redimensionáveis. Imagens: `docs/imagens/ui_v19/` (antes × depois reais, claro/escuro/150 %).
 
-**Ponto de partida** (`docs/imagens/ui_antes/`, fotos de 02/12 no Mono, estilo clássico dos controles):
-- `variantes_placa_base.png`: a janela de escolha de solução abriu **vazia** (só os botões). Confirmar se é
-  defeito do `VariantForm` ou só do Mono antes de mexer.
-- Assistentes (`cobertura`, `galpao`, `mezanino`): com muitas abas o `TabControl` multilinha quebra em duas linhas
-  e as linhas trocam de lugar ao clicar ("Apoios"/"Placa de base" sobem). Trocar por navegação lateral por seção
-  ou abas de uma linha com rolagem.
-- `eixos.png`: campos de "1º eixo", origem e balão cortados e desalinhados (posições absolutas); aviso vermelho
-  cortado.
-- Verificações: a lista ocupa metade da janela com uma linha; dica amarela espremida ao pé da coluna.
-- Tamanhos fixos em pixels por toda parte (`Theme.StyleDialog(this, w, h)`, `Location/Size` à mão): risco de
-  corte com escala do Windows de 125–150 %. Usar `TableLayoutPanel`/`FlowLayoutPanel`, `AutoScaleMode.Dpi`.
-- Tema (`src/UI/Theme.cs`) já usa os tokens do HN Sistema v3.1; atualizar para **v3.3**
-  (`docs/design/hn-tokens.css`). HN METAL = azul (#1D5FB0) no lugar do petróleo. Faixa escura no topo com o
-  símbolo, linha de cota sob o título, rótulos mono com losango, estados com cor **e** forma.
-- Não mudar nenhum cálculo, critério, campo ou valor padrão: só estrutura, componentes e visual.
+Pendências da entrega 1 (não verificáveis fora do Windows / fora do escopo aprovado):
+- Escala de 125–150 % no Windows real: só simulada no Mono (`HN_ESCALA=1.5`). As janelas antigas passaram a usar
+  `AutoScaleMode.Dpi` pelo `Theme.StyleDialog`, mas o que elas desenham em `Paint` ainda tem medidas fixas.
+- Janelas ainda no arranjo antigo (posições fixas), só com o tema novo: `ProjectForm`, `LibraryForm`, `LevelsForm`,
+  `BomForm`, `AuditForm`, `DrawingsForm`, `SheetPreviewForm`, `SheetAuditForm`, `MemberPropsForm`, `GroupsForm`,
+  `ImportMapForm`, `ProfilePicker`. Perguntar se entram na entrega 2 ou numa 2b.
+- `LibraryForm`: o texto de ajuda sob a lista sai cortado em uma linha ("…mais acima na"); já era assim na 1.8.
+- Pré-visualização do galpão: a cota "8 × 5 = 40 m" da planta fica sob a legenda (desenho, já era assim).
+
+**Entrega 2 — paleta por etapas (PRÓXIMA, depois do teste dele).** Mesmo processo: proposta com imagens (antes ×
+depois pelo `tools/uishot`; hoje ele não fotografa a `MainPalette`, que depende do ZWCAD: precisa de um stub) e
+perguntas em múltipla escolha antes de codificar.
 
 ## 3 · P1 da treliça em aberto
 | ID | Pendência | Decisão dele |

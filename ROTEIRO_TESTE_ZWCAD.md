@@ -80,3 +80,17 @@ Print de qualquer passo que não bata com o esperado, com o texto da linha de co
 | 28 | Depois do passo 12, olhar o modelo de frente | Banzos U 150x50x3 contínuos de 17 700; 26 montantes e 27 diagonais em 2L 2" x 1/4" entre as abas, nenhum atravessando o outro; fechamento em U nas duas pontas; chapa 250 x 150 com 4 chumbadores Ø 1/2" na ponta de cada banzo. |
 | 29 | `HN_DES_TRELICA` clicando numa diagonal | Vista frontal 1:25 com a cadeia de painéis de 648, nó típico 1:5 e DETALHE DO APOIO A/B mostrando a chapa de ancoragem e os chumbadores com chamada de texto. |
 | 30 | Ler o relatório da importação na linha de comando (F2) | Três avisos: chapa 9 → 9,5 mm; chumbador Ø 1/2" fora do catálogo; ganchos que se cruzam no modelo do CYPE. |
+
+## Interface nova (1.9) — entrega 1 do redesenho
+
+| # | O que fazer | O que deve acontecer |
+|---|---|---|
+| 31 | `HN_COBERTURA` | Janela com faixa escura no topo (símbolo HN, título, linha de cota vermelha), lista **Seções** 01–07 à esquerda, campos no meio, desenho e verificações à direita, rodapé com dica, selo verde "TUDO CONFERIDO", Cancelar e **Gerar cobertura** por último. Nada cortado. |
+| 32 | Clicar em cada seção da lista; depois PgDn/PgUp | A lista não muda de ordem; o título do meio mostra "Seção 02 de 07 · Apoios" etc.; o desenho acompanha a seção (ex.: Apoios, Placa de base). |
+| 33 | Em Geometria, apagar o "Número de treliças" e digitar `abc` | Campo fica vermelho com um quadradinho. Clicar em outra seção e em **Gerar cobertura**: a janela volta para Geometria e avisa "Corrija os campos em vermelho". |
+| 34 | Arrastar a borda da janela (maior e menor) e maximizar | O desenho e as verificações crescem; a janela não encolhe abaixo do mínimo; nenhum botão some. |
+| 35 | `HN_PLACABASE` num pilar; mudar a Largura B para 150 | Linha vermelha com quadrado no topo das verificações, norma à direita (NBR 8800 6.3.9), contador "■ 1" e selo vermelho "1 NÃO ATENDE" no rodapé. |
+| 36 | `HN_LIGACAO` e depois uma viga × pilar | Galeria com cartões numerados; o escolhido fica azul-claro com contorno azul; duplo clique abre os parâmetros. |
+| 37 | `HN_EIXOS`, modelo "Galpão 20 × 40 m" | Campos alinhados em três blocos (Vãos, Nomes dos eixos, Avançado); selo verde "11 EIXOS · 18 CRUZAMENTOS"; apagando os vãos, selo vermelho com a mensagem. |
+| 38 | Se usar o Windows com escala de 125 % ou 150 % (Configurações → Tela): repetir 31, 37 e abrir `HN_PROJETO` | Textos inteiros, botões com o texto, nada sobreposto. **Mande print mesmo se estiver bom**: esta parte não pôde ser testada fora do Windows. |
+

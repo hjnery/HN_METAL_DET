@@ -1,17 +1,10 @@
 # Redesenho da interface · entrega 1 — proposta (02/12/2026)
 
-Tema único + janelas dos assistentes. **Nada foi mudado em `src/`**: o "depois" são protótipos em
-`tools/uishot/proposta/` que usam os mesmos campos, padrões, verificações e desenhos reais do plugin.
+Tema único + janelas dos assistentes. **Aprovada em 02/12 e codificada na 1.9.0** (os protótipos de
+`tools/uishot/proposta/` viraram `src/UI`; a pasta foi removida). Na proposta, o "depois" eram protótipos que usavam os mesmos campos, padrões, verificações e desenhos reais do plugin.
 Imagens em `docs/imagens/ui_proposta/` (geradas no Mono/Xvfb; o acabamento exato dos controles é o do Windows).
 
-Gerar de novo:
-```bash
-dotnet build tools/uishot && cd tools/uishot
-xvfb-run -a -s "-screen 0 1600x1000x24" mono bin/uishot.exe out/antes antes
-xvfb-run -a -s "-screen 0 1600x1000x24" mono bin/uishot.exe out/depois depois
-HN_TEMA=escuro ... depois      # tema escuro
-HN_ESCALA=1.5 xvfb-run -a -s "-screen 0 2400x1600x24" mono bin/uishot.exe out/e150 depois   # Windows a 150 %
-```
+Imagens da versão codificada: `docs/imagens/ui_v19/`.
 
 ## O que muda
 | ID | Mudança | Onde |

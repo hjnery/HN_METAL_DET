@@ -60,14 +60,14 @@ namespace HnMetal.UI
     }
 
     /// <summary>
-    /// Galeria de opções: um cartão por solução, com o croqui, o nome e para que serve. Clique escolhe; duplo clique
-    /// (ou "Continuar") segue para a janela de parâmetros, onde tudo é editável e a figura cotada acompanha os valores.
+    /// Galeria de opções: um cartão por solução (moldura HN, número, croqui, nome e para que serve). Clique escolhe; duplo
+    /// clique (ou o botão) segue para a janela de parâmetros, onde tudo é editável e a figura cotada acompanha os valores.
     /// </summary>
     public class VariantForm : Form
     {
         readonly List<Tuple<string, string, string, List<Sk>, object>> _cards = new List<Tuple<string, string, string, List<Sk>, object>>();
-        readonly FlowLayoutPanel flow = new FlowLayoutPanel { AutoScroll = true, WrapContents = true, FlowDirection = FlowDirection.LeftToRight };
-        readonly Label lDesc = new Label { AutoSize = false, Font = Theme.Base };
+        readonly FlowLayoutPanel flow = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(Theme.E4 - 6, Theme.E3, Theme.E4, Theme.E3) };
+        readonly Label lDesc = new Label { Dock = DockStyle.Fill, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
         int _sel;
         public object Chosen => _cards.Count > 0 ? _cards[_sel].Item5 : null;
 
@@ -76,7 +76,7 @@ namespace HnMetal.UI
         {
             foreach (var v in vars) _cards.Add(Tuple.Create(v.Title, v.Desc, "", ConnSketch.For(v.Type, v.Var), (object)v));
             _sel = Math.Max(0, vars.FindIndex(v => v.Var == current));
-            Build(title, subtitle, "Continuar");
+            Build(title, subtitle, "Continuar  →");
         }
 
         /// <summary>Galeria das famílias de ligação (HN_LIGACAO).</summary>
@@ -87,50 +87,59 @@ namespace HnMetal.UI
                 var first = ConnSketch.Variants(f[0]).FirstOrDefault();
                 _cards.Add(Tuple.Create(f[1], f[2], f[3], ConnSketch.For(first?.Type ?? f[0], first?.Var ?? ""), (object)f));
             }
-            Build(title, subtitle, "Abrir");
+            Build(title, subtitle, "Abrir  →");
         }
 
         void Build(string title, string subtitle, string okText)
         {
-            Text = "HN METAL DET — " + title;
-            int cols = _cards.Count > 6 ? 4 : Math.Min(3, Math.Max(2, _cards.Count));
-            int cw = 250, ch = 236, w = cols * (cw + 10) + 46, rows = (int)Math.Ceiling(_cards.Count / (double)cols);
-            int h = Math.Min(760, 74 + rows * (ch + 10) + 110);
-            Theme.StyleDialog(this, w, h);
-            Controls.Add(Theme.HeaderBand(title, subtitle));
-            flow.Location = new Point(14, 78); flow.Size = new Size(w - 28, h - 78 - 100); flow.BackColor = Theme.Bg;
+            int cols = _cards.Count > 6 ? 4 : Math.Min(3, Math.Max(2, _cards.Count)), cw = 240, ch = 248;
+            int rows = (int)Math.Ceiling(_cards.Count / (double)cols);
+            Theme.Dialog(this, title, cols * (cw + 12) + 60, Math.Min(780, 64 + 24 + rows * (ch + 12) + 72));
+            SuspendLayout();
+            flow.BackColor = Theme.Bg; lDesc.ForeColor = Theme.Ink2;
             for (int i = 0; i < _cards.Count; i++)
             {
                 int idx = i; var c = _cards[i];
-                var p = new Panel { Size = new Size(cw, ch), Margin = new Padding(5), BackColor = Color.White, Cursor = Cursors.Hand, Tag = idx };
+                var p = new DoubleBufferedPanel { Size = new Size(cw, ch), Margin = new Padding(6), BackColor = Theme.Paper, Cursor = Cursors.Hand };
                 p.Paint += (s, e) =>
                 {
-                    var g = e.Graphics; bool sel = idx == _sel;
-                    SketchPaint.Draw(g, new Rectangle(8, 8, cw - 16, 150), c.Item4);
-                    using (var tb = new SolidBrush(Color.FromArgb(0x0F, 0x14, 0x17))) g.DrawString(c.Item1, Theme.Bold, tb, new RectangleF(10, 162, cw - 20, 20));
-                    using (var tb = new SolidBrush(Color.FromArgb(0x5A, 0x65, 0x6B))) g.DrawString(c.Item2, Theme.Small, tb, new RectangleF(10, 182, cw - 20, ch - 186));
-                    using (var pen = new Pen(sel ? Theme.Accent : Theme.Line, sel ? 3 : 1)) g.DrawRectangle(pen, sel ? 1 : 0, sel ? 1 : 0, cw - (sel ? 3 : 1), ch - (sel ? 3 : 1));
+                    // o cartão já foi escalado pelo DPI: desenha nas medidas reais dele
+                    var g = e.Graphics; bool sel = idx == _sel; int w = p.Width, h = p.Height, m = Theme.S(10);
+                    if (sel) using (var b = new SolidBrush(Theme.AccentSoft)) g.FillRectangle(b, 0, 0, w, h);
+                    var paper = new Rectangle(m, Theme.S(30), w - 2 * m, Theme.S(124));
+                    using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, paper);
+                    SketchPaint.Draw(g, Rectangle.Inflate(paper, -Theme.S(4), -Theme.S(2)), c.Item4);
+                    TextRenderer.DrawText(g, (idx + 1).ToString("00"), Theme.MonoS, new Point(m, Theme.S(9)), sel ? Theme.Accent : Theme.Muted);
+                    TextRenderer.DrawText(g, c.Item1, Theme.Bold, new Rectangle(m, Theme.S(162), w - 2 * m, Theme.S(20)), Theme.Ink, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, c.Item2, Theme.Small, new Rectangle(m, Theme.S(182), w - 2 * m, h - Theme.S(186)), Theme.Muted, TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                    Theme.Frame(p, g, sel);
+                    int k = Theme.S(12);
+                    if (sel) using (var pen = new Pen(Theme.Accent)) g.DrawLines(pen, new[] { new Point(0, 0), new Point(w - 1 - k, 0), new Point(w - 1, k), new Point(w - 1, h - 1), new Point(0, h - 1), new Point(0, 0) });
                 };
                 p.Click += (s, e) => Select(idx);
                 p.DoubleClick += (s, e) => { Select(idx); DialogResult = DialogResult.OK; Close(); };
                 flow.Controls.Add(p);
             }
-            Controls.Add(flow);
-            lDesc.Location = new Point(18, h - 96); lDesc.Size = new Size(w - 300, 36);
-            Controls.Add(lDesc);
-            var bOk = Theme.FlatButton(okText, true, 130); var bCancel = Theme.FlatButton("Cancelar", false, 100);
-            bOk.Location = new Point(w - 262, h - 92); bCancel.Location = new Point(w - 124, h - 92);
+            var foot = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 60, ColumnCount = 2, BackColor = Theme.Bg, Padding = new Padding(Theme.E4, Theme.E3, Theme.E4, Theme.E3) };
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100)); foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            foot.Paint += (s, e) => { using (var pn = new Pen(Theme.Line)) e.Graphics.DrawLine(pn, 0, 0, foot.Width, 0); };
+            foot.Controls.Add(lDesc, 0, 0);
+            var btns = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+            var bCancel = Theme.Btn("Cancelar"); var bOk = Theme.Btn(okText, true); btns.Controls.Add(bCancel); btns.Controls.Add(bOk);
+            foot.Controls.Add(btns, 1, 0);
             bOk.Click += (s, e) => { DialogResult = DialogResult.OK; Close(); };
             bCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
-            Controls.Add(bOk); Controls.Add(bCancel);
             AcceptButton = bOk; CancelButton = bCancel;
+            Controls.Add(flow); Controls.Add(foot); Controls.Add(Theme.HeaderBand(title, subtitle));
+            ResumeLayout(true);
             Select(_sel);
         }
 
         void Select(int i)
         {
+            if (_cards.Count == 0) { lDesc.Text = ""; return; }
             _sel = i;
-            lDesc.Text = _cards.Count > 0 ? _cards[i].Item1 + ": " + _cards[i].Item2 : "";
+            lDesc.Text = $"{i + 1:00} · {_cards[i].Item1}  —  duplo clique ou o botão ao lado para continuar";
             foreach (Control c in flow.Controls) c.Invalidate();
         }
     }

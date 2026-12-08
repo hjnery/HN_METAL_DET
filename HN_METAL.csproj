@@ -17,7 +17,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>HN_METAL</AssemblyName>
     <RootNamespace>HnMetal</RootNamespace>
-    <Version>1.8.0</Version>
+    <Version>1.9.0</Version>
     <Company>HN Engenharia</Company>
     <Product>HN METAL DET</Product>
     <Description>Plugin de detalhamento de estruturas metálicas para ZWCAD</Description>
@@ -51,6 +51,7 @@
     <EmbeddedResource Include="recursos\logo_branca.png" LogicalName="HnMetal.logo_branca.png" />
     <EmbeddedResource Include="recursos\logo_marinho.png" LogicalName="HnMetal.logo_marinho.png" />
     <EmbeddedResource Include="recursos\simbolo_branco_64.png" LogicalName="HnMetal.simbolo_branco_64.png" />
+    <EmbeddedResource Include="recursos\simbolo_branco_128.png" LogicalName="HnMetal.simbolo_branco_128.png" />
     <EmbeddedResource Include="recursos\simbolo_marinho_128.png" LogicalName="HnMetal.simbolo_marinho_128.png" />
   </ItemGroup>
 

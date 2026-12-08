@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using HnMetal.Core;
@@ -9,9 +8,12 @@ using HnMetal.Core;
 namespace HnMetal.UI
 {
     /// <summary>
-    /// Janela montada a partir de uma lista de campos (FieldDef): abas por grupo, ajuda em cada campo,
-    /// desenho ao vivo à direita e verificações (NBR 8800) atualizadas a cada mudança.
-    /// Usada pelas ligações e pelo assistente de galpão.
+    /// Janela montada a partir de uma lista de campos (FieldDef), usada pelos assistentes (cobertura, galpão, mezanino)
+    /// e pelas ligações. Desenho ao vivo e verificações (NBR 8800) atualizados a cada mudança. Estrutura (v1.9):
+    ///  · navegação lateral por seção (lista numerada, fixa) no lugar do TabControl multilinha;
+    ///  · campos em grade rótulo | valor | unidade (TableLayoutPanel), ajuda logo abaixo;
+    ///  · desenho em "papel" com moldura HN; verificações em tabela com coluna de norma e altura pelo conteúdo;
+    ///  · rodapé único: dica, selo de estado (cor + forma) e botões; janela redimensionável e escalada por DPI.
     /// </summary>
     public class SchemaForm : Form
     {
@@ -23,148 +25,222 @@ namespace HnMetal.UI
         readonly Action<Graphics, Rectangle, ConnParams> _paint;
         readonly Dictionary<string, Control> _inputs = new Dictionary<string, Control>();
         readonly Dictionary<string, Control[]> _rows = new Dictionary<string, Control[]>();
-        readonly TabControl tabs = new TabControl();
-        readonly Panel preview = new DoubleBufferedPanel { BackColor = Color.White };
-        readonly ListBox checks = new ListBox { IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, BorderStyle = BorderStyle.FixedSingle };
-        readonly Label lSummary = new Label { AutoSize = true, Font = Theme.Bold };
-        readonly Button ok;
-        bool _loading;
+        readonly List<string> _groups;
+        readonly List<Panel> _pages = new List<Panel>();
+        readonly Nav _nav;
+        readonly Control _sectionTitle;
+        readonly DoubleBufferedPanel _preview = new DoubleBufferedPanel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = new Padding(0) };
+        readonly ListBox _checks = new ListBox { IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, BorderStyle = BorderStyle.None, Dock = DockStyle.Fill };
+        readonly Theme.StateChip _chip = new Theme.StateChip();
+        readonly Label _counts = new Label { AutoSize = false, Dock = DockStyle.Right, Width = 150, TextAlign = ContentAlignment.MiddleRight, Font = Theme.MonoS };
+        readonly TableLayoutPanel _right;
         List<CheckItem> _last = new List<CheckItem>();
-        static readonly CultureInfo Br = CultureInfo.GetCultureInfo("pt-BR");
+        int _page;
+        bool _loading;
 
         public SchemaForm(string title, string subtitle, string tip, List<FieldDef> fields, ConnParams start,
-                          Func<ConnParams, List<CheckItem>> check, Action<Graphics, Rectangle, ConnParams> paint,
-                          string okText = "Aplicar", int width = 980, int height = 680)
+                           Func<ConnParams, List<CheckItem>> check, Action<Graphics, Rectangle, ConnParams> paint,
+                           string okText = "Aplicar", int width = 1180, int height = 720)
         {
             _p = start.Clone(); _fields = fields; _check = check; _paint = paint;
-            Text = "HN METAL DET — " + title;
-            Theme.StyleDialog(this, width, height);
-            Controls.Add(Theme.HeaderBand(title, subtitle));
+            _groups = fields.Select(f => f.Group).Distinct().ToList();
+            Theme.Dialog(this, title, Math.Max(width, 1180), Math.Max(height, 720));   // largura mínima: seções + campos + desenho
+            SuspendLayout();
 
-            int leftW = 430;
-            tabs.Location = new Point(14, 74);
-            tabs.Size = new Size(leftW, height - 74 - 128);
-            tabs.Font = Theme.Base;
-            tabs.Multiline = true;   // muitas abas quebram em duas linhas em vez de esconder
-            Controls.Add(tabs);
+            // ---- corpo: [seções | campos | desenho + verificações]
+            bool nav = _groups.Count > 1;
+            var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Theme.Bg, Padding = new Padding(0), Margin = new Padding(0) };
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, nav ? 184 : 0));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 452));
+            body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-            foreach (var grp in fields.GroupBy(f => f.Group))
+            _nav = new Nav(_groups) { Dock = DockStyle.Fill, Margin = new Padding(0) };
+            _nav.Selected += i => ShowPage(i);
+            body.Controls.Add(_nav, 0, 0);
+
+            var mid = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Paper, Margin = new Padding(0), Padding = new Padding(Theme.E5, Theme.E4, Theme.E3, 0) };
+            mid.Paint += (s, e) => { using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, mid.Width - 1, 0, mid.Width - 1, mid.Height); };
+            _sectionTitle = new DoubleBufferedPanel { Dock = DockStyle.Top, Height = 46 };
+            _sectionTitle.Paint += (s, e) =>
             {
-                var page = new TabPage(grp.Key) { BackColor = Theme.Concrete, AutoScroll = true };
-                var flow = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(8, 6, 8, 8), Location = new Point(0, 0) };
-                page.Controls.Add(flow);
-                foreach (var f in grp) AddField(flow, f, leftW - 60);
-                tabs.TabPages.Add(page);
+                var g = e.Graphics;
+                Theme.DrawLabel(g, $"Seção {_page + 1:00} de {_groups.Count:00}", Theme.Section, Theme.Accent, 0, 0);
+                TextRenderer.DrawText(g, _groups[_page], Theme.H2, new Point(-2, Theme.S(16)), Theme.Ink);
+            };
+            foreach (var grp in _groups)
+            {
+                var page = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Visible = false, BackColor = Theme.Paper };
+                var tl = new TableLayoutPanel { ColumnCount = 3, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Padding = new Padding(0, 0, 0, Theme.E4) };
+                tl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 168));
+                tl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 190));
+                tl.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30));
+                foreach (var f in fields.Where(x => x.Group == grp)) AddField(tl, f);
+                page.Controls.Add(tl);
+                _pages.Add(page); mid.Controls.Add(page);
             }
+            mid.Controls.Add(_sectionTitle);
+            body.Controls.Add(mid, 1, 0);
 
-            int px = 14 + leftW + 12, pw = width - px - 14;
-            preview.Location = new Point(px, 78);
-            preview.Size = new Size(pw, (height - 74 - 110) * 55 / 100);
-            preview.Paint += (s, e) =>
+            _right = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(Theme.E4, Theme.E4, Theme.E4, Theme.E3), Margin = new Padding(0) };
+            _right.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
+            _right.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            _right.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+            _right.RowStyles.Add(new RowStyle(SizeType.Absolute, 120));
+            _right.Controls.Add(Theme.SectionLabel("Desenho · acompanha a seção"), 0, 0);
+            var pvHost = new DoubleBufferedPanel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(1, 3, 1, 1), Margin = new Padding(0) };
+            pvHost.Paint += (s, e) => Theme.Frame(pvHost, e.Graphics);
+            pvHost.Controls.Add(_preview);
+            _preview.Paint += (s, e) =>
             {
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; e.Graphics.Clear(Color.White);
+                try { _paint?.Invoke(e.Graphics, new Rectangle(Theme.S(10), Theme.S(10), _preview.Width - Theme.S(20), _preview.Height - Theme.S(20)), _p); }
+                catch (Exception ex) { TextRenderer.DrawText(e.Graphics, "Desenho indisponível: " + ex.Message, Theme.Small, new Point(10, 10), Theme.Crit); }
+            };
+            _right.Controls.Add(pvHost, 0, 1);
+            var chkHead = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, Theme.E3, 0, 0) };
+            chkHead.Controls.Add(Theme.SectionLabel("Verificações · NBR 8800 e boas práticas"));
+            chkHead.Controls.Add(_counts); _counts.ForeColor = Theme.Muted;
+            _right.Controls.Add(chkHead, 0, 2);
+            var chkHost = new DoubleBufferedPanel { Dock = DockStyle.Fill, BackColor = Theme.Paper, Padding = new Padding(1), Margin = new Padding(0) };
+            chkHost.Paint += (s, e) => { using (var p = new Pen(Theme.Line)) e.Graphics.DrawRectangle(p, 0, 0, chkHost.Width - 1, chkHost.Height - 1); };
+            _checks.BackColor = Theme.Paper;
+            chkHost.Controls.Add(_checks);
+            _right.Controls.Add(chkHost, 0, 3);
+            body.Controls.Add(_right, 2, 0);
+
+            _checks.MeasureItem += (s, e) =>
+            {
+                if (e.Index < 0 || e.Index >= _checks.Items.Count) { e.ItemHeight = Theme.S(26); return; }
+                var c = (CheckItem)_checks.Items[e.Index];
+                int w = Math.Max(80, _checks.ClientSize.Width - Theme.S(30) - RefW);
+                var sz = TextRenderer.MeasureText(c.Text, Theme.Small, new Size(w, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                e.ItemHeight = Math.Max(Theme.S(26), sz.Height + Theme.S(10));
+            };
+            _checks.DrawItem += DrawCheck;
+
+            // ---- rodapé: dica | selo | botões
+            var foot = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 60, ColumnCount = 3, BackColor = Theme.Bg, Padding = new Padding(Theme.E4, Theme.E3, Theme.E4, Theme.E3) };
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            foot.Paint += (s, e) => { using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, 0, foot.Width, 0); };
+            var tipL = new Label { Text = tip ?? "", Dock = DockStyle.Fill, AutoEllipsis = true, ForeColor = Theme.Muted, Font = Theme.Small, Padding = new Padding(22, 0, Theme.E4, 0), TextAlign = ContentAlignment.MiddleLeft };
+            tipL.Paint += (s, e) =>
+            {
+                if (string.IsNullOrEmpty(tipL.Text)) return;
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                e.Graphics.Clear(Color.White);
-                using (var pen = new Pen(Theme.Line)) e.Graphics.DrawRectangle(pen, 0, 0, preview.Width - 1, preview.Height - 1);
-                try { _paint?.Invoke(e.Graphics, new Rectangle(8, 8, preview.Width - 16, preview.Height - 16), _p); }
-                catch (System.Exception ex) { TextRenderer.DrawText(e.Graphics, "Desenho indisponível: " + ex.Message, Theme.Small, new Point(10, 10), Theme.Error); }
+                int cy = tipL.Height / 2;
+                using (var p = new Pen(Theme.Muted, 1.3f)) e.Graphics.DrawEllipse(p, 1, cy - Theme.S(7), Theme.S(14), Theme.S(14));
+                TextRenderer.DrawText(e.Graphics, "i", Theme.Bold, new Rectangle(1, cy - Theme.S(8), Theme.S(15), Theme.S(16)), Theme.Muted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
             };
-            Controls.Add(preview);
-
-            var lc = new Label { Text = "VERIFICAÇÕES (NBR 8800 e boas práticas)", Font = Theme.Section, ForeColor = Theme.TextMuted, AutoSize = true, Location = new Point(px, preview.Bottom + 8) };
-            Controls.Add(lc);
-            checks.Location = new Point(px, lc.Bottom + 4);
-            checks.Size = new Size(pw, height - 110 - checks.Top + 6);
-            // texto inteiro, quebrando em mais de uma linha quando não cabe (nada cortado)
-            checks.MeasureItem += (s, e) =>
-            {
-                if (e.Index < 0 || e.Index >= checks.Items.Count) { e.ItemHeight = 20; return; }
-                int wtxt = Math.Max(80, checks.ClientSize.Width - 26 - SystemInformation.VerticalScrollBarWidth);
-                var sz = TextRenderer.MeasureText(CheckText((CheckItem)checks.Items[e.Index]), Theme.Small, new Size(wtxt, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-                e.ItemHeight = Math.Min(250, Math.Max(20, sz.Height + 6));
-            };
-            checks.DrawItem += DrawCheck;
-            Controls.Add(checks);
-
-            var tipL = Theme.TipLabel(tip ?? "");
-            tipL.Dock = DockStyle.None; tipL.Location = new Point(14, height - 118); tipL.Size = new Size(leftW, 66);   // 3 linhas
             new ToolTip { AutoPopDelay = 30000 }.SetToolTip(tipL, tip ?? "");
-            Controls.Add(tipL);
-            lSummary.Location = new Point(px, height - 92);
-            Controls.Add(lSummary);
-
-            ok = Theme.FlatButton(okText, true, 150);
-            var cancel = Theme.FlatButton("Cancelar", false, 100);
-            ok.Location = new Point(width - 270, height - 46);
-            cancel.Location = new Point(width - 114, height - 46);
-            Controls.Add(ok); Controls.Add(cancel);
+            foot.Controls.Add(tipL, 0, 0);
+            foot.Controls.Add(_chip, 1, 0);
+            var btns = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0) };
+            var cancel = Theme.Btn("Cancelar"); var ok = Theme.Btn(okText, true);
+            btns.Controls.Add(cancel); btns.Controls.Add(ok);
+            foot.Controls.Add(btns, 2, 0);
             CancelButton = cancel; cancel.DialogResult = DialogResult.Cancel;
             ok.Click += (s, e) => Confirm();
 
-            // a pré-visualização acompanha a aba ativa (ex.: aba Apoios → placa de base)
-            tabs.SelectedIndexChanged += (s, e) => { _p["_tab"] = tabs.SelectedTab?.Text ?? ""; preview.Invalidate(); };
-            Load += (s, e) => { _p["_tab"] = tabs.SelectedTab?.Text ?? ""; Refresh2(); };
+            Controls.Add(body);
+            Controls.Add(foot);
+            Controls.Add(Theme.HeaderBand(title, subtitle));
+            ResumeLayout(true);
+            Load += (s, e) => { ShowPage(0); Refresh2(); };
+            KeyDown += (s, e) => { if (e.KeyCode == Keys.PageDown) ShowPage(_page + 1); else if (e.KeyCode == Keys.PageUp) ShowPage(_page - 1); };
+            _right.SizeChanged += (s, e) => Refresh2();
         }
 
-        void AddField(FlowLayoutPanel flow, FieldDef f, int w)
+        static int RefW => Theme.S(118);
+
+        void ShowPage(int i)
         {
-            var lab = new Label { Text = f.Label + (string.IsNullOrEmpty(f.Unit) ? "" : $" ({f.Unit})"), AutoSize = true, MaximumSize = new Size(w, 0), Margin = new Padding(0, 8, 0, 2) };
+            _page = Math.Max(0, Math.Min(i, _pages.Count - 1));
+            for (int k = 0; k < _pages.Count; k++) _pages[k].Visible = k == _page;
+            _nav.Index = _page;
+            _p["_tab"] = _groups[_page];   // o desenho acompanha a seção (mesmo mecanismo da aba)
+            _sectionTitle.Invalidate(); _preview.Invalidate();
+        }
+
+        static Label RowLabel(string text) =>
+            new Label { Text = text, AutoSize = true, MaximumSize = new Size(160, 0), ForeColor = Theme.Ink2, Margin = new Padding(0, 7, Theme.E2, 0) };
+
+        void AddField(TableLayoutPanel tl, FieldDef f)
+        {
+            var ctrls = new List<Control>();
+            int r = tl.RowCount++;
+            tl.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             Control input;
+            string unit = f.Unit ?? "";
             switch (f.Kind)
             {
                 case FieldKind.Bool:
-                    var cb = new CheckBox { Text = f.Label, AutoSize = true, MaximumSize = new Size(w, 0), Checked = _p.Bool(f.Key), Margin = new Padding(0, 8, 0, 2) };
+                    var cb = new CheckBox { Text = f.Label, AutoSize = true, MaximumSize = new Size(384, 0), Checked = _p.Bool(f.Key), ForeColor = Theme.Ink, Margin = new Padding(0, 8, 0, 2) };
                     cb.CheckedChanged += (s, e) => Changed(f.Key, cb.Checked ? "1" : "0");
-                    input = cb; lab = null;
+                    tl.Controls.Add(cb, 0, r); tl.SetColumnSpan(cb, 3); ctrls.Add(cb); input = cb;
                     break;
                 case FieldKind.Choice:
-                    var cbo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = Math.Min(w, 300) };
+                    var cbo = Theme.Combo(214);
                     var opts = f.Options?.Invoke() ?? new string[0];
-                    // opção longa: a caixa alarga até a largura do painel e a lista abre na largura do maior texto
                     int wOpt = opts.Length == 0 ? 0 : opts.Max(o => TextRenderer.MeasureText(o, Theme.Base).Width) + 28;
-                    cbo.Width = Math.Max(140, Math.Min(w, Math.Max(wOpt, 160)));
                     cbo.DropDownWidth = Math.Max(cbo.Width, Math.Min(wOpt, 700));
-                    if (wOpt > w) new ToolTip().SetToolTip(cbo, "Passe o mouse na lista aberta para ler a opção inteira.");
                     cbo.Items.AddRange(opts.Cast<object>().ToArray());
                     string cur = _p[f.Key];
                     int idx = Array.FindIndex(opts, o => o == cur || (Catalog.TryNum(o, out double a) && Catalog.TryNum(cur, out double b) && Math.Abs(a - b) < 1e-6));
                     if (idx < 0 && opts.Length > 0) { idx = 0; _p[f.Key] = opts[0]; }
                     cbo.SelectedIndex = idx;
                     cbo.SelectedIndexChanged += (s, e) => Changed(f.Key, cbo.SelectedItem as string);
-                    input = cbo;
+                    var l1 = RowLabel(f.Label); tl.Controls.Add(l1, 0, r); ctrls.Add(l1);
+                    if (wOpt <= 214) { cbo.Width = 214; tl.Controls.Add(cbo, 1, r); tl.SetColumnSpan(cbo, 2); }
+                    else
+                    {   // opção longa: rótulo em cima, lista na largura toda (nada cortado)
+                        tl.SetColumnSpan(l1, 3); l1.MaximumSize = new Size(384, 0);
+                        int r1 = tl.RowCount++; tl.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                        cbo.Width = 384; tl.Controls.Add(cbo, 0, r1); tl.SetColumnSpan(cbo, 3);
+                    }
+                    ctrls.Add(cbo); input = cbo;
                     break;
                 case FieldKind.Profile:
-                    var row = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0) };
-                    var tb = new TextBox { Width = Math.Min(w - 90, 230), Text = _p[f.Key] };
-                    tb.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
-                    tb.AutoCompleteSource = AutoCompleteSource.CustomSource;
-                    var src = new AutoCompleteStringCollection();
-                    src.AddRange(Catalog.AllProfiles.Select(x => x.Name).ToArray());
-                    tb.AutoCompleteCustomSource = src;
-                    tb.TextChanged += (s, e) => Changed(f.Key, tb.Text.Trim());
-                    var bt = Theme.FlatButton("…", false, 34);
-                    bt.Height = 24; bt.Margin = new Padding(4, 0, 0, 0);
-                    bt.Click += (s, e) =>
-                    {
-                        string chosen = ProfilePicker.Pick(tb.Text, MemberKind.Barra);
-                        if (chosen != null) tb.Text = chosen;
-                    };
-                    row.Controls.Add(tb); row.Controls.Add(bt);
-                    _inputs[f.Key] = tb;
-                    input = row;
+                    var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+                    var pf = new Theme.Field(false, 174) { Margin = new Padding(0, 3, 4, 3) };
+                    pf.Box.Text = _p[f.Key]; pf.Box.Font = Theme.Mono;
+                    pf.Box.TextChanged += (s, e) => Changed(f.Key, pf.Box.Text.Trim());
+                    var bt = Theme.Btn("…", false, 36); bt.MinimumSize = new Size(36, 26); bt.Height = 26; bt.Margin = new Padding(0, 3, 0, 3); bt.Padding = new Padding(0);
+                    bt.Click += (s, e) => { var ch = ProfilePicker.Pick(pf.Box.Text, MemberKind.Barra); if (ch != null) pf.Box.Text = ch; };
+                    row.Controls.Add(pf); row.Controls.Add(bt);
+                    var l2 = RowLabel(f.Label); tl.Controls.Add(l2, 0, r); ctrls.Add(l2);
+                    tl.Controls.Add(row, 1, r); tl.SetColumnSpan(row, 2); ctrls.Add(row);
+                    _inputs[f.Key] = pf; input = pf;
                     break;
                 default:
-                    var t = new TextBox { Width = 120, Text = _p[f.Key], TextAlign = HorizontalAlignment.Right };
-                    t.TextChanged += (s, e) => Changed(f.Key, t.Text.Trim());
-                    input = t;
+                    bool num = f.Kind == FieldKind.Number;
+                    var fld = new Theme.Field(num, num ? 120 : 214);
+                    fld.Box.Text = _p[f.Key];
+                    fld.Box.TextChanged += (s, e) => Changed(f.Key, fld.Box.Text.Trim());
+                    var l3 = RowLabel(f.Label); tl.Controls.Add(l3, 0, r); ctrls.Add(l3);
+                    tl.Controls.Add(fld, 1, r); ctrls.Add(fld);
+                    if (!num) tl.SetColumnSpan(fld, 2);
+                    if (unit != "")
+                    {
+                        var u = new Label { Text = unit, AutoSize = true, Font = Theme.MonoS, ForeColor = Theme.Muted, Margin = new Padding(0, 9, 0, 0) };
+                        // a unidade fica junto do número, não na coluna da direita (número curto)
+                        tl.Controls.Remove(fld);
+                        var pair = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
+                        fld.Margin = new Padding(0, 3, 6, 3); pair.Controls.Add(fld); pair.Controls.Add(u);
+                        tl.Controls.Add(pair, 1, r); tl.SetColumnSpan(pair, 2); ctrls.Remove(fld); ctrls.Add(pair);
+                    }
+                    input = fld;
                     break;
             }
             if (!_inputs.ContainsKey(f.Key)) _inputs[f.Key] = input;
-            var help = string.IsNullOrEmpty(f.Help) ? null : Theme.HelpText(f.Help);
-            if (help != null) help.MaximumSize = new Size(w, 0);
-            var ctrls = new List<Control>();
-            if (lab != null) { flow.Controls.Add(lab); ctrls.Add(lab); }
-            flow.Controls.Add(input); ctrls.Add(input);
-            if (help != null) { flow.Controls.Add(help); ctrls.Add(help); }
+            if (!string.IsNullOrEmpty(f.Help))
+            {
+                int r2 = tl.RowCount++; tl.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                var h = new Label { Text = f.Help, AutoSize = true, MaximumSize = new Size(384, 0), Font = Theme.Small, ForeColor = Theme.Muted, Margin = new Padding(0, 0, 0, Theme.E3) };
+                tl.Controls.Add(h, 0, r2); tl.SetColumnSpan(h, 3); ctrls.Add(h);
+            }
+            else ctrls.Last().Margin = new Padding(ctrls.Last().Margin.Left, ctrls.Last().Margin.Top, ctrls.Last().Margin.Right, Theme.E3);
             _rows[f.Key] = ctrls.ToArray();
         }
 
@@ -185,21 +261,23 @@ namespace HnMetal.UI
                     bool vis = f.Visible == null || f.Visible(_p);
                     if (_rows.TryGetValue(f.Key, out var cs)) foreach (var c in cs) c.Visible = vis;
                 }
-                // números inválidos ficam em vermelho
                 foreach (var f in _fields.Where(x => x.Kind == FieldKind.Number))
-                    if (_inputs[f.Key] is TextBox t) t.BackColor = Catalog.TryNum(t.Text, out _) ? Theme.Paper : (Theme.Dark ? Color.FromArgb(70, 25, 30) : Color.FromArgb(255, 228, 225));
+                    if (_inputs[f.Key] is Theme.Field t) t.Bad = !Catalog.TryNum(t.Box.Text, out _);
                 foreach (var f in _fields.Where(x => x.Kind == FieldKind.Profile))
-                    if (_inputs[f.Key] is TextBox t) t.BackColor = Catalog.Find(t.Text) != null ? Theme.Paper : (Theme.Dark ? Color.FromArgb(70, 25, 30) : Color.FromArgb(255, 228, 225));
+                    if (_inputs[f.Key] is Theme.Field t) t.Bad = Catalog.Find(t.Box.Text) == null;
 
                 _last = _check?.Invoke(_p) ?? new List<CheckItem>();
-                checks.BeginUpdate();
-                checks.Items.Clear();
-                foreach (var c in _last.OrderByDescending(x => x.Level)) checks.Items.Add(c);
-                checks.EndUpdate();
-                int e = _last.Count(x => x.Level == CheckLevel.Erro), a = _last.Count(x => x.Level == CheckLevel.Atencao);
-                lSummary.Text = e > 0 ? $"✗ {e} erro(s) a corrigir" + (a > 0 ? $" · {a} atenção" : "") : a > 0 ? $"! {a} ponto(s) de atenção" : "✓ Tudo conferido";
-                lSummary.ForeColor = e > 0 ? Theme.Error : a > 0 ? Theme.Warn : Theme.Ok;
-                preview.Invalidate();
+                _checks.BeginUpdate(); _checks.Items.Clear();
+                foreach (var c in _last.OrderByDescending(x => x.Level)) _checks.Items.Add(c);
+                _checks.EndUpdate();
+                int e = _last.Count(x => x.Level == CheckLevel.Erro), a = _last.Count(x => x.Level == CheckLevel.Atencao), o = _last.Count - e - a;
+                _counts.Text = $"● {o}   ▲ {a}   ■ {e}";
+                _chip.Set(e > 0 ? 2 : a > 0 ? 1 : 0, e > 0 ? $"{e} não atende" + (a > 0 ? $" · {a} atenção" : "") : a > 0 ? $"{a} ponto(s) de atenção" : "Tudo conferido");
+                // altura da lista pelo conteúdo: entre 2 linhas e 42 % da coluna; o desenho fica com o resto
+                int hItems = 2; for (int i = 0; i < _checks.Items.Count; i++) hItems += _checks.GetItemHeight(i);
+                int max = Math.Max(80, (int)(_right.Height * 0.42));
+                _right.RowStyles[3].Height = Math.Max(Theme.S(56), Math.Min(max, hItems));
+                _preview.Invalidate(); _nav.Invalidate();
             }
             finally { _loading = false; }
         }
@@ -207,22 +285,59 @@ namespace HnMetal.UI
         void DrawCheck(object sender, DrawItemEventArgs e)
         {
             if (e.Index < 0) return;
-            var c = (CheckItem)checks.Items[e.Index];
-            // fundo claro mesmo selecionado: texto escuro sobre azul do Windows fica ilegível
+            var c = (CheckItem)_checks.Items[e.Index];
+            var g = e.Graphics; var r = e.Bounds;
             bool sel = (e.State & DrawItemState.Selected) != 0;
-            using (var bg = new SolidBrush(sel ? Theme.CyanSoft : Theme.Paper)) e.Graphics.FillRectangle(bg, e.Bounds);
-            // estado com cor E forma (HN Sistema v3): círculo atende, triângulo atenção, quadrado não atende
-            Theme.DrawState(e.Graphics, c.Level == CheckLevel.Erro ? 2 : c.Level == CheckLevel.Atencao ? 1 : 0, e.Bounds.X + 6, e.Bounds.Y + 5, 9);
-            TextRenderer.DrawText(e.Graphics, CheckText(c), Theme.Small, new Rectangle(e.Bounds.X + 22, e.Bounds.Y + 3, e.Bounds.Width - 26, e.Bounds.Height - 4), Theme.Text,
-                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            int lvl = c.Level == CheckLevel.Erro ? 2 : c.Level == CheckLevel.Atencao ? 1 : 0;
+            using (var bg = new SolidBrush(sel ? Theme.AccentSoft : lvl == 2 ? Theme.CritSoft : lvl == 1 ? Theme.CautSoft : (e.Index % 2 == 1 ? Mix(Theme.Bg, Theme.Paper) : Theme.Paper))) g.FillRectangle(bg, r);
+            Theme.Shape(g, lvl, r.X + Theme.S(10f), r.Y + Theme.S(9f), Theme.S(8f));
+            TextRenderer.DrawText(g, c.Text, Theme.Small, new Rectangle(r.X + Theme.S(26), r.Y + Theme.S(5), r.Width - Theme.S(30) - RefW, r.Height - Theme.S(6)), Theme.Ink, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            if (!string.IsNullOrEmpty(c.Ref))
+                TextRenderer.DrawText(g, c.Ref, Theme.MonoS, new Rectangle(r.Right - RefW, r.Y + Theme.S(6), RefW - Theme.S(10), Theme.S(18)), Theme.Muted, TextFormatFlags.Right | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            using (var p = new Pen(Theme.Line)) g.DrawLine(p, r.X, r.Bottom - 1, r.Right, r.Bottom - 1);
         }
 
-        static string CheckText(CheckItem c) => c.Text + (string.IsNullOrEmpty(c.Ref) ? "" : "   [" + c.Ref + "]");
+        static Color Mix(Color a, Color b) => Color.FromArgb((a.R * 6 + b.R * 4) / 10, (a.G * 6 + b.G * 4) / 10, (a.B * 6 + b.B * 4) / 10);
+
+        /// <summary>Navegação lateral: seções numeradas, seleção com fundo suave e barra de 3 px no sinal. Ordem fixa.</summary>
+        class Nav : Control
+        {
+            readonly List<string> _items; int _idx, _hover = -1;
+            public event Action<int> Selected;
+            public int Index { get => _idx; set { _idx = value; Invalidate(); } }
+            static int Top0 => Theme.S(40); static int H => Theme.S(34);
+            public Nav(List<string> items) { _items = items; DoubleBuffered = true; BackColor = Theme.Bg; Cursor = Cursors.Hand; }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var g = e.Graphics;
+                Theme.DrawLabel(g, "Seções", Theme.Section, Theme.Muted, Theme.S(Theme.E4), Theme.S(16));
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    var r = new Rectangle(0, Top0 + i * H, Width - 1, H);
+                    if (i == _idx) { using (var b = new SolidBrush(Theme.AccentSoft)) g.FillRectangle(b, r); using (var b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, 0, r.Y, Theme.S(3), H); }
+                    else if (i == _hover) using (var b = new SolidBrush(Theme.Paper)) g.FillRectangle(b, r);
+                    TextRenderer.DrawText(g, (i + 1).ToString("00"), Theme.MonoS, new Rectangle(Theme.S(Theme.E4), r.Y, Theme.S(26), H), i == _idx ? Theme.Accent : Theme.Muted, TextFormatFlags.VerticalCenter);
+                    TextRenderer.DrawText(g, _items[i], i == _idx ? Theme.Bold : Theme.Base, new Rectangle(Theme.S(Theme.E4 + 28), r.Y, Width - Theme.S(Theme.E4 + 34), H), i == _idx ? Theme.Ink : Theme.Ink2,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                }
+                using (var p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
+                TextRenderer.DrawText(g, "PgUp/PgDn troca de seção", Theme.MonoS, new Rectangle(Theme.S(Theme.E4), Height - Theme.S(30), Width - Theme.S(20), Theme.S(20)), Theme.Muted, TextFormatFlags.EndEllipsis);
+            }
+            int Hit(Point p) { int i = (p.Y - Top0) / H; return p.Y >= Top0 && i < _items.Count ? i : -1; }
+            protected override void OnMouseMove(MouseEventArgs e) { int h = Hit(e.Location); if (h != _hover) { _hover = h; Invalidate(); } }
+            protected override void OnMouseLeave(EventArgs e) { _hover = -1; Invalidate(); }
+            protected override void OnMouseClick(MouseEventArgs e) { int i = Hit(e.Location); if (i >= 0) Selected?.Invoke(i); }
+        }
 
         void Confirm()
         {
             var bad = _fields.Where(f => (f.Visible == null || f.Visible(_p)) && f.Kind == FieldKind.Number && !Catalog.TryNum(_p[f.Key], out _)).ToList();
-            if (bad.Count > 0) { MessageBox.Show(this, "Corrija os campos em vermelho: " + string.Join(", ", bad.Select(b => b.Label)), "HN METAL DET"); return; }
+            if (bad.Count > 0)
+            {
+                ShowPage(_groups.IndexOf(bad[0].Group));   // leva à seção do primeiro campo errado
+                MessageBox.Show(this, "Corrija os campos em vermelho: " + string.Join(", ", bad.Select(b => b.Label)), "HN METAL DET");
+                return;
+            }
             int errs = _last.Count(x => x.Level == CheckLevel.Erro);
             if (errs > 0 && MessageBox.Show(this, $"Há {errs} erro(s) nas verificações. Aplicar mesmo assim?\n\nAs peças serão criadas e o aviso fica registrado na ligação.",
                     "HN METAL DET", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
@@ -231,5 +346,12 @@ namespace HnMetal.UI
             DialogResult = DialogResult.OK;
             Close();
         }
+
+        /// <summary>Abre a seção de índice i (usado pelo uishot para fotografar).</summary>
+        public void Go(int i) => ShowPage(i);
+        /// <summary>Nomes das seções, na ordem.</summary>
+        public IReadOnlyList<string> Sections => _groups;
+        /// <summary>Digita um valor num campo de texto/número (usado pelo uishot).</summary>
+        public void SetValue(string key, string v) { if (_inputs.TryGetValue(key, out var c) && c is Theme.Field f) f.Box.Text = v; }
     }
 }

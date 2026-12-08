@@ -1,12 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Abre as janelas reais do plugin fora do ZWCAD e salva PNG de cada uma (Mono + Xvfb no Linux).
-       dotnet build tools/uishot && cd tools/uishot && xvfb-run -a mono bin/uishot.exe out [antes|depois]   -->
+       dotnet build tools/uishot && cd tools/uishot && xvfb-run -a mono bin/uishot.exe out [janela1,janela2]   (HN_TEMA=escuro, HN_ESCALA=1.5)   -->
   <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net48</TargetFramework><LangVersion>10</LangVersion><Nullable>disable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>bin/</OutputPath>
     <NoWarn>CS0618;CS0649;CS0169;CS0414;CS0219;CS0168;CS0162</NoWarn></PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="proposta/*.cs" />
     <EmbeddedResource Include="../../recursos/simbolo_branco_64.png" LogicalName="HnMetal.simbolo_branco_64.png" />
     <EmbeddedResource Include="../../recursos/simbolo_branco_128.png" LogicalName="HnMetal.simbolo_branco_128.png" />
     <EmbeddedResource Include="../../recursos/logo_branca.png" LogicalName="HnMetal.logo_branca.png" />

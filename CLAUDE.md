@@ -24,7 +24,9 @@ Plugin de detalhamento de estruturas metálicas para **ZWCAD 2025** (.NET Framew
 - `src/Core/*` — lógica pura, sem ZWCAD (geometria, catálogos, NBR 8800, planejamento de vistas, marcas, leitores
   CYPE). **Tudo que der para testar fica aqui.**
 - `src/Cad/*` — ligado à API do ZWCAD (criar sólidos, XData, ler o modelo, pranchas).
-- `src/UI/*` — WinForms (paleta e janelas). Tema em `Theme.cs`.
+- `src/UI/*` — WinForms (paleta e janelas). Tema único em `Theme.cs` (HN Sistema v3.3): janela nova usa `Theme.Dialog`
+  + `HeaderBand` + painéis de layout (`TableLayoutPanel`), campos `Theme.Field`/`Combo`, botões `Theme.Btn`, selo
+  `Theme.StateChip`; nada de posição fixa. Tudo que é desenhado em `Paint` multiplica por `Theme.S()` (DPI).
 - `src/*.cs` — comandos `HN_*` (`[CommandMethod]`). Todo comando passa por `Guard.Run`; nada de `catch {}` vazio
   (use `Diag.Note`).
 - `catalogo/` — CSVs de perfis Gerdau/comerciais, chapas, parafusos, chumbadores, aços (copiados para `saida/`).
@@ -39,11 +41,13 @@ cd tools/zwsim && python3 make.py trelica130 && dotnet run    # SVGs em tools/zw
 python3 tools/imagens/svg2png.py in.svg out.png 1500           # PNG (Playwright/Chromium)
 dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1000x24" mono bin/uishot.exe out
                                   # abre as janelas reais (WinForms no Mono) e salva PNG: antes/depois da interface
+                                  # 2º argumento = lista de janelas; HN_TEMA=escuro; HN_ESCALA=1.5 (tela 2400x1600) simula 150 %
 ```
 - `tests/ZwSimStub.cs` simula a API do ZWCAD em memória (Database, Transaction, Solid3d, XData…). Se um arquivo de
   `src/Cad` novo precisar entrar nos testes, inclua-o em `tests/HN_METAL.Tests.csproj` e em `tools/zwsim/zwsim.csproj`
   e complete o stub.
-- O `uishot` precisa de `mono-runtime libmono-system-windows-forms4.0-cil libgdiplus` (apt). O Mono desenha os
+- O `uishot` precisa de `mono-runtime libmono-system-windows-forms4.0-cil libgdiplus xvfb fonts-ibm-plex` (apt; a Archivo vem do
+  pacote npm `@fontsource/archivo`, convertida de woff para ttf com fonttools em `~/.fonts`). O Mono desenha os
   controles no estilo clássico: serve para layout e conteúdo, não para o acabamento exato do Windows.
 - Testes em série (`DisableTestParallelization`): o catálogo é estático.
 - Dados de referência em `tests/dados/` (TRELICA_130 STP + DXF 3D do CYPE, listas reduzidas dos relatórios do
