@@ -45,6 +45,23 @@ static class P {
     string te = ConnectionDefs.EndPlate; var de = ConnectionDefs.Get(te);
     Shot("variantes_chapa_extremidade", () => new VariantForm(de.Title, "Escolha a solução. Na próxima janela você ajusta as medidas, parafusos e soldas.", ConnSketch.Variants(te), null));
     Shot("ligacoes_familias", () => new VariantForm("Ligações", "Escolha o que quer ligar. Cada opção abre as soluções dela, com figura e medidas editáveis.", ConnSketch.Families));
+    // ligações da 2.2: uma foto de cada janela e das galerias de solução
+    {
+        var w = Catalog.Find("W310x38,7") ?? col;
+        var ll = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.L && x.D >= 75);
+        var tq = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.TR && x.D >= 100);
+        Action<string, string, ConnParams> J = (nome, tipo, ini) => { var df = ConnectionDefs.Get(tipo); Shot(nome, () => new SchemaForm(df.Title, df.Subtitle, df.Tip, df.Fields, ini.Clone(), df.Check, Previews.For(tipo))); };
+        J("lig22_emenda_talas", ConnectionDefs.Splice, ConnectionDefs.DefaultsSplice(w));
+        J("lig22_emenda_cantoneira", ConnectionDefs.SpliceL, ConnectionDefs.DefaultsSpliceL(ll));
+        J("lig22_emenda_tubo", ConnectionDefs.SpliceTube, ConnectionDefs.DefaultsSpliceTube(tq));
+        J("lig22_consolo", ConnectionDefs.Bracket, ConnectionDefs.DefaultsBracket(w));
+        J("lig22_tubo_chapa", ConnectionDefs.TubePlate, ConnectionDefs.DefaultsTubePlate(tq));
+        J("lig22_inserto", ConnectionDefs.Insert, ConnectionDefs.DefaultsInsert(w));
+        var ic = ConnectionDefs.DefaultsInsert(w); ic["apoio"] = ConnectionDefs.InsertSupports[1];
+        J("lig22_inserto_consolo", ConnectionDefs.Insert, ic);
+        Shot("lig22_variantes_cantoneira", () => new VariantForm("Emenda de cantoneira", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.SpliceL), null));
+        Shot("lig22_variantes_tubo_chapa", () => new VariantForm("Tubo com chapa", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.TubePlate), null));
+    }
     Shot("eixos", () => new GridForm(new AxisGrid()));
     Shot("eixos_galpao", () => new GridForm(new AxisGrid { SpacingX = "8x5000", SpacingY = "20000" }));
     Shot("projeto", () => new ProjectForm(new ProjectInfo()));

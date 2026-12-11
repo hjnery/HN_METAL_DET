@@ -157,7 +157,9 @@ namespace HnMetal.Core
             : type == ConnectionDefs.Ridge ? "cumeeira" : type == ConnectionDefs.PurlinCleat || type == ConnectionDefs.GirtCleat ? "suporteterca"
             : type == ConnectionDefs.Stiffener ? "enrijecedor" : type == ConnectionDefs.Turnbuckle ? "esticador" : type == ConnectionDefs.RodPlate ? "chapacontravento"
             : type == ConnectionDefs.KneeBrace ? "maofrancesa" : type == ConnectionDefs.BeamBeam ? "vigaviga" : type == ConnectionDefs.Gusset ? "gusset"
-            : type == ConnectionDefs.RodWeb ? "correntes" : type == ConnectionDefs.Strut ? "agulha" : "ligacoes";
+            : type == ConnectionDefs.RodWeb ? "correntes" : type == ConnectionDefs.Strut ? "agulha"
+            : type == ConnectionDefs.Splice || type == ConnectionDefs.SpliceL || type == ConnectionDefs.SpliceTube ? "emenda"
+            : type == ConnectionDefs.Bracket ? "consolo" : type == ConnectionDefs.TubePlate ? "tubochapa" : type == ConnectionDefs.Insert ? "inserto" : "ligacoes";
 
         /// <summary>Procura no texto do item e dos filhos (busca do navegador).</summary>
         public static bool Matches(NavNode n, string text)

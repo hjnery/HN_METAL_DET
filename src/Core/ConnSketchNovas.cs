@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+
+namespace HnMetal.Core
+{
+    /// <summary>Croquis e soluções das ligações da 2.2 (emendas, consolo, tubo com chapa, inserto).</summary>
+    public static partial class ConnSketch
+    {
+        static void VariantsNovas(string type, Action<string, string, string, string> A)
+        {
+            switch (type)
+            {
+                case ConnectionDefs.SpliceL:
+                    A(ConnectionDefs.SpliceLVars[0], "Talas nas duas abas", "Uma tala por dentro de cada aba. A emenda mais completa.", null);
+                    A(ConnectionDefs.SpliceLVars[1], "Tala em uma aba", "Uma só tala, na aba vertical. Para barra pouco solicitada.", null);
+                    A(ConnectionDefs.SpliceLVars[2], "Cantoneira de emenda", "Um pedaço de cantoneira por dentro, pegando as duas abas.", null);
+                    break;
+                case ConnectionDefs.TubePlate:
+                    A(ConnectionDefs.TubePlateVars[0], "Chapa em rasgo no tubo", "O tubo é rasgado e a chapa entra no rasgo, soldada. Parafusada na gusset do apoio.", null);
+                    A(ConnectionDefs.TubePlateVars[1], "Tampa e chapa sobreposta", "Tampa soldada na ponta do tubo e chapa soldada na tampa. Parafusada na gusset do apoio.", null);
+                    break;
+            }
+        }
+
+        static void ForNovas(D d, string type, string v)
+        {
+            switch (type)
+            {
+                case ConnectionDefs.Splice: SpliceSk(d); break;
+                case ConnectionDefs.SpliceL: SpliceLSk(d, v); break;
+                case ConnectionDefs.SpliceTube: SpliceTubeSk(d, v); break;
+                case ConnectionDefs.Bracket: BracketSk(d); break;
+                case ConnectionDefs.TubePlate: TubePlateSk(d, v); break;
+                case ConnectionDefs.Insert: InsertSk(d, v); break;
+            }
+        }
+
+        /// <summary>Duas vigas de topo, em vista lateral, com talas nas mesas e na alma.</summary>
+        static void SpliceSk(D d)
+        {
+            d.Beam(14, 108, 40, 70, "main"); d.Beam(112, 206, 40, 70, "main");
+            d.Rect(62, 35, 96, 5, "plate"); d.Rect(62, 110, 96, 5, "plate");            // talas de mesa
+            d.Rect(84, 56, 52, 38, "plate");                                              // tala de alma
+            foreach (double x in new[] { 72.0, 90, 130, 148 }) { d.BoltV(x, 35, 44); d.BoltV(x, 106, 115); }
+            foreach (double x in new[] { 94.0, 126 }) foreach (double y in new[] { 64.0, 75, 86 }) d.Bolt(x, y);
+        }
+
+        /// <summary>Duas cantoneiras de topo (vista pela aba vertical) e o corte da seção à direita.</summary>
+        static void SpliceLSk(D d, string v)
+        {
+            d.Rect(12, 60, 74, 30, "main"); d.Rect(90, 60, 74, 30, "main"); d.Line("main", 12, 86, 86, 86); d.Line("main", 90, 86, 164, 86);
+            d.Rect(50, 64, 76, 18, "plate");
+            foreach (double x in new[] { 60.0, 76, 100, 116 }) d.Bolt(x, 73);
+            // seção: abas e talas por dentro
+            d.Poly("main", 180, 50, 184, 50, 184, 96, 212, 96, 212, 100, 180, 100);
+            bool cant = v.StartsWith("Cantoneira"), uma = v.Contains("uma aba");
+            if (cant) d.Poly("plate", 184, 58, 187, 58, 187, 93, 208, 93, 208, 96, 184, 96);
+            else { d.Rect(184, 58, 3, 36, "plate"); if (!uma) d.Rect(188, 93, 22, 3, "plate"); }
+            d.BoltH(178, 189, 74); if (!uma) d.BoltV(200, 91, 102);
+        }
+
+        /// <summary>Dois tubos de topo com flanges parafusados (nervuras opcionais).</summary>
+        static void SpliceTubeSk(D d, string v)
+        {
+            d.Rect(12, 58, 92, 34, "main"); d.Rect(116, 58, 92, 34, "main");
+            d.Rect(104, 36, 6, 78, "plate"); d.Rect(110, 36, 6, 78, "plate");
+            d.BoltH(101, 119, 45); d.BoltH(101, 119, 105);
+            d.Weld(104, 58, -1, -1); d.Weld(104, 92, -1, 1); d.Weld(116, 58, 1, -1); d.Weld(116, 92, 1, 1);
+            if (v.Contains("nervura") || v.StartsWith("Com"))
+            { d.Poly("plate", 104, 52, 104, 58, 84, 58); d.Poly("plate", 104, 98, 104, 92, 84, 92); d.Poly("plate", 116, 52, 116, 58, 136, 58); d.Poly("plate", 116, 98, 116, 92, 136, 92); }
+        }
+
+        /// <summary>Pilar à esquerda, viga apoiada no assento do consolo, nervura por baixo.</summary>
+        static void BracketSk(D d)
+        {
+            d.Rect(20, 8, 6, 134, "main"); d.Rect(54, 8, 6, 134, "main"); d.Line("main", 26, 8, 54, 8);
+            d.Beam(66, 208, 30, 60, "main");
+            d.Rect(60, 90, 70, 5, "plate");                                               // assento
+            d.Poly("plate", 60, 95, 122, 95, 60, 134);                                    // nervura
+            d.BoltV(88, 84, 97); d.BoltV(110, 84, 97);
+            d.Weld(60, 90, 1, -1); d.Weld(60, 134, 1, 1);
+        }
+
+        /// <summary>Tubo inclinado chegando no pilar: chapa de ponta no tubo, gusset soldada no apoio.</summary>
+        static void TubePlateSk(D d, string v)
+        {
+            d.Rect(20, 10, 6, 130, "main"); d.Rect(52, 10, 6, 130, "main"); d.Line("main", 26, 10, 52, 10);
+            d.Poly("plate", 58, 62, 58, 126, 84, 126, 124, 86, 104, 62);                  // gusset
+            d.Poly("sec", 118, 96, 134, 112, 212, 34, 196, 18);                            // tubo
+            d.Poly("plate", 92, 112, 100, 120, 134, 86, 126, 78);                          // chapa de ponta
+            if (v.StartsWith("Chapa sobreposta") || v.StartsWith("Tampa")) d.Poly("plate", 114, 92, 138, 116, 141, 113, 117, 89);
+            else d.Line("thin", 126, 104, 146, 84);                                        // rasgo no tubo
+            d.Bolt(102, 108); d.Bolt(112, 98);
+            d.Weld(58, 62, 1, -1); d.Weld(58, 126, 1, 1);
+        }
+
+        /// <summary>Peça de concreto à esquerda, inserto com barras e a viga na chapa simples ou no consolo.</summary>
+        static void InsertSk(D d, string v)
+        {
+            d.Rect(10, 8, 60, 134, "thin");
+            for (double y = 20; y < 140; y += 16) d.Line("thin", 10, y + 10, 26, y);       // hachura do concreto
+            d.Rect(70, 32, 5, 86, "plate");                                                // inserto
+            foreach (double y in new[] { 46.0, 104 }) { d.Line("rod", 70, y, 28, y); d.Line("rod", 28, y, 28, y + 10); }
+            d.Beam(86, 208, 44, 62, "main");
+            if (v.StartsWith("Consolo")) { d.Rect(75, 106, 60, 5, "plate"); d.Poly("plate", 75, 111, 126, 111, 75, 136); d.BoltV(100, 100, 113); d.BoltV(118, 100, 113); d.Weld(75, 106, 1, -1); }
+            else { d.Rect(75, 56, 34, 38, "plate"); d.Bolt(98, 64); d.Bolt(98, 75); d.Bolt(98, 86); d.Weld(75, 56, 1, -1); d.Weld(75, 94, 1, 1); }
+        }
+    }
+}

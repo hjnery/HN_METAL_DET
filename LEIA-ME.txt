@@ -2,6 +2,29 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.2 — SEIS LIGAÇÕES NOVAS (2ª rodada para igualar ao ZwMetal)
+----------------------------------------------------------------------
+M-01  HN_EMENDA: emenda de duas peças do mesmo perfil, alinhadas e de topo. O tipo sai do perfil:
+      - I/H e U: talas parafusadas nas mesas (por fora) e na alma (dos dois lados; no U, só no lado plano);
+      - cantoneira: talas por dentro das abas (duas abas, uma aba ou um pedaço de cantoneira);
+      - tubo quadrado, retangular ou circular: flanges parafusados, com nervuras opcionais (as pontas recuam
+        para caber os dois flanges).
+      Enter no lugar da segunda peça corta a primeira no ponto clicado, com a folga da janela, e emenda ali.
+M-02  HN_CONSOLO: assento com nervura(s) soldado no pilar; a viga recua até a folga e é parafusada no assento.
+M-03  HN_TUBOCHAPA: chapa de ponta no tubo (em rasgo ou sobre tampa) parafusada numa gusset soldada no apoio.
+      O tubo é ajustado para a ponta da chapa ficar à distância pedida da face. Aceita vários tubos em sequência.
+M-04  HN_INSERTO: chapa com barras de ancoragem na face do concreto (a face fica na ponta atual da viga); a viga
+      chega por chapa simples na alma ou por consolo. A ancoragem no concreto NÃO é calculada: sai sempre um
+      ponto de atenção pedindo o dimensionamento à parte.
+M-05  As quatro entram na galeria (HN_LIGACAO), na faixa, na etapa 3 da paleta, no navegador, em HN_EDITARLIGACAO /
+      HN_APAGARLIGACAO e nas pranchas de detalhe de ligação (elevação + corte).
+Verificações só construtivas, como nas outras ligações (bordas, espaçamentos, filete mínimo, encaixe): a
+resistência continua sendo conferida fora do programa. Nenhuma ligação antiga, critério ou valor padrão mudou.
+Limites desta versão: o comprimento das talas sai dos parafusos (não é campo); furo oblongo do consolo aparece só
+no texto da chapa; os furos nas peças não são cortados no 3D (igual às ligações antigas); o consolo em toco de
+perfil e a placa de base dupla ficaram para a próxima rodada; propagar/copiar ainda não vale para estas seis.
+Verificado fora do CAD (160 testes, compilação contra a API do ZWCAD 2025, fotos das janelas); falta o ZWCAD.
+
 NOVO NA 2.1 — PROPAGAR E COPIAR LIGAÇÃO (1ª rodada para igualar ao ZwMetal)
 ----------------------------------------------------------------------
 L-01  HN_PROPAGARLIGACAO: clique uma ligação pronta; o programa acha os nós iguais (mesma função e mesmo perfil

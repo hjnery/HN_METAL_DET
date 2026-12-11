@@ -35,7 +35,7 @@ namespace HnMetal.Core
         public Func<ConnParams, List<CheckItem>> Check;
     }
 
-    public static class ConnectionDefs
+    public static partial class ConnectionDefs
     {
         static readonly CultureInfo Br = CultureInfo.GetCultureInfo("pt-BR");
         static string[] Thick() => Catalog.PlateThicknesses.Select(t => t.ToString("0.##", Br)).ToArray();
@@ -76,16 +76,16 @@ namespace HnMetal.Core
                 case Strut: return StrutDef();
                 case BeamBeam: return BeamBeamDef();
                 case Gusset: return GussetDef();
-                default: return null;
+                default: return GetNew(type);
             }
         }
 
-        public static string TitleOf(string type) =>
+        public static string TitleOf(string type) => TitleNew(type) ?? (
             type == BasePlate ? "Placa de base" : type == CapPlate ? "Chapa de topo / apoio" : type == EndPlate ? "Ligação viga × pilar"
             : type == Ridge ? "Emenda de cumeeira" : type == PurlinCleat ? "Suporte de terça" : type == Stiffener ? "Enrijecedores"
             : type == Turnbuckle ? "Esticador" : type == RodPlate ? "Chapa de contravento"
             : type == GirtCleat ? "Suporte de longarina" : type == KneeBrace ? "Mão-francesa (banzo × terça)"
-            : type == BeamBeam ? "Ligação viga × viga" : type == Gusset ? "Chapa gusset" : type == RodWeb ? "Corrente na alma da terça" : type == Strut ? "Agulha / escora parafusada" : type == "PRESILHA" ? "Presilhas de cantoneira dupla" : type;
+            : type == BeamBeam ? "Ligação viga × viga" : type == Gusset ? "Chapa gusset" : type == RodWeb ? "Corrente na alma da terça" : type == Strut ? "Agulha / escora parafusada" : type == "PRESILHA" ? "Presilhas de cantoneira dupla" : type);
 
         /// <summary>Guarda as medidas do perfil hospedeiro nos parâmetros (para desenho e verificações fora do CAD).</summary>
         public static void PutHost(ConnParams p, Profile h, string prefix = "_")

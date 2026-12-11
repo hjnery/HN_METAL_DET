@@ -76,6 +76,10 @@ namespace HnMetal.UI
             A("chapatopo", "HN_CHAPATOPO", "Chapa de topo", "Apoio de treliça ou viga sobre o pilar.");
             A("cumeeira", "HN_CUMEEIRA", "Cumeeira", "Emenda de topo com duas chapas parafusadas.");
             A("gusset", "HN_GUSSET", "Gusset", "Chapa para contravento, agulha ou mão-francesa.");
+            A("emenda", "HN_EMENDA", "Emenda", "Duas peças de topo: talas (I/H, U), talas de cantoneira ou flanges de tubo. Enter corta a peça num ponto e emenda ali.");
+            A("consolo", "HN_CONSOLO", "Consolo", "Assento com nervura soldado no pilar; a viga apoia e é parafusada.");
+            A("tubochapa", "HN_TUBOCHAPA", "Tubo com chapa", "Chapa de ponta no tubo (rasgo ou tampa) e gusset soldada no apoio.");
+            A("inserto", "HN_INSERTO", "Inserto em concreto", "Chapa com barras de ancoragem na face do concreto; a viga chega por chapa simples ou consolo.");
             A("suporteterca", "HN_SUPORTETERCA", "Suporte de terça", "Um suporte em cada cruzamento de terça com viga ou banzo.");
             A("enrijecedor", "HN_ENRIJECEDOR", "Enrijecedores", "No perfil I, no ponto clicado. Confere b/t.");
             A("chapacontravento", "HN_CHAPACONTRAVENTO", "Chapa contravento", "Chapa soldada no apoio da barra redonda, com porca e contraporca.");

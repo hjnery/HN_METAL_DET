@@ -12,7 +12,7 @@ namespace HnMetal.Cad
     /// Constrói as ligações paramétricas. Cada método cria as peças (chapas, parafusos, chumbadores...)
     /// com o mesmo ConnId e devolve as verificações NBR 8800 da ligação.
     /// </summary>
-    public static class Connections
+    public static partial class Connections
     {
         static readonly CultureInfo Br = CultureInfo.GetCultureInfo("pt-BR");
         const double Rho = 7.85e-6;   // kg/mm³

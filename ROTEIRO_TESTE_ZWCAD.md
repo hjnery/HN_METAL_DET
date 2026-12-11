@@ -79,6 +79,18 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 58. Na paleta, troque o perfil das vigas: na janela de escolha, marque dois perfis com "☆ Favorito" e confirme um. Abra de novo: "★ Favoritos" lista os dois e "Usados por último" traz o que você confirmou no topo. **Print** da janela.
 59. `HN_BIBLIOTECAS`: devem aparecer "Soldados" e "Europeus"; ative as duas. Na escolha de perfil, lance uma viga VS 400x32 e um pilar CS 250x52; confira d, bf e espessuras em `HN_PROPRIEDADES` e o peso na lista de material (31,9 e 51,8 kg/m). **Print**.
 
+## Ligações novas (2.2)
+60. Duas vigas W do mesmo perfil, alinhadas, com 5 mm entre as pontas. `HN_EMENDA`: clique a primeira perto da ponta e depois a segunda. Devem sair 2 talas de mesa (por fora), 2 de alma e os parafusos. **Print** em 3D e de frente.
+61. `HN_EMENDA` numa viga inteira: clique a viga, **Enter**, clique um ponto no meio. A viga vira duas peças com a folga e a emenda entra no corte. `Ctrl+Z` uma vez desfaz tudo.
+62. `HN_EMENDA` em duas cantoneiras alinhadas: escolha "Talas nas duas abas"; as talas ficam **por dentro** das abas. Repita com perfil U: a tala de alma fica só no lado plano. **Print** de cada.
+63. `HN_EMENDA` em dois tubos de topo (quadrado e depois circular, este com nervuras): as pontas recuam e os dois flanges ficam encostados entre elas. **Print**.
+64. `HN_EMENDA` em duas vigas desalinhadas ou de perfis diferentes: só a mensagem explicando, sem criar nada.
+65. `HN_CONSOLO`: viga chegando na mesa de um pilar e depois outra chegando na alma. Assento sob a viga, encostado no pilar, nervura por baixo, 2 parafusos; a viga recua até a folga. **Print** das duas.
+66. `HN_TUBOCHAPA`: diagonal em tubo chegando num pilar, nas duas soluções (rasgo e tampa). A gusset encosta no pilar e a chapa de ponta fica sobreposta a ela. **Print**; diga se o lado da gusset ficou bom.
+67. `HN_INSERTO` na ponta de uma viga, com chapa simples e depois com consolo: chapa na ponta da viga, barras para o lado do concreto, e o ponto de atenção da ancoragem na linha de comando. **Print**.
+68. `HN_EDITARLIGACAO` num consolo: mude o comprimento e o número de nervuras; a ligação é refeita e a viga não recua de novo. `HN_APAGARLIGACAO` remove tudo.
+69. Galeria `HN_LIGACAO`, etapa 3 da paleta e faixa: aparecem Emenda, Consolo, Tubo com chapa e Inserto, com ícone. Gere as pranchas: cada ligação nova sai em "Detalhes de ligações" (elevação + corte). **Print** de um detalhe.
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

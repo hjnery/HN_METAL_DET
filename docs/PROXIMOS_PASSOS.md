@@ -4,12 +4,12 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.1.0** (propagar/copiar ligação; antes disso a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.2.0** (seis ligações novas; antes a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
-  130 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
-- **Nada das versões 1.4 a 2.0 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (50 passos; 31–38 são da 1.9 e 39–50 da 2.0).
+  160 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+- **Nada das versões 1.4 a 2.2 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (69 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -81,9 +81,17 @@ As 12 janelas no arranjo antigo (lista acima) continuam só com o tema novo.
   nos soldados, área e peso de cada linha batem com a geometria (teste `CatalogoNovoTests`). Roteiro 59.
   NÃO entraram: perfil T (a Gerdau tem tabela, mas falta a forma T no desenho/`ShapeKind`), Z e cartola dobrados e
   cantoneira de abas desiguais (a Gerdau não publica; falta fonte), séries soldadas acima de CS 350/CVS 400/VS 650.
-- Próximas (ele escolheu "Ligações que faltam" em 11/12/2026, com imagens antes de codificar):
-  emendas U/L/T/tubo, consolo, tubo com chapa, inserto · caderno de
-  ligações · plano de corte e lista de compras · NC1/DXF · colisão · comparar conjuntos · escada e guarda-corpo.
+- Rodada 2 — FEITA na **2.2.0** (proposta em `docs/imagens/proposta_ligacoes/`, aprovada por ele em 11/12/2026:
+  "Aprovar as 6", verificações "só construtivas"): `HN_EMENDA` (talas I/U, cantoneira, flange de tubo; Enter corta a
+  peça), `HN_CONSOLO`, `HN_TUBOCHAPA`, `HN_INSERTO`. Código em `src/Core/ConnectionDefsNovas.cs`,
+  `src/Cad/ConnectionsNovas.cs`, `src/ConnNovasCommands.cs`, `src/Core/ConnSketchNovas.cs`; testes em
+  `tests/LigacoesNovasTests.cs` (160 no total); fotos em `docs/imagens/lig_v22/`. Roteiro 60–69, sem teste no ZWCAD.
+  Ficou devendo: consolo em toco de perfil; comprimento da tala como campo; furo oblongo desenhado; propagar/copiar
+  para estas seis; emenda de perfil T (falta a forma T).
+- **Placa de base dupla: ele respondeu "Siga o que tem no ZW"** (11/12/2026). Próxima rodada: estudar só o material
+  público do ZwMetal (figuras e LEIA-ME da pasta da ligação) e propor a nossa, com imagem, antes de codificar.
+- Depois: caderno de ligações · plano de corte e lista de compras · NC1/DXF · colisão · comparar conjuntos ·
+  escada e guarda-corpo · catálogos T/Z/cartola/L desigual · 12 janelas antigas · padrão de detalhamento dos desenhos.
 
 ## 3 · P1 da treliça em aberto
 | ID | Pendência | Decisão dele |

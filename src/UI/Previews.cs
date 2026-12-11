@@ -380,6 +380,10 @@ namespace HnMetal.UI
                 // tipos novos: o croqui da solução escolhida (acompanha o campo "Solução")
                 case ConnectionDefs.BeamBeam:
                 case ConnectionDefs.Gusset: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
+                case ConnectionDefs.Splice: case ConnectionDefs.SpliceL: case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate:
+                    return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
+                case ConnectionDefs.SpliceTube: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["nerv"]));
+                case ConnectionDefs.Insert: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["apoio"]));
                 default: return null;
             }
         }

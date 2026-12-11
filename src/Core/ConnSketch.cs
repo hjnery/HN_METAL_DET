@@ -25,7 +25,7 @@ namespace HnMetal.Core
     /// o que é soldado, o que é parafusado, onde fica a chapa); a figura cotada com os valores digitados continua
     /// sendo a pré-visualização da janela de parâmetros.
     /// </summary>
-    public static class ConnSketch
+    public static partial class ConnSketch
     {
         public const double W = 220, H = 150;
 
@@ -93,6 +93,7 @@ namespace HnMetal.Core
                     A(ConnectionDefs.RodWebVars[0], "Arruela e porca na alma", "A barra passa pelo furo da alma da terça, com arruela e porca dos dois lados.");
                     A(ConnectionDefs.RodWebVars[1], "Chapa soldada na ponta", "A barra é soldada numa chapa que parafusa na alma (sem rosca).");
                     break;
+                default: VariantsNovas(type, (v, t, de, ty) => A(v, t, de, ty)); break;
             }
             return l;
         }
@@ -113,6 +114,10 @@ namespace HnMetal.Core
             new[] { ConnectionDefs.Strut, "Agulha × estrutura", "direto, chapa na ponta ou gusset", "HN_AGULHA" },
             new[] { ConnectionDefs.RodWeb, "Corrente × terça", "porca na alma ou chapa na ponta", "HN_CORRENTES" },
             new[] { ConnectionDefs.Stiffener, "Enrijecedores", "par de chapas entre as mesas", "HN_ENRIJECEDOR" },
+            new[] { ConnectionDefs.Splice, "Emenda de peça", "talas (I/H, U), cantoneira ou flanges de tubo", "HN_EMENDA" },
+            new[] { ConnectionDefs.Bracket, "Consolo", "assento com nervura soldado no pilar", "HN_CONSOLO" },
+            new[] { ConnectionDefs.TubePlate, "Tubo com chapa", "chapa de ponta no tubo e gusset no apoio", "HN_TUBOCHAPA" },
+            new[] { ConnectionDefs.Insert, "Inserto em concreto", "chapa com barras de ancoragem", "HN_INSERTO" },
         };
 
         // ------------------------------------------------------------------ desenho
@@ -156,6 +161,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.RodWeb: RodWeb(d, v); break;
                 case ConnectionDefs.BasePlate: Base(d); break;
                 case ConnectionDefs.Stiffener: Stiff(d); break;
+                default: ForNovas(d, type, v); break;
             }
             return d.L;
         }

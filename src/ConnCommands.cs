@@ -799,7 +799,10 @@ namespace HnMetal
                     case ConnectionDefs.Strut:
                         Connections.Erase(db, tr, connId);
                         checks = Connections.StrutEnds(db, tr, g0, p, nid); break;
-                    default: return null;
+                    default:
+                        checks = Connections.RebuildNew(db, tr, pd.ConnType, connId, g0, g1, p, nid);      // ligações da 2.2
+                        if (checks == null) return null;
+                        break;
                 }
                 tr.Commit();
             }
