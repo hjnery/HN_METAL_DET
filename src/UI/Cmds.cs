@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace HnMetal.UI
+{
+    /// <summary>Um comando do HN METAL DET como aparece na interface (faixa de opções, paleta, menus).</summary>
+    public sealed class Cmd
+    {
+        public string Icon, Run, Label, Tip, Panel, Tab; public Fam Fam; public bool Big;
+
+        /// <summary>Nome em duas linhas (botão grande da faixa): quebra no espaço mais perto do meio.</summary>
+        public string TwoLines
+        {
+            get
+            {
+                int best = -1;
+                for (int i = Label.IndexOf(' '); i >= 0; i = Label.IndexOf(' ', i + 1))
+                    if (best < 0 || System.Math.Abs(i - Label.Length / 2) < System.Math.Abs(best - Label.Length / 2)) best = i;
+                return best < 0 ? Label : Label.Substring(0, best) + "\n" + Label.Substring(best + 1);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Tabela única dos comandos da interface. A faixa de opções, a paleta e a folha de ícones saem daqui,
+    /// para que um comando tenha sempre o mesmo nome, o mesmo ícone e a mesma dica em todo lugar.
+    /// </summary>
+    public static class Cmds
+    {
+        public const string TabModelo = "HN Modelo", TabDoc = "HN Documentação";
+        static readonly List<Cmd> _all = new List<Cmd>();
+        public static IReadOnlyList<Cmd> All => _all;
+        public static IEnumerable<string> Panels(string tab) => _all.Where(c => c.Tab == tab).Select(c => c.Panel).Distinct();
+        public static IEnumerable<Cmd> In(string tab, string panel) => _all.Where(c => c.Tab == tab && c.Panel == panel);
+        public static Cmd Find(string run) => _all.FirstOrDefault(c => c.Run == run);
+
+        static string _tab, _panel; static Fam _fam;
+        static void P(string tab, string panel, Fam fam) { _tab = tab; _panel = panel; _fam = fam; }
+        static void A(string icon, string run, string label, string tip, bool big = false) =>
+            _all.Add(new Cmd { Icon = icon, Run = run, Label = label, Tip = tip, Panel = _panel, Tab = _tab, Fam = _fam, Big = big });
+
+        static Cmds()
+        {
+            P(TabModelo, "Projeto", Fam.Projeto);
+            A("obra", "HN_OBRA", "Dados da obra", "Cliente, obra, responsável e revisão: vão para o carimbo de todas as pranchas.", true);
+            A("eixos", "HN_EIXOS", "Eixos", "Malha de eixos em planta. As peças já lançadas não se movem.", true);
+            A("niveis", "HN_NIVEIS", "Níveis", "Níveis de trabalho (base, piso, topo) usados pelos pilares e pelas vistas.");
+            A("bibliotecas", "HN_BIBLIOTECAS", "Bibliotecas", "Perfis, materiais e fixações do catálogo. Marque o que a obra usa.");
+            A("importar", "HN_IMPORTAR_CYPE", "Importar CYPE", "Traz as barras do CYPE 3D e casa os perfis com o catálogo.");
+
+            P(TabModelo, "Assistentes", Fam.Assistente);
+            A("galpao", "HN_GALPAO", "Galpão", "Pórticos, terças, correntes, contraventos, telhas e ligações de uma vez.", true);
+            A("cobertura", "HN_COBERTURA", "Cobertura", "Treliças, terças, travamentos e telhas sobre os apoios que você indicar.", true);
+            A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso e ligações.", true);
+
+            P(TabModelo, "Perfis", Fam.Modelar);
+            A("pilar", "HN_PILAR", "Pilar", "Clique a posição em planta. O pilar vai da base ao topo escolhidos.", true);
+            A("viga", "HN_VIGA", "Viga", "Clique as pontas. Continua da última ponta até Enter.", true);
+            A("barra", "HN_BARRA", "Barra", "Peça linear qualquer, com a linha no centro da seção.");
+            A("cruzamentos", "HN_PILAR Intersecoes", "Pilares nos eixos", "Janela em planta: um pilar em cada cruzamento de eixos.");
+            A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
+
+            P(TabModelo, "Travamentos", Fam.Travar);
+            A("longarina", "HN_LONGARINA", "Longarina", "Ue por fora do pilar, com suporte soldado e 2 parafusos.");
+            A("agulha", "HN_AGULHA", "Agulha / escora", "Corrente rígida ou escora; confere L/r ≤ 200.");
+            A("correntes", "HN_CORRENTES", "Correntes", "Barras redondas entre as terças de uma água.");
+            A("contravento", "HN_CONTRAVENTO", "Contravento X", "Clique os 4 cantos do painel: X com esticadores.");
+            A("maofrancesa", "HN_MAOFRANCESA", "Mão-francesa", "Cantoneiras travando o banzo inferior nas terças.");
+            A("esticador", "HN_ESTICADOR", "Esticador", "Esticador no meio das barras redondas selecionadas.");
+
+            P(TabModelo, "Ligações", Fam.Ligar);
+            A("ligacoes", "HN_LIGACAO", "Todas as ligações", "Galeria com todas as ligações, cada uma com figura.", true);
+            A("vigaviga", "HN_LIGVIGAVIGA", "Viga × viga", "Secundária na alma da principal: aleta, cantoneira dupla, chapa de topo ou assento.");
+            A("vigapilar", "HN_LIGVIGAPILAR", "Viga × pilar", "Chapa de extremidade, com enrijecedores opcionais.");
+            A("placabase", "HN_PLACABASE", "Placa de base", "Pilar × placa × chumbadores × graute × bloco.");
+            A("chapatopo", "HN_CHAPATOPO", "Chapa de topo", "Apoio de treliça ou viga sobre o pilar.");
+            A("cumeeira", "HN_CUMEEIRA", "Cumeeira", "Emenda de topo com duas chapas parafusadas.");
+            A("gusset", "HN_GUSSET", "Gusset", "Chapa para contravento, agulha ou mão-francesa.");
+            A("suporteterca", "HN_SUPORTETERCA", "Suporte de terça", "Um suporte em cada cruzamento de terça com viga ou banzo.");
+            A("enrijecedor", "HN_ENRIJECEDOR", "Enrijecedores", "No perfil I, no ponto clicado. Confere b/t.");
+            A("chapacontravento", "HN_CHAPACONTRAVENTO", "Chapa contravento", "Chapa soldada no apoio da barra redonda, com porca e contraporca.");
+            A("editarligacao", "HN_EDITARLIGACAO", "Editar ligação", "Clique qualquer peça da ligação: a janela reabre com os valores.");
+            A("apagarligacao", "HN_APAGARLIGACAO", "Apagar ligação", "Apaga todas as peças da ligação clicada.");
+
+            P(TabModelo, "Editar", Fam.Editar);
+            A("copiarprop", "HN_COPIARPROP", "Copiar propriedades", "De uma peça modelo para as selecionadas.");
+            A("atualizar", "HN_ATUALIZAR", "Atualizar peças", "Refaz as peças com a seção do catálogo.");
+            A("camadas", "HN_ATUALIZARCAMADAS", "Atualizar camadas", "Recoloca cada peça na camada da sua função.");
+            A("grupos", "HN_GRUPOS", "Grupos iguais", "Sugere grupos de peças iguais para você escolher.");
+            A("agrupar", "HN_AGRUPAR", "Agrupar", "Cria um grupo com as peças selecionadas.");
+            A("desagrupar", "HN_DESAGRUPAR", "Desagrupar", "Tira as peças selecionadas do grupo.");
+
+            P(TabDoc, "Conferir", Fam.Conferir);
+            A("verificar", "HN_VERIFICAR", "Verificar NBR 8800", "Confere as ligações (bordas, espaçamentos, folgas) e a esbeltez das barras.", true);
+            A("verificarestrutura", "HN_VERIFICAR_ESTRUTURA", "Verificar estrutura", "Peças soltas, sobrepostas ou sem ligação.");
+            A("avisos", "HN_AVISOS", "Avisos", "Lista dos avisos do modelo, com zoom em cada um.");
+            A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
+            A("lista", "HN_LISTA", "Lista de material", "Perfis, chapas, parafusos, chumbadores, graute e telhas, com Excel.", true);
+
+            P(TabDoc, "Desenhos", Fam.Desenhar);
+            A("desenho", "HN_DESENHO", "Gerar desenhos", "Escolha o que desenhar; cada desenho sai na escala própria.", true);
+            A("vista", "HN_DES_VISTA", "Desenho específico", "Uma elevação, um corte por dois pontos ou as peças que selecionar.");
+            A("destrelica", "HN_DES_TRELICA", "Treliça", "Vista frontal da treliça inteira e o detalhe do apoio.");
+            A("desgerais", "HN_DES_GERAIS", "Gerais", "Eixos, locação, plantas e elevações.");
+            A("despecas", "HN_DES_PECAS", "Peças", "Treliças, pilares, vigas e terças em 1:20.");
+            A("desligacoes", "HN_DES_LIGACOES", "Ligações", "Detalhes de ligação em 1:10, com solda e parafusos.");
+            A("deschapas", "HN_DES_CHAPAS", "Chapas", "Croqui de cada chapa diferente, com furação cotada.");
+            A("cotar", "HN_COTAR", "Cotar seleção", "Cotagem automática dos objetos selecionados.");
+            A("legendas", "HN_LEGENDAS", "Legenda e notas", "Legenda e notas gerais como desenho solto.");
+
+            P(TabDoc, "Pranchas", Fam.Desenhar);
+            A("pranchas", "HN_PRANCHAS", "Montar pranchas", "Distribui os desenhos nas pranchas, com carimbo HN.", true);
+            A("auditarpranchas", "HN_AUDITAR_PRANCHAS", "Auditar pranchas", "Confere sobreposição, escala e carimbo de cada prancha.");
+            A("plotar", "HN_PLOTAR", "Plotar PDF", "Plota todas as pranchas em PDF.");
+
+            P(TabDoc, "Vistas", Fam.Vista);
+            A("planta", "HN_PLANTA", "Planta", "Vista de trabalho em planta no nível escolhido.");
+            A("elevacao", "HN_ELEVACAO", "Elevação", "Vista de trabalho na elevação de um eixo.");
+            A("3d", "HN_3D", "Vista 3D", "Volta para a isométrica e o UCS do mundo.");
+            A("visib", "HN_VISIB", "Mostrar / esconder", "Liga e desliga as peças por função.");
+            A("estilo", "HN_ESTILO", "Estilo visual", "Arame, unifilar, conceitual ou realista.");
+            A("janelas", "V2", "Janelas", "Uma, duas ou três janelas de trabalho (V1, V2, V3).");
+
+            P(TabDoc, "HN METAL", Fam.Projeto);
+            A("paleta", "HN_METAL", "Paleta", "Mostra a paleta lateral do HN METAL DET.");
+            A("navegador", "HN_NAVEGADOR", "Navegador", "Árvore do projeto: peças, ligações, marcas, desenhos e pranchas.");
+            A("ajuda", "HN_AJUDA", "Ajuda", "Manual com o passo a passo de um galpão.");
+        }
+    }
+}

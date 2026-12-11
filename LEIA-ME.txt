@@ -2,6 +2,36 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.0 — INTERFACE NO PADRÃO DOS PROGRAMAS DE DETALHAMENTO (FAIXA DE OPÇÕES, ETAPAS, NAVEGADOR)
+----------------------------------------------------------------------
+Feita a partir do estudo do ZwMetal r408 (docs/ESTUDO_ZWMETAL.md): só a organização foi aproveitada; ícones,
+textos e código são nossos. Nenhum cálculo, critério, campo, valor padrão ou desenho mudou.
+* I-01 FAIXA DE OPÇÕES no ZWCAD: abas "HN Modelo" (Projeto, Assistentes, Perfis, Travamentos, Ligações, Editar)
+  e "HN Documentação" (Conferir, Desenhos, Pranchas, Vistas). Se a faixa sumir ao trocar o espaço de trabalho,
+  digite HN_FAIXA. Com menus clássicos (sem faixa) nada quebra: a paleta tem todos os comandos.
+* I-02 ÍCONES próprios em todos os comandos, uma cor por família: cinza = projeto, azul = perfis, ocre =
+  travamentos, roxo = ligações, ferrugem = conferir, petróleo = desenhos e pranchas, azul-acinzentado = vistas.
+  O mesmo ícone e o mesmo nome na faixa, na paleta, no navegador e no botão direito.
+* I-03 PALETA POR ETAPAS: 1 Projeto · 2 Modelo · 3 Ligações · 4 Conferir · 5 Pranchas. O topo marca com ✓ o
+  que já está feito e com um ponto azul a etapa do próximo passo; a paleta abre nessa etapa até você escolher
+  outra. O olho do cabeçalho abre Vistas (planta, elevação, estilo, janelas, mostrar/esconder); a engrenagem
+  abre bibliotecas, navegador, faixa e ajuda. O cabeçalho mostra a obra, o número de peças e o peso.
+* I-04 AVISOS SEMPRE À VISTA: faixa acima da dica com a quantidade e o primeiro aviso; um clique abre a etapa
+  4 com a lista completa (resolver / selecionar as peças).
+* I-05 NAVEGADOR DO PROJETO (HN_NAVEGADOR, segunda aba da paleta): árvore com eixos e níveis, peças por função
+  e por marca, ligações por tipo com o estado das verificações (círculo, triângulo, quadrado), marcas e
+  pranchas. Duplo clique seleciona as peças no desenho ou abre a prancha; botão direito: selecionar e
+  aproximar, propriedades, isolar, desenhar. A busca filtra por marca, perfil ou tipo.
+* I-06 BOTÃO DIREITO nas peças do modelo, grupo "HN METAL DET": Propriedades, Editar ligação, Selecionar mesma
+  marca, Selecionar a ligação inteira, Aproximar da seleção, Isolar, Mostrar tudo, Desenhar estas peças.
+* I-07 MODELOS COM NOME nas janelas de ligação e nos assistentes: barra "Modelo" no topo com Salvar como… e
+  Excluir. Guarda os valores dos campos (ex.: "W250 · placa 420 · 4 chumbadores") e carrega com um clique; as
+  verificações são refeitas ao carregar. Ficam em %APPDATA%\HN_METAL\modelos (um .txt por janela).
+* Comandos novos: HN_NAVEGADOR, HN_FAIXA, HN_MESMA_MARCA, HN_MESMA_LIGACAO, HN_ZOOM_SELECAO, HN_IR_PRANCHA.
+* Imagens em docs\imagens\ui_v20. Testado fora do CAD: 130 testes, compilação contra a API do ZWCAD 2025 (com
+  e sem a faixa) e fotos das telas. A faixa de opções, o botão direito e o encaixe da paleta só o ZWCAD confirma:
+  passos 39 a 50 do ROTEIRO_TESTE_ZWCAD.md.
+
 NOVO NA 1.9 — INTERFACE: TEMA ÚNICO E JANELAS DOS ASSISTENTES (ENTREGA 1 DO REDESENHO)
 ----------------------------------------------------------------------
 Só estrutura e visual: nenhum cálculo, critério, campo, texto de campo, valor padrão ou desenho mudou.

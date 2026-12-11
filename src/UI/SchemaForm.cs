@@ -19,7 +19,7 @@ namespace HnMetal.UI
     {
         public ConnParams Result { get; private set; }
 
-        readonly ConnParams _p;
+        readonly ConnParams _p, _start;
         readonly List<FieldDef> _fields;
         readonly Func<ConnParams, List<CheckItem>> _check;
         readonly Action<Graphics, Rectangle, ConnParams> _paint;
@@ -42,7 +42,7 @@ namespace HnMetal.UI
                            Func<ConnParams, List<CheckItem>> check, Action<Graphics, Rectangle, ConnParams> paint,
                            string okText = "Aplicar", int width = 1180, int height = 720)
         {
-            _p = start.Clone(); _fields = fields; _check = check; _paint = paint;
+            _p = start.Clone(); _start = start.Clone(); _fields = fields; _check = check; _paint = paint;
             _groups = fields.Select(f => f.Group).Distinct().ToList();
             Theme.Dialog(this, title, Math.Max(width, 1180), Math.Max(height, 720));   // largura mínima: seções + campos + desenho
             SuspendLayout();
@@ -145,6 +145,7 @@ namespace HnMetal.UI
 
             Controls.Add(body);
             Controls.Add(foot);
+            Controls.Add(BuildPresetBar(title));
             Controls.Add(Theme.HeaderBand(title, subtitle));
             ResumeLayout(true);
             Load += (s, e) => { ShowPage(0); Refresh2(); };
@@ -329,6 +330,86 @@ namespace HnMetal.UI
             protected override void OnMouseClick(MouseEventArgs e) { int i = Hit(e.Location); if (i >= 0) Selected?.Invoke(i); }
         }
 
+        // ---- modelos com nome: guarda os valores da janela para usar de novo (arquivo em %APPDATA%\HN_METAL\modelos)
+        string _presetKey;
+        ComboBox _presetBox;
+
+        Control BuildPresetBar(string title)
+        {
+            _presetKey = title;
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, BackColor = Theme.Paper, WrapContents = false, Padding = new Padding(Theme.E4, 8, Theme.E4, 0) };
+            bar.Paint += (s, e) => { using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, bar.Height - 1, bar.Width, bar.Height - 1); };
+            var ic = new DoubleBufferedPanel { Width = 24, Height = 26, Margin = new Padding(0, 1, 4, 0) };
+            ic.Paint += (s, e) => Icons.Glyph(e.Graphics, "modelo", new RectangleF(2, 4, 18, 18), Theme.Accent);
+            var lab = Theme.SectionLabel("Modelo"); lab.Margin = new Padding(0, 7, Theme.E2, 0); lab.Dock = DockStyle.None; lab.Width = 62;
+            _presetBox = Theme.Combo(300); _presetBox.Margin = new Padding(0, 1, Theme.E2, 0);
+            var save = Theme.Btn("Salvar como…", false, 118); var del = Theme.Btn("Excluir", false, 78);
+            foreach (var b in new[] { save, del }) { b.Height = 27; b.MinimumSize = new Size(0, 27); b.Margin = new Padding(0, 0, Theme.E2, 0); }
+            var hint = new Label { AutoSize = true, Font = Theme.Small, ForeColor = Theme.Muted, Margin = new Padding(Theme.E2, 7, 0, 0),
+                Text = "Guarde as medidas que você repete e carregue na próxima vez. As verificações são refeitas ao carregar." };
+            void Fill(string select)
+            {
+                _presetBox.Items.Clear();
+                _presetBox.Items.Add("(valores propostos)");
+                foreach (string n in Presets.Names(_presetKey)) _presetBox.Items.Add(n);
+                int i = select == null ? 0 : _presetBox.Items.IndexOf(select);
+                _presetLoading = true; _presetBox.SelectedIndex = Math.Max(0, i); _presetLoading = false;
+                del.Enabled = _presetBox.SelectedIndex > 0;
+            }
+            _presetBox.SelectedIndexChanged += (s, e) =>
+            {
+                del.Enabled = _presetBox.SelectedIndex > 0;
+                if (_presetLoading) return;
+                if (_presetBox.SelectedIndex <= 0) ApplyValues(_start);
+                else { var q = Presets.Load(_presetKey, _presetBox.SelectedItem as string); if (q != null) ApplyValues(q); }
+            };
+            save.Click += (s, e) =>
+            {
+                string cur = _presetBox.SelectedIndex > 0 ? _presetBox.SelectedItem as string : "";
+                string name = NameDialog.Ask(this, "Salvar modelo", "Nome do modelo (ex.: W250 · 4 chumbadores Ø19):", cur);
+                if (name == null) return;
+                if (!string.Equals(name, cur, StringComparison.OrdinalIgnoreCase) && Presets.Names(_presetKey).Any(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))
+                    && MessageBox.Show(this, "Já existe um modelo \"" + name + "\". Substituir?", "HN METAL DET", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                try { Presets.Save(_presetKey, name, _p, _fields.Select(f => f.Key)); Fill(Presets.Names(_presetKey).FirstOrDefault(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase))); }
+                catch (Exception ex) { MessageBox.Show(this, "Não consegui salvar o modelo: " + ex.Message, "HN METAL DET"); }
+            };
+            del.Click += (s, e) =>
+            {
+                if (_presetBox.SelectedIndex <= 0) return;
+                string name = _presetBox.SelectedItem as string;
+                if (MessageBox.Show(this, "Excluir o modelo \"" + name + "\"?", "HN METAL DET", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                try { Presets.Delete(_presetKey, name); } catch { }
+                Fill(null);
+            };
+            bar.Controls.Add(ic); bar.Controls.Add(lab); bar.Controls.Add(_presetBox); bar.Controls.Add(save); bar.Controls.Add(del); bar.Controls.Add(hint);
+            Fill(null);
+            return bar;
+        }
+        bool _presetLoading;
+
+        /// <summary>Põe nos campos os valores dados (só as chaves que são campos desta janela) e refaz desenho e verificações.</summary>
+        public void ApplyValues(ConnParams q)
+        {
+            foreach (var f in _fields)
+            {
+                if (!q.Values.ContainsKey(f.Key) || !_inputs.TryGetValue(f.Key, out var c)) continue;
+                string v = q[f.Key];
+                if (c is CheckBox cb) cb.Checked = q.Bool(f.Key);
+                else if (c is ComboBox co)
+                {
+                    int idx = -1;
+                    for (int i = 0; i < co.Items.Count && idx < 0; i++)
+                    {
+                        string o = co.Items[i] as string;
+                        if (o == v || (Catalog.TryNum(o, out double a) && Catalog.TryNum(v, out double b) && Math.Abs(a - b) < 1e-6)) idx = i;
+                    }
+                    if (idx >= 0) co.SelectedIndex = idx;   // opção que não existe mais no catálogo: mantém a atual
+                }
+                else if (c is Theme.Field t) t.Box.Text = v;
+            }
+            Refresh2();
+        }
+
         void Confirm()
         {
             var bad = _fields.Where(f => (f.Visible == null || f.Visible(_p)) && f.Kind == FieldKind.Number && !Catalog.TryNum(_p[f.Key], out _)).ToList();
@@ -347,6 +428,8 @@ namespace HnMetal.UI
             Close();
         }
 
+        /// <summary>Carrega um modelo pelo nome (usado pelo uishot).</summary>
+        public void PickPreset(string name) { int i = _presetBox.Items.IndexOf(name); if (i >= 0) _presetBox.SelectedIndex = i; }
         /// <summary>Abre a seção de índice i (usado pelo uishot para fotografar).</summary>
         public void Go(int i) => ShowPage(i);
         /// <summary>Nomes das seções, na ordem.</summary>

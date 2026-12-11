@@ -5,12 +5,12 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems><AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath><OutputPath>bin/</OutputPath>
     <NoWarn>CS0618;CS0649;CS0169;CS0414;CS0219;CS0168;CS0162</NoWarn></PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs" />
+    <Compile Include="Program.cs" /><Compile Include="proposta/*.cs" />
     <EmbeddedResource Include="../../recursos/simbolo_branco_64.png" LogicalName="HnMetal.simbolo_branco_64.png" />
     <EmbeddedResource Include="../../recursos/simbolo_branco_128.png" LogicalName="HnMetal.simbolo_branco_128.png" />
     <EmbeddedResource Include="../../recursos/logo_branca.png" LogicalName="HnMetal.logo_branca.png" />
     <Compile Include="../../src/Core/**/*.cs" />
-    <Compile Include="../../src/UI/*.cs" Exclude="../../src/UI/GroupsForm.cs;../../src/UI/ImportMapForm.cs;../../src/UI/MainPalette.cs;../../src/UI/PaletteHost.cs;../../src/UI/SheetAuditForm.cs;../../src/UI/MemberPropsForm.cs" />
+    <Compile Include="../../src/UI/*.cs" Exclude="../../src/UI/GroupsForm.cs;../../src/UI/ImportMapForm.cs;../../src/UI/PaletteHost.cs;../../src/UI/SheetAuditForm.cs;../../src/UI/MemberPropsForm.cs" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.Windows.Forms" /><Reference Include="System.Drawing" /><Reference Include="System.Runtime.Serialization" />
   </ItemGroup>

@@ -94,3 +94,22 @@ Print de qualquer passo que não bata com o esperado, com o texto da linha de co
 | 37 | `HN_EIXOS`, modelo "Galpão 20 × 40 m" | Campos alinhados em três blocos (Vãos, Nomes dos eixos, Avançado); selo verde "11 EIXOS · 18 CRUZAMENTOS"; apagando os vãos, selo vermelho com a mensagem. |
 | 38 | Se usar o Windows com escala de 125 % ou 150 % (Configurações → Tela): repetir 31, 37 e abrir `HN_PROJETO` | Textos inteiros, botões com o texto, nada sobreposto. **Mande print mesmo se estiver bom**: esta parte não pôde ser testada fora do Windows. |
 
+## Interface 2.0 — faixa de opções, paleta por etapas, navegador, botão direito e modelos
+
+Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se aparecer, mande o texto.
+
+| # | O que fazer | O que deve acontecer |
+|---|---|---|
+| 39 | Abrir o ZWCAD (espaço de trabalho com faixa de opções) e um desenho novo | Duas abas novas no topo: **HN Modelo** e **HN Documentação**, com ícones coloridos. Na linha de comando: "Faixa de opções criada…". Se não aparecerem: digite `HN_FAIXA` e mande o texto que sair. |
+| 40 | Aba HN Modelo: passar o mouse em "Placa de base" e clicar em "Eixos" | Dica com o nome, a descrição e o comando; o clique abre a janela de eixos (igual a digitar `HN_EIXOS`). |
+| 41 | Olhar a paleta num desenho vazio | Cabeçalho escuro com olho e engrenagem; cinco etapas no topo; aberta em **1 Projeto**, com ponto azul na etapa 1. |
+| 42 | Preencher obra, eixos e níveis; lançar um pilar | ✓ verde na etapa 1 e a paleta passa sozinha para **2 Modelo**; cabeçalho mostra "1 peça · … kg". Clicar em outra etapa: a paleta fica onde você escolheu. |
+| 43 | Clicar no olho do cabeçalho; depois na engrenagem | Olho: página Vistas (planta, elevação, estilo, janelas, mostrar/esconder). Engrenagem: menu com Bibliotecas, Recarregar catálogo, Navegador, Recriar a faixa, Ajuda. |
+| 44 | Gerar um galpão pelo assistente e abrir a aba **Navegador** da paleta (ou `HN_NAVEGADOR`) | Árvore: obra, Eixos e níveis, Peças (Pilares, Treliças, Terças…), Ligações por tipo com círculo/triângulo/quadrado, Marcas, Pranchas. As contagens batem com a lista de material. |
+| 45 | No navegador: duplo clique em "Pilares"; depois botão direito › Selecionar e aproximar | Os pilares ficam selecionados no desenho; a vista aproxima deles sem mudar de direção. |
+| 46 | No navegador, digitar uma marca na busca (ex.: `TE1`) | Só os ramos com essa marca ficam; apagar a busca volta tudo. |
+| 47 | Selecionar uma terça no desenho, botão direito › HN METAL DET › Selecionar mesma marca | Todas as terças com a mesma marca ficam selecionadas; a linha de comando diz quantas. Repetir com "Selecionar a ligação inteira" numa placa de base. |
+| 48 | Botão direito › Isolar a seleção; depois › Mostrar tudo de novo | Só as peças selecionadas ficam visíveis; depois tudo volta. Se o ZWCAD pedir para selecionar objetos, mande print. |
+| 49 | `HN_PLACABASE` num pilar: mudar a largura B, **Salvar como…** "teste 1", Cancelar; abrir de novo e escolher "teste 1" na lista Modelo | Os campos voltam com os valores gravados e as verificações são refeitas. "(valores propostos)" volta ao que o programa propôs. Excluir apaga o modelo. |
+| 50 | Trocar o espaço de trabalho do ZWCAD (clássico ↔ faixa) e voltar | As abas HN voltam sozinhas em poucos segundos (ou com `HN_FAIXA`). No clássico, a paleta continua completa. |
+

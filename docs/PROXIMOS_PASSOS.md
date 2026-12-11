@@ -1,13 +1,15 @@
-# HN METAL DET — estado em 08/12/2026 e próximos passos
+# HN METAL DET — estado em 11/12/2026 e próximos passos
 
 Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para o Claude Code. Ler junto com
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **1.9.0** (branch `claude/redesenho-ui-entrega1`): entrega 1 do redesenho da interface codificada.
-  118 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`).
-- **Nada das versões 1.4 a 1.9 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (38 passos; 31–38 são da interface nova).
+- Versão **2.0.0** (branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+  interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
+  modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
+  130 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+- **Nada das versões 1.4 a 2.0 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (50 passos; 31–38 são da 1.9 e 39–50 da 2.0).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -42,9 +44,30 @@ Pendências da entrega 1 (não verificáveis fora do Windows / fora do escopo ap
 - `LibraryForm`: o texto de ajuda sob a lista sai cortado em uma linha ("…mais acima na"); já era assim na 1.8.
 - Pré-visualização do galpão: a cota "8 × 5 = 40 m" da planta fica sob a legenda (desenho, já era assim).
 
-**Entrega 2 — paleta por etapas (PRÓXIMA, depois do teste dele).** Mesmo processo: proposta com imagens (antes ×
-depois pelo `tools/uishot`; hoje ele não fotografa a `MainPalette`, que depende do ZWCAD: precisa de um stub) e
-perguntas em múltipla escolha antes de codificar.
+**Entrega 2 — FEITA na 2.0.0 (11/12/2026), ampliada a pedido dele.** Ele mandou o instalador do ZwMetal r408 e pediu
+para refazer a interface no padrão dele, dispensando a aprovação prévia por imagens ("Você tem minha permissão").
+O que entrou (I-01 a I-07 no `LEIA-ME.txt`):
+- `src/UI/Icons.cs` (ícones em vetor, cor por família) e `src/UI/Cmds.cs` (tabela única dos comandos: nome, ícone,
+  dica, painel). **Comando novo na interface = uma linha em `Cmds.cs` + um desenho em `Icons.cs`.**
+- `src/UI/RibbonHost.cs`: faixa de opções pela API `ZwSoft.Windows` (ZdWindows.dll). Só compila com `HN_RIBBON`,
+  que o `HN_METAL.csproj` define quando acha `ZdWindows.dll` na pasta do ZWCAD; sem ela o plugin compila igual.
+- `src/UI/MainPalette.cs` reescrita por etapas; `Shell` (no mesmo arquivo) é a ponte com o CAD, então a paleta e o
+  navegador abrem no `uishot`. `src/UI/NavigatorPalette.cs` + `src/Core/ProjectTree.cs` (árvore, etapas, resumo).
+- `src/ShellCommands.cs`: HN_NAVEGADOR, HN_FAIXA, HN_MESMA_MARCA, HN_MESMA_LIGACAO, HN_ZOOM_SELECAO, HN_IR_PRANCHA e
+  o menu do botão direito (`ContextMenus`).
+- `src/Core/Presets.cs` + barra "Modelo" no `SchemaForm` (modelos com nome em %APPDATA%\HN_METAL\modelos).
+- Imagens reais em `docs/imagens/ui_v20/` (03 a 07); 01 e 02 são ILUSTRAÇÃO da faixa dentro do ZWCAD
+  (`tools/uishot/proposta/Mock.cs`), porque a faixa é do ZWCAD e não abre fora dele.
+
+Riscos que só o ZWCAD confirma (roteiro 39–50): a faixa aparecer e voltar depois de trocar o espaço de trabalho; o
+botão direito usar a seleção atual; `_.ISOLATEOBJECTS`/`_.UNISOLATEOBJECTS` existirem com esse nome; a paleta com duas
+abas (HN METAL DET / Navegador) no `PaletteSet`; o comando encadeado `HN_SELECIONAR` + outro pelo navegador.
+
+**Funções do ZwMetal que ainda não temos (não são interface; cada uma pede decisão dele antes).** Lista completa
+em `docs/ESTUDO_ZWMETAL.md` §2 e §5. Ordem sugerida: propagar/copiar ligação e caderno de ligações · plano de corte
+e lista de compras · NC1 (DSTV) e DXF de chapas · colisão e peças duplicadas · comparar conjuntos · tabela de furação
+(chave, borda, passo por bitola) · escada e guarda-corpo · emendas de U/L/T/tubo · catálogos CS/CVS/VS, Z e cartola.
+As 12 janelas no arranjo antigo (lista acima) continuam só com o tema novo.
 
 ## 3 · P1 da treliça em aberto
 | ID | Pendência | Decisão dele |

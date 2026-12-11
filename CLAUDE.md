@@ -43,6 +43,12 @@ dotnet build tools/uishot && cd tools/uishot && xvfb-run -a -s "-screen 0 1600x1
                                   # abre as janelas reais (WinForms no Mono) e salva PNG: antes/depois da interface
                                   # 2º argumento = lista de janelas; HN_TEMA=escuro; HN_ESCALA=1.5 (tela 2400x1600) simula 150 %
 ```
+- Interface: todo comando que aparece na faixa de opções, na paleta e nos menus vem de `src/UI/Cmds.cs` (nome, dica,
+  painel) com ícone de `src/UI/Icons.cs` (vetor, cor por família). A paleta e o navegador falam com o CAD só pela
+  classe `Shell`; por isso abrem no `uishot` (`paleta_1_projeto` … `navegador`). A faixa (`RibbonHost.cs`) só
+  compila com `HN_RIBBON` e não abre fora do ZWCAD: as imagens `p_*` do `uishot` são ilustração.
+- Do ZwMetal só se aproveita a organização (`docs/ESTUDO_ZWMETAL.md`): nada de ícone, figura, texto, catálogo ou
+  código dele entra no repositório.
 - `tests/ZwSimStub.cs` simula a API do ZWCAD em memória (Database, Transaction, Solid3d, XData…). Se um arquivo de
   `src/Cad` novo precisar entrar nos testes, inclua-o em `tests/HN_METAL.Tests.csproj` e em `tools/zwsim/zwsim.csproj`
   e complete o stub.

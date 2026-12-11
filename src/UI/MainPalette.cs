@@ -5,48 +5,55 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
-using HnMetal.Cad;
 using HnMetal.Core;
 
 namespace HnMetal.UI
 {
+    /// <summary>Ponte entre a interface e o CAD: a paleta e o navegador não conhecem o ZWCAD (podem ser abertos e fotografados fora dele).</summary>
+    public static class Shell
+    {
+        public static Action<string> Runner;
+        public static List<string> PendingSelection;
+        public static Func<string> ViewLabel = () => "—";
+        public static Func<Dictionary<string, bool?>> VisState = () => new Dictionary<string, bool?>();
+        public static string Version = "";
+        public static void Run(string command) => Runner?.Invoke(command);
+        /// <summary>Seleciona no desenho as peças dos handles dados.</summary>
+        public static void Select(List<string> handles)
+        {
+            if (handles == null || handles.Count == 0) return;
+            PendingSelection = handles; Run("HN_SELECIONAR");
+        }
+    }
+
     /// <summary>
-    /// Paleta lateral do HN METAL DET.
-    /// Princípios de UX aplicados:
-    ///  - Roteiro visível: as etapas do projeto em ordem, com o "próximo passo" destacado;
-    ///  - Estado sempre à vista: o que já foi feito, vista de trabalho atual, perfis atuais;
-    ///  - Ajuda no lugar: passar o mouse num botão mostra a dica daquele botão no rodapé;
-    ///  - Prevenção de erros: avisos com o que fazer e um clique para selecionar as peças envolvidas;
-    ///  - Nada escondido: cada botão chama um comando com nome claro, que também pode ser digitado.
+    /// Paleta lateral do HN METAL DET, organizada pelas cinco etapas do trabalho:
+    /// 1 Projeto · 2 Modelo · 3 Ligações · 4 Conferir · 5 Pranchas (+ Vistas, pelo olho do cabeçalho).
+    ///  - O topo mostra em que etapa a obra está e o que já foi feito (✓);
+    ///  - cada comando tem o mesmo ícone e o mesmo nome da faixa de opções (tabela Cmds);
+    ///  - passar o mouse mostra a dica no rodapé; os avisos ficam sempre à vista, com um clique para resolver.
     /// </summary>
     public class MainPalette : UserControl
     {
         static readonly CultureInfo Br = CultureInfo.GetCultureInfo("pt-BR");
+        const int PgVistas = 5;
 
-        readonly Panel header = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Theme.Navy };
-        readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill, Font = Theme.Bold, Padding = new Point(10, 4) };
+        readonly Panel header = new DoubleBufferedPanel { Dock = DockStyle.Top, Height = 58, BackColor = Theme.DarkBand };
+        readonly StageBar bar = new StageBar { Dock = DockStyle.Top };
+        readonly Panel host = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Bg };
         readonly List<Panel> scrolls = new List<Panel>();
         readonly List<FlowLayoutPanel> flows = new List<FlowLayoutPanel>();
-        Panel scroll;
         FlowLayoutPanel body;
+        int _page = -1; bool _userChose;
 
-        void AddTab(string title)
-        {
-            var page = new TabPage(title) { BackColor = Theme.Concrete };
-            var sc = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Concrete };
-            var fl = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 6, 10, 12) };
-            sc.Controls.Add(fl);
-            page.Controls.Add(sc);
-            tabs.TabPages.Add(page);
-            scrolls.Add(sc); flows.Add(fl);
-            sc.Resize += (s, e) => FitWidth();
-        }
-        readonly Panel tipPanel = new Panel { Dock = DockStyle.Bottom, Height = 92, BackColor = Theme.TipBg };
+        readonly Panel tipPanel = new Panel { Dock = DockStyle.Bottom, Height = 78, BackColor = Theme.TipBg };
         readonly Label tipTitle = new Label { Text = "DICA", Font = Theme.Section, ForeColor = Theme.Warn, AutoSize = true, Location = new Point(10, 6) };
-        readonly Label tipText = new Label { Font = Theme.Small, ForeColor = Theme.Text, AutoSize = false, Location = new Point(10, 24) };
+        readonly Label tipText = new Label { Font = Theme.Small, ForeColor = Theme.Text, AutoSize = false, Location = new Point(10, 22) };
         readonly LinkLabel tipNext = new LinkLabel { Text = "próxima dica ›", Font = Theme.Small, AutoSize = true, LinkColor = Theme.Cyan };
+        readonly WarnStrip warnStrip = new WarnStrip { Dock = DockStyle.Bottom, Visible = false };
 
         readonly List<StepRow> steps = new List<StepRow>();
+        readonly List<StepRow> finish = new List<StepRow>();
         readonly ComboBox cLevel = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
         readonly ComboBox cAxis = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
         readonly CheckBox chkRef = new CheckBox { Text = "Malha 3D de referência", AutoSize = true, Font = Theme.Small };
@@ -54,219 +61,193 @@ namespace HnMetal.UI
         readonly ComboBox cMat = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 180 };
         readonly Label lWarnHead = new Label { AutoSize = true, Font = Theme.Bold };
         readonly FlowLayoutPanel warnList = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0) };
-        string _viewLabel = "";
-        string _defaultTip = "";
+        readonly Label lView = new Label { AutoSize = true, Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 2, 0, 0), MaximumSize = new Size(260, 0) };
+        readonly Dictionary<string, CheckBox> visBoxes = new Dictionary<string, CheckBox>();
+        string _viewLabel = "", _obra = "", _summary = "", _defaultTip = "";
         bool _loading;
 
         static LinkLabel ProfileLink() => new LinkLabel
         {
-            AutoSize = true, Font = Theme.Bold, LinkColor = Theme.Navy, ActiveLinkColor = Theme.Cyan,
+            AutoSize = true, Font = Theme.Mono, LinkColor = Theme.Accent, ActiveLinkColor = Theme.Cyan,
             LinkBehavior = LinkBehavior.HoverUnderline, Margin = new Padding(0, 4, 0, 0)
         };
 
         public MainPalette()
         {
-            Font = Theme.Base;
-            BackColor = Theme.Concrete;
-            ForeColor = Theme.Text;
+            Font = Theme.Base; BackColor = Theme.Bg; ForeColor = Theme.Text;
             HandleCreated += (s0, e0) => Theme.ApplyInputs(this);
             DoubleBuffered = true;
 
+            header.Height = 62;
             header.Paint += PaintHeader;
-            header.Resize += (s, e) => header.Invalidate();
+            header.Resize += (s, e) => { header.Invalidate(); LayoutHeader(); };
+            var eye = new HeaderIcon("visib", "Vistas de trabalho, estilo visual e mostrar / esconder peças.");
+            var gear = new HeaderIcon("config", "Bibliotecas, navegador, faixa de opções e ajuda.");
+            eye.Click += (s, e) => { _userChose = true; ShowPage(PgVistas); };
+            var menu = new ContextMenuStrip { Font = Theme.Base };
+            void Mi(string icon, Fam fam, string text, string cmd) { var it = menu.Items.Add(text, Icons.Bitmap(icon, fam, 16)); it.Click += (s, e) => Run(cmd); }
+            Mi("bibliotecas", Fam.Projeto, "Bibliotecas de perfis…", "HN_BIBLIOTECAS");
+            Mi("atualizar", Fam.Editar, "Recarregar catálogo", "HN_RECARREGARCATALOGO");
+            menu.Items.Add(new ToolStripSeparator());
+            Mi("navegador", Fam.Projeto, "Navegador do projeto", "HN_NAVEGADOR");
+            Mi("paleta", Fam.Projeto, "Recriar a faixa de opções", "HN_FAIXA");
+            menu.Items.Add(new ToolStripSeparator());
+            Mi("ajuda", Fam.Projeto, "Ajuda (manual)", "HN_AJUDA");
+            gear.Click += (s, e) => menu.Show(gear, new Point(0, gear.Height));
+            foreach (var h in new[] { eye, gear }) { h.MouseEnter += (s, e) => ShowTip(h.Tip); h.MouseLeave += (s, e) => ShowTip(null); header.Controls.Add(h); }
 
-            tipPanel.Controls.Add(tipTitle);
-            tipPanel.Controls.Add(tipText);
-            tipPanel.Controls.Add(tipNext);
+            bar.Selected += i => { _userChose = true; ShowPage(i); };
+            bar.Hovered += i => ShowTip(i < 0 ? null : StageBar.Tips[i]);
+
+            tipPanel.Controls.Add(tipTitle); tipPanel.Controls.Add(tipText); tipPanel.Controls.Add(tipNext);
             tipPanel.Resize += (s, e) => LayoutTip();
-            tipPanel.Paint += (s, e) => { using (var p = new Pen(Theme.Warn, 3)) e.Graphics.DrawLine(p, 0, 0, tipPanel.Width, 0); };
+            tipPanel.Paint += (s, e) => { using (var p = new Pen(Theme.WarnFill, 2)) e.Graphics.DrawLine(p, 0, 0, tipPanel.Width, 0); };
             tipNext.LinkClicked += (s, e) => NextTip();
+            warnStrip.Click += (s, e) => { _userChose = true; ShowPage((int)Stage.Conferir); };
 
-            AddTab("Modelar"); AddTab("Ligações"); AddTab("Pranchas"); AddTab("Visibilidade");
-            scroll = scrolls[0]; body = flows[0];
-            Controls.Add(tabs);
-            Controls.Add(tipPanel);
-            Controls.Add(header);
+            for (int i = 0; i < 6; i++)
+            {
+                var sc = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Bg, Visible = false };
+                var fl = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Padding = new Padding(10, 2, 10, 12) };
+                sc.Controls.Add(fl); host.Controls.Add(sc); scrolls.Add(sc); flows.Add(fl);
+                sc.Resize += (s, e) => FitWidth();
+            }
+            host.Resize += (s, e) => FitWidth();
+            Controls.Add(host); Controls.Add(warnStrip); Controls.Add(tipPanel); Controls.Add(bar); Controls.Add(header);
 
             BuildBody();
+            ShowPage(0);
             NextTip();
         }
 
-        // ------------------------------------------------------------------ layout
+        void LayoutHeader()
+        {
+            int x = header.Width - 34;
+            foreach (Control c in header.Controls) { c.Location = new Point(x, 6); x -= 30; }
+        }
+
+        /// <summary>Abre a etapa (0 a 4) ou a página de vistas (5).</summary>
+        public void ShowPage(int i)
+        {
+            if (i < 0 || i >= scrolls.Count) return;
+            _page = i;
+            for (int k = 0; k < scrolls.Count; k++) scrolls[k].Visible = k == i;
+            bar.Index = i < 5 ? i : -1;
+            FitWidth();
+        }
+
+        // ------------------------------------------------------------------ conteúdo das etapas
 
         void BuildBody()
         {
-            // ROTEIRO
-            body.Controls.Add(SectionTitle("ROTEIRO DO PROJETO"));
-            for (int i = 0; i < 7; i++)
+            StepRow Step(int n)
             {
-                var row = new StepRow(i + 1);
+                var row = new StepRow(n);
                 row.Click += (s, e) => { if (row.Command != null) Run(row.Command); };
                 row.MouseEnter += (s, e) => ShowTip(row.Tip);
                 row.MouseLeave += (s, e) => ShowTip(null);
-                steps.Add(row);
-                body.Controls.Add(row);
+                return row;
+            }
+            for (int i = 0; i < 7; i++) steps.Add(Step(i + 1));
+
+            // ===== 1 PROJETO
+            body = flows[0];
+            Sec("COMEÇAR A OBRA");
+            for (int i = 0; i < 3; i++) body.Controls.Add(steps[i]);
+            Sec("CATÁLOGO E IMPORTAÇÃO");
+            Tiles("HN_BIBLIOTECAS", "HN_IMPORTAR_CYPE");
+            Sec("ASSISTENTES");
+            Tiles("HN_GALPAO", "HN_COBERTURA", "HN_MEZANINO");
+            Note("Os assistentes criam a estrutura inteira de uma vez; tudo vira peça comum, que você edita depois.");
+
+            // ===== 2 MODELO
+            body = flows[1];
+            Sec("ROTEIRO");
+            body.Controls.Add(steps[3]); body.Controls.Add(steps[4]);
+            Sec("PERFIL ATIVO");
+            body.Controls.Add(ProfileRow("Pilar", lnkCol, MemberKind.Pilar));
+            body.Controls.Add(ProfileRow("Viga", lnkBeam, MemberKind.Viga));
+            body.Controls.Add(ProfileRow("Barra", lnkBar, MemberKind.Barra));
+            var lMat = new Label { Text = "Material", AutoSize = false, Width = 52, Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 8, 6, 0) };
+            cMat.SelectedIndexChanged += (s, e) => { if (!_loading && cMat.SelectedItem is string m) { Settings.Material = m; Settings.Save(); } };
+            Hover(cMat, "Material aplicado às próximas peças lançadas. Para mudar peças existentes: selecione e use Propriedades.");
+            body.Controls.Add(Row(lMat, cMat));
+            Sec("LANÇAR");
+            Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes");
+            Sec("TRAVAMENTOS");
+            Tiles("HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_MAOFRANCESA", "HN_ESTICADOR");
+            Sec("EDITAR");
+            Tiles("HN_PROPRIEDADES", "HN_COPIARPROP", "HN_ATUALIZAR", "HN_ATUALIZARCAMADAS", "HN_GRUPOS", "HN_AGRUPAR", "HN_DESAGRUPAR", "HN_EIXOS");
+
+            // ===== 3 LIGAÇÕES
+            body = flows[2];
+            Sec("ROTEIRO");
+            body.Controls.Add(steps[5]);
+            Sec("ESCOLHER PELA FIGURA");
+            Tiles("HN_LIGACAO");
+            Sec("LIGAÇÕES");
+            Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR");
+            Sec("ALTERAR");
+            Tiles("HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
+            Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");
+
+            // ===== 4 CONFERIR
+            body = flows[3];
+            Sec("ROTEIRO");
+            body.Controls.Add(steps[6]);
+            Sec("CONFERIR");
+            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_NAVEGADOR");
+            Sec("AVISOS DO MODELO");
+            lWarnHead.Margin = new Padding(0, 2, 0, 4);
+            body.Controls.Add(lWarnHead); body.Controls.Add(warnList);
+
+            // ===== 5 PRANCHAS
+            body = flows[4];
+            Sec("DESENHOS");
+            Tiles("HN_DESENHO", "HN_DES_VISTA", "HN_DES_TRELICA", "HN_DES_GERAIS", "HN_DES_PECAS", "HN_DES_LIGACOES", "HN_DES_CHAPAS", "HN_COTAR", "HN_LEGENDAS");
+            Sec("FINALIZAR — PRANCHAS");
+            string[] fc = { "HN_VERIFICAR_ESTRUTURA", "HN_PRANCHAS", "HN_AUDITAR_PRANCHAS", "HN_PLOTAR" };
+            for (int i = 0; i < 4; i++)
+            {
+                var row = new StepRow(i + 1); string cmd = fc[i];
+                row.Click += (s2, e2) => Run(cmd);
+                row.MouseEnter += (s2, e2) => ShowTip(row.Tip);
+                row.MouseLeave += (s2, e2) => ShowTip(null);
+                finish.Add(row); body.Controls.Add(row);
             }
 
-            // MODELOS AUTOMÁTICOS
-            body.Controls.Add(SectionTitle("MODELOS AUTOMÁTICOS"));
-            var bShed = Btn("Assistente de galpão…", () => Run("HN_GALPAO"),
-                "Gera o galpão inteiro: eixos, níveis, pórticos (alma cheia ou treliça), terças, correntes, mãos-francesas, longarinas, contraventos com esticadores, telhas e ligações. Depois tudo pode ser editado à mão.", 0, true);
-            bShed.Height = 36; bShed.Tag = "full";
-            body.Controls.Add(bShed);
-            var bCis = Btn("Importar do CYPE 3D…", () => Run("HN_IMPORTAR_CYPE"),
-                "No Cype3D: Arquivo › Exportar › CIS/2 (.stp). Aqui: escolha o arquivo, confira a troca de seções por perfis HN e importe. Em seguida a verificação da estrutura aponta eixos, ligações e travamentos que faltam.", 0, false);
-            bCis.Height = 32; bCis.Tag = "full";
-            body.Controls.Add(bCis);
-            var bCov = Btn("Assistente de cobertura…", () => Run("HN_COBERTURA"),
-                "Só a cobertura: vãos, distância entre treliças e apoios (pilar metálico, pilar de concreto, console ou viga de concreto), apoiada pelo banzo inferior ou pelo montante, biapoiada, com balanço, marquise ou contínua.", 0, true);
-            bCov.Height = 34; bCov.Tag = "full";
-            body.Controls.Add(bCov);
-            var bMez = Btn("Assistente de mezanino…", () => Run("HN_MEZANINO"),
-                "Mezanino completo: pilares, vigas principais nas linhas de pilares, vigas secundárias no mesmo nível, piso (steel deck, painel wall ou chapa xadrez), contraventamento opcional e as ligações (placa de base, viga × pilar, viga × viga).", 0, true);
-            bMez.Height = 34; bMez.Tag = "full";
-            body.Controls.Add(bMez);
-            var lSoon = new Label { Text = "Em breve: escada, guarda-corpo.", AutoSize = true, Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 2, 0, 0) };
-            body.Controls.Add(lSoon);
-
-            // VISTA DE TRABALHO
-            body.Controls.Add(SectionTitle("VISTA DE TRABALHO"));
-            body.Controls.Add(Row(cLevel, Btn("Planta", () =>
-            {
-                if (cLevel.SelectedIndex >= 0) Run("HN_PLANTA " + (cLevel.SelectedIndex + 1));
-                else Run("HN_PLANTA");
-            }, "Planta no nível escolhido: o plano de trabalho fica na cota do nível. Bom para pilares, vigas de piso e terças.", 90)));
-            body.Controls.Add(Row(cAxis, Btn("Elevação", () =>
-            {
-                if (cAxis.SelectedItem is string ax) Run("HN_ELEVACAO " + ax);
-                else Run("HN_ELEVACAO");
-            }, "Elevação no eixo escolhido: o plano de trabalho fica no plano vertical do eixo. Bom para pórticos, tesouras e contraventos.", 90)));
+            // ===== VISTAS (olho do cabeçalho)
+            body = flows[PgVistas];
+            Sec("VISTA DE TRABALHO");
+            body.Controls.Add(lView);
+            body.Controls.Add(Row(cLevel, Btn("Planta", () => Run(cLevel.SelectedIndex >= 0 ? "HN_PLANTA " + (cLevel.SelectedIndex + 1) : "HN_PLANTA"),
+                "Planta no nível escolhido: o plano de trabalho fica na cota do nível. Bom para pilares, vigas de piso e terças.", 90)));
+            body.Controls.Add(Row(cAxis, Btn("Elevação", () => Run(cAxis.SelectedItem is string ax ? "HN_ELEVACAO " + ax : "HN_ELEVACAO"),
+                "Elevação no eixo escolhido: o plano de trabalho fica no plano vertical do eixo. Bom para pórticos, tesouras e contraventos.", 90)));
             var b3d = Btn("Vista 3D", () => Run("HN_3D"), "Volta para a vista isométrica 3D e o UCS do mundo.", 120);
             chkRef.Margin = new Padding(8, 7, 0, 0);
             chkRef.CheckedChanged += (s, e) => { if (!_loading) Run("HN_REF3D"); };
             Hover(chkRef, "Liga/desliga a malha 3D (eixos repetidos em cada nível + verticais nos cruzamentos). Desligue para ver só as peças.");
             body.Controls.Add(Row(b3d, chkRef));
+            Sec("OLHAR DE");
             body.Controls.Add(Grid4(
                 Btn("Topo", () => Run("VT"), "Vista de topo (atalho VT)."),
                 Btn("Frente", () => Run("VF"), "Vista frontal (atalho VF)."),
                 Btn("Lateral", () => Run("VL"), "Vista lateral (atalho VL)."),
                 Btn("Iso", () => Run("VI"), "Isométrica (atalho VI).")));
+            Sec("ESTILO VISUAL");
             body.Controls.Add(Grid4(
                 Btn("Arame", () => Run("D1"), "Estilo arame (D1): o mais leve para editar."),
                 Btn("Unifilar", () => Run("D4"), "Só os eixos das peças (D4): navegação leve em modelos grandes. Clique de novo para voltar."),
                 Btn("Conceitual", () => Run("D2"), "Estilo conceitual (D2): cores por tipo de peça."),
                 Btn("Realista", () => Run("D3"), "Estilo realista (D3).")));
+            Sec("JANELAS");
             body.Controls.Add(Grid4(
                 Btn("1 janela", () => Run("V1"), "Uma janela só (V1)."),
                 Btn("2 janelas", () => Run("V2"), "Planta + 3D lado a lado (V2)."),
                 Btn("3 janelas", () => Run("V3"), "Topo, frente e 3D (V3)."),
-                Btn("Ajuda", () => Run("HN_AJUDA"), "Guia rápido com todos os atalhos.")));
-            var lView = new Label { AutoSize = true, Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 2, 0, 0), Name = "lView" };
-            body.Controls.Add(lView);
-
-            // PERFIS ATUAIS
-            body.Controls.Add(SectionTitle("PERFIS PARA LANÇAR"));
-            body.Controls.Add(ProfileRow("Pilar", lnkCol, MemberKind.Pilar));
-            body.Controls.Add(ProfileRow("Viga", lnkBeam, MemberKind.Viga));
-            body.Controls.Add(ProfileRow("Barra", lnkBar, MemberKind.Barra));
-            var lMat = new Label { Text = "Material", AutoSize = true, Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 8, 6, 0), Width = 52 };
-            cMat.SelectedIndexChanged += (s, e) => { if (!_loading && cMat.SelectedItem is string m) { Settings.Material = m; Settings.Save(); } };
-            Hover(cMat, "Material aplicado às próximas peças lançadas. Para mudar peças existentes: selecione e use Propriedades.");
-            body.Controls.Add(Row(lMat, cMat));
-            var lnkLib = new LinkLabel { Text = "Bibliotecas de perfis…", AutoSize = true, Font = Theme.Small, LinkColor = Theme.Cyan, Margin = new Padding(0, 4, 0, 0) };
-            lnkLib.LinkClicked += (s2, e2) => Run("HN_BIBLIOTECAS");
-            Hover(lnkLib, "Escolha as bibliotecas ativas (Gerdau, Comercial) ou crie a sua a partir delas.");
-            body.Controls.Add(lnkLib);
-
-            // LANÇAR
-            body.Controls.Add(SectionTitle("LANÇAR"));
-            body.Controls.Add(Grid2(
-                Btn("Pilar", () => Run("HN_PILAR"), "Clique a posição em planta (ou em elevação). O pilar vai da base ao topo escolhidos. Opções: Perfil, Niveis, Giro.", primary: true),
-                Btn("Pilares nos cruzamentos", () => Run("HN_PILAR Intersecoes"), "Faça uma janela em planta: um pilar em cada cruzamento de eixos dentro dela. Cruzamentos que já têm pilar são pulados."),
-                Btn("Viga", () => Run("HN_VIGA"), "Clique as pontas. Continua da última ponta (viga contínua) até Enter. Topo da viga na linha clicada.", primary: true),
-                Btn("Barra", () => Run("HN_BARRA"), "Peça linear qualquer, com a linha no centro da seção. Travamentos têm botões próprios abaixo.")));
-
-            // TRAVAMENTOS (separados das barras comuns)
-            body.Controls.Add(SectionTitle("TRAVAMENTOS"));
-            body.Controls.Add(Grid2(
-                Btn("Longarina", () => Run("HN_LONGARINA"), "Ue com a abertura para baixo, por fora do pilar; propõe o suporte soldado no pilar com 2 parafusos."),
-                Btn("Agulha / escora", () => Run("HN_AGULHA"), "Corrente rígida ou escora (compressão): parafusada nas almas; confere L/r ≤ 200."),
-                Btn("Correntes", () => Run("HN_CORRENTES"), "Barras redondas entre as terças de uma água, presas na alma com arruela e porca."),
-                Btn("Contravento X", () => Run("HN_CONTRAVENTO"), "Clique os 4 cantos do painel: X com esticadores e chapas soldadas nos apoios."),
-                Btn("Mão-francesa", () => Run("HN_MAOFRANCESA"), "Escolha o banzo inferior (ou a viga) e as terças: cantoneira dos dois lados, chapa no banzo e parafusos."),
-                Btn("Esticador", () => Run("HN_ESTICADOR"), "Coloca esticador no meio das barras redondas selecionadas.")));
-
-            // ====== aba LIGAÇÕES
-            body = flows[1];
-            body.Controls.Add(SectionTitle("LIGAÇÕES E DETALHES"));
-            body.Controls.Add(Grid2(
-                Btn("Todas as ligações…", () => Run("HN_LIGACAO"), "Galeria com todas as ligações, cada uma com figura: escolha o que quer ligar e depois a solução. As medidas, parafusos e soldas são editáveis na janela seguinte.", primary: true),
-                Btn("Viga × viga", () => Run("HN_LIGVIGAVIGA"), "Viga secundária na alma da principal: aleta, cantoneira dupla, chapa de topo ou assento, com recorte da mesa. Clique a secundária perto da ponta e depois a principal."),
-                Btn("Gusset", () => Run("HN_GUSSET"), "Chapa gusset para contravento, agulha ou mão-francesa em cantoneira, U ou barra chata: soldada no apoio, barra parafusada ou soldada. Selecione as barras."),
-                Btn("Placa de base", () => Run("HN_PLACABASE"), "Pilar × placa × chumbadores × graute × bloco. Selecione os pilares: a janela confere bordas, folga da porca e embutimento (NBR 8800)."),
-                Btn("Chapa de topo", () => Run("HN_CHAPATOPO"), "Apoio de treliça ou viga sobre o pilar: chapa no topo e parafusos fora da projeção do pilar."),
-                Btn("Viga × pilar", () => Run("HN_LIGVIGAPILAR"), "Chapa de extremidade: clique a viga perto da ponta e o pilar. A viga é ajustada até a face do pilar; enrijecedores opcionais."),
-                Btn("Cumeeira", () => Run("HN_CUMEEIRA"), "Emenda de topo: clique as duas vigas perto da cumeeira. Duas chapas parafusadas."),
-                Btn("Suporte de terça", () => Run("HN_SUPORTETERCA"), "Selecione as terças e depois as vigas/banzos: um suporte em cada cruzamento."),
-                Btn("Enrijecedores", () => Run("HN_ENRIJECEDOR"), "Clique o perfil I no ponto desejado. Confere b/t ≤ 0,56√(E/fy)."),
-                Btn("Correntes", () => Run("HN_CORRENTES"), "Selecione as terças de uma água: barras redondas entre elas a 1/2 ou 1/3 do vão."),
-                Btn("Contravento X", () => Run("HN_CONTRAVENTO"), "Clique os 4 cantos do painel: duas barras em X, com esticadores."),
-                Btn("Esticador", () => Run("HN_ESTICADOR"), "Coloca esticador no meio das barras redondas selecionadas."),
-                Btn("Chapa contravento", () => Run("HN_CHAPACONTRAVENTO"), "Selecione as barras redondas: chapa soldada no pilar/viga, perpendicular à barra, com arruela e porca/contraporca. A barra é cortada no comprimento certo."),
-                Btn("Mão-francesa", () => Run("HN_MAOFRANCESA"), "Clique a terça e a viga: duas cantoneiras travando a mesa inferior da viga."),
-                Btn("Editar ligação", () => Run("HN_EDITARLIGACAO"), "Clique qualquer peça da ligação: a janela reabre com os valores e a ligação é refeita."),
-                Btn("Apagar ligação", () => Run("HN_APAGARLIGACAO"), "Clique qualquer peça: apaga todas as peças daquela ligação.")));
-
-            // EDITAR (volta para a aba Modelar)
-            body = flows[0];
-            body.Controls.Add(SectionTitle("EDITAR"));
-            body.Controls.Add(Grid2(
-                Btn("Propriedades", () => Run("HN_PROPRIEDADES"), "Selecione uma ou várias peças: troque perfil, material, giro, alinhamento. Só muda o que você alterar."),
-                Btn("Copiar propriedades", () => Run("HN_COPIARPROP"), "Clique uma peça modelo e selecione as que recebem perfil, material, giro e alinhamento."),
-                Btn("Atualizar peças", () => Run("HN_ATUALIZAR"), "Refaz as peças com a seção do catálogo (após editar o .csv, ou se alguém escalou uma peça)."),
-                Btn("Eixos / níveis", () => Run("HN_EIXOS"), "Muda a malha de eixos. As peças já lançadas não se movem."),
-                Btn("Grupos de peças iguais", () => Run("HN_GRUPOS"), "Sugere grupos (treliças iguais, pilares, peças soltas, ligações) para você escolher. Alterar uma peça agrupada pergunta se aplica às demais.", primary: true),
-                Btn("Desagrupar", () => Run("HN_DESAGRUPAR"), "Tira as peças selecionadas do grupo."),
-                Btn("Atualizar camadas", () => Run("HN_ATUALIZARCAMADAS"), "Recoloca cada peça na camada da sua função (pilares, treliças, terças, longarinas, correntes, agulhas, contraventos...)."),
-                Btn("Agrupar seleção", () => Run("HN_AGRUPAR"), "Cria um grupo com as peças selecionadas.")));
-
-            // ====== aba PRANCHAS
-            body = flows[2];
-            body.Controls.Add(SectionTitle("CONFERIR"));
-            body.Controls.Add(Grid2(
-                Btn("Lista de material", () => Run("HN_LISTA"), "Perfis, chapas, parafusos, chumbadores, graute e telhas, com exportação para Excel.", primary: true),
-                Btn("Marcar peças", () => Run("HN_MARCAS"), "Grava a marca em cada peça (BS1, MT1, DG2…): iguais com a mesma marca, numeração que não muda depois. Os assistentes já marcam ao gerar; use aqui depois de lançar ou alterar peças à mão."),
-                Btn("Verificar NBR 8800", () => Run("HN_VERIFICAR"), "Confere todas as ligações (bordas, espaçamentos, folgas) e a esbeltez das barras. Lista na linha de comando."),
-                Btn("Ajuda", () => Run("HN_AJUDA"), "Guia rápido do HN METAL DET com o passo a passo de um galpão.")));
-
-            // DESENHOS: cada desenho por comando, na escala do tipo, já cotado e com título
-            body.Controls.Add(SectionTitle("DESENHOS"));
-            body.Controls.Add(Grid2(
-                Btn("Gerar desenhos", () => Run("HN_DESENHO"), "Escolha o que desenhar (eixos, locação, plantas, elevações, peças, ligações, chapas). Cada desenho sai no Model, na escala proposta para o tipo, com cotas, chamadas, título e escala. Selecione antes uma peça ou ligação para ela já vir marcada.", primary: true),
-                Btn("Desenho específico…", () => Run("HN_DES_VISTA"), "Você pede UM desenho: a elevação de um eixo, um corte por dois pontos, as peças que selecionar (uma treliça, um nó) ou o detalhe de uma ligação. Sai cotado, com chamadas e título, na escala do tipo. Dica: selecione as peças antes de clicar."),
-                Btn("Treliça: vista frontal + apoio…", () => Run("HN_DES_TRELICA"), "Clique uma barra da treliça: sai a vista frontal da treliça inteira (painéis cotados, alturas, inclinação, perfis) e o detalhe da ligação de cada apoio, com chapas, parafusos e chumbadores chamados."),
-                Btn("Ligações", () => Run("HN_DES_LIGACOES"), "Detalhes de ligação em 1:10 (1:5 a 1:20 conforme o tamanho), com vista complementar, solda e parafusos."),
-                Btn("Peças", () => Run("HN_DES_PECAS"), "Treliças, pilares, vigas e terças em 1:20 (1:10 a 1:50). Peça longa de seção constante sai com vista interrompida."),
-                Btn("Chapas", () => Run("HN_DES_CHAPAS"), "Croqui de cada chapa diferente (CH1, CH2…) em 1:5, com furação cotada, quantidade e peso."),
-                Btn("Cotar seleção", () => Run("HN_COTAR"), "Cotagem automática dos objetos selecionados: parciais por dentro, total por fora, chamada dos furos. A escala é proposta pelo tamanho do desenho."),
-                Btn("Legenda e notas", () => Run("HN_LEGENDAS"), "Insere a legenda (cores, hachuras, solda) e as notas gerais como desenho solto, na prancha atual ou no Model, para você posicionar.")));
-
-            // FINALIZAR
-            body.Controls.Add(SectionTitle("FINALIZAR — PRANCHAS"));
-            string[] fc = { "HN_VERIFICAR_ESTRUTURA", "HN_PRANCHAS", "HN_AUDITAR_PRANCHAS", "HN_PLOTAR" };
-            for (int i = 0; i < 4; i++)
-            {
-                var row = new StepRow(i + 1);
-                string cmd = fc[i];
-                row.Click += (s2, e2) => Run(cmd);
-                row.MouseEnter += (s2, e2) => ShowTip(row.Tip);
-                row.MouseLeave += (s2, e2) => ShowTip(null);
-                finish.Add(row);
-                body.Controls.Add(row);
-            }
-            // ====== aba VISIBILIDADE
-            body = flows[3];
-            body.Controls.Add(SectionTitle("MOSTRAR / ESCONDER ELEMENTOS"));
+                Btn("Ajustar", () => Run("HN_JANELAS_AJUSTAR"), "Reajusta o zoom de todas as janelas.")));
+            Sec("MOSTRAR / ESCONDER PEÇAS");
             body.Controls.Add(Grid2(
                 Btn("Mostrar tudo", () => Run("HN_VISIB *\n1"), "Liga todas as camadas do HN METAL DET.", primary: true),
                 Btn("Só estrutura principal", () => Run("HN_VISIB !\n1"), "Pilares, vigas, treliças e eixos; esconde terças, travamentos, ligações e telhas.")));
@@ -276,20 +257,11 @@ namespace HnMetal.UI
                 var cb = new CheckBox { Text = label, AutoSize = true, Checked = true, Font = Theme.Base, Margin = new Padding(2, 3, 0, 3) };
                 cb.CheckedChanged += (s3, e3) => { if (!_loading) Run($"HN_VISIB {label}\n{(cb.Checked ? 1 : 0)}"); };
                 Hover(cb, "Liga/desliga: " + string.Join(", ", v.Item2) + ".");
-                visBoxes[label] = cb;
-                body.Controls.Add(cb);
+                visBoxes[label] = cb; body.Controls.Add(cb);
             }
-            body.Controls.Add(new Label { Text = "Cada tipo de peça tem a sua camada (cor e liga/desliga). Desenhos antigos: use Atualizar camadas (aba Modelar › Editar).",
-                AutoSize = true, MaximumSize = new Size(260, 0), Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 8, 0, 0), Tag = "full" });
-
-            flows[0].Controls.Add(lWarnHead);
-            flows[0].Controls.Add(warnList);
+            Note("Cada tipo de peça tem a sua camada (cor e liga/desliga). Desenhos antigos: use Atualizar camadas (etapa 2 › Editar).");
             body = flows[0];
         }
-
-        readonly Dictionary<string, CheckBox> visBoxes = new Dictionary<string, CheckBox>();
-
-        readonly List<StepRow> finish = new List<StepRow>();
 
         static List<StepState> FinishSteps(ModelSnapshot s)
         {
@@ -315,14 +287,18 @@ namespace HnMetal.UI
 
         void FitWidth()
         {
-            int w = Math.Max(240, (scrolls.FirstOrDefault(x => x.ClientSize.Width > 50)?.ClientSize.Width ?? 280) - 22);
+            // largura útil: a da paleta, menos a margem e a barra de rolagem (reservada sempre, para o conteúdo não pular)
+            int w = Math.Max(220, host.ClientSize.Width - 22 - SystemInformation.VerticalScrollBarWidth);
             foreach (var fl in flows)
                 foreach (Control c in fl.Controls)
+                {
                     if (c is StepRow || c.Tag as string == "full") c.Width = w;
+                    if (c is Label l && l.MaximumSize.Width > 0) l.MaximumSize = new Size(w, 0);
+                }
             foreach (Control c in warnList.Controls) c.Width = w;
         }
 
-        Control SectionTitle(string t)
+        void Sec(string t)
         {
             var l = new Label
             {
@@ -330,7 +306,27 @@ namespace HnMetal.UI
                 TextAlign = ContentAlignment.BottomLeft, Margin = new Padding(0, 8, 0, 4), Tag = "full", Width = 260
             };
             l.Paint += (s, e) => { using (var p = new Pen(Theme.Line)) e.Graphics.DrawLine(p, 0, l.Height - 1, l.Width, l.Height - 1); };
-            return l;
+            body.Controls.Add(l);
+        }
+
+        void Note(string t) => body.Controls.Add(new Label { Text = t, AutoSize = true, MaximumSize = new Size(260, 0), Font = Theme.Small, ForeColor = Theme.TextMuted, Margin = new Padding(0, 6, 0, 0) });
+
+        /// <summary>Grade de comandos em duas colunas: ícone da família + nome (os mesmos da faixa de opções).</summary>
+        void Tiles(params string[] runs)
+        {
+            var cmds = runs.Select(r => Cmds.Find(r)).Where(c => c != null).ToList();
+            int rows = (cmds.Count + 1) / 2;
+            var t = new TableLayoutPanel { ColumnCount = 2, RowCount = rows, AutoSize = false, Tag = "full", Width = 260, Height = rows * 42, Margin = new Padding(0, 2, 0, 2) };
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            for (int i = 0; i < rows; i++) t.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
+            foreach (var c in cmds)
+            {
+                var tile = new ToolTile(c) { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 4, 4) };
+                tile.Click += (s, e) => Run(c.Run);
+                Hover(tile, c.Label + " (" + c.Run.Split(' ')[0] + "): " + c.Tip);
+                t.Controls.Add(tile);
+            }
+            body.Controls.Add(t);
         }
 
         Control Row(params Control[] cs)
@@ -343,31 +339,10 @@ namespace HnMetal.UI
         Control Grid2(params Button[] bs)
         {
             int rows = (bs.Length + 1) / 2;
-            var t = new TableLayoutPanel
-            {
-                ColumnCount = 2, RowCount = rows, AutoSize = false, Tag = "full",
-                Width = 260, Height = rows * 36, Margin = new Padding(0, 2, 0, 2)
-            };
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            var t = new TableLayoutPanel { ColumnCount = 2, RowCount = rows, AutoSize = false, Tag = "full", Width = 260, Height = rows * 36, Margin = new Padding(0, 2, 0, 2) };
+            t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50)); t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             for (int i = 0; i < rows; i++) t.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
             foreach (var b in bs) { b.Dock = DockStyle.Fill; b.Margin = new Padding(0, 0, 4, 4); t.Controls.Add(b); }
-            // a altura de cada linha acompanha o texto (2 linhas quando o rótulo não cabe na largura da coluna)
-            void Fit()
-            {
-                int cw = Math.Max(50, t.ClientSize.Width / 2 - 4 - 14), total = 0;
-                for (int r = 0; r < rows; r++)
-                {
-                    int h = 36;
-                    for (int k = 2 * r; k < Math.Min(bs.Length, 2 * r + 2); k++)
-                        h = Math.Max(h, TextRenderer.MeasureText(bs[k].Text, bs[k].Font, new Size(cw, 0), TextFormatFlags.WordBreak).Height + 16);
-                    if (Math.Abs(t.RowStyles[r].Height - h) > 0.5f) t.RowStyles[r].Height = h;
-                    total += h;
-                }
-                if (t.Height != total) t.Height = total;
-            }
-            t.Resize += (s, e) => Fit();
-            Fit();
             return t;
         }
 
@@ -376,7 +351,7 @@ namespace HnMetal.UI
             var t = new TableLayoutPanel { ColumnCount = 4, RowCount = 1, AutoSize = false, Tag = "full", Width = 260, Height = 32, Margin = new Padding(0, 2, 0, 2) };
             for (int i = 0; i < 4; i++) t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
             t.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-            foreach (var b in bs) { b.Dock = DockStyle.Fill; b.Margin = new Padding(0, 0, 3, 3); b.Font = Theme.Small; t.Controls.Add(b); }
+            foreach (var b in bs) { b.Dock = DockStyle.Fill; b.Margin = new Padding(0, 0, 3, 3); b.Font = Theme.Small; b.Padding = new Padding(0); t.Controls.Add(b); }
             return t;
         }
 
@@ -415,22 +390,20 @@ namespace HnMetal.UI
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
             int x = 12;
             var logo = Theme.SymbolWhite;
-            if (logo != null)
-            {
-                int h = 30, w = logo.Width * h / Math.Max(1, logo.Height);
-                g.DrawImage(logo, new Rectangle(x, 12, w, h));
-                x += w + 10;
-            }
-            using (var br = new SolidBrush(Color.White)) g.DrawString("HN METAL DET", Theme.Title, br, x, 8);
-            using (var br = new SolidBrush(Color.FromArgb(151, 163, 170))) g.DrawString("◆ ESTRUTURAS METÁLICAS · V" + Plugin.Version, Theme.Section, br, x + 1, 34);
-            using (var br = new SolidBrush(Theme.AccentOnDark)) g.DrawString("Vista: " + _viewLabel, Theme.Small, br, 12, 54);
+            if (logo != null) { int h = 30, w = logo.Width * h / Math.Max(1, logo.Height); g.DrawImage(logo, new Rectangle(x, 8, w, h)); x += w + 10; }
+            int maxW = Math.Max(60, header.Width - x - 66);
+            void Txt(string t, Font f, Color c, int tx, int ty, int tw) =>
+                TextRenderer.DrawText(g, t, f, new Rectangle(tx, ty, tw, f.Height + 2), c, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            Txt("HN METAL DET", Theme.Big, Theme.OnDark, x, 5, maxW);
+            Txt(_obra == "" ? "Estruturas metálicas · v" + Shell.Version : _obra, Theme.Small, Theme.OnDarkM, x + 1, 25, maxW);
+            Txt((_summary == "" ? "" : _summary + "  ·  ") + "Vista: " + _viewLabel, Theme.Small, Theme.AccentOnDark, 12, 41, header.Width - 20);
             using (var pen = new Pen(Theme.AccentOnDark, 2)) g.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
         }
 
         void LayoutTip()
         {
-            tipText.Size = new Size(Math.Max(100, tipPanel.Width - 20), tipPanel.Height - 44);
-            tipNext.Location = new Point(Math.Max(10, tipPanel.Width - tipNext.Width - 10), tipPanel.Height - 20);
+            tipText.Size = new Size(Math.Max(100, tipPanel.Width - 20), tipPanel.Height - 40);
+            tipNext.Location = new Point(Math.Max(10, tipPanel.Width - tipNext.Width - 10), tipPanel.Height - 19);
         }
 
         void ShowTip(string tip)
@@ -457,9 +430,7 @@ namespace HnMetal.UI
                 l.Text = p == null ? name + "  (fora do catálogo!)" : name;
                 l.LinkColor = p == null ? Theme.Error : Theme.Accent;
             }
-            Set(lnkCol, Settings.ColumnProfile);
-            Set(lnkBeam, Settings.BeamProfile);
-            Set(lnkBar, Settings.BarProfile);
+            Set(lnkCol, Settings.ColumnProfile); Set(lnkBeam, Settings.BeamProfile); Set(lnkBar, Settings.BarProfile);
         }
 
         /// <summary>Atualiza tudo a partir do retrato do desenho.</summary>
@@ -469,29 +440,29 @@ namespace HnMetal.UI
             try
             {
                 var p = s.Project;
-                _viewLabel = WorkPlanes.CurrentLabel;
+                _viewLabel = Shell.ViewLabel();
+                _obra = p.Info.Obra ?? ""; _summary = ProjectTree.Summary(s);
                 header.Invalidate();
 
-                // roteiro
+                // etapas: ✓ no que está feito, destaque na que tem o próximo passo; a paleta acompanha até você escolher uma etapa
+                int cur = (int)ProjectTree.CurrentStage(s);
+                bar.Set(ProjectTree.StagesDone(s), cur);
+                if (!_userChose && _page != cur) ShowPage(cur);
+
                 var st = Advice.Steps(s);
                 int next = st.FindIndex(x => !x.Done);
-                for (int i = 0; i < steps.Count && i < st.Count; i++)
-                    steps[i].Set(st[i], i == next);
+                for (int i = 0; i < steps.Count && i < st.Count; i++) steps[i].Set(st[i], i == next);
                 var fs = FinishSteps(s);
                 int fn = s.Members.Count == 0 ? -1 : fs.FindIndex(x => !x.Done);
                 for (int i = 0; i < finish.Count; i++) finish[i].Set(fs[i], i == fn);
 
-                // visibilidade
                 try
                 {
-                    var doc = ZwSoft.ZwCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument;
-                    if (doc != null)
-                        foreach (var kv in Visibility.State(doc.Database))
-                            if (visBoxes.TryGetValue(kv.Key, out var cbx)) { cbx.Checked = kv.Value ?? true; cbx.Enabled = kv.Value.HasValue; }
+                    foreach (var kv in Shell.VisState())
+                        if (visBoxes.TryGetValue(kv.Key, out var cbx)) { cbx.Checked = kv.Value ?? true; cbx.Enabled = kv.Value.HasValue; }
                 }
                 catch { }
 
-                // níveis e eixos
                 string selLv = cLevel.SelectedItem?.ToString();
                 cLevel.Items.Clear();
                 foreach (var lv in p.LevelsSorted) cLevel.Items.Add(lv.ToString());
@@ -506,13 +477,10 @@ namespace HnMetal.UI
                 cAxis.Enabled = cAxis.Items.Count > 0;
 
                 chkRef.Checked = p.ShowReference3D;
-                var lView = flows[0].Controls.Find("lView", false).FirstOrDefault() as Label;
-                if (lView != null)
-                    lView.Text = p.Grid.IsEmpty ? "Crie os eixos para usar as vistas de trabalho."
-                               : p.Levels.Count == 0 ? "Defina os níveis para ter plantas por nível."
-                               : "Em elevação, clique nos cruzamentos nível × eixo.";
+                lView.Text = p.Grid.IsEmpty ? "Crie os eixos para usar as vistas de trabalho."
+                           : p.Levels.Count == 0 ? "Defina os níveis para ter plantas por nível."
+                           : "Em elevação, clique nos cruzamentos nível × eixo.";
 
-                // material
                 cMat.Items.Clear();
                 foreach (var m in Catalog.Materials) cMat.Items.Add(m.Name);
                 int mi = cMat.Items.IndexOf(Settings.Material);
@@ -520,29 +488,139 @@ namespace HnMetal.UI
 
                 RefreshProfiles();
 
-                // avisos
+                // avisos: lista completa na etapa 4 e resumo sempre à vista acima da dica
                 var ws = Advice.Check(s).Where(w => w.Severity != Severity.Info || s.Members.Count > 0 || w.Command == "UNITS").ToList();
                 warnList.SuspendLayout();
                 warnList.Controls.Clear();
                 if (ws.Count == 0)
                 {
-                    lWarnHead.Text = s.Members.Count == 0 ? "" : "✓ Nenhum aviso";
-                    lWarnHead.ForeColor = Theme.Ok;
+                    lWarnHead.Text = s.Members.Count == 0 ? "Sem peças para conferir ainda." : "● Nenhum aviso";
+                    lWarnHead.ForeColor = s.Members.Count == 0 ? Theme.Muted : Theme.Ok;
+                    warnStrip.Visible = false;
                 }
                 else
                 {
-                    lWarnHead.Text = $"⚠ {ws.Count} aviso(s)";
-                    lWarnHead.ForeColor = ws.Any(w => w.Severity == Severity.Erro) ? Theme.Error : Theme.Warn;
+                    bool err = ws.Any(w => w.Severity == Severity.Erro);
+                    lWarnHead.Text = (err ? "■ " : "▲ ") + ws.Count + (ws.Count == 1 ? " aviso" : " avisos");
+                    lWarnHead.ForeColor = err ? Theme.Error : Theme.Warn;
                     foreach (var w in ws.Take(8)) warnList.Controls.Add(new WarningCard(w));
+                    warnStrip.Set(err ? 2 : ws.Any(w => w.Severity == Severity.Atencao) ? 1 : -1, ws.Count + (ws.Count == 1 ? " aviso no modelo" : " avisos no modelo"), ws[0].Title);
+                    warnStrip.Visible = true;
                 }
-                lWarnHead.Margin = new Padding(0, 10, 0, 4);
                 warnList.ResumeLayout();
                 FitWidth();
             }
             finally { _loading = false; }
         }
 
-        void Run(string cmd) => PaletteHost.Run(cmd);
+        void Run(string cmd) => Shell.Run(cmd);
+    }
+
+    /// <summary>Topo da paleta: as cinco etapas, com ✓ nas concluídas e destaque na etapa do próximo passo.</summary>
+    public class StageBar : Control
+    {
+        public static readonly string[] Names = { "Projeto", "Modelo", "Ligações", "Conferir", "Pranchas" };
+        public static readonly string[] Tips =
+        {
+            "Etapa 1 · Projeto: dados da obra, eixos, níveis, bibliotecas e assistentes.",
+            "Etapa 2 · Modelo: lançar pilares, vigas, barras e travamentos; editar e agrupar.",
+            "Etapa 3 · Ligações: todas as ligações, com figura, verificação e modelos salvos.",
+            "Etapa 4 · Conferir: NBR 8800, estrutura, avisos, marcas e lista de material.",
+            "Etapa 5 · Pranchas: desenhos, montagem das pranchas, auditoria e PDF."
+        };
+        static readonly Font SmallBold = new Font(Theme.Small, FontStyle.Bold);
+        static readonly string[] Ic = { "eixos", "pilar", "ligacoes", "verificar", "pranchas" };
+        static readonly Fam[] Fm = { Fam.Projeto, Fam.Modelar, Fam.Ligar, Fam.Conferir, Fam.Desenhar };
+        bool[] _done = new bool[5]; int _cur = -1, _idx, _hover = -1;
+        public event Action<int> Selected, Hovered;
+        public int Index { get => _idx; set { _idx = value; Invalidate(); } }
+        public StageBar() { Height = 74; DoubleBuffered = true; BackColor = Theme.Paper; Cursor = Cursors.Hand; SetStyle(ControlStyles.ResizeRedraw, true); }
+        public void Set(bool[] done, int current) { _done = done ?? new bool[5]; _cur = current; Invalidate(); }
+        int Hit(Point p) => Math.Max(0, Math.Min(4, p.X * 5 / Math.Max(1, Width)));
+        protected override void OnMouseMove(MouseEventArgs e) { int h = Hit(e.Location); if (h != _hover) { _hover = h; Invalidate(); Hovered?.Invoke(h); } }
+        protected override void OnMouseLeave(EventArgs e) { _hover = -1; Invalidate(); Hovered?.Invoke(-1); }
+        protected override void OnMouseClick(MouseEventArgs e) => Selected?.Invoke(Hit(e.Location));
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            float cw = Width / 5f;
+            using (var p = new Pen(Theme.Line2, 2)) g.DrawLine(p, cw / 2, 25, Width - cw / 2, 25);
+            int lastDone = -1; for (int i = 0; i < 5 && _done[i]; i++) lastDone = i;
+            if (lastDone >= 0) using (var p = new Pen(Theme.Ok, 2)) g.DrawLine(p, cw / 2, 25, cw * Math.Min(4, lastDone + 1) + cw / 2, 25);
+            for (int i = 0; i < 5; i++)
+            {
+                float cx = cw * i + cw / 2; bool on = i == _idx;
+                var cell = new RectangleF(cw * i + 2, 3, cw - 4, Height - 8);
+                if (on || i == _hover)
+                    using (var path = Icons.Round(cell, 5)) { using (var b = new SolidBrush(on ? Theme.AccentSoft : Theme.Bg)) g.FillPath(b, path); if (on) using (var p = new Pen(Theme.Accent)) g.DrawPath(p, path); }
+                Icons.Tile(g, Ic[i], Fm[i], new RectangleF(cx - 14, 11, 28, 28), on || _done[i] || i == _cur);
+                if (_done[i]) { using (var b = new SolidBrush(Theme.Ok)) g.FillEllipse(b, cx + 6, 5, 14, 14); Icons.Glyph(g, "verificar", new RectangleF(cx + 5, 4, 16, 16), Color.White); }
+                else if (i == _cur) using (var b = new SolidBrush(Theme.Accent)) using (var w = new Pen(Theme.Paper, 2)) { g.FillEllipse(b, cx + 8, 7, 10, 10); g.DrawEllipse(w, cx + 8, 7, 10, 10); }
+                TextRenderer.DrawText(g, (i + 1) + " " + Names[i], on ? SmallBold : Theme.Small, new Rectangle((int)(cw * i) - 8, 44, (int)cw + 16, 20), on ? Theme.Accent : Theme.Ink2,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }
+            using (var p = new Pen(Theme.Line)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);
+        }
+    }
+
+    /// <summary>Botão de comando da paleta: ícone da família + nome.</summary>
+    public class ToolTile : Control
+    {
+        readonly Cmd _c; bool _hover, _down;
+        public ToolTile(Cmd c) { _c = c; DoubleBuffered = true; Cursor = Cursors.Hand; Height = 38; SetStyle(ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); TabStop = true; AccessibleName = c.Label; }
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; _down = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { _down = true; Invalidate(); base.OnMouseDown(e); }
+        protected override void OnMouseUp(MouseEventArgs e) { _down = false; Invalidate(); base.OnMouseUp(e); }
+        protected override void OnKeyDown(KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) OnClick(EventArgs.Empty); base.OnKeyDown(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
+            using (var path = Icons.Round(r, 4))
+            {
+                using (var b = new SolidBrush(_down ? Theme.AccentSoft : _hover ? Theme.AccentSoft : Theme.Paper)) g.FillPath(b, path);
+                using (var p = new Pen(_hover || Focused ? Theme.Accent : Theme.Line)) g.DrawPath(p, path);
+            }
+            int s = Math.Min(26, Height - 10);
+            Icons.Tile(g, _c.Icon, _c.Fam, new RectangleF(6, (Height - s) / 2f, s, s));
+            TextRenderer.DrawText(g, _c.Label, Theme.Base, new Rectangle(s + 11, 1, Width - s - 13, Height - 2), Theme.Ink,
+                TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+    }
+
+    /// <summary>Ícone clicável do cabeçalho escuro (olho, engrenagem).</summary>
+    public class HeaderIcon : Control
+    {
+        readonly string _icon; bool _hover; public readonly string Tip;
+        public HeaderIcon(string icon, string tip) { _icon = icon; Tip = tip; Size = new Size(26, 26); DoubleBuffered = true; Cursor = Cursors.Hand; BackColor = Theme.DarkBand; AccessibleName = tip; }
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (_hover) using (var b = new SolidBrush(Theme.Navy2)) using (var p = Icons.Round(new RectangleF(0, 0, Width - 1, Height - 1), 4)) { e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; e.Graphics.FillPath(b, p); }
+            Icons.Glyph(e.Graphics, _icon, new RectangleF(3, 3, Width - 6, Height - 6), _hover ? Theme.OnDark : Theme.OnDarkM);
+        }
+    }
+
+    /// <summary>Resumo dos avisos, sempre à vista acima da dica: forma + texto, um clique abre a etapa Conferir.</summary>
+    public class WarnStrip : Control
+    {
+        int _lvl; string _a = "", _b = "";
+        public WarnStrip() { Height = 40; DoubleBuffered = true; Cursor = Cursors.Hand; SetStyle(ControlStyles.ResizeRedraw, true); }
+        public void Set(int level, string head, string first) { _lvl = level; _a = head; _b = first ?? ""; Invalidate(); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var b = new SolidBrush(_lvl >= 2 ? Theme.CritSoft : _lvl == 1 ? Theme.CautSoft : Theme.AccentSoft)) g.FillRectangle(b, ClientRectangle);
+            using (var b = new SolidBrush(_lvl >= 2 ? Theme.Error : _lvl == 1 ? Theme.WarnFill : Theme.Accent)) g.FillRectangle(b, 0, 0, 3, Height);
+            if (_lvl >= 1) Theme.Shape(g, _lvl, 12, 13, 13);
+            int x = _lvl >= 1 ? 32 : 12;
+            TextRenderer.DrawText(g, _a + "  ›", Theme.Bold, new Point(x, 3), Theme.Ink);
+            TextRenderer.DrawText(g, _b, Theme.Small, new Rectangle(x, 20, Width - x - 6, 16), Theme.Ink2, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine);
+        }
     }
 
     /// <summary>Linha do roteiro: número/✓, título, estado; destaque ciano no próximo passo.</summary>
@@ -621,13 +699,13 @@ namespace HnMetal.UI
             if (!string.IsNullOrEmpty(w.Command) && w.Command != "UNITS")
             {
                 var l = new LinkLabel { Text = "resolver", AutoSize = true, Font = Theme.Small, LinkColor = Theme.Cyan, Location = new Point(x, y) };
-                l.LinkClicked += (s, e) => PaletteHost.Run(w.Command);
+                l.LinkClicked += (s, e) => Shell.Run(w.Command);
                 Controls.Add(l); x += 70;
             }
             if (w.Handles.Count > 0)
             {
                 var l = new LinkLabel { Text = $"selecionar {w.Handles.Count} peça(s)", AutoSize = true, Font = Theme.Small, LinkColor = Theme.Cyan, Location = new Point(x, y) };
-                l.LinkClicked += (s, e) => { PaletteHost.PendingSelection = w.Handles; PaletteHost.Run("HN_SELECIONAR"); };
+                l.LinkClicked += (s, e) => { Shell.PendingSelection = w.Handles; Shell.Run("HN_SELECIONAR"); };
                 Controls.Add(l);
             }
             Height = y + 22;

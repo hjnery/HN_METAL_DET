@@ -17,7 +17,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>HN_METAL</AssemblyName>
     <RootNamespace>HnMetal</RootNamespace>
-    <Version>1.9.0</Version>
+    <Version>2.0.0</Version>
     <Company>HN Engenharia</Company>
     <Product>HN METAL DET</Product>
     <Description>Plugin de detalhamento de estruturas metálicas para ZWCAD</Description>
@@ -25,6 +25,9 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>saida\bin\</OutputPath>
     <ZwcadDir Condition="'$(ZwcadDir)' == ''">C:\Program Files\ZWSOFT\ZWCAD 2025</ZwcadDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="Exists('$(ZwcadDir)\ZdWindows.dll')">
+    <DefineConstants>$(DefineConstants);HN_RIBBON</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +39,12 @@
       <HintPath>$(ZwcadDir)\ZwDatabaseMgd.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Faixa de opções: só entra se a biblioteca existir nesta instalação do ZWCAD (senão o plugin compila igual, sem a faixa) -->
+    <Reference Include="ZdWindows" Condition="Exists('$(ZwcadDir)\ZdWindows.dll')">
+      <HintPath>$(ZwcadDir)\ZdWindows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="PresentationCore" /><Reference Include="PresentationFramework" /><Reference Include="WindowsBase" /><Reference Include="System.Xaml" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />

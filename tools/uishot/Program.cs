@@ -49,7 +49,43 @@ static class P {
     Shot("eixos_galpao", () => new GridForm(new AxisGrid { SpacingX = "8x5000", SpacingY = "20000" }));
     Shot("projeto", () => new ProjectForm(new ProjectInfo()));
     Shot("biblioteca", () => new LibraryForm());
+    // interface 2.0: paleta por etapas, navegador e modelos (controles reais do plugin, com um modelo de exemplo)
+    var snap = Exemplo.Galpao();
+    Func<int, Func<Form>> pal = pg => () => { var c = new MainPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(326, 860) }; f.Controls.Add(c); c.UpdateFrom(snap); c.ShowPage(pg); return f; };
+    string[] pn = { "paleta_1_projeto", "paleta_2_modelo", "paleta_3_ligacoes", "paleta_4_conferir", "paleta_5_pranchas", "paleta_vistas" };
+    for (int i = 0; i < pn.Length; i++) Shot(pn[i], pal(i));
+    Shot("navegador", () => { var c = new NavigatorPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(326, 860) }; f.Controls.Add(c); c.UpdateFrom(snap, new List<string> { "EM-01 Locação e bases", "EM-02 Pórticos e treliças", "EM-03 Ligações" }); return f; });
+    Presets.Folder = Path.Combine(Path.GetTempPath(), "hn_uishot_modelos"); try { Directory.Delete(Presets.Folder, true); } catch { }
+    { var q = ConnectionDefs.DefaultsBasePlate(col); q["B"] = "420"; Presets.Save(d.Title, "W250 · placa 420 · 4 chumbadores", q, d.Fields.Select(x => x.Key)); Presets.Save(d.Title, "Pilar de oitão · leve", ConnectionDefs.DefaultsBasePlate(col), d.Fields.Select(x => x.Key)); }
+    Shot("ligacao_modelo", pb, f => ((SchemaForm)f).PickPreset("W250 · placa 420 · 4 chumbadores"));
+    Shot("nome_modelo", NomeFoto.Make);
+    // proposta da interface no padrão de faixa de opções + paleta por etapas + navegador (desenhada, não é o ZWCAD)
+    Shot("p_icones", Proposta.Mock.Sheet); Shot("p_shell", Proposta.Mock.Shell); Shot("p_paleta", Proposta.Mock.PaletteOnly);
+    Shot("p_faixa_modelo", () => Proposta.Mock.RibbonOnly(Cmds.TabModelo, true)); Shot("p_faixa_doc", () => Proposta.Mock.RibbonOnly(Cmds.TabDoc, true));
+    Shot("p_faixa_modelo_claro", () => Proposta.Mock.RibbonOnly(Cmds.TabModelo, false));
   }
 }
+
+static class NomeFoto { public static Form Make() { Form got = null; var t = new Timer { Interval = 50 }; var host = new Form { ClientSize = new Size(460, 170), FormBorderStyle = FormBorderStyle.None, Opacity = 0 };
+  // a janela de nome é modal: aqui só se monta uma igual para a foto
+  var f = new Form(); Theme.Dialog(f, "Salvar modelo", 460, 170); f.FormBorderStyle = FormBorderStyle.None;
+  var l = new Label { Text = "Nome do modelo (ex.: W250 · 4 chumbadores Ø19):", AutoSize = true, Location = new Point(Theme.E4, Theme.E4), ForeColor = Theme.Ink2 };
+  var tb = new Theme.Field(false, 420) { Location = new Point(Theme.E4, Theme.E4 + 24) }; tb.Box.Text = "W250 · placa 420 · 4 chumbadores";
+  var btns = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(Theme.E4, 8, Theme.E4, 8), BackColor = Theme.Bg };
+  btns.Controls.Add(Theme.Btn("Salvar", true)); btns.Controls.Add(Theme.Btn("Cancelar")); f.Controls.Add(l); f.Controls.Add(tb); f.Controls.Add(btns); return f; } }
+
+/// <summary>Modelo de exemplo (galpão 40 × 20 m) só para fotografar a paleta e o navegador.</summary>
+static class Exemplo {
+  public static ModelSnapshot Galpao() {
+    var s = new ModelSnapshot(); var p = s.Project; p.Info.Obra = "Galpão Exemplo"; p.Info.Cliente = "HN Engenharia";
+    p.Grid.SpacingX = "8x5000"; p.Grid.SpacingY = "20000"; p.Grid.Rebuild();
+    p.Levels.Add(new Level { Name = "Base", Elevation = 0 }); p.Levels.Add(new Level { Name = "Topo do pilar", Elevation = 7000 }); p.Levels.Add(new Level { Name = "Cumeeira", Elevation = 9000 });
+    int h = 0x100; void M(int n, string role, string mark, string prof, double len, MemberKind k = MemberKind.Barra) { for (int i = 0; i < n; i++) s.Members.Add(new MemberSnap { Handle = (h++).ToString("X"), Data = new MemberData { Role = role, Mark = mark, Profile = prof, Length = len, Kind = k } }); }
+    string W(string a) => (Catalog.Find(a) ?? Catalog.AllProfiles.First(x => x.Shape == ShapeKind.I)).Name; string L = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.L).Name, U = Catalog.AllProfiles.First(x => x.Shape != ShapeKind.I && x.Shape != ShapeKind.L).Name;
+    M(18, Roles.Pilar, "P1", W("W 250x32,7"), 7000, MemberKind.Pilar); M(9, Roles.BanzoSup, "BS1", L, 20100); M(9, Roles.BanzoInf, "BI1", L, 20000); M(72, Roles.Diagonal, "DG1", L, 1650); M(54, Roles.Montante, "MT1", L, 1200);
+    M(88, Roles.Terca, "TE1", U, 5000); M(16, Roles.Longarina, "LG1", U, 5000); M(32, Roles.Corrente, "CR1", L, 1800); M(8, Roles.Contravento, "CV1", L, 8600); M(18, Roles.MaoFrancesa, "MF1", L, 900);
+    int c = 0; void C(int n, string type, string checks) { for (int i = 0; i < n; i++) { string id = "c" + (c++); for (int k = 0; k < 3; k++) s.Parts.Add(new PartSnap { Handle = (h++).ToString("X"), Data = new PartData { ConnId = id, ConnType = type, Checks = k == 0 ? checks : "", WeightKg = 4.2 } }); } }
+    C(18, ConnectionDefs.BasePlate, "0 erro(s), 0 atenção"); C(18, ConnectionDefs.CapPlate, "0 erro(s), 0 atenção"); C(86, ConnectionDefs.PurlinCleat, "0 erro(s), 1 atenção"); C(14, ConnectionDefs.Gusset, "0 erro(s), 0 atenção"); C(9, ConnectionDefs.Ridge, "1 erro(s), 0 atenção");
+    return s; } }
 
 namespace ZwSoft.ZwCAD.ApplicationServices { public static class Application { public static DialogResult ShowModalDialog(Form f) => f.ShowDialog(); } }
