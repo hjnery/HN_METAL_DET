@@ -1,0 +1,3 @@
+nome=Europeus — IPE, HE e IPN
+descricao=Perfis laminados europeus IPE, HE (A e B) e IPN, pela tabela de comparações entre perfis da Gerdau.
+editavel=0

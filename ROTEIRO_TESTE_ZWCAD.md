@@ -77,6 +77,7 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 56. `HN_PROPAGARLIGACAO` num enrijecedor: deve só explicar por que não repete.
 57. Os dois botões aparecem na faixa (HN Modelo > Ligações), na etapa 3 da paleta ("Repetir e alterar") e o propagar no botão direito sobre uma chapa de ligação.
 58. Na paleta, troque o perfil das vigas: na janela de escolha, marque dois perfis com "☆ Favorito" e confirme um. Abra de novo: "★ Favoritos" lista os dois e "Usados por último" traz o que você confirmou no topo. **Print** da janela.
+59. `HN_BIBLIOTECAS`: devem aparecer "Soldados" e "Europeus"; ative as duas. Na escolha de perfil, lance uma viga VS 400x32 e um pilar CS 250x52; confira d, bf e espessuras em `HN_PROPRIEDADES` e o peso na lista de material (31,9 e 51,8 kg/m). **Print**.
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).

@@ -75,7 +75,13 @@ As 12 janelas no arranjo antigo (lista acima) continuam só com o tema novo.
   mesmo ângulo (cos ±0,05) e mesma face (mesa/alma). Não repete as ligações que dependem de ponto clicado.
   Roteiro 51–57, sem teste no ZWCAD.
 - Também na 2.1.0: favoritos e usados por último na escolha do perfil (`src/Core/ProfileMemory.cs`, roteiro 58).
-- Próximas: catálogos que faltam (falta ele dizer a fonte das tabelas; as do ZwMetal não entram no repositório) ·
+- Também na 2.1.0, catálogos ("Procure os perfis da Gerdau na internet e use-os"): bibliotecas `Soldados` (CS, CVS, VS,
+  CE/VE) e `Europeus` (IPE, HE, IPN) e +19 bitolas W/HP, das tabelas públicas da Gerdau em gsn.gerdau.com ("Tabela de
+  Bitolas" e "Tabela de comparações entre perfis"). Conferência: as 86 bitolas W/HP em comum bateram com o nosso CSV;
+  nos soldados, área e peso de cada linha batem com a geometria (teste `CatalogoNovoTests`). Roteiro 59.
+  NÃO entraram: perfil T (a Gerdau tem tabela, mas falta a forma T no desenho/`ShapeKind`), Z e cartola dobrados e
+  cantoneira de abas desiguais (a Gerdau não publica; falta fonte), séries soldadas acima de CS 350/CVS 400/VS 650.
+- Próximas (ele escolheu "Ligações que faltam" em 11/12/2026, com imagens antes de codificar):
   emendas U/L/T/tubo, consolo, tubo com chapa, inserto · caderno de
   ligações · plano de corte e lista de compras · NC1/DXF · colisão · comparar conjuntos · escada e guarda-corpo.
 

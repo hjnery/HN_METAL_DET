@@ -12,6 +12,13 @@ L-03  Os dois comandos estão na faixa (HN Modelo > Ligações), na etapa 3 da p
 L-04  Escolha de perfil: duas listas novas no topo das famílias, "★ Favoritos" e "Usados por último" (os 12 mais
       recentes). O botão "☆ Favorito" marca e desmarca o perfil selecionado. Fica guardado no seu Windows
       (%APPDATA%\HN_METAL), vale para todas as obras; o catálogo não muda.
+L-05  Catálogo: 7 famílias novas e 19 bitolas W/HP, tiradas das tabelas públicas da Gerdau (gsn.gerdau.com):
+      - biblioteca "Soldados": CS (38), CVS (43) e VS (82) da NBR 5884 e CE/VE eletrossoldados (36);
+      - biblioteca "Europeus": IPE (55), HE séries A e B (25) e IPN (21);
+      - W/HP: de 88 para 107 bitolas (as que faltavam, quase todas "sob encomenda" na tabela).
+      Dimensões e peso são os da tabela. As séries soldadas vão só até a altura que a tabela da Gerdau traz
+      (CS até 350, CVS até 400, VS até 650). Se você já escolheu bibliotecas ativas em HN_BIBLIOTECAS, ative
+      as duas novas lá. Perfil T, Z, cartola e cantoneira de abas desiguais NÃO entraram (ver PROXIMOS_PASSOS).
 Propagar e copiar valem para: placa de base, chapa de topo, mão-francesa, viga × pilar, viga × viga, gusset, chapa de contravento
 e suportes de terça e de longarina. As ligações que dependem de um ponto clicado (enrijecedor, cumeeira,
 esticador etc.) avisam o motivo e não são repetidas. Cada ligação repetida é calculada e verificada de novo no

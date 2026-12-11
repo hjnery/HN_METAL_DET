@@ -1,0 +1,3 @@
+nome=Soldados e eletrossoldados — NBR 5884 / NBR 15279
+descricao=Séries CS, CVS e VS (NBR 5884) e CE/VE eletrossoldados (NBR 15279), pela tabela de comparações entre perfis da Gerdau.
+editavel=0
