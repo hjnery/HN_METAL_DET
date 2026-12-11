@@ -59,6 +59,10 @@ static class P {
     { var q = ConnectionDefs.DefaultsBasePlate(col); q["B"] = "420"; Presets.Save(d.Title, "W250 · placa 420 · 4 chumbadores", q, d.Fields.Select(x => x.Key)); Presets.Save(d.Title, "Pilar de oitão · leve", ConnectionDefs.DefaultsBasePlate(col), d.Fields.Select(x => x.Key)); }
     Shot("ligacao_modelo", pb, f => ((SchemaForm)f).PickPreset("W250 · placa 420 · 4 chumbadores"));
     Shot("nome_modelo", NomeFoto.Make);
+    ProfileMemory.Folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hn_uishot_perfis");
+    try { System.IO.Directory.Delete(ProfileMemory.Folder, true); } catch { }
+    foreach (var n in Catalog.AllProfiles.Where((p, i) => i % 97 == 5).Take(5).Select(p => p.Name)) { ProfileMemory.ToggleFavorite(n); ProfileMemory.Touch(n); }
+    Shot("perfil_favoritos", () => { var f = new ProfilePicker("", MemberKind.Viga); return f; });
     // proposta da interface no padrão de faixa de opções + paleta por etapas + navegador (desenhada, não é o ZWCAD)
     Shot("p_icones", Proposta.Mock.Sheet); Shot("p_shell", Proposta.Mock.Shell); Shot("p_paleta", Proposta.Mock.PaletteOnly);
     Shot("p_faixa_modelo", () => Proposta.Mock.RibbonOnly(Cmds.TabModelo, true)); Shot("p_faixa_doc", () => Proposta.Mock.RibbonOnly(Cmds.TabDoc, true));

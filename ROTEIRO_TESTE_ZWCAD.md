@@ -76,6 +76,7 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 55. `HN_COPIARLIGACAO` com a placa de base de modelo: selecione um pilar de **outro perfil**. A placa é criada com os mesmos parâmetros e a linha de comando mostra as verificações desse pilar.
 56. `HN_PROPAGARLIGACAO` num enrijecedor: deve só explicar por que não repete.
 57. Os dois botões aparecem na faixa (HN Modelo > Ligações), na etapa 3 da paleta ("Repetir e alterar") e o propagar no botão direito sobre uma chapa de ligação.
+58. Na paleta, troque o perfil das vigas: na janela de escolha, marque dois perfis com "☆ Favorito" e confirme um. Abra de novo: "★ Favoritos" lista os dois e "Usados por último" traz o que você confirmou no topo. **Print** da janela.
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).

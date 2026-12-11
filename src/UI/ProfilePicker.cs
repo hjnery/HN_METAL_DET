@@ -17,6 +17,8 @@ namespace HnMetal.UI
         readonly TextBox tSearch = new TextBox();
         readonly SectionPreview prev = new SectionPreview();
         readonly Label lInfo = new Label { AutoSize = false, Font = Theme.Small, ForeColor = Theme.Text };
+        const string FamFav = "★ Favoritos", FamRec = "Usados por último";
+        readonly Button bFav = Theme.FlatButton("☆ Favorito", false, 110);
         readonly Label lNote = new Label { AutoSize = false, Font = Theme.Small, ForeColor = Theme.TextMuted };
 
         public static string Pick(string current, MemberKind kind)
@@ -34,6 +36,7 @@ namespace HnMetal.UI
 
             var lb1 = Theme.FieldLabel("Família"); lb1.Location = new Point(18, 76); Controls.Add(lb1);
             lFam.Location = new Point(18, 98); lFam.Size = new Size(210, 340);
+            lFam.Items.Add(FamFav); lFam.Items.Add(FamRec);
             lFam.Items.AddRange(Catalog.Families.Cast<object>().ToArray());
             Controls.Add(lFam);
 
@@ -47,7 +50,15 @@ namespace HnMetal.UI
             Controls.Add(prev);
             lInfo.Location = new Point(484, 300); lInfo.Size = new Size(218, 72);
             Controls.Add(lInfo);
-            lNote.Location = new Point(484, 374); lNote.Size = new Size(218, 70);
+            bFav.Location = new Point(484, 374); Controls.Add(bFav);
+            bFav.Click += (s, e) =>
+            {
+                if (!(lProf.SelectedItem is Profile p)) return;
+                ProfileMemory.ToggleFavorite(p.Name);
+                if (tSearch.Text.Length == 0 && FamFav.Equals(lFam.SelectedItem)) FillProfiles();
+                ShowSelected();
+            };
+            lNote.Location = new Point(484, 408); lNote.Size = new Size(218, 44);
             Controls.Add(lNote);
 
             var ok = Theme.FlatButton("Usar este perfil", true, 140);
@@ -72,7 +83,10 @@ namespace HnMetal.UI
 
             var cur = Catalog.Find(current);
             var fam = cur != null ? Catalog.FamilyOf(cur) : Catalog.Families.FirstOrDefault();
-            if (fam != null) lFam.SelectedItem = fam;
+            // sem perfil atual, abre nos usados por último (ou nos favoritos) quando houver
+            if (cur == null && ProfileMemory.Recents().Count > 0) lFam.SelectedItem = FamRec;
+            else if (cur == null && ProfileMemory.Favorites().Count > 0) lFam.SelectedItem = FamFav;
+            else if (fam != null) lFam.SelectedItem = fam;
             FillProfiles();
             if (cur != null) lProf.SelectedItem = cur;
             ActiveControl = tSearch;
@@ -85,6 +99,9 @@ namespace HnMetal.UI
             string q = tSearch.Text.Trim().Replace(" ", "").ToUpperInvariant().Replace('.', ',');
             if (q.Length > 0)
                 lProf.Items.AddRange(Catalog.AllProfiles.Where(p => p.Name.Replace(" ", "").ToUpperInvariant().Contains(q)).Cast<object>().ToArray());
+            else if (FamFav.Equals(lFam.SelectedItem) || FamRec.Equals(lFam.SelectedItem))
+                lProf.Items.AddRange((FamFav.Equals(lFam.SelectedItem) ? ProfileMemory.Favorites() : ProfileMemory.Recents())
+                    .Select(n => Catalog.Find(n)).Where(x => x != null).Cast<object>().ToArray());
             else if (lFam.SelectedItem is ProfileFamily f)
                 lProf.Items.AddRange(f.Profiles.Cast<object>().ToArray());
             lProf.EndUpdate();
@@ -95,6 +112,8 @@ namespace HnMetal.UI
         {
             var p = lProf.SelectedItem as Profile;
             prev.Set(p);
+            bFav.Enabled = p != null;
+            bFav.Text = p != null && ProfileMemory.IsFavorite(p.Name) ? "★ Favorito" : "☆ Favorito";
             if (p == null) { lInfo.Text = ""; lNote.Text = ""; return; }
             lInfo.Text = $"{p.Name}\n{p.Family}\n{p.Summary()}\nÁrea ≈ {p.Area / 100.0:0.0} cm²";
             var fam = Catalog.FamilyOf(p);
@@ -105,6 +124,7 @@ namespace HnMetal.UI
         {
             if (!(lProf.SelectedItem is Profile p)) return;
             Selected = p.Name;
+            ProfileMemory.Touch(p.Name);
             DialogResult = DialogResult.OK;
             Close();
         }

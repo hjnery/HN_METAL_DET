@@ -74,8 +74,9 @@ As 12 janelas no arranjo antigo (lista acima) continuam só com o tema novo.
   `src/ConnCopyCommands.cs`, `tests/PropagarTests.cs`). Nó igual = mesma função + mesmo perfil das peças, mesma ponta,
   mesmo ângulo (cos ±0,05) e mesma face (mesa/alma). Não repete as ligações que dependem de ponto clicado.
   Roteiro 51–57, sem teste no ZWCAD.
+- Também na 2.1.0: favoritos e usados por último na escolha do perfil (`src/Core/ProfileMemory.cs`, roteiro 58).
 - Próximas: catálogos que faltam (falta ele dizer a fonte das tabelas; as do ZwMetal não entram no repositório) ·
-  favoritos/recentes na escolha do perfil · emendas U/L/T/tubo, consolo, tubo com chapa, inserto · caderno de
+  emendas U/L/T/tubo, consolo, tubo com chapa, inserto · caderno de
   ligações · plano de corte e lista de compras · NC1/DXF · colisão · comparar conjuntos · escada e guarda-corpo.
 
 ## 3 · P1 da treliça em aberto

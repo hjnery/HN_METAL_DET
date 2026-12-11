@@ -9,7 +9,10 @@ L-01  HN_PROPAGARLIGACAO: clique uma ligação pronta; o programa acha os nós i
       peças, pergunta e cria em todos com os parâmetros do modelo. Com peças selecionadas antes, procura só nelas.
 L-02  HN_COPIARLIGACAO: clique a ligação modelo e indique os nós que recebem, mesmo que não sejam iguais.
 L-03  Os dois comandos estão na faixa (HN Modelo > Ligações), na etapa 3 da paleta e, o propagar, no botão direito.
-Valem para: placa de base, chapa de topo, mão-francesa, viga × pilar, viga × viga, gusset, chapa de contravento
+L-04  Escolha de perfil: duas listas novas no topo das famílias, "★ Favoritos" e "Usados por último" (os 12 mais
+      recentes). O botão "☆ Favorito" marca e desmarca o perfil selecionado. Fica guardado no seu Windows
+      (%APPDATA%\HN_METAL), vale para todas as obras; o catálogo não muda.
+Propagar e copiar valem para: placa de base, chapa de topo, mão-francesa, viga × pilar, viga × viga, gusset, chapa de contravento
 e suportes de terça e de longarina. As ligações que dependem de um ponto clicado (enrijecedor, cumeeira,
 esticador etc.) avisam o motivo e não são repetidas. Cada ligação repetida é calculada e verificada de novo no
 nó dela, pelos mesmos critérios; nenhum critério, campo ou valor padrão mudou.
