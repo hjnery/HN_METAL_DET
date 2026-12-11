@@ -14,7 +14,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\src\Core\**\*.cs" Link="src\Core\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\src\Cad\PartFactory.cs;..\src\Cad\MemberFactory.cs;..\src\Cad\DwgStore.cs;..\src\Cad\ModelReader.cs;..\src\Cad\Connections.cs;..\src\Cad\TrussKit.cs;..\src\Cad\ShedBuilder.cs;..\src\Cad\CoverBuilder.cs;..\src\Cad\MezzBuilder.cs;..\src\Cad\MarkWriter.cs;..\src\Cad\CisImporter.cs" Link="src\Cad\%(Filename)%(Extension)" />
+    <Compile Include="..\src\Cad\PartFactory.cs;..\src\Cad\MemberFactory.cs;..\src\Cad\DwgStore.cs;..\src\Cad\ModelReader.cs;..\src\Cad\Connections.cs;..\src\Cad\ConnCopy.cs;..\src\Cad\TrussKit.cs;..\src\Cad\ShedBuilder.cs;..\src\Cad\CoverBuilder.cs;..\src\Cad\MezzBuilder.cs;..\src\Cad\MarkWriter.cs;..\src\Cad\CisImporter.cs" Link="src\Cad\%(Filename)%(Extension)" />
     <None Include="dados\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

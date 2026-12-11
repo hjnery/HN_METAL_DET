@@ -173,6 +173,7 @@ namespace HnMetal
                 }
                 Add("propriedades", Fam.Modelar, "Propriedades…", "HN_PROPRIEDADES");
                 Add("editarligacao", Fam.Ligar, "Editar ligação…", "HN_EDITARLIGACAO");
+                Add("propagar", Fam.Ligar, "Propagar ligação para os nós iguais…", "HN_PROPAGARLIGACAO");
                 Add("marcas", Fam.Conferir, "Selecionar mesma marca", "HN_MESMA_MARCA");
                 Add("ligacoes", Fam.Ligar, "Selecionar a ligação inteira", "HN_MESMA_LIGACAO");
                 Add("3d", Fam.Vista, "Aproximar da seleção", "HN_ZOOM_SELECAO");

@@ -4,7 +4,7 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.0.0** (branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.1.0** (propagar/copiar ligação; antes disso a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
   130 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
@@ -68,6 +68,15 @@ em `docs/ESTUDO_ZWMETAL.md` §2 e §5. Ordem sugerida: propagar/copiar ligação
 e lista de compras · NC1 (DSTV) e DXF de chapas · colisão e peças duplicadas · comparar conjuntos · tabela de furação
 (chave, borda, passo por bitola) · escada e guarda-corpo · emendas de U/L/T/tubo · catálogos CS/CVS/VS, Z e cartola.
 As 12 janelas no arranjo antigo (lista acima) continuam só com o tema novo.
+
+**Igualar ao ZwMetal ("iguale o nosso ao dele, para depois evoluirmos", 11/12/2026) — em rodadas.**
+- Rodada 1 — FEITA na **2.1.0**: `HN_PROPAGARLIGACAO` e `HN_COPIARLIGACAO` (`src/Cad/ConnCopy.cs`,
+  `src/ConnCopyCommands.cs`, `tests/PropagarTests.cs`). Nó igual = mesma função + mesmo perfil das peças, mesma ponta,
+  mesmo ângulo (cos ±0,05) e mesma face (mesa/alma). Não repete as ligações que dependem de ponto clicado.
+  Roteiro 51–57, sem teste no ZWCAD.
+- Próximas: catálogos que faltam (falta ele dizer a fonte das tabelas; as do ZwMetal não entram no repositório) ·
+  favoritos/recentes na escolha do perfil · emendas U/L/T/tubo, consolo, tubo com chapa, inserto · caderno de
+  ligações · plano de corte e lista de compras · NC1/DXF · colisão · comparar conjuntos · escada e guarda-corpo.
 
 ## 3 · P1 da treliça em aberto
 | ID | Pendência | Decisão dele |

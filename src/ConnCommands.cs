@@ -55,7 +55,7 @@ namespace HnMetal
             return other == null ? p : null;      // opção de outro tipo de ligação: quem sabe desviar usa a versão com "out"
         }
 
-        static List<MemberGeo> SelectGeos(Document doc, string prompt, Func<MemberGeo, bool> filter = null)
+        internal static List<MemberGeo> SelectGeos(Document doc, string prompt, Func<MemberGeo, bool> filter = null)
         {
             var ed = doc.Editor;
             var ids = new List<ObjectId>();
@@ -81,7 +81,7 @@ namespace HnMetal
             return list;
         }
 
-        static MemberGeo PickGeo(Document doc, string prompt, out Point3d pickedWcs, bool allowNone = false)
+        internal static MemberGeo PickGeo(Document doc, string prompt, out Point3d pickedWcs, bool allowNone = false)
         {
             pickedWcs = Point3d.Origin;
             var ed = doc.Editor;
@@ -100,7 +100,7 @@ namespace HnMetal
             }
         }
 
-        static void Report(Editor ed, string what, List<CheckItem> checks)
+        internal static void Report(Editor ed, string what, List<CheckItem> checks)
         {
             int e = checks.Count(c => c.Level == CheckLevel.Erro), a = checks.Count(c => c.Level == CheckLevel.Atencao);
             Msg(ed, $"{what}: " + (e + a == 0 ? "verificações OK." : $"{e} erro(s), {a} atenção."));
@@ -641,7 +641,7 @@ namespace HnMetal
 
         // ------------------------------------------------------------------ editar / apagar / verificar
 
-        static PartData PickPart(Document doc, string prompt, out string connId)
+        internal static PartData PickPart(Document doc, string prompt, out string connId)
         {
             connId = null;
             var ed = doc.Editor;

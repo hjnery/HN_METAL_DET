@@ -187,8 +187,8 @@ namespace HnMetal.UI
             Tiles("HN_LIGACAO");
             Sec("LIGAÇÕES");
             Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR");
-            Sec("ALTERAR");
-            Tiles("HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
+            Sec("REPETIR E ALTERAR");
+            Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
             Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");
 
             // ===== 4 CONFERIR

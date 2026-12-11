@@ -81,6 +81,8 @@ namespace HnMetal.UI
             A("chapacontravento", "HN_CHAPACONTRAVENTO", "Chapa contravento", "Chapa soldada no apoio da barra redonda, com porca e contraporca.");
             A("editarligacao", "HN_EDITARLIGACAO", "Editar ligação", "Clique qualquer peça da ligação: a janela reabre com os valores.");
             A("apagarligacao", "HN_APAGARLIGACAO", "Apagar ligação", "Apaga todas as peças da ligação clicada.");
+            A("propagar", "HN_PROPAGARLIGACAO", "Propagar ligação", "Clique uma ligação pronta: o programa acha os nós iguais (mesmas peças, mesmos perfis, mesma posição) e repete em todos.");
+            A("copiarligacao", "HN_COPIARLIGACAO", "Copiar ligação", "Clique a ligação modelo e indique os nós que recebem, mesmo que não sejam iguais.");
 
             P(TabModelo, "Editar", Fam.Editar);
             A("copiarprop", "HN_COPIARPROP", "Copiar propriedades", "De uma peça modelo para as selecionadas.");

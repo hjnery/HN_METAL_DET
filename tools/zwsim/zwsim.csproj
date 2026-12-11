@@ -4,6 +4,6 @@
     <Compile Include="Program.cs" />
     <Compile Include="../../tests/ZwSimStub.cs;../../tests/GridStub.cs" />
     <Compile Include="../../src/Core/**/*.cs" />
-    <Compile Include="../../src/Cad/PartFactory.cs;../../src/Cad/MemberFactory.cs;../../src/Cad/DwgStore.cs;../../src/Cad/ModelReader.cs;../../src/Cad/Connections.cs;../../src/Cad/TrussKit.cs;../../src/Cad/ShedBuilder.cs;../../src/Cad/CoverBuilder.cs;../../src/Cad/MezzBuilder.cs;../../src/Cad/MarkWriter.cs;../../src/Cad/CisImporter.cs" />
+    <Compile Include="../../src/Cad/PartFactory.cs;../../src/Cad/MemberFactory.cs;../../src/Cad/DwgStore.cs;../../src/Cad/ModelReader.cs;../../src/Cad/Connections.cs;../../src/Cad/ConnCopy.cs;../../src/Cad/TrussKit.cs;../../src/Cad/ShedBuilder.cs;../../src/Cad/CoverBuilder.cs;../../src/Cad/MezzBuilder.cs;../../src/Cad/MarkWriter.cs;../../src/Cad/CisImporter.cs" />
   </ItemGroup>
 </Project>

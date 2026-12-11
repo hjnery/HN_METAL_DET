@@ -68,6 +68,15 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 | 24 | "Treliça: vista frontal + apoio…" numa diagonal | Vista frontal com 22 painéis cotados e dois detalhes de nó típico. Mensagem dizendo que não há peças de apoio (as ligações de apoio ainda não foram lançadas). |
 | 25 | Repetir a importação com "Reconstruir as treliças" desmarcado | Comportamento antigo: barras no eixo. Serve para comparar. |
 
+## Propagar e copiar ligação (2.1)
+51. Galpão do assistente, com as placas de base apagadas menos uma (ou crie uma só com `HN_PLACABASE`). `HN_PROPAGARLIGACAO`, clique a placa: os outros pilares **do mesmo perfil** ficam destacados e a linha de comando diz quantos são. Responda Sim. **Print** do 3D com todas as placas.
+52. Confira: pilar de perfil diferente (ex.: pilar de oitão) **não** recebeu; pilar que já tinha placa não ganhou outra; `Ctrl+Z` uma vez tira todas.
+53. Faça uma ligação viga × pilar numa ponta de viga. `HN_PROPAGARLIGACAO` nela: as outras pontas iguais recebem a chapa e as vigas são recortadas na face do pilar como no modelo. **Print** de duas pontas, a original e uma propagada.
+54. Selecione antes só os pilares de um eixo e rode `HN_PROPAGARLIGACAO`: só eles recebem.
+55. `HN_COPIARLIGACAO` com a placa de base de modelo: selecione um pilar de **outro perfil**. A placa é criada com os mesmos parâmetros e a linha de comando mostra as verificações desse pilar.
+56. `HN_PROPAGARLIGACAO` num enrijecedor: deve só explicar por que não repete.
+57. Os dois botões aparecem na faixa (HN Modelo > Ligações), na etapa 3 da paleta ("Repetir e alterar") e o propagar no botão direito sobre uma chapa de ligação.
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 
