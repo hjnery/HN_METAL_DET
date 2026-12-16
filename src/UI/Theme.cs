@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -374,13 +375,103 @@ namespace HnMetal.UI
                 AutoSize = false,
                 Padding = new Padding(8, 6, 8, 6),
                 Dock = DockStyle.Bottom,
-                Height = 44
+                Height = 44,
+                Tag = "hn-ajuda"
             };
         }
 
-        /// <summary>Configura um formulário de diálogo no padrão HN.</summary>
-        public static void StyleDialog(Form f, int w, int h)
+        // ------------------------------------------------------------------ janelas antigas no arranjo novo (2.8)
+
+        sealed class Slot { public Control C; public Rectangle R; public bool StretchW, StretchH; }
+
+        static bool Stretchy(Control c) =>
+            c is DataGridView || c is ListView || c is ListBox || c is TreeView || c is TabControl || c is PictureBox || c is RichTextBox
+            || c is Panel || (c is TextBox t && t.Multiline);
+
+        /// <summary>
+        /// Passa uma janela de posições fixas para o arranjo novo, sem mexer no conteúdo dela: os botões da faixa de baixo vão
+        /// para o rodapé único (ações de lista à esquerda; Cancelar/Fechar e o botão principal à direita, o principal por último),
+        /// a dica fica no rodapé, e a janela passa a ser redimensionável: listas e painéis crescem com ela, o resto acompanha.
+        /// </summary>
+        public static void Modernize(Form f, string tip)
         {
+            if (f.Tag as string == "hn-novo") return;
+            f.Tag = "hn-novo";
+            int W0 = f.ClientSize.Width, H0 = f.ClientSize.Height;
+            int strip = S(60);
+            // textos de ajuda soltos (direto na janela) vão para uma faixa própria, acima do rodapé, com a largura toda
+            var helps = f.Controls.Cast<Control>().Where(c => c is Label && c.Tag as string == "hn-ajuda").OrderBy(c => c.Top).ToList();
+            foreach (var c in helps) f.Controls.Remove(c);
+            var kids = f.Controls.Cast<Control>().Where(c => c.Dock == DockStyle.None && c.Visible).ToList();
+            int top0 = f.Controls.Cast<Control>().Where(c => c.Dock == DockStyle.Top).Sum(c => c.Height);
+            // faixa de baixo: a linha dos botões mais baixa da janela e o que estiver nela ou abaixo dela
+            var btns = kids.Where(c => c is Button && c.Top > H0 / 2).ToList();
+            int rowTop = btns.Count > 0 ? btns.Max(c => c.Top) - S(12) : H0;
+            var low = kids.Where(c => c.Top >= rowTop && c.Height <= strip).OrderBy(c => c.Left).ToList();
+            var body = kids.Except(low).ToList();
+
+            var foot = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = strip, ColumnCount = 3, RowCount = 1, BackColor = Bg, Padding = new Padding(S(E4), S(E3), S(E4), S(E3)) };
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            foot.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            foot.Paint += (s, e) => { using (var p = new Pen(Line)) e.Graphics.DrawLine(p, 0, 0, foot.Width, 0); };
+            var left = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty, BackColor = Bg, Anchor = AnchorStyles.Left };
+            var right = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Margin = Padding.Empty, BackColor = Bg, Anchor = AnchorStyles.Right };
+            bool IsPrimary(Control c) => c is Button b && (ReferenceEquals(f.AcceptButton, b) || b.BackColor.ToArgb() == Accent.ToArgb());
+            bool IsClose(Control c) => c is Button b && (ReferenceEquals(f.CancelButton, b) || b.Text == "Cancelar" || b.Text == "Fechar");
+            var prim = low.Where(IsPrimary).ToList();
+            var close = low.Where(c => IsClose(c) && !prim.Contains(c)).ToList();
+            var others = low.Except(prim).Except(close).ToList();
+            // o que estava do meio para a direita acompanha os botões da direita; o resto (marcar tudo, textos de estado) fica à esquerda
+            var othersR = others.Where(c => c is Button && c.Left > W0 / 2).ToList();
+            foreach (var c in others.Except(othersR)) { f.Controls.Remove(c); c.Margin = new Padding(0, 0, S(E2), 0); c.Anchor = AnchorStyles.Left; left.Controls.Add(c); }
+            foreach (var c in othersR.Concat(close).Concat(prim)) { f.Controls.Remove(c); c.Margin = new Padding(S(E2), 0, 0, 0); right.Controls.Add(c); }
+            Control mid;
+            if (!string.IsNullOrEmpty(tip))
+                mid = new Label { Text = tip, Font = Small, ForeColor = Muted, AutoSize = false, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, UseMnemonic = false, Margin = new Padding(S(E2), 0, S(E2), 0) };
+            else mid = new Panel { Dock = DockStyle.Fill, BackColor = Bg, Margin = Padding.Empty };
+            foot.Controls.Add(left, 0, 0); foot.Controls.Add(mid, 1, 0); foot.Controls.Add(right, 2, 0);
+            f.Controls.Add(foot);
+            foot.SendToBack();   // encaixa embaixo antes da faixa do topo roubar a largura
+            int helpH = 0;
+            if (helps.Count > 0)
+            {
+                string txt = string.Join("  ", helps.Select(c => c.Text.StartsWith("Dica: ") ? c.Text.Substring(6) : c.Text));
+                int wTxt = W0 - 2 * S(E4);
+                helpH = TextRenderer.MeasureText(txt, Small, new Size(wTxt, 0), TextFormatFlags.WordBreak).Height + S(E3);
+                var bar = new Label { Text = txt, Font = Small, ForeColor = TextMuted, BackColor = Bg, AutoSize = false, Dock = DockStyle.Bottom, Height = helpH, Padding = new Padding(S(E4), S(E1), S(E4), S(E1)) };
+                f.Controls.Add(bar); bar.SendToBack(); foot.SendToBack();
+                f.Resize += (s2, e2) => { int h = TextRenderer.MeasureText(txt, Small, new Size(Math.Max(50, f.ClientSize.Width - 2 * S(E4)), 0), TextFormatFlags.WordBreak).Height + S(E3); if (h != bar.Height) bar.Height = h; };
+            }
+
+            // corpo: guarda o lugar de cada controle e refaz na proporção quando a janela muda de tamanho
+            var slots = body.Select(c => new Slot { C = c, R = c.Bounds, StretchW = Stretchy(c) || c is TextBox || c is ComboBox || (c is Label l && !l.AutoSize && c.Width > W0 / 2), StretchH = Stretchy(c) }).ToList();
+            // o corpo ocupa da faixa do topo até o último controle; a janela ganha a altura que faltar para rodapé e ajuda
+            int bottom0 = body.Count > 0 ? body.Max(c => c.Bottom) + S(E3) : H0 - strip;
+            int bodyH0 = Math.Max(1, bottom0 - top0);
+            bool temFill = f.Controls.Cast<Control>().Any(c => c.Dock == DockStyle.Fill);
+            if (!temFill) f.ClientSize = new Size(W0, bottom0 + helpH + strip);
+            void Place()
+            {
+                int W = f.ClientSize.Width, H = f.ClientSize.Height;
+                double kx = W / (double)W0, ky = Math.Max(0.2, (H - strip - helpH - top0) / (double)bodyH0);
+                foreach (var sl in slots)
+                {
+                    int x = (int)Math.Round(sl.R.X * kx), y = top0 + (int)Math.Round((sl.R.Y - top0) * ky);
+                    int w = sl.StretchW ? (int)Math.Round(sl.R.Width * kx) : sl.R.Width, h = sl.StretchH ? (int)Math.Round(sl.R.Height * ky) : sl.R.Height;
+                    if (!sl.StretchW && sl.R.X > W0 / 2 && sl.R.Right > W0 * 0.8) x = W - (W0 - sl.R.X);   // encostado na direita: continua encostado
+                    sl.C.SetBounds(x, y, w, h);
+                }
+            }
+            f.FormBorderStyle = FormBorderStyle.Sizable; f.MaximizeBox = true;
+            f.MinimumSize = f.Size;
+            f.Resize += (s, e) => Place();
+        }
+
+        /// <summary>Configura um formulário de diálogo no padrão HN.</summary>
+        public static void StyleDialog(Form f, int w, int h, string tip = null)
+        {
+            f.Load += (s, e) => Modernize(f, tip);
             f.AutoScaleMode = AutoScaleMode.Dpi;               // posições fixas das janelas antigas escalam com o Windows (125–150 %)
             f.AutoScaleDimensions = new SizeF(96f, 96f);
             f.Font = Base;
@@ -423,6 +514,6 @@ namespace HnMetal.UI
             new Label { Text = text, AutoSize = true, Font = Base, ForeColor = Text, Margin = new Padding(0, 8, 0, 2) };
 
         public static Label HelpText(string text) =>
-            new Label { Text = text, AutoSize = true, Font = Small, ForeColor = TextMuted, Margin = new Padding(0, 0, 0, 4), MaximumSize = new Size(380, 0) };
+            new Label { Text = text, AutoSize = true, Font = Small, ForeColor = TextMuted, Margin = new Padding(0, 0, 0, 4), MaximumSize = new Size(380, 0), Tag = "hn-ajuda" };
     }
 }

@@ -34,7 +34,8 @@ namespace HnMetal.UI
         {
             _items = items;
             Text = "HN METAL DET — Propriedades";
-            Theme.StyleDialog(this, 620, 470);
+            Theme.StyleDialog(this, 620, 470,
+                "Campos em branco não são alterados. A troca vale para todas as peças selecionadas.");
             Controls.Add(Theme.HeaderBand(items.Count == 1 ? $"{items[0].KindLabel} {items[0].Profile}" : $"{items.Count} peças selecionadas",
                                           "Só o que você mudar será aplicado. Campos com valores diferentes mostram (manter como está)."));
 

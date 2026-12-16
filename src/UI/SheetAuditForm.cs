@@ -24,7 +24,8 @@ namespace HnMetal.UI
         {
             _rerun = rerun;
             Text = "HN METAL DET — Auditoria das pranchas";
-            Theme.StyleDialog(this, 920, 640);
+            Theme.StyleDialog(this, 920, 640,
+                "Dois cliques num item levam à prancha. Corrija, verifique de novo e só então aprove.");
             Controls.Add(Theme.HeaderBand("Auditoria das pranchas", $"{sheets} pranchas — escala, títulos, cotas, carimbo, notas e plotagem"));
             lSum.Location = new Point(16, 76); Controls.Add(lSum);
             list.Location = new Point(16, 100); list.Size = new Size(540, 380);

@@ -173,9 +173,11 @@ namespace HnMetal.UI
             Hover(cMat, "Material aplicado às próximas peças lançadas. Para mudar peças existentes: selecione e use Propriedades.");
             body.Controls.Add(Row(lMat, cMat));
             Sec("LANÇAR");
-            Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes", "HN_CHAPA", "HN_CHAPACONTORNO", "HN_VIGAVARIAVEL");
-            Sec("PERFIS ESPECIAIS E FUROS");
-            Tiles("HN_PERFILDOBRADO", "HN_COMPOSTO", "HN_FURO", "HN_COPIARFUROS", "HN_APAGARFUROS");
+            Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes", "HN_VIGAVARIAVEL", "HN_PERFILDOBRADO", "HN_COMPOSTO");
+            Sec("CHAPAS");
+            Tiles("HN_CHAPA", "HN_CHAPACONTORNO", "HN_PLANIFICAR", "HN_AUDITARCHAPAS");
+            Sec("FUROS");
+            Tiles("HN_FURO", "HN_COPIARFUROS", "HN_APAGARFUROS", "HN_LISTAFUROS", "HN_TABELAFUROS");
             Sec("TRAVAMENTOS");
             Tiles("HN_TERCAS", "HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_CONTRAVENTOX", "HN_MAOFRANCESA", "HN_ESTICADOR");
             Sec("EDITAR");
@@ -190,6 +192,8 @@ namespace HnMetal.UI
             Sec("LIGAÇÕES");
             Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR",
                   "HN_LIGTALASMESA", "HN_PLACABASEDUPLA", "HN_CONECTORES", "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
+            Sec("PARAFUSOS E SOLDAGEM");
+            Tiles("HN_PARAFUSOSMONTAGEM", "HN_LISTAPARAFUSOS", "HN_SOLDAMONTAGEM", "HN_LISTASOLDAS");
             Sec("REPETIR E ALTERAR");
             Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
             Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");

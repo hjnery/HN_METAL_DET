@@ -58,21 +58,30 @@ namespace HnMetal.UI
             A("viga", "HN_VIGA", "Viga", "Clique as pontas. Continua da última ponta até Enter.", true);
             A("barra", "HN_BARRA", "Barra", "Peça linear qualquer, com a linha no centro da seção.");
             A("cruzamentos", "HN_PILAR Intersecoes", "Pilares nos eixos", "Janela em planta: um pilar em cada cruzamento de eixos.");
-            A("inverter", "HN_INVERTER", "Inverter peça", "Troca as pontas: a abertura do U, Ue ou cantoneira passa para o outro lado.");
-            A("unir", "HN_UNIR", "Unir peças", "Junta peças alinhadas do mesmo perfil que estão ponta com ponta.");
-            A("quebrar", "HN_QUEBRAR", "Quebrar peça", "Corta a peça em duas no ponto clicado, com folga opcional.");
-            A("copiarvaos", "HN_COPIARVAOS", "Copiar por vãos", "Repete as peças selecionadas numa direção, com os vãos que você digitar (3x6000 4500).");
-            A("planificar", "HN_PLANIFICAR", "Planificar dobrados", "Largura da tira de cada perfil de chapa dobrada do modelo, em Excel.");
-            A("chapa", "HN_CHAPA", "Chapa avulsa", "Chapa retangular com malha de furos opcional, no ponto clicado.");
-            A("chapacontorno", "HN_CHAPACONTORNO", "Chapa por contorno", "Chapa com o contorno de uma polilinha fechada do desenho.");
             A("vigavariavel", "HN_VIGAVARIAVEL", "Viga de alma variável", "Viga soldada com altura diferente em cada ponta; aberturas circulares opcionais.");
             A("perfildobrado", "HN_PERFILDOBRADO", "Perfil dobrado sob medida", "L, U, Ue, Z, Z enrijecido ou cartola com as medidas que você digitar.");
             A("composto", "HN_COMPOSTO", "Perfil composto", "Dois perfis iguais costas com costas ou em caixão (cantoneira, U, Ue).");
-            A("espelhar", "HN_ESPELHAR", "Espelhar peças", "Espelha as peças em planta, com a abertura do perfil e os furos.");
-            A("furo", "HN_FURO", "Furo na peça", "Furo ou série de furos na alma ou nas mesas; sai no sólido, na marca e no NC1.");
+
+            P(TabModelo, "Chapas", Fam.Modelar);
+            A("chapa", "HN_CHAPA", "Chapa avulsa", "Chapa retangular com malha de furos opcional, no ponto clicado.", true);
+            A("chapacontorno", "HN_CHAPACONTORNO", "Chapa por contorno", "Chapa com o contorno de uma polilinha fechada do desenho.");
+            A("planificar", "HN_PLANIFICAR", "Planificar dobrados", "Largura da tira de cada perfil de chapa dobrada do modelo, em Excel.");
+            A("auditarchapas", "HN_AUDITARCHAPAS", "Auditar chapas", "Chapas por espessura; aponta as espessuras fora da tabela comercial.");
+
+            P(TabModelo, "Furos", Fam.Modelar);
+            A("furo", "HN_FURO", "Furo na peça", "Furo ou série de furos na alma ou nas mesas; sai no sólido, na marca e no NC1.", true);
             A("copiarfuros", "HN_COPIARFUROS", "Copiar furação", "Leva os furos de uma peça para outras, nas mesmas distâncias.");
             A("apagarfuros", "HN_APAGARFUROS", "Apagar furos", "Tira os furos avulsos das peças selecionadas.");
-            A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
+            A("tabelafuros", "HN_TABELAFUROS", "Tabela de furação", "Furo padrão, borda mínima e passo mínimo de cada parafuso do catálogo; grava em Excel.");
+            A("listafuros", "HN_LISTAFUROS", "Lista de furos", "Furos avulsos de cada marca (face, posição, diâmetro) e o resumo por diâmetro; grava em Excel.");
+
+            P(TabModelo, "Parafusos", Fam.Ligar);
+            A("parafmontagem", "HN_PARAFUSOSMONTAGEM", "Parafusos: fábrica ou obra", "Marca se os parafusos das ligações selecionadas são apertados na fábrica ou em obra.", true);
+            A("listaparafusos", "HN_LISTAPARAFUSOS", "Lista de parafusos", "Parafusos, chumbadores e esticadores por especificação, separados em fábrica e obra; grava em Excel.");
+
+            P(TabModelo, "Soldagem", Fam.Ligar);
+            A("soldamontagem", "HN_SOLDAMONTAGEM", "Solda: fábrica ou obra", "Marca se as chapas das ligações selecionadas são soldadas na fábrica ou em obra (solda de campo).", true);
+            A("listasoldas", "HN_LISTASOLDAS", "Relatório de soldas", "Ligações soldadas, onde se solda e o que cada ligação define de solda; grava em Excel.");
 
             P(TabModelo, "Travamentos", Fam.Travar);
             A("tercas", "HN_TERCAS", "Terças", "Selecione os apoios: uma terça por vão, nas posições que você escrever ao longo da água.", true);
@@ -108,6 +117,12 @@ namespace HnMetal.UI
             A("copiarligacao", "HN_COPIARLIGACAO", "Copiar ligação", "Clique a ligação modelo e indique os nós que recebem, mesmo que não sejam iguais.");
 
             P(TabModelo, "Editar", Fam.Editar);
+            A("inverter", "HN_INVERTER", "Inverter peça", "Troca as pontas: a abertura do U, Ue ou cantoneira passa para o outro lado.");
+            A("espelhar", "HN_ESPELHAR", "Espelhar peças", "Espelha as peças em planta, com a abertura do perfil e os furos.");
+            A("unir", "HN_UNIR", "Unir peças", "Junta peças alinhadas do mesmo perfil que estão ponta com ponta.");
+            A("quebrar", "HN_QUEBRAR", "Quebrar peça", "Corta a peça em duas no ponto clicado, com folga opcional.");
+            A("copiarvaos", "HN_COPIARVAOS", "Copiar por vãos", "Repete as peças selecionadas numa direção, com os vãos que você digitar (3x6000 4500).");
+            A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
             A("copiarprop", "HN_COPIARPROP", "Copiar propriedades", "De uma peça modelo para as selecionadas.");
             A("atualizar", "HN_ATUALIZAR", "Atualizar peças", "Refaz as peças com a seção do catálogo.");
             A("camadas", "HN_ATUALIZARCAMADAS", "Atualizar camadas", "Recoloca cada peça na camada da sua função.");
@@ -121,8 +136,6 @@ namespace HnMetal.UI
             A("avisos", "HN_AVISOS", "Avisos", "Lista dos avisos do modelo, com zoom em cada um.");
             A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
             A("colisao", "HN_COLISAO", "Colisão", "Peças que entram uma na outra e parafusos sobrepostos.");
-            A("tabelafuros", "HN_TABELAFUROS", "Tabela de furação", "Furo padrão, borda mínima e passo mínimo de cada parafuso do catálogo; grava em Excel.");
-            A("auditarchapas", "HN_AUDITARCHAPAS", "Auditar chapas", "Chapas por espessura; aponta as espessuras fora da tabela comercial.");
             A("comparar", "HN_COMPARAR", "Comparar conjuntos", "Diz se dois conjuntos de peças são iguais e lista as diferenças.");
             A("caderno", "HN_CADERNOLIGACOES", "Caderno de ligações", "As ligações do modelo por tipo e parâmetros iguais, com as verificações; grava em Excel.");
             A("planocorte", "HN_PLANOCORTE", "Plano de corte", "Encaixa as peças em barras de 6 ou 12 m, com a perda da serra; grava em Excel.");

@@ -24,7 +24,8 @@ namespace HnMetal.UI
         public LevelsForm(List<Level> levels, bool showRef)
         {
             Text = "HN METAL DET — Níveis";
-            Theme.StyleDialog(this, 760, 540);
+            Theme.StyleDialog(this, 760, 540,
+                "Um nível por linha, em milímetros. O nome aparece nas elevações e nos assistentes.");
             Controls.Add(Theme.HeaderBand("Níveis", "Cotas em milímetros. Base dos pilares, mezanino, topo dos pilares, cumeeira..."));
 
             var presets = new FlowLayoutPanel { Location = new Point(18, 76), Size = new Size(400, 34), FlowDirection = FlowDirection.LeftToRight };

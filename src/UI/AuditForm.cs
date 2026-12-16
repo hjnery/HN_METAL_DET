@@ -38,7 +38,8 @@ namespace HnMetal.UI
         {
             _issues = issues; _apply = apply; _rerun = rerun;
             Text = "HN METAL DET — Verificar estrutura";
-            Theme.StyleDialog(this, 980, 660);
+            Theme.StyleDialog(this, 980, 660,
+                "Vermelho impede a aprovação; amarelo pede conferência. Dois cliques mostram o item no desenho.");
             Controls.Add(Theme.HeaderBand("Verificar estrutura", "Auditoria do modelo antes das pranchas — interferências, ligações, travamentos e erros"));
 
             list.Location = new Point(16, 104); list.Size = new Size(560, 440);

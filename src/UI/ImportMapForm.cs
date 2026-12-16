@@ -27,7 +27,8 @@ namespace HnMetal.UI
         {
             _m = m;
             Text = "HN METAL DET — Importar do Cype3D";
-            Theme.StyleDialog(this, 860, 700);
+            Theme.StyleDialog(this, 860, 700,
+                "Confira o perfil que o programa escolheu para cada seção do CYPE antes de importar.");
             Controls.Add(Theme.HeaderBand("Importar do CYPE 3D", fileName));
 
             double minX = m.Nodes.Count > 0 ? m.Nodes.Min(n => n.X) : 0, maxX = m.Nodes.Count > 0 ? m.Nodes.Max(n => n.X) : 0;

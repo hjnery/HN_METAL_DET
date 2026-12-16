@@ -24,7 +24,8 @@ namespace HnMetal.UI
         public LibraryForm()
         {
             Text = "HN METAL DET — Bibliotecas de perfis";
-            Theme.StyleDialog(this, 720, 470);
+            Theme.StyleDialog(this, 720, 470,
+                "Nome repetido em duas bibliotecas ativas: vale o da primeira. Bibliotecas próprias podem ser editadas.");
             Controls.Add(Theme.HeaderBand("Bibliotecas de perfis", "Marque as que ficam ativas. Padrão: Gerdau e, onde a Gerdau não tem, Comercial."));
 
             list.Location = new Point(18, 80); list.Size = new Size(330, 300);

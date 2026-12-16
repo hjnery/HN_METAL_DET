@@ -31,30 +31,36 @@ namespace HnMetal.Core
         public string Params = "";         // parâmetros da ligação (só na peça principal)
         public string Checks = "";         // resumo das verificações (ex.: "0 erro(s), 1 atenção")
         public string Shape = "";          // forma paramétrica local (PL/CY/CB/BX, '&' = união) para as vistas 2D
+        public string Site = "";           // onde é montada/soldada: "" = padrão, "F" = fábrica, "O" = obra (2.8)
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        public Dictionary<string, string> ToDict() => new Dictionary<string, string>
+        public Dictionary<string, string> ToDict()
         {
-            ["classe"] = "PARTE",
-            ["v"] = "1",
-            ["id"] = Id,
-            ["tipo"] = Kind.ToString(),
-            ["lig"] = ConnId,
-            ["ligtipo"] = ConnType,
-            ["spec"] = Spec,
-            ["grupo"] = Group,
-            ["material"] = Material,
-            ["t"] = Thickness.ToString("R", Inv),
-            ["area"] = AreaMm2.ToString("R", Inv),
-            ["comp"] = Length.ToString("R", Inv),
-            ["vol"] = VolumeM3.ToString("R", Inv),
-            ["peso"] = WeightKg.ToString("R", Inv),
-            ["hosts"] = Hosts,
-            ["params"] = Params,
-            ["checks"] = Checks,
-            ["forma"] = Shape
-        };
+            var d = new Dictionary<string, string>
+            {
+                ["classe"] = "PARTE",
+                ["v"] = "1",
+                ["id"] = Id,
+                ["tipo"] = Kind.ToString(),
+                ["lig"] = ConnId,
+                ["ligtipo"] = ConnType,
+                ["spec"] = Spec,
+                ["grupo"] = Group,
+                ["material"] = Material,
+                ["t"] = Thickness.ToString("R", Inv),
+                ["area"] = AreaMm2.ToString("R", Inv),
+                ["comp"] = Length.ToString("R", Inv),
+                ["vol"] = VolumeM3.ToString("R", Inv),
+                ["peso"] = WeightKg.ToString("R", Inv),
+                ["hosts"] = Hosts,
+                ["params"] = Params,
+                ["checks"] = Checks,
+                ["forma"] = Shape
+            };
+            if (!string.IsNullOrEmpty(Site)) d["local"] = Site;   // só grava quando foi definido: desenhos antigos ficam iguais
+            return d;
+        }
 
         public static PartData FromDict(Dictionary<string, string> d)
         {
@@ -64,7 +70,7 @@ namespace HnMetal.Core
             {
                 Id = g("id"), ConnId = g("lig"), ConnType = g("ligtipo"), Spec = g("spec"), Group = g("grupo"),
                 Material = g("material"), Thickness = n("t"), AreaMm2 = n("area"), Length = n("comp"),
-                VolumeM3 = n("vol"), WeightKg = n("peso"), Hosts = g("hosts"), Params = g("params"), Checks = g("checks"), Shape = g("forma")
+                VolumeM3 = n("vol"), WeightKg = n("peso"), Hosts = g("hosts"), Params = g("params"), Checks = g("checks"), Shape = g("forma"), Site = g("local")
             };
             if (Enum.TryParse(g("tipo"), out PartKind k)) p.Kind = k;
             return p;

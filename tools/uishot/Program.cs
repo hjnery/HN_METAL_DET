@@ -17,6 +17,7 @@ static class P {
       if (a.Length > 1 && !a[1].Split(',').Contains(name)) return;
       try { using (var f = make()) { if (k != 1f) f.Scale(new SizeF(k, k)); f.StartPosition = FormStartPosition.Manual; f.Location = new Point(0, 0); f.Show();
         for (int i = 0; i < 20; i++) { Application.DoEvents(); System.Threading.Thread.Sleep(15); }
+        if (Environment.GetEnvironmentVariable("HN_GRANDE") == "1" && f.FormBorderStyle == FormBorderStyle.Sizable) f.ClientSize = new Size(f.ClientSize.Width * 13 / 10, f.ClientSize.Height * 13 / 10);
         before?.Invoke(f); for (int i = 0; i < 20; i++) { Application.DoEvents(); System.Threading.Thread.Sleep(15); } f.Refresh(); Application.DoEvents();
         using (var bmp = new Bitmap(f.ClientSize.Width, f.ClientSize.Height)) { using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(f.PointToScreen(Point.Empty), Point.Empty, f.ClientSize); bmp.Save(Path.Combine(out_, name + ".png")); }
         f.Close(); Console.WriteLine("ok " + name + " " + f.ClientSize.Width + "x" + f.ClientSize.Height); } }
@@ -77,6 +78,10 @@ static class P {
     Shot("eixos_galpao", () => new GridForm(new AxisGrid { SpacingX = "8x5000", SpacingY = "20000" }));
     Shot("projeto", () => new ProjectForm(new ProjectInfo()));
     Shot("biblioteca", () => new LibraryForm());
+    Shot("niveis", () => new LevelsForm(new List<Level> { new Level { Name = "Base", Elevation = 0 }, new Level { Name = "Topo dos pilares", Elevation = 6000 }, new Level { Name = "Cumeeira", Elevation = 7500 } }, false));
+    Shot("lista", () => new BomForm(new ModelSnapshot(), "Galpao.dwg"));
+    Shot("desenhos", () => new DrawingsForm(new List<SheetView>()));
+    Shot("auditoria", () => new AuditForm(new List<AuditIssue>(), i => "", () => new List<AuditIssue>(), ""));
     // interface 2.0: paleta por etapas, navegador e modelos (controles reais do plugin, com um modelo de exemplo)
     var snap = Exemplo.Galpao();
     Func<int, Func<Form>> pal = pg => () => { var c = new MainPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(326, 860) }; f.Controls.Add(c); c.UpdateFrom(snap); c.ShowPage(pg); return f; };

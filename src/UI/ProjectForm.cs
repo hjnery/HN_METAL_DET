@@ -19,13 +19,14 @@ namespace HnMetal.UI
         public ProjectForm(ProjectInfo info)
         {
             Text = "HN METAL DET — Dados da obra";
-            Theme.StyleDialog(this, 460, 560);
+            Theme.StyleDialog(this, 880, 500,
+                "Obra e Cliente são obrigatórios. O número do projeto vira prefixo das pranchas.");
             Controls.Add(Theme.HeaderBand("Dados da obra", "Aparecem no carimbo das pranchas e nas listas de material"));
 
             var flow = new FlowLayoutPanel
             {
-                FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true,
-                Location = new Point(20, 76), Size = new Size(420, 410), BackColor = Theme.Concrete
+                FlowDirection = FlowDirection.TopDown, WrapContents = true, AutoScroll = true,
+                Location = new Point(20, 76), Size = new Size(840, 360), BackColor = Theme.Concrete
             };
             Controls.Add(flow);
 
@@ -42,6 +43,7 @@ namespace HnMetal.UI
             Field("Local", tLocal, "Cidade/UF ou endereço");
             Field("Responsável técnico", tResp, null, 260);
             Field("CREA", tCrea, null, 180);
+            flow.SetFlowBreak(tCrea, true);   // segunda coluna: número, material e observações
             Field("Número do projeto", tNum, "Usado como prefixo das pranchas. Ex.: HN-2026-031", 180);
             cMat.Items.AddRange(Catalog.Materials.Select(m => (object)m.Name).ToArray());
             Field("Material padrão das peças", cMat, "Cada peça pode ter o seu; este é o sugerido ao lançar.", 260);

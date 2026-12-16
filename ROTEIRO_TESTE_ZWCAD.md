@@ -137,6 +137,16 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 104. `HN_PLANIFICAR` num galpão com terças Ue: **mande o arquivo.**
 105. `HN_EMENDA` em duas barras T alinhadas, com 5 mm entre as pontas. **Print.**
 
+## Janelas no arranjo novo, parafusos, soldas e furos (2.8)
+106. Abrir `HN_OBRA`, `HN_NIVEIS`, `HN_BIBLIOTECAS`, `HN_LISTA`, `HN_VERIFICAR_ESTRUTURA` e `HN_DESENHOS`. Em cada uma: rodapé com a dica à esquerda e o botão azul por último à direita; nenhum texto cortado. **Print de cada uma.**
+107. Em `HN_VERIFICAR_ESTRUTURA` e `HN_LISTA`, puxar o canto da janela e maximizar: listas e painéis crescem, botões continuam no rodapé. **Print maximizada.**
+108. Selecionar uma peça e abrir `HN_PROPRIEDADES`; depois `HN_GRUPOS` e, com pranchas geradas, a conferência das pranchas. Mesma conferência do passo 106 (estas três eu não consegui fotografar fora do CAD). **Print de cada uma.**
+109. Aba **HN Modelo** da faixa: conferir os painéis Projeto, Assistentes, Perfis, Chapas, Furos, Parafusos, Soldagem, Travamentos, Ligações e Editar. **Print da faixa.**
+110. Num galpão do assistente: `HN_LISTAPARAFUSOS`. Tudo deve sair na coluna Obra. **Mande o CSV.**
+111. Selecionar dois pilares, `HN_PARAFUSOSMONTAGEM` › Fabrica; repetir `HN_LISTAPARAFUSOS`. Os chumbadores desses dois pilares passam para a coluna Fábrica e o total não muda.
+112. `HN_SOLDAMONTAGEM` com Enter (todas) › Obra; depois `HN_LISTASOLDAS`. Todas as ligações saem como soldadas em obra. Voltar com `HN_SOLDAMONTAGEM` › Padrao. **Mande o CSV.**
+113. Furar uma viga com `HN_FURO`, rodar `HN_MARCAS` e `HN_LISTAFUROS`. **Mande o CSV.**
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

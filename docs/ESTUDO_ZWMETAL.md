@@ -1,4 +1,4 @@
-# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.7.0, 16/12/2026)
+# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.8.0, 16/12/2026)
 
 Instaladores estudados: r408 (11/12/2026) e r410 (16/12/2026), mais um vídeo e duas fotos enviados em 16/12/2026.
 
@@ -11,19 +11,19 @@ organização e de lista de funções; desenho, texto e código são nossos. Os 
 
 ## 0 · Placar (onde estamos)
 Legenda: ✔ igual ou melhor · ◐ parcial · ✘ não temos. "Verificado" quer dizer testes automáticos e compilação contra a
-API do ZWCAD 2025, **fora do CAD**: nada das versões 1.4 a 2.7 rodou ainda dentro do ZWCAD.
+API do ZWCAD 2025, **fora do CAD**: nada das versões 1.4 a 2.8 rodou ainda dentro do ZWCAD.
 
-| Grupo | Na 1.9 (início do estudo) | Agora (2.7) | O que entrou | O que falta |
+| Grupo | Na 1.9 (início do estudo) | Agora (2.8) | O que entrou | O que falta |
 |---|---|---|---|---|
-| Interface | ✘ | ✔ | faixa de opções, paleta por etapas, navegador, botão direito, modelos com nome (2.0) | 12 janelas antigas no arranjo antigo |
+| Interface | ✘ | ✔ | faixa de opções, paleta por etapas, navegador, botão direito, modelos com nome (2.0); as 12 janelas antigas no arranjo novo e grupos da faixa iguais aos do ZwMetal (2.8) | configuração única |
 | Projeto (eixos, níveis) | ◐ | ◐ | — | mover/copiar eixo levando as peças |
 | Perfis | ◐ | ✔ quase | favoritos e recentes; inverter, unir, quebrar, copiar por vãos (2.6); formas T, Z, Z enrijecido e cartola; dobrado sob medida; composto costas com costas e caixão; viga soldada de alma variável e celular; espelhar (2.7) | perfil por pontos, castelada de abertura hexagonal, composto de perfis diferentes |
 | Chapas | ✘ | ◐ | chapa avulsa retangular com furos, editável (2.6); DXF de chapa (2.4); chapa por contorno de polilinha; planificação dos perfis dobrados (2.7) | chapa com várias dobras livres, bandeja, transição, furos na chapa por contorno |
-| Furos | ◐ | ✔ quase | tabela de furação em Excel (2.6); furo avulso e série na alma e nas mesas, copiar e apagar furação; o furo sai no sólido, muda a marca e vai para o NC1 (2.7) | furo oblongo, furo avulso em chapa já lançada, cota automática da furação nas pranchas |
+| Furos | ◐ | ✔ quase | tabela de furação em Excel (2.6); furo avulso e série na alma e nas mesas, copiar e apagar furação; o furo sai no sólido, muda a marca e vai para o NC1 (2.7); lista de furos por marca (2.8) | furo oblongo, furo avulso em chapa já lançada, cota automática da furação nas pranchas |
 | Usinagem | ◐ | ◐ | quebrar, unir e inverter peça (2.6); furos avulsos (2.7) | recorte, entalhe, corte por plano, boca de lobo, meia-esquadria |
-| Soldagem | ◐ | ◐ | — | oficina × campo, preparação de solda |
+| Soldagem | ◐ | ◐ | solda de fábrica × obra por ligação e relatório de soldas (2.8) | soldar/dessoldar peça a peça, preparação de solda, comprimento de solda |
 | Ligações | ◐ (16 famílias) | ◐ (26 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7) | consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento |
-| Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4) | parafuso avulso, inverter, obra × fábrica |
+| Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4); fábrica × obra por ligação e lista de parafusos separada (2.8) | parafuso avulso, inverter, obra × fábrica |
 | Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6) | telhas calandradas, beiral, frechal, contravento em tirante/compressão, vigas secundárias, escada, guarda-corpo, tubos, caldeiraria |
 | Vistas | ◐ | ◐ | — | vistas que se regeneram, detalhe ampliado, interromper vista |
 | Marcação | ◐ | ◐ | comparar conjuntos (2.6) | rótulo avulso, tabela de marcação editável |
@@ -51,13 +51,14 @@ cobertura e mezanino.
 | 2.5 | `HN_PLACABASEDUPLA`, `HN_CONECTORES`, `HN_CADERNOLIGACOES` |
 | 2.6 | `HN_INVERTER`, `HN_UNIR`, `HN_QUEBRAR`, `HN_COPIARVAOS`, `HN_CHAPA`, `HN_COMPARAR`, `HN_TABELAFUROS`, `HN_AUDITARCHAPAS` |
 | 2.7 | `HN_PERFILDOBRADO`, `HN_COMPOSTO`, `HN_VIGAVARIAVEL`, `HN_ESPELHAR`, `HN_CHAPACONTORNO`, `HN_PLANIFICAR`, `HN_FURO`, `HN_COPIARFUROS`, `HN_APAGARFUROS`; formas T, Z, ZE, cartola; emenda de T |
+| 2.8 | `HN_PARAFUSOSMONTAGEM`, `HN_SOLDAMONTAGEM`, `HN_LISTAPARAFUSOS`, `HN_LISTASOLDAS`, `HN_LISTAFUROS`; 12 janelas antigas no arranjo novo; grupos Chapas, Furos, Parafusos e Soldagem na faixa e na paleta |
 
-## 1 · Como o ZwMetal organiza a interface × como está a nossa (2.7)
-| Elemento | No ZwMetal | No HN METAL DET 2.7 |
+## 1 · Como o ZwMetal organiza a interface × como está a nossa (2.8)
+| Elemento | No ZwMetal | No HN METAL DET 2.8 |
 |---|---|---|
 | Faixa de opções (ribbon) | Abas próprias: Iniciar · Modelagem 3D · Documentação 2D · Ferramentas, com painéis por família | ✔ faixa "HN METAL" montada a partir da mesma lista de comandos da paleta (2.0); se o ZWCAD não tiver a biblioteca da faixa, a paleta cobre tudo |
 | Paletas | Uma paleta por família, com engrenagem de configuração no topo | ✔ uma paleta em 5 etapas (Projeto, Modelo, Ligações, Conferir, Pranchas) com o próximo passo marcado e avisos à vista |
-| Ícones | ~370 comandos com ícone e cor por família | ✔ ícones próprios, cor por família, iguais na faixa, na paleta e no navegador (96 comandos) |
+| Ícones | ~370 comandos com ícone e cor por família | ✔ ícones próprios, cor por família, iguais na faixa, na paleta e no navegador (101 comandos) |
 | Navegador | Árvore do projeto com abas | ✔ `HN_NAVEGADOR`: peças por função, ligações, marcas, com busca e seleção |
 | Janelas de ligação | Abas por assunto, figura com medidas numeradas, miniatura por variante | ✔ seções na lateral, desenho ao vivo cotado e verificações NBR 8800 na própria janela (o ZwMetal não mostra verificação) |
 | Modelos com nome | Um arquivo de modelos por tipo de ligação | ✔ Modelo › Salvar como, em todas as janelas de ligação e assistentes |
@@ -68,19 +69,19 @@ cobertura e mezanino.
 
 A interface foi verificada só por fotos fora do CAD; faixa, botão direito e paleta encaixada dependem do teste no ZWCAD.
 
-## 2 · Mapa de funções do ZwMetal × o que temos na 2.7
+## 2 · Mapa de funções do ZwMetal × o que temos na 2.8
 Legenda: ✔ temos · ◐ parcial · ✘ não temos.
 
-| Grupo | Funções do ZwMetal | HN METAL DET 2.7 |
+| Grupo | Funções do ZwMetal | HN METAL DET 2.8 |
 |---|---|---|
 | Projeto | Dados da obra (tokens no carimbo), malha de eixos, níveis; mover/girar/copiar/apagar eixo e nível com as peças indo junto | ◐ eixos e níveis; editar eixo levando as peças ainda não |
 | Perfis | Viga, pilar, perfil composto, perfil de usuário, eixo mecânico, elemento genérico, biblioteca de peças DWG, perfil por sólido, viga castelada, viga de seção variável (2 e 4 pontos), cadastro de perfis, multipropriedades, espelhar | ✔ quase: pilar, viga, barra, propriedades em lote, favoritos; T, Z, Z enrijecido, cartola; dobrado sob medida; composto 2CC/2CX; viga soldada de alma variável e celular; espelhar, inverter, unir, quebrar. Falta perfil por pontos, castelada hexagonal, biblioteca de peças DWG |
 | Chapas | Rápida, por contorno, paramétrica, por vértices, pelos furos, por m² (grade/xadrez/expandida), dobrada, transição, bandeja, planificar (fator K DIN 6935) | ◐ avulsa retangular com furos, por contorno de polilinha, planificação dos dobrados (linha média, sem fator K). Falta paramétrica, por m², várias dobras, transição, bandeja |
-| Furos | Série, manual, mover, editar, copiar furação, tabela de furação (bitola → Ø, borda, passo, chave), padronizar, verificar, lista de furos | ✔ quase: série e furo avulso em peça, copiar e apagar furação, tabela de furação; furo no sólido, na marca e no NC1. Falta mover/editar um furo, oblongo, padronizar, lista de furos |
+| Furos | Série, manual, mover, editar, copiar furação, tabela de furação (bitola → Ø, borda, passo, chave), padronizar, verificar, lista de furos | ✔ quase: série e furo avulso em peça, copiar e apagar furação, tabela de furação; furo no sólido, na marca e no NC1. Falta mover/editar um furo, oblongo, padronizar, lista de furos; **2.8:** `HN_LISTAFUROS` |
 | Usinagem | Recorte, entalhe (R01–R07), corte por plano, trim/extend de perfil, boca de lobo, meia-esquadria, quebrar perfil, rosca, afastar do banzo/diagonais/quadro | ◐ quebrar, unir, inverter; folgas de nó automáticas na treliça. Falta recorte, entalhe, corte por plano, boca de lobo, meia-esquadria, rosca |
-| Soldagem | Soldar/dessoldar, conjunto, estratégia de montagem (oficina/campo), solda de campo, preparação de solda (bisel) | ◐ grupos e marcas; sem oficina × campo nem preparação de solda |
+| Soldagem | Soldar/dessoldar, conjunto, estratégia de montagem (oficina/campo), solda de campo, preparação de solda (bisel) | ◐ grupos e marcas; sem oficina × campo nem preparação de solda; **2.8:** `HN_SOLDAMONTAGEM` (fábrica × obra por ligação) e `HN_LISTASOLDAS` |
 | Ligações | Viga×pilar (mesa/alma), viga×viga (alma/mesa), consolo, tubo com chapa, viga sobre pilar, viga em concreto, emendas (I, U, L, T, tubo), placa de base (simples/dupla), chumbadores, inserto, gusset, presilhas, suporte de terça, enrijecedores, conectores; **caderno de ligações, copiar, propagar, editar várias, agrupar** | ◐ 26 famílias: viga×pilar, viga×viga, talas de mesa, consolo (chapa), tubo com chapa, emendas I/U/L/T/tubo, placa de base simples e dupla, inserto, gusset, presilhas, suporte de terça, enrijecedores, conectores; caderno, copiar, propagar, editar todas as iguais. Falta consolo em toco, viga em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento, agrupar |
-| Parafusos | Automáticos nas pilhas de furos, no grupo, único, porca/arruela avulsa, alterar, inverter, obra/fábrica, ancoragem de expansão | ◐ parafusos das ligações, sobrepostos na colisão; sem parafuso avulso, inverter, obra × fábrica |
+| Parafusos | Automáticos nas pilhas de furos, no grupo, único, porca/arruela avulsa, alterar, inverter, obra/fábrica, ancoragem de expansão | ◐ parafusos das ligações, sobrepostos na colisão; sem parafuso avulso, inverter, obra × fábrica; **2.8:** `HN_PARAFUSOSMONTAGEM` (fábrica × obra) e `HN_LISTAPARAFUSOS` |
 | Macros | Pilar/viga treliçados, tesoura (Warren, Pratt, Howe, Fink), arco, desenvolvedor por 2 polilinhas, por unifilar; terças, telhas (incl. calandradas), correntes, beiral, frechal, mão-francesa, **copiar por vãos**; contraventos (X, tirante, compressão); vigas secundárias, painel wall; escadas, guarda-corpos (NR-12); tubos e caldeiraria; domo e treliça espacial | ◐ assistentes de galpão, cobertura e mezanino; terças por espaços, correntes, mão-francesa, contravento X (barra e cantoneira), copiar por vãos. Falta telhas calandradas, beiral, frechal, tirante/compressão, vigas secundárias, escadas, guarda-corpos, tubos e caldeiraria |
 | Vistas | Planta, corte, elevação, 3D, detalhe ampliado, detalhe 3D, vista de seção, interromper vista/peça, regenerar, explodir | ◐ planta, elevação, 3D, desenho específico; sem vistas que regeneram, detalhe ampliado, interromper vista |
 | Marcação | Marcar, prefixos, tabela de marcação, comparar conjuntos, rótulos com/sem seta, automático, cotar furo | ◐ marcas, grupos, comparar conjuntos; sem rótulo avulso nem tabela de marcação editável |
@@ -117,7 +118,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 | Modelos com nome nas ligações e assistentes | ✔ feito na 2.0 |
 | Menu do botão direito nas peças | ✔ feito na 2.0 (sem recorte de ponta) |
 | Configuração única com salvar como padrão / exportar | ✘ falta |
-| 12 janelas antigas (dados da obra, bibliotecas, lista de material…) no padrão novo | ✘ falta: têm só o tema novo |
+| 12 janelas antigas (dados da obra, bibliotecas, lista de material…) no padrão novo | ✔ feito na 2.8: rodapé único, dica, botão principal à direita, redimensionáveis (5 delas sem foto fora do CAD) |
 
 ## 5 · O que falta, por rodada
 1. Ligações: consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento.
@@ -126,7 +127,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 4. Chapas: várias dobras livres, bandeja, transição; furos na chapa por contorno.
 5. Marcação e listas: rótulo avulso, listas por tokens, estoque de retalhos; NC1 com os furos das ligações.
 6. Perfis: perfil por pontos, castelada hexagonal; tabelas de fabricante para Z, cartola e cantoneira desigual.
-7. Solda oficina × campo, vistas que se regeneram, exportar IFC, concreto avulso, editar eixo levando as peças.
+7. Soldar/dessoldar peça a peça e comprimento de solda, parafuso avulso, vistas que se regeneram, exportar IFC, concreto avulso, editar eixo levando as peças.
 
 ## 6 · r410, vídeo e fotos (16/12/2026)
 - r410 × r408, arquivos abertos: 3 carimbos de cliente, 3 perfis de usuário por pontos, um arquivo de estilos regravado.

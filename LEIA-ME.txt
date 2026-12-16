@@ -2,6 +2,28 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.8 — JANELAS ANTIGAS NO ARRANJO NOVO; GRUPOS CHAPAS, FUROS, PARAFUSOS E SOLDAGEM
+--------------------------------------------------------------------------------
+J-01  As 12 janelas que ainda estavam no arranjo antigo (dados da obra, níveis, bibliotecas e editor de perfis,
+      escolha do perfil, propriedades da peça, grupos iguais, importação do CYPE, verificar estrutura, gerar
+      desenhos, conferência das pranchas e lista de material) passaram para o padrão das janelas novas: rodapé
+      único com a dica, Cancelar/Fechar e o botão principal à direita; texto de ajuda em faixa própria, sem cortar;
+      janela redimensionável (listas e painéis crescem com ela). Campos, textos e valores não mudaram.
+J-02  Dados da obra em duas colunas, sem barra de rolagem.
+J-03  Faixa "HN Modelo" e etapa 2 da paleta reorganizadas nos mesmos grupos do ZwMetal: Projeto, Perfis, Chapas,
+      Furos, Parafusos, Soldagem, Ligações (mais Assistentes, Travamentos e Editar). Inverter, espelhar, unir,
+      quebrar, copiar por vãos e propriedades foram para Editar.
+J-04  HN_PARAFUSOSMONTAGEM e HN_SOLDAMONTAGEM: marcam, nas ligações das peças selecionadas (Enter = todas), se os
+      parafusos são apertados e se as chapas são soldadas na FÁBRICA ou em OBRA. Sem marcação vale o usual:
+      parafuso, chumbador e esticador em obra; solda na fábrica (ou o campo "Onde é feita a solda" da ligação).
+      Atenção: ao editar a ligação depois, ela é refeita e a marcação volta ao padrão.
+J-05  HN_LISTAPARAFUSOS: parafusos, chumbadores e esticadores por especificação, com colunas Fábrica, Obra e
+      Total, em Excel. Quantidade do modelo, sem sobra.
+J-06  HN_LISTASOLDAS: ligações com chapa soldada, agrupadas por tipo, com onde se solda e o que a ligação define
+      de solda (filete, penetração). Não calcula comprimento nem resistência de solda.
+J-07  HN_LISTAFUROS: furos avulsos de cada marca (face, X, Y, diâmetro) e resumo por diâmetro, em Excel.
+      Nada disso rodou dentro do ZWCAD ainda; nenhum cálculo, critério ou valor padrão existente mudou.
+
 NOVO NA 2.7 — PERFIS ESPECIAIS, CHAPA POR CONTORNO, FUROS NAS PEÇAS E EMENDA DE T
 --------------------------------------------------------------------------------
 I-01  Formas novas de perfil: T, Z, Z enrijecido e cartola. O T laminado da Gerdau (10 bitolas, até 2") entrou na

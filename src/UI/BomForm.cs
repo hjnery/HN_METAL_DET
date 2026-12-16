@@ -40,7 +40,8 @@ namespace HnMetal.UI
         {
             _snap = snap; _dwgName = dwgName;
             Text = "HN METAL DET — Lista de material";
-            Theme.StyleDialog(this, 780, 720);
+            Theme.StyleDialog(this, 780, 720,
+                "Pesos pelos catálogos; chapas pela área líquida. Exporte para Excel para orçar.");
             string obra = string.IsNullOrWhiteSpace(snap.Project.Info.Obra) ? Path.GetFileNameWithoutExtension(dwgName) : snap.Project.Info.Obra;
             Controls.Add(Theme.HeaderBand("Lista de material", obra));
 

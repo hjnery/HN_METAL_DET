@@ -25,7 +25,8 @@ namespace HnMetal.UI
         public DrawingsForm(List<SheetView> views, DrawingKind? only = null)
         {
             Text = "HN METAL DET — Gerar desenhos";
-            Theme.StyleDialog(this, 860, 640);
+            Theme.StyleDialog(this, 860, 640,
+                "Marque o que desenhar. Os desenhos saem no Model, ao lado da estrutura, prontos para as pranchas.");
             Controls.Add(Theme.HeaderBand("Gerar desenhos", "Cada desenho sai no Model em verdadeira grandeza, com cotas, chamadas, título e escala"));
             list.Location = new Point(16, 84); list.Size = new Size(828, 400);
             list.Columns.Add("Desenho", 520); list.Columns.Add("Escala", 80); list.Columns.Add("Tamanho no papel (mm)", 200);

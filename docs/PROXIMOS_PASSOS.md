@@ -4,12 +4,12 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.7.0** (formas T, Z e cartola, perfil dobrado sob medida, composto, viga de alma variável, espelhar, chapa por contorno, furos avulsos, planificação, emenda de T; antes a 2.6.0 com inverter, unir, quebrar, copiar por vãos, chapa avulsa, comparar conjuntos, tabela de furação, auditoria de chapas; antes a 2.5.0 com placa de base dupla, conectores e caderno de ligações, a 2.4.0 com plano de corte, lista de compras, NC1/DXF e colisão, a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.8.0** (as 12 janelas antigas no arranjo novo; faixa e paleta nos grupos Projeto, Perfis, Chapas, Furos, Parafusos, Soldagem, Ligações; montagem fábrica × obra; listas de parafusos, soldas e furos; antes a 2.7.0 com formas T, Z e cartola, perfil dobrado sob medida, composto, viga de alma variável, espelhar, chapa por contorno, furos avulsos, planificação, emenda de T; antes a 2.6.0 com inverter, unir, quebrar, copiar por vãos, chapa avulsa, comparar conjuntos, tabela de furação, auditoria de chapas; antes a 2.5.0 com placa de base dupla, conectores e caderno de ligações, a 2.4.0 com plano de corte, lista de compras, NC1/DXF e colisão, a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
-  219 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
-- **Nada das versões 1.4 a 2.7 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (105 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3, 79–84 da 2.4, 85–88 da 2.5, 89–95 da 2.6, 96–105 da 2.7).
+  225 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+- **Nada das versões 1.4 a 2.8 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (113 passos; 106–113 da 2.8; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3, 79–84 da 2.4, 85–88 da 2.5, 89–95 da 2.6, 96–105 da 2.7).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -22,6 +22,11 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 ## Igualar ao ZwMetal: o que falta (pedido dele de 16/12/2026: "implemente logo tudo que não temos")
 Feito até a 2.4: interface, propagar/copiar ligação, catálogos Gerdau, 6 ligações, terças, viga × pilar rígida,
 contravento em X, plano de corte, lista de compras, NC1 (cabeçalho) + DXF de chapa, colisão.
+**Para ele confirmar (2.8):** padrão sem marcação = parafuso, chumbador e esticador em obra e solda na fábrica (fui eu que pus);
+a marcação de montagem se perde quando a ligação é editada (ela é refeita); o relatório de soldas não calcula comprimento.
+Janelas de propriedades, grupos, conferência das pranchas, importação e editor de perfis passaram pelo mesmo código das outras,
+mas não foram fotografadas (dependem do CAD): só o teste dele confirma.
+
 **Para ele confirmar (2.7):** a planificação usa a linha média com cantos vivos (sem raio de dobra nem fator K); o bloco BO do NC1
 (face v/o/u, referência "u") foi escrito de memória do formato DSTV e não foi testado em máquina; `HN_FURO` só confere se o furo cabe
 (não aplica borda e passo da NBR 8800); a viga de alma variável e o composto não têm verificação de resistência. As ligações antigas

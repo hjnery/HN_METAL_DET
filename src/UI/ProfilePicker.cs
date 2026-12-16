@@ -31,7 +31,8 @@ namespace HnMetal.UI
         {
             string who = kind == MemberKind.Pilar ? "pilares" : kind == MemberKind.Viga ? "vigas" : "barras";
             Text = "HN METAL DET — Escolher perfil";
-            Theme.StyleDialog(this, 720, 520);
+            Theme.StyleDialog(this, 720, 520,
+                "Dois cliques usam o perfil. A estrela guarda os que você mais usa no topo da lista.");
             Controls.Add(Theme.HeaderBand("Perfil para " + who, "Digite parte do nome para buscar em todas as famílias (ex.: 250, Ue 150, TR 100)"));
 
             var lb1 = Theme.FieldLabel("Família"); lb1.Location = new Point(18, 76); Controls.Add(lb1);
