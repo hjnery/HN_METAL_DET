@@ -87,7 +87,7 @@ namespace HnMetal
 
         // ------------------------------------------------------------------ LIGAÇÕES e PARAFUSOS
         /// <summary>Refaz as ligações das peças selecionadas; <paramref name="muda"/> pode alterar os parâmetros (devolve false para pular a ligação).</summary>
-        static void Refazer(Document doc, string prompt, Func<ConnParams, bool> muda, out int feitas, out int comErro, out int puladas)
+        static void Refazer(Document doc, string prompt, Func<ConnParams, bool> muda, out int feitas, out int comErro, out int puladas, bool voltarSeErro = false)
         {
             var db = doc.Database; feitas = comErro = puladas = 0;
             var geos = ConnCommands.SelectGeos(doc, prompt);
@@ -110,8 +110,15 @@ namespace HnMetal
                     if (muda != null && !muda(p)) { puladas++; continue; }
                     var checks = ConnCommands.RebuildConn(db, null, main, main.ConnId, p);
                     if (checks == null) { puladas++; continue; }
+                    bool erro = checks.Any(c => c.Level == CheckLevel.Erro);
+                    // troca que deixaria a ligação com erro (e ela não tinha): desfaz, refazendo com as medidas de antes
+                    if (erro && voltarSeErro && (main.Checks ?? "").StartsWith("0 erro"))
+                    {
+                        ConnCommands.RebuildConn(db, null, main, main.ConnId, ConnParams.Parse(main.Params));
+                        comErro++; continue;
+                    }
                     feitas++;
-                    if (checks.Any(c => c.Level == CheckLevel.Erro)) comErro++;
+                    if (erro) comErro++;
                 }
         }
 
@@ -142,10 +149,10 @@ namespace HnMetal
             }
             string novo = achados[0];
             Refazer(doc, $"\nSelecione as peças cujas ligações passam a usar {novo} (Enter = todas): ",
-                p => { if (string.IsNullOrEmpty(p["paraf"]) || p["paraf"] == novo) return false; p["paraf"] = novo; return true; }, out int n, out int err, out int pul);
+                p => { if (string.IsNullOrEmpty(p["paraf"]) || p["paraf"] == novo) return false; p["paraf"] = novo; return true; }, out int n, out int err, out int pul, true);
             Msg(ed, $"{n} ligação(ões) passaram para {novo}; {pul} ficaram como estavam (já usavam esse parafuso, não têm parafuso ou não puderam ser refeitas).");
-            if (err > 0) Msg(ed, $"ATENÇÃO: {err} ficaram com ERRO (borda ou espaçamento não cabem com o parafuso novo). Rode HN_VERIFICAR e ajuste em HN_EDITARLIGACAO.");
-            else if (n > 0) Msg(ed, "Bordas e espaçamentos foram conferidos de novo, sem erro. A resistência continua sendo conferida por você.");
+            if (err > 0) Msg(ed, $"{err} ligação(ões) NÃO foram trocadas: borda ou espaçamento não cabem com {novo}. Elas continuam com o parafuso de antes; para trocar, aumente a chapa em HN_EDITARLIGACAO.");
+            if (n > 0) Msg(ed, "Bordas e espaçamentos foram conferidos de novo, sem erro. A resistência continua sendo conferida por você.");
         });
 
         // ------------------------------------------------------------------ MACROS

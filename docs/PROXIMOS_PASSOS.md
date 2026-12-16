@@ -22,7 +22,7 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 
 ## Achados do teste de 16/12/2026 ainda abertos (perguntar a ele)
 - Auditoria do galpão padrão ainda dá ~260 atenções de ruído: "ponta solta" em mão-francesa (96), terça (28) e longarina (20); "nó desencontrado" (17); "96 terças sem correntes" (são longarinas e frechais); "64 cruzamentos terça × viga sem suporte". Não mexi: são critérios da auditoria.
-- HN_TROCARPARAFUSO aplicou A325 1" em 297 ligações e todas ficaram com erro: propor que as que ficariam com erro não sejam trocadas (ou perguntar antes).
+- HN_TROCARPARAFUSO: feito na 2.9.1 (não troca a ligação que ficaria com erro); só compilado, sem teste.
 - HN_MOVEREIXO: correntes e mãos-francesas ficam na posição antiga do vão.
 - Lista de parafusos 2 dele saiu com tudo em Fábrica: confirmar se ele teclou Enter (todas) em vez de selecionar dois pilares.
 - Relatório de soldas: todas as ligações saem "(não definida na ligação)".

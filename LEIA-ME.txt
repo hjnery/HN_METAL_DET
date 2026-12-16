@@ -13,6 +13,8 @@ NOVO NA 2.9.1 — CORREÇÕES DO PRIMEIRO TESTE NO ZWCAD (16/12/2026)
         janela ao maximizar; coluna do ícone da auditoria mais larga; Propriedades mais alta (Observação aparece).
   T-04  Paleta estreita: nomes das etapas sem corte; versão aparece inteira no cabeçalho.
   T-05  Perguntas com valor padrão não repetem mais o valor ("<3> <3>").
+  T-06  HN_TROCARPARAFUSO não troca mais a ligação em que o parafuso novo não cabe (borda ou espaçamento):
+        ela continua como estava e a linha de comando diz quantas ficaram de fora.
 
 NOVO NA 2.9 — UM COMANDO NOVO EM CADA GRUPO E EXPORTAÇÃO IFC
 -----------------------------------------------------------

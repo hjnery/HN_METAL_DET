@@ -213,4 +213,4 @@ Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se a
 | 126 | `HN_VERIFICAR_ESTRUTURA` | 0 erro no galpão padrão; só itens de atenção. Maximizar: a coluna "Problema" ocupa a largura da lista. |
 | 127 | `HN_PROPRIEDADES` numa peça | O campo Observação aparece inteiro, sem rolar. |
 | 128 | `HN_SECUNDARIAS` | A pergunta mostra o valor padrão uma vez só (`<3>`). |
-
+| 129 | `HN_TROCARPARAFUSO`, parafuso `A325 1"`, Enter (todas); depois `HN_VERIFICAR_ESTRUTURA` | A linha de comando diz quantas ligações NÃO foram trocadas porque o parafuso não cabe; a auditoria continua sem erro novo de ligação. |
