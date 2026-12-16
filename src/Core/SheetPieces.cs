@@ -367,7 +367,7 @@ namespace HnMetal.Core
                         var h = hg.OrderByDescending(q => q.Pts[0]).ThenByDescending(q => q.Pts[1]).First();
                         pv.Callouts.Add(Tuple.Create(h.Pts[0], h.Pts[1], $"{hg.Count()} FURO{(hg.Count() > 1 ? "S" : "")} Ø{hg.Key.ToString("0.#", PtBr)}"));
                     }
-                    pv.CallW = pv.Callouts.Count > 0 ? pv.Callouts.Max(c => c.Item3.Length) * DrawStd.TxChamada * DrawStd.CharW + 14 : 0;
+                    pv.CallW = pv.Callouts.Count > 0 ? pv.Callouts.Max(c => DrawStd.TextW(c.Item3, DrawStd.TxChamada)) + 14 : 0;
                 };
                 pv.Reannotate();
                 double kg = p.Data.WeightKg;

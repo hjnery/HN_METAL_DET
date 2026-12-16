@@ -45,6 +45,31 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Trelica_reconstruida_fica_com_o_aco_do_calculo()
+        {
+            // T-18: com "Reconstruir as treliças" o A572 do cálculo virava A36 (padrão do perfil)
+            var m = Modelo("galpao"); foreach (var b in m.Bars) b.Material = "ASTM A572 Gr.50";
+            var db = new Database();
+            var r = CisImporter.ImportEx(db, m, new CisImporter.Options { CreateGrid = false });
+            Assert.True(r.Trusses > 0);
+            var trel = ModelReader.Snapshot(db).Members.Where(x => x.Data.Role == Roles.BanzoSup || x.Data.Role == Roles.BanzoInf || x.Data.Role == Roles.Diagonal || x.Data.Role == Roles.Montante).ToList();
+            Assert.NotEmpty(trel);
+            Assert.All(trel, x => Assert.Equal("ASTM A572 Gr.50", x.Data.Material));
+        }
+
+        [Fact]
+        public void Eixos_saem_dos_pilares_e_nao_dos_montantes_da_trelica()
+        {
+            // T-19: cada montante vertical virava um eixo
+            var m = Modelo("galpao"); var db = new Database();
+            CisImporter.ImportEx(db, m, new CisImporter.Options { CreateGrid = true });
+            ProjectData proj;
+            using (var tr = db.TransactionManager.StartTransaction()) { proj = DwgStore.LoadProject(db, tr); tr.Commit(); }
+            int pilares = TrussRecognizer.Find(m).Count;          // um pórtico por treliça
+            Assert.InRange(proj.Grid.AxesX.Count + proj.Grid.AxesY.Count, 3, pilares + 4);
+        }
+
+        [Fact]
         public void Reconhece_as_trelicas_e_emenda_os_banzos_em_trechos_retos()
         {
             var g = TrussRecognizer.Find(Modelo("galpao"));

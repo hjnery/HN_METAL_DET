@@ -83,12 +83,15 @@ namespace HnMetal.Cad
             return Math.Atan2(x0.CrossProduct(w).DotProduct(z), x0.DotProduct(w)) * 180 / Math.PI;
         }
 
+        /// <summary>Aço das próximas peças lançadas (importação: o aço do cálculo). Vazio = padrão por tipo de perfil.</summary>
+        public string MaterialOverride;
+
         string G(string role) => string.IsNullOrEmpty(Group) ? "" : Group + " · " + role;
 
         MemberData Data(string prof, string role, double rot, Justify j, string note) => new MemberData
         {
             Kind = Roles.KindFor(role), Profile = prof, Role = role, Group = G(role), RotationDeg = rot, Justify = j,
-            Material = ShedMaterials.For(prof), Note = note
+            Material = string.IsNullOrEmpty(MaterialOverride) ? ShedMaterials.For(prof) : MaterialOverride, Note = note
         };
 
         /// <summary>Lança um banzo. inward = direção (no plano) para o miolo da treliça.</summary>

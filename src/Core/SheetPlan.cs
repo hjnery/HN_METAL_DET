@@ -67,7 +67,7 @@ namespace HnMetal.Core
         public double ReserveTop => DimT;
         /// <summary>Espaço à direita da janela: cotas, coluna de chamadas e tabela de dados.</summary>
         public double ExtraRight => (CallW > 0 ? DimR + CallW + 6 : DimR) + (Info.Count > 0 ? 95 : 0);
-        public double SlotW => Math.Max(ReserveLeft + PaperW + ExtraRight, (Title ?? "").Length * DrawStd.TxTitulo * DrawStd.CharW + 4) + 10;   // o título (10 mm) não invade a vista vizinha
+        public double SlotW => Math.Max(ReserveLeft + PaperW + ExtraRight, DrawStd.TextW(Title ?? "", DrawStd.TxTitulo) + 4) + 10;   // o título (10 mm) não invade a vista vizinha
         public double SlotH => ReserveTop + PaperH + ReserveBottom;
         public double PaperH => ModelH / Scale;
 
@@ -345,7 +345,7 @@ namespace HnMetal.Core
                 bool dbl = pairs.TryGetValue(pk, out int n) && n >= 2 && (Catalog.Find(t.Item5)?.Shape ?? ShapeKind.I) == ShapeKind.L;
                 v.Callouts.Add(Tuple.Create(t.Item1, t.Item2, RolePlural(t.Item4) + " — " + (dbl ? "2" : "") + t.Item5.ToUpperInvariant()));
             }
-            v.CallW = v.Callouts.Count == 0 ? 0 : 14 + v.Callouts.Max(c => c.Item3.Length) * DrawStd.TxChamada * DrawStd.CharW;
+            v.CallW = v.Callouts.Count == 0 ? 0 : 14 + v.Callouts.Max(c => DrawStd.TextW(c.Item3, DrawStd.TxChamada));
         }
 
         /// <summary>

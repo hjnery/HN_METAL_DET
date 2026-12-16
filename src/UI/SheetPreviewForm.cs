@@ -424,7 +424,7 @@ namespace HnMetal.UI
                     var q = cs[i];
                     double kx = Math.Max(q.ax, Math.Min(q.ax + Math.Abs(ys[i] - q.ay), colX - 6));
                     g.DrawLine(lp, Px(q.ax, q.ay), Px(kx, ys[i]));
-                    g.DrawLine(lp, Px(kx, ys[i]), Px(colX + q.t.Length * DrawStd.TxChamada * DrawStd.CharW, ys[i]));
+                    g.DrawLine(lp, Px(kx, ys[i]), Px(colX + DrawStd.TextW(q.t, DrawStd.TxChamada), ys[i]));
                     Txt(g, q.t, colX, ys[i] + 1, DrawStd.TxChamada, Color.FromArgb(40, 40, 40), false, false, 200);
                 }
                 foreach (var w in v.Welds)

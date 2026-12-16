@@ -71,6 +71,13 @@ namespace HnMetal.Cad
                             catch (Exception ex) { log.Add($"{md.Role} {md.Profile}: {ex.Message}"); return null; }
                         }
                         var kit = new TrussKit(db, tr, Vc(t.N), Add) { Group = "TR" + ti, BarLength = opt.BarLength };
+                        // aço do cálculo: a peça reconstruída herda o material da barra importada (T-18), com a mesma regra das barras simples
+                        string Aco(string material, string perfil)
+                        {
+                            var pr0 = Catalog.Find(perfil);
+                            if (string.IsNullOrEmpty(material) || Catalog.FindMaterial(material) == null || pr0 == null) return null;
+                            return pr0.Shape == ShapeKind.BR && material.Contains("A572") ? null : material;
+                        }
                         V3 mid = new V3(0, 0, 0); int nm = 0;
                         foreach (var w in t.Monts.Concat(t.Diags)) { mid = mid + (Nd(w.N1) + Nd(w.N2)) * 0.5; nm++; }
                         mid = mid * (1.0 / Math.Max(1, nm));
@@ -79,6 +86,7 @@ namespace HnMetal.Cad
                         {
                             V3 d = (c.B - c.A).Unit, toMid = mid - (c.A + c.B) * 0.5;
                             V3 inw = (toMid - d * toMid.Dot(d)).Unit;
+                            kit.MaterialOverride = Aco(c.Bars.Select(x => x.Material).FirstOrDefault(m => !string.IsNullOrEmpty(m)), c.Profile);
                             var ci = kit.Chord(c.Profile, Pt(c.A), Pt(c.B), Vc(inw), c.Role, c.Role == Roles.BanzoSup ? "Banzos superiores" : "Banzos inferiores");
                             if (ci != null) { infos.Add(Tuple.Create(c, ci)); chordRuns.Add(Tuple.Create(c, ci, t)); }
                         }
@@ -112,6 +120,7 @@ namespace HnMetal.Cad
                             string prof = mb.Section?.Mapped;
                             var pr = Catalog.Find(prof);
                             if (ca == null || cb == null || pr == null) continue;
+                            kit.MaterialOverride = Aco(mb.Material, prof);
                             double s = a.Dot(t.Along);
                             bool chordLike = pr.Shape == ShapeKind.U || pr.Shape == ShapeKind.UD;
                             // fechamento = o montante mais de fora de cada ponta (os banzos podem passar dele até a chapa de apoio)
@@ -144,6 +153,7 @@ namespace HnMetal.Cad
                             V3 da = ra != null ? (ra.B - ra.A).Unit : new V3(0, 0, 0), dbv = rb != null ? (rb.B - rb.A).Unit : new V3(0, 0, 0);
                             if (ma > 0) a = a + da * (pa - a).Dot(da);
                             if (mb2 > 0) b = b + dbv * (pb - b).Dot(dbv);
+                            kit.MaterialOverride = Aco(dg.Material, prof);
                             Point3d na = Pt(a), nb = Pt(b);
                             kit.DiagonalNodes(prof, ref na, ca, ma, ref nb, cb, mb2);
                             if (kit.Web(prof, na, ca, nb, cb, Roles.Diagonal, "Diagonais").Count > 0) done.Add(dg);
@@ -366,7 +376,11 @@ namespace HnMetal.Cad
         /// <summary>Eixos pelas posições dos pilares (coordenadas repetidas) e níveis pelas cotas dos nós.</summary>
         static void InferGrid(CisModel model, Options opt, ProjectData proj, List<string> log)
         {
-            var cols = model.Bars.Where(b => Math.Abs(b.N1.X - b.N2.X) < 1 && Math.Abs(b.N1.Y - b.N2.Y) < 1).ToList();
+            // montante de treliça é vertical mas não é pilar: sem isto saía um eixo em cada nó da treliça (T-19)
+            var deTrelica = new HashSet<CisBar>();
+            try { foreach (var t in TrussRecognizer.Find(model)) foreach (var w in t.Monts.Concat(t.Diags)) deTrelica.Add(w); } catch { }
+            bool Alma(CisBar b) => deTrelica.Contains(b) || b.Role == Roles.Montante || b.Role == Roles.Diagonal;
+            var cols = model.Bars.Where(b => Math.Abs(b.N1.X - b.N2.X) < 1 && Math.Abs(b.N1.Y - b.N2.Y) < 1 && !Alma(b)).ToList();
             if (cols.Count < 2) { log.Add("Poucos pilares para deduzir os eixos."); return; }
             List<double> Cluster(IEnumerable<double> vals)
             {

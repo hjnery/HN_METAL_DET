@@ -166,8 +166,8 @@ namespace HnMetal
                 // sem cancelar antes: o comando usa as peças que já estão selecionadas
                 void Add(string icon, Fam fam, string text, string cmd)
                 {
+                    // sem ícone: no ZWCAD 2025 o item com Icon some do menu (teste no ZWCAD em 16/12/2026, T-11)
                     var mi = new MenuItem(text);
-                    try { using (var bmp = Icons.Bitmap(icon, fam, 16)) mi.Icon = System.Drawing.Icon.FromHandle(bmp.GetHicon()); } catch { }
                     mi.Click += (s, e) => PaletteHost.RunKeep(cmd);
                     _cme.MenuItems.Add(mi);
                 }

@@ -19,7 +19,59 @@ namespace HnMetal.Core
         public const double DimOff1 = 10, DimExtGap = 1.5, DimExtOver = 2, DimTick = 2.5, DimTxtGap = 1;
         public static double DimStep = 8;          // linhas sucessivas (≥ texto + 2 mm)
         public const double CallRise = 6;          // a chamada sempre sobe um pouco: o trecho inclinado fica visível
-        public const double CharW = 0.66;          // largura média do caractere / altura (Arial maiúsculas, fator 0,9) — com folga
+        // Largura média antiga (subestimava maiúsculas em 27%: no ZWCAD as notas passavam da borda). Fica só como referência;
+        // toda conta de largura usa TextW, com a métrica real da Arial.
+        public const double CharW = 0.84;
+
+        // Arial: avanço de cada caractere em milésimos do corpo. A altura do texto no CAD é a da maiúscula (0,716 do corpo)
+        // e o estilo HN_TEXTO usa fator de largura 0,9.
+        const double CapH = 0.716, XScale = 0.9;
+        static readonly Dictionary<char, int> Adv = BuildAdv();
+        static Dictionary<char, int> BuildAdv()
+        {
+            var d = new Dictionary<char, int>();
+            void Put(string cs, int w) { foreach (char ch in cs) d[ch] = w; }
+            Put(" .,:;/\\!|Iijl·'`", 278); Put("ijl", 222); Put("'", 191); Put("\"", 355);
+            Put("0123456789$#?_abdeghnopquLß–", 556); Put("ckstvxyzJ", 500); Put("ft", 278); Put("r-()[]°²³ªº", 333); Put("mM", 833);
+            Put("ABEKPSVXY&", 667); Put("CDHNRUw", 722); Put("FTZ", 611); Put("GOQØ", 778); Put("W", 944); Put("+=<>×÷±≤≥~", 584);
+            Put("%", 889); Put("@", 1015); Put("—…", 1000); Put("*", 389); Put("°", 400); Put("−", 584);
+            return d;
+        }
+
+        /// <summary>Largura de um texto de altura h (mm), como o ZWCAD desenha com o estilo HN_TEXTO (Arial, fator 0,9), com 3% de folga.</summary>
+        public static double TextW(string s, double h)
+        {
+            if (string.IsNullOrEmpty(s)) return 0;
+            double w = 0;
+            foreach (char raw in s.Normalize(System.Text.NormalizationForm.FormD))
+            {
+                if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(raw) == System.Globalization.UnicodeCategory.NonSpacingMark) continue;   // acento: não avança
+                w += Adv.TryGetValue(raw, out int a) ? a : char.IsUpper(raw) ? 722 : 584;
+            }
+            return w / 1000.0 / CapH * XScale * h * 1.03;
+        }
+
+        /// <summary>Quebra o texto em linhas que cabem em maxW (mm) com altura h. Palavra maior que a linha fica sozinha.</summary>
+        public static List<string> WrapW(string s, double h, double maxW)
+        {
+            var lines = new List<string>(); string cur = "";
+            foreach (var w in (s ?? "").Split(' '))
+            {
+                string t = (cur + " " + w).Trim();
+                if (cur.Length > 0 && TextW(t, h) > maxW) { lines.Add(cur); cur = w; }
+                else cur = t;
+            }
+            if (cur.Length > 0) lines.Add(cur);
+            return lines;
+        }
+
+        /// <summary>Corta o texto com reticências para caber em maxW.</summary>
+        public static string FitW(string s, double h, double maxW)
+        {
+            if (TextW(s, h) <= maxW) return s;
+            while (s.Length > 1 && TextW(s + "…", h) > maxW) s = s.Substring(0, s.Length - 1);
+            return s.TrimEnd() + "…";
+        }
         public static double CallStep = 10;       // espaçamento vertical entre chamadas empilhadas
 
         public static void SetTitle(double h) { if (h >= 3.5 && h <= 14) TxTitulo = h; }
@@ -278,7 +330,7 @@ namespace HnMetal.Core
             v.DimR = Math.Max(v.DimR, Need(lv[3]) - (v.ModelW / 2 - bb[2]) / S);
             v.DimB = Math.Max(0, v.DimB); v.DimL = Math.Max(0, v.DimL); v.DimT = Math.Max(0, v.DimT); v.DimR = Math.Max(0, v.DimR);
             if (v.Kind == ViewKind.Detalhe && v.Levels.Count > 0) v.DimL += 12 + v.Levels.Count * 22 + 4 * DrawStd.TxCota;
-            v.CallW = v.Callouts.Count == 0 ? 0 : 14 + v.Callouts.Max(c => c.Item3.Length) * DrawStd.TxChamada * DrawStd.CharW;
+            v.CallW = v.Callouts.Count == 0 ? 0 : 14 + v.Callouts.Max(c => DrawStd.TextW(c.Item3, DrawStd.TxChamada));
         }
 
         /// <summary>Ajusta a janela da vista ao desenho (folga de poucos mm de papel), já que as anotações ficam fora dela.</summary>

@@ -390,7 +390,7 @@ namespace HnMetal.Cad
             double y = top;
             Text(c, "QUADRO DE PEÇAS", x0, y - th * 1.3, th * 1.4, 0, LyTitulo);
             y -= th * 1.3 + 3;
-            int maxDesc = (int)(w * (cols[3] - cols[2]) / (th * 0.9 * DrawStd.CharW)) - 1;
+            double maxDescW = w * (cols[3] - cols[2]) - 2;
             void Row(string[] vals, bool header)
             {
                 Rect(c, x0, y - rh, x1, y);
@@ -398,7 +398,7 @@ namespace HnMetal.Cad
                 {
                     if (i > 0) Line(c, x0 + w * cols[i], y - rh, x0 + w * cols[i], y);
                     string tx = vals[i] ?? "";
-                    if (i == 2 && tx.Length > maxDesc) tx = tx.Substring(0, Math.Max(1, maxDesc - 1)) + "…";
+                    if (i == 2) tx = DrawStd.FitW(tx, th * 0.9, maxDescW);
                     bool num = i == 1 || i >= 3;
                     if (num && !header) Text(c, tx, x0 + w * cols[i + 1] - 1, y - rh + (rh - th * 0.9) / 2, th * 0.9, 2, LyTexto);
                     else Text(c, tx, x0 + w * cols[i] + 1, y - rh + (rh - th * 0.9) / 2, th * 0.9, 0, header ? LyTitulo : LyTexto);
@@ -482,7 +482,7 @@ namespace HnMetal.Cad
         static double DrawNotes(Ctx c, List<string> notes, double x0, double x1, double yBottom, double yTop, double th, bool dry = false)
         {
             double y = yTop, lh = th * 1.6;
-            int maxChars = (int)((x1 - x0 - 4) / (th * DrawStd.CharW));
+            double maxW = x1 - x0 - 4;
             bool numbered = false; int k = 1;
             void T(string s, double x, double yy, double h, string ly = LyTexto, string tag = null) { if (!dry) Text(c, s, x, yy, h, 0, ly, tag); }
             foreach (var raw in notes)
@@ -502,7 +502,7 @@ namespace HnMetal.Cad
                 {
                     string t = n.Substring(3);
                     T(t, x0 + 1, y, th);
-                    if (!dry) Line(c, x0 + 1, y - 0.8, x0 + 1 + Math.Min(x1 - x0 - 2, t.Length * th * DrawStd.CharW), y - 0.8, LyFina);
+                    if (!dry) Line(c, x0 + 1, y - 0.8, x0 + 1 + Math.Min(x1 - x0 - 2, DrawStd.TextW(t, th)), y - 0.8, LyFina);
                     y -= lh * 1.1;
                     continue;
                 }
@@ -513,11 +513,14 @@ namespace HnMetal.Cad
                     continue;
                 }
                 string prefix = numbered ? k++ + "- " : "";
-                var lines = Wrap(n, Math.Max(10, maxChars - prefix.Length - 1));
+                // o recuo das linhas seguintes é em mm (largura real do número da nota), não em espaços
+                double rec = prefix.Length == 0 ? 0 : DrawStd.TextW(prefix, th) + 0.5;
+                var lines = DrawStd.WrapW(n, th, Math.Max(20, maxW - rec));
                 for (int i = 0; i < lines.Count; i++)
                 {
                     if (y < yBottom + lh) break;
-                    T((i == 0 ? prefix : new string(' ', prefix.Length * 2)) + lines[i], x0 + 2, y, th);
+                    if (i == 0 && prefix.Length > 0) T(prefix.Trim(), x0 + 2, y, th);
+                    T(lines[i], x0 + 2 + rec, y, th);
                     y -= lh;
                 }
             }
@@ -854,7 +857,7 @@ namespace HnMetal.Cad
                     double ty = r.Box[1] - (DrawStd.DimOff1 + rows * DrawStd.DimStep + 6 + TxTitulo) * S, tx0 = r.Box[0];
                     var t1 = new DBText { TextString = title.ToUpperInvariant(), Height = TxTitulo * S, TextStyleId = c.Txt, Position = new Point3d(tx0, ty, 0) };
                     Add(c, t1, LyTitulo);
-                    var ln = new Line(new Point3d(tx0 - S, ty - 1.5 * S, 0), new Point3d(tx0 + title.Length * TxTitulo * DrawStd.CharW * S, ty - 1.5 * S, 0));
+                    var ln = new Line(new Point3d(tx0 - S, ty - 1.5 * S, 0), new Point3d(tx0 + DrawStd.TextW(title.ToUpperInvariant(), TxTitulo) * S, ty - 1.5 * S, 0));
                     Add(c, ln, LyTitulo);
                     var t2 = new DBText { TextString = "ESCALA 1:" + S.ToString("0", Br), Height = TxEscala * S, TextStyleId = c.Txt, Position = new Point3d(tx0 + S, ty - (3 + TxEscala) * S, 0) };
                     Add(c, t2, LyTexto);
@@ -1005,7 +1008,7 @@ namespace HnMetal.Cad
             double left = v.PaperX - v.PaperW / 2, right = v.PaperX + v.PaperW / 2, bottom = v.PaperY - v.PaperH / 2, top = v.PaperY + v.PaperH / 2;
             var occ = new List<double[]>();        // retângulos ocupados por textos (x0, y0, x1, y1)
             bool Hit(double[] r) => occ.Any(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1]);
-            double TW(string t, double h) => t.Length * h * DrawStd.CharW;
+            double TW(string t, double h) => DrawStd.TextW(t, h);
 
             // cotas lineares
             foreach (var d in v.Dims)
@@ -1132,7 +1135,7 @@ namespace HnMetal.Cad
                     double yy = sy(l.Item2);
                     double elev = (l.Item2 + v.Target.Z) / 1000.0;
                     string txt = Math.Abs(elev) < 0.0005 ? "±0,000" : (elev > 0 ? "+" : "−") + Math.Abs(elev).ToString("0.000", Br);
-                    double wP = txt.Length * TxCota * DrawStd.CharW + 6, hP = TxCota + 2.5;
+                    double wP = DrawStd.TextW(txt, TxCota) + 6, hP = TxCota + 2.5;
                     double xr = left - dimL - 6 - li * 22, xp = xr - 4 - wP / 2;
                     Line(c, xp + wP / 2, yy, left, yy, LyEixos);
                     var tri = new Solid(P(c, xr, yy), P(c, xr - 1.6, yy + 2.6), P(c, xr + 1.6, yy + 2.6));
@@ -1269,12 +1272,12 @@ namespace HnMetal.Cad
             // NBR 8402: título 5 mm, escala 3,5 mm; o título começa na borda esquerda das cotas da vista
             double tH = TxTitulo, sH = TxEscala;
             left -= v.ReserveLeft;
-            double tW = v.Title.Length * tH * DrawStd.CharW;
+            double tW = DrawStd.TextW(v.Title, tH);
             double tb = v.TitleBase;    // linha de base do título (abaixo de cotas e balões)
             Text(c, v.Title, left, tb, tH, 0, LyTitulo, "titulo");
             Line(c, left - 1, tb - 1.5, left + tW, tb - 1.5, LyTitulo);
             Text(c, "ESCALA", left + 1, tb - 1.5 - sH - 1.5, sH, 0, LyTexto);
-            Text(c, "1:" + v.Scale.ToString("0", Br), left + 1 + 7 * sH * DrawStd.CharW + 2, tb - 1.5 - sH - 1.5, sH, 0, LyTexto, "escala");
+            Text(c, "1:" + v.Scale.ToString("0", Br), left + 1 + DrawStd.TextW("ESCALA", sH) + 2.5, tb - 1.5 - sH - 1.5, sH, 0, LyTexto, "escala");
         }
 
         /// <summary>Nomes dos perfis, eixos, níveis, cotas de malha e tabela de dados da vista.</summary>
@@ -1322,7 +1325,7 @@ namespace HnMetal.Cad
                     double elev = (l.Item2 + v.Target.Z) / 1000.0;
                     string txt = (elev > 0.0005 ? "+" : elev < -0.0005 ? "" : "+") + elev.ToString("0.000", CultureInfo.InvariantCulture);
                     if (Math.Abs(elev) < 0.0005) txt = "+0";
-                    double wPill = txt.Length * TxCota * DrawStd.CharW + 6;
+                    double wPill = DrawStd.TextW(txt, TxCota) + 6;
                     bool lsL = LevelSide != "direita", lsR = LevelSide == "direita" || LevelSide == "ambos";
                     if (lsL) Pill(c, left - 18 - wPill / 2, yy, wPill, 6, txt, TxCota);
                     if (lsR) Pill(c, right + 18 + wPill / 2, yy, wPill, 6, txt, TxCota);
@@ -1349,14 +1352,14 @@ namespace HnMetal.Cad
                         if (xs[i] < left - 1 || xs[i] > right + 1) continue;
                         Line(c, xs[i], bottom - 14, xs[i], top + 3, LyEixos);
                         string lb = g.AxesX[i].Label ?? "";
-                        Pill(c, xs[i], bottom - 19, Math.Max(10, lb.Length * TxCota * DrawStd.CharW + 6), 9, lb, TxCota);
+                        Pill(c, xs[i], bottom - 19, Math.Max(10, DrawStd.TextW(lb, TxCota) + 6), 9, lb, TxCota);
                     }
                     for (int i = 0; i < ys.Count; i++)
                     {
                         if (ys[i] < bottom - 1 || ys[i] > top + 1) continue;
                         Line(c, left - 14, ys[i], right + 3, ys[i], LyEixos);
                         string lb = g.AxesY[i].Label ?? "";
-                        double wl = Math.Max(10, lb.Length * TxCota * DrawStd.CharW + 6);
+                        double wl = Math.Max(10, DrawStd.TextW(lb, TxCota) + 6);
                         Pill(c, left - 14 - wl / 2, ys[i], wl, 9, lb, TxCota);
                     }
                     for (int i = 0; i + 1 < xs.Count; i++) Dim(c, xs[i], bottom + 6, xs[i + 1], bottom + 6, bottom + 6, v.Scale, 0);
@@ -1372,9 +1375,8 @@ namespace HnMetal.Cad
                 double tx = right + (v.CallW > 0 ? v.DimR + v.CallW + 6 : v.DimR) + 5, ty = top - 3;
                 Text(c, "DADOS", tx, ty, TxCota, 0, LyTitulo);
                 ty -= 6;
-                int maxc = (int)(88 / (TxNota * DrawStd.CharW));
                 foreach (var line in v.Info)
-                    foreach (var ln in Wrap(line, maxc)) { Text(c, ln, tx, ty, TxNota); ty -= TxNota * 1.7; }
+                    foreach (var ln in DrawStd.WrapW(line, TxNota, 88)) { Text(c, ln, tx, ty, TxNota); ty -= TxNota * 1.7; }
             }
         }
 
