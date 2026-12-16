@@ -246,3 +246,9 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-21 completado:** o `HN_EMENDA` mede a distância da tala ao nó mais próximo e avisa abaixo de 225 mm (`ChordSplice.NodeDistance`). Só avisa, não recusa.
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
+
+### Versão 2.10.4 (16/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+- **T-11, T-12 (correção automática), T-13, T-14, T-15, T-18, T-19, T-20, T-24, T-31 feitos.** Ver LEIA-ME (E-01 a E-09) e passos 146 a 156.
+- **T-13:** causa a mais achada pelo PC: o `DBText` não herda o fator de largura do estilo. Agora cada texto grava 0,9 (`DrawStd.TxFator`) e `DrawStd.TextW` é testado contra 837 larguras medidas no ZWCAD (`tests/dados/pranchas_zwcad_2_10_3`).
+- **T-14:** o que foi atacado: vistas além da área útil (`Layout` devolve a sobra para folha de continuação; `ElevScale` conta `ExtraRight`), chamadas sobre título (`ReserveTop` e piso da pilha), nomes de perfil repetidos no mesmo lugar, título do croqui de chapa. **Não atacado:** textos de cota muito próximos (25/24/210 etc.), que dependem do estilo de cota do ZWCAD.
+- **Abertos:** T-22 (observar), T-23 (`D3` também é do ZwMetal), T-28/T-29 (frechal sem ligação na treliça: decisão dele), `HN_MOVEREIXO` deixa correntes e mãos-francesas, relatório de soldas "(não definida na ligação)", perfis padrão do arco de banzo reto (L/r > 200), `HN_COBERTURA` com 800 no apoio.

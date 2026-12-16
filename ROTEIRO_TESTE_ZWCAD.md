@@ -272,3 +272,19 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
 - 142 e 145 certos: sem aviso, 0 erros na auditoria, 0 colisões. Peso das peças: 15.979,5 kg com 600 e 16.793,3 kg com 1000.
 - 143 certo: tala do lado de dentro da alma no banzo superior, no inferior, em U e Ue soltos e em U inclinado; ponto a 200 mm da ponta recusado; W abre a emenda parafusada. Acrescentado aviso quando a emenda fica a menos de 225 mm de um nó.
 - 144 certo no enquadramento (viga inclinada solta). Numa diagonal de treliça montada, as peças vizinhas ainda cobrem a seção na vista de ponta (T-31).
+
+## Versão 2.10.4 — pranchas, paleta estreita e acertos (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 146 | Galpão treliçado padrão, `HN_PRANCHAS` em A1 | Nenhuma nota passa da moldura; "ESCALA" não encosta no número; sublinhado do título do tamanho do título. Propriedades de um texto: fator de largura 0,9. |
+| 147 | Na prancha 01 | A planta de locação fica sozinha ou com os detalhes que couberem; o resto dos detalhes de base vai para "(CONT.)". Nada sobre a coluna de notas. |
+| 148 | Elevações laterais | As chamadas da direita ficam dentro da área útil, sem cobrir as notas. |
+| 149 | Prancha da treliça | O título da vista lateral não cruza chamada; nomes de perfil não ficam um sobre o outro. |
+| 150 | `HN_CONFERIR_PRANCHAS` | Nenhum "Sem cotas" em folha que tem cotas; nenhuma "Vista fora da moldura" nem "Vista sobre notas/carimbo". |
+| 151 | Paleta na largura mínima, páginas Modelo e Vistas | Todo botão com o texto inteiro em uma linha; sem barra de rolagem horizontal; a dica do rodapé aparece inteira. |
+| 152 | Botão direito numa viga | Aparecem os itens do HN METAL DET (sem ícone). |
+| 153 | Importar HTML do CYPE com "Reconstruir as treliças" | As barras ficam com o aço do cálculo; não aparece eixo em cada nó da treliça. |
+| 154 | Apagar algumas correntes, `HN_VERIFICAR_ESTRUTURA` › corrigir | As correntes recriadas chegam cada uma no seu furo (desencontradas). |
+| 155 | Viga com chapa de topo no pilar; criar um consolo em outro nó e propagar | O consolo não é criado nas pontas que já têm chapa de topo. |
+| 156 | `HN_VISTAPECA` › Ponta numa diagonal de treliça montada | Só a peça aparece, com a seção visível; a mensagem ensina a voltar (botão direito › Isolar › Encerrar isolamento). |

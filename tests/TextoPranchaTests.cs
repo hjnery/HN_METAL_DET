@@ -31,5 +31,24 @@ namespace HnMetal.Tests
             Assert.EndsWith("…", DrawStd.FitW(nota, 3.5, 40)); Assert.True(DrawStd.TextW(DrawStd.FitW(nota, 3.5, 40), 3.5) <= 40);
             Assert.Equal("CH 6,3", DrawStd.FitW("CH 6,3", 3.5, 40));
         }
+
+        [Fact]
+        public void Largura_calculada_bate_com_a_medida_no_ZWCAD()
+        {
+            // medidas tiradas no ZWCAD 2025 (PC-01) com fator de largura 1; as pranchas gravam 0,9 em cada texto
+            var dir = System.AppContext.BaseDirectory;
+            while (!System.IO.Directory.Exists(System.IO.Path.Combine(dir, "tests", "dados"))) dir = System.IO.Path.GetDirectoryName(dir);
+            var linhas = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir, "tests", "dados", "pranchas_zwcad_2_10_3", "larguras_arial.tsv"))
+                .Where(l => !l.StartsWith("#") && l.Contains("\t")).Select(l => l.Split('\t')).ToList();
+            Assert.True(linhas.Count > 800);
+            foreach (var a in linhas)
+            {
+                double real = double.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture) * DrawStd.TxFator;
+                if (real <= 0) continue;
+                double calc = DrawStd.TextW(a[0], 1);
+                Assert.True(calc >= real * 0.995, $"texto mais largo que o calculado: [{a[0]}] real {real:F3} calc {calc:F3}");
+                Assert.True(calc <= real * 1.06, $"folga demais: [{a[0]}] real {real:F3} calc {calc:F3}");
+            }
+        }
     }
 }

@@ -333,7 +333,7 @@ namespace HnMetal.Core
                 string mark = "CH" + n;
                 var v = new SheetView
                 {
-                    Title = $"{mark} — {p.Data.Spec.ToUpperInvariant()}" + (g.Count() > 1 ? $" — {g.Count()} UNID." : ""), Kind = ViewKind.Detalhe, DKind = DrawingKind.Chapa,
+                    Title = DrawStd.FitW($"{mark} — {p.Data.Spec.ToUpperInvariant()}", DrawStd.TxTitulo, 420) + (g.Count() > 1 ? $" — {g.Count()} UNID." : ""), Kind = ViewKind.Detalhe, DKind = DrawingKind.Chapa,
                     Target = o, Dir = ez, HasRight = true, RightOv = ex,
                     OnlyMembers = new HashSet<string>(), OnlyParts = new HashSet<string> { p.Handle }, ModelW = 1e7, ModelH = 1e7
                 };

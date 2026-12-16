@@ -210,6 +210,41 @@ namespace HnMetal.UI
         }
 
         /// <summary>Faixa HN do topo (nome antigo; todas as janelas chamam). Usa o símbolo embutido.</summary>
+        /// <summary>
+        /// Texto do botão sempre inteiro e em uma linha: quando o botão fica estreito (paleta fina, Windows em 100 %),
+        /// a fonte diminui até caber; no limite, reticências (o texto completo fica na dica).
+        /// </summary>
+        public static void FitText(Button b)
+        {
+            var normal = b.Font; bool ocupado = false;
+            void Ajusta()
+            {
+                if (ocupado || b.Width < 10) return;
+                ocupado = true;
+                try
+                {
+                    Font escolhida = null;
+                    foreach (float pt in new[] { normal.SizeInPoints, 8f, 7.5f, 7f, 6.5f })
+                    {
+                        if (pt > normal.SizeInPoints + 0.01f) continue;
+                        var f = Math.Abs(pt - normal.SizeInPoints) < 0.01f ? normal : new Font(normal.FontFamily, pt, normal.Style);
+                        escolhida = f;
+                        if (TextRenderer.MeasureText(b.Text, f, new Size(4000, 100), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width <= b.Width - 8) break;
+                    }
+                    if (escolhida != null && Math.Abs(escolhida.SizeInPoints - b.Font.SizeInPoints) > 0.01f) b.Font = escolhida;
+                }
+                finally { ocupado = false; }
+            }
+            b.AutoEllipsis = true;
+            b.Resize += (s, e) => Ajusta();
+            b.TextChanged += (s, e) => Ajusta();
+            Ajusta();
+        }
+
+        /// <summary>Altura que um texto ocupa numa largura (para rótulos que quebram linha).</summary>
+        public static int TextHeight(string t, Font f, int width) =>
+            TextRenderer.MeasureText(t ?? "", f, new Size(Math.Max(20, width), 4000), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding).Height;
+
         public static Control HeaderBand(string title, string subtitle) => Header(title, subtitle, SymbolWhite128 ?? SymbolWhite);
 
         /// <summary>Diálogo padrão: redimensionável, escala por DPI, tamanho mínimo. Nada de ClientSize "na mão" nos filhos.</summary>

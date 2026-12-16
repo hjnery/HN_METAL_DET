@@ -37,7 +37,7 @@ namespace HnMetal.UI
             Theme.StyleDialog(this, 620, 580,
                 "Campos em branco não são alterados. A troca vale para todas as peças selecionadas.");
             Controls.Add(Theme.HeaderBand(items.Count == 1 ? $"{items[0].KindLabel} {items[0].Profile}" : $"{items.Count} peças selecionadas",
-                                          "Só o que você mudar será aplicado. Campos com valores diferentes mostram (manter como está)."));
+                                          "Só o que você mudar é aplicado"));
 
             var flow = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, Location = new Point(18, 76), Size = new Size(370, 440), AutoScroll = true };
             Controls.Add(flow);

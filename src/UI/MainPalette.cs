@@ -305,6 +305,17 @@ namespace HnMetal.UI
                 {
                     if (c is StepRow || c.Tag as string == "full") c.Width = w;
                     if (c is Label l && l.MaximumSize.Width > 0) l.MaximumSize = new Size(w, 0);
+                    // linhas: nada passa da borda (sem barra horizontal). A lista da linha encolhe; sem lista, a linha quebra.
+                    if (c is FlowLayoutPanel linha && linha.Tag as string != "full")
+                    {
+                        var lista = linha.Controls.OfType<ComboBox>().FirstOrDefault();
+                        if (lista != null)
+                        {
+                            int resto = linha.Controls.Cast<Control>().Where(x => x != lista).Sum(x => x.Width + x.Margin.Horizontal);
+                            lista.Width = Math.Max(70, w - resto - lista.Margin.Horizontal);
+                        }
+                        else { linha.MaximumSize = new Size(w, 0); linha.WrapContents = true; }
+                    }
                 }
             foreach (Control c in warnList.Controls) c.Width = w;
         }
@@ -342,7 +353,7 @@ namespace HnMetal.UI
 
         Control Row(params Control[] cs)
         {
-            var p = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 2, 0, 2) };
+            var p = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 2, 0, 2), Tag = "linha" };
             foreach (var c in cs) { c.Margin = new Padding(0, c.Margin.Top, 6, 0); p.Controls.Add(c); }
             return p;
         }
@@ -371,6 +382,7 @@ namespace HnMetal.UI
             var b = Theme.FlatButton(text, primary, width);
             b.Click += (s, e) => a();
             Hover(b, tip);
+            Theme.FitText(b);
             return b;
         }
 
@@ -406,7 +418,9 @@ namespace HnMetal.UI
             void Txt(string t, Font f, Color c, int tx, int ty, int tw) =>
                 TextRenderer.DrawText(g, t, f, new Rectangle(tx, ty, tw, f.Height + 2), c, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
             Txt("HN METAL DET", Theme.Big, Theme.OnDark, x, 5, maxW);
-            Txt(_obra == "" ? "v" + Shell.Version + " · Estruturas metálicas" : _obra, Theme.Small, Theme.OnDarkM, x + 1, 25, maxW);
+            string sub = _obra == "" ? "v" + Shell.Version + " · Estruturas metálicas" : _obra;
+            if (_obra == "" && TextRenderer.MeasureText(sub, Theme.Small, new Size(4000, 100), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width > maxW) sub = "v" + Shell.Version;
+            Txt(sub, Theme.Small, Theme.OnDarkM, x + 1, 25, maxW);
             Txt((_summary == "" ? "" : _summary + "  ·  ") + "Vista: " + _viewLabel, Theme.Small, Theme.AccentOnDark, 12, 41, header.Width - 20);
             using (var pen = new Pen(Theme.AccentOnDark, 2)) g.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
         }
@@ -421,6 +435,10 @@ namespace HnMetal.UI
         {
             if (tip == null) { tipTitle.Text = "DICA"; tipText.Text = _defaultTip; }
             else { tipTitle.Text = "SOBRE ESTE BOTÃO"; tipText.Text = tip; }
+            // o rodapé cresce até cinco linhas para a dica caber inteira
+            int precisa = Theme.TextHeight(tipText.Text, tipText.Font, Math.Max(100, tipPanel.Width - 20)) + 44;
+            int alvo = Math.Max(78, Math.Min(118, precisa));
+            if (tipPanel.Height != alvo) tipPanel.Height = alvo;
         }
 
         void NextTip()
@@ -597,7 +615,9 @@ namespace HnMetal.UI
             }
             int s = Math.Min(26, Height - 10);
             Icons.Tile(g, _c.Icon, _c.Fam, new RectangleF(6, (Height - s) / 2f, s, s));
-            TextRenderer.DrawText(g, _c.Label, Theme.Base, new Rectangle(s + 11, 1, Width - s - 13, Height - 2), Theme.Ink,
+            // nome comprido em paleta estreita: fonte menor antes de cortar (cabem duas linhas)
+            var fonte = Theme.TextHeight(_c.Label, Theme.Base, Width - s - 13) > Height - 2 ? Theme.Small : Theme.Base;
+            TextRenderer.DrawText(g, _c.Label, fonte, new Rectangle(s + 11, 1, Width - s - 13, Height - 2), Theme.Ink,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
     }

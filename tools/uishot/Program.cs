@@ -87,6 +87,9 @@ static class P {
     Func<int, Func<Form>> pal = pg => () => { var c = new MainPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(326, 860) }; f.Controls.Add(c); c.UpdateFrom(snap); c.ShowPage(pg); return f; };
     string[] pn = { "paleta_1_projeto", "paleta_2_modelo", "paleta_3_ligacoes", "paleta_4_conferir", "paleta_5_pranchas", "paleta_vistas" };
     for (int i = 0; i < pn.Length; i++) Shot(pn[i], pal(i));
+    // paleta na largura mínima real (Windows em 100 %): nenhum texto cortado, sem barra horizontal
+    Func<int, Func<Form>> palE = pg => () => { var c = new MainPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(271, 860) }; f.Controls.Add(c); c.UpdateFrom(snap); c.ShowPage(pg); return f; };
+    Shot("paleta_2_modelo_271", palE(1)); Shot("paleta_vistas_271", palE(5));
     Shot("navegador", () => { var c = new NavigatorPalette { Dock = DockStyle.Fill }; var f = new Form { FormBorderStyle = FormBorderStyle.None, ClientSize = new Size(326, 860) }; f.Controls.Add(c); c.UpdateFrom(snap, new List<string> { "EM-01 Locação e bases", "EM-02 Pórticos e treliças", "EM-03 Ligações" }); return f; });
     Presets.Folder = Path.Combine(Path.GetTempPath(), "hn_uishot_modelos"); try { Directory.Delete(Presets.Folder, true); } catch { }
     { var q = ConnectionDefs.DefaultsBasePlate(col); q["B"] = "420"; Presets.Save(d.Title, "W250 · placa 420 · 4 chumbadores", q, d.Fields.Select(x => x.Key)); Presets.Save(d.Title, "Pilar de oitão · leve", ConnectionDefs.DefaultsBasePlate(col), d.Fields.Select(x => x.Key)); }

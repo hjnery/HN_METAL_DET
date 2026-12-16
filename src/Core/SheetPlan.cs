@@ -64,7 +64,8 @@ namespace HnMetal.Core
         /// <summary>Linha de base do título da vista (abaixo das cotas e balões; a escala fica embaixo dele).</summary>
         public double TitleBase => PaperY - PaperH / 2 - ReserveBottom + DrawStd.TxEscala + 4.5;
         public double ReserveLeft => Kind == ViewKind.Portico || Kind == ViewKind.Fila ? 40 : DimL + (Plan ? 24 : 0);
-        public double ReserveTop => DimT;
+        /// <summary>Espaço acima da janela: cotas de cima e, se a pilha de chamadas for mais alta que a vista, o que falta para ela não descer sobre o título.</summary>
+        public double ReserveTop => DimT + Math.Max(0, Callouts.Count * DrawStd.CallStep + 4 - PaperH - Math.Max(0, DimB));
         /// <summary>Espaço à direita da janela: cotas, coluna de chamadas e tabela de dados.</summary>
         public double ExtraRight => (CallW > 0 ? DimR + CallW + 6 : DimR) + (Info.Count > 0 ? 95 : 0);
         public double SlotW => Math.Max(ReserveLeft + PaperW + ExtraRight, DrawStd.TextW(Title ?? "", DrawStd.TxTitulo) + 4) + 10;   // o título (10 mm) não invade a vista vizinha
@@ -227,7 +228,7 @@ namespace HnMetal.Core
         /// </summary>
         static double ElevScale(List<SheetView> vs, double uw, double uh)
         {
-            double w = vs.Max(f => f.ModelW), h = vs.Max(f => f.ModelH), rl = vs[0].ReserveLeft, rb = vs[0].ReserveBottom;
+            double w = vs.Max(f => f.ModelW), h = vs.Max(f => f.ModelH), rl = vs[0].ReserveLeft + vs.Max(f => f.ExtraRight), rb = vs[0].ReserveBottom;   // as chamadas à direita também ocupam a folha
             ScaleStd.Range(DrawingKind.Elevacao, out _, out double mn, out _);
             double two = FitScale(w, h, uw - rl - 12, uh / 2 - rb - 10, mn);
             double one = FitScale(w, h, uw - rl - 12, uh - rb - 10, mn);
@@ -1148,8 +1149,18 @@ namespace HnMetal.Core
             }
 
             // posições das vistas que ainda não têm
-            foreach (var p in pages.Where(p => p.Views.Any(v => v.PaperX == 0)))
-                Layout(p, usable);
+            foreach (var p in pages.Where(p => p.Views.Any(v => v.PaperX == 0)).ToList())
+            {
+                var sobra = Layout(p, usable);
+                // o que não coube ao lado da vista principal vai para uma folha de continuação (nunca sobre as notas)
+                if (sobra.Count > 0)
+                {
+                    foreach (var v in sobra) p.Views.Remove(v);
+                    var cont = Pack(p.Title + " (CONT.)", sobra, usable);
+                    for (int i = 1; i < cont.Count; i++) cont[i].Title = p.Title + " (CONT.)";
+                    pages.InsertRange(pages.IndexOf(p) + 1, cont);
+                }
+            }
 
             // vistas 2D próprias (projeção + hachura) para todas as vistas
             if (Settings.Views2D)
@@ -1542,18 +1553,21 @@ namespace HnMetal.Core
             }
         }
 
-        static void Layout(SheetPage p, double[] u)
+        static List<SheetView> Layout(SheetPage p, double[] u)
         {
+            var sobra = new List<SheetView>();
             var main = p.Views[0];
             if (main.PaperX == 0) { main.PaperX = u[0] + main.ReserveLeft + main.PaperW / 2 + 5; main.PaperY = u[3] - main.ReserveTop - main.PaperH / 2 - 6; }
             double x = main.PaperX + main.PaperW / 2 + main.ExtraRight + 15, yTop = u[3], colW = 0;
             foreach (var v in p.Views.Skip(1).Where(v => v.PaperX == 0))
             {
                 if (yTop - v.SlotH < u[1] && yTop < u[3]) { x += colW + 10; yTop = u[3]; colW = 0; }
+                if (x + v.SlotW - 10 > u[2]) { sobra.Add(v); continue; }
                 v.PaperX = x + v.ReserveLeft + v.PaperW / 2; v.PaperY = yTop - v.ReserveTop - v.PaperH / 2 - 4;
                 yTop -= v.SlotH + 6;
                 colW = Math.Max(colW, v.SlotW);
             }
+            return sobra;
         }
     }
 }

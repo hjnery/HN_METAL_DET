@@ -21,7 +21,7 @@ namespace HnMetal.UI
             _s = sugg;
             Text = "HN METAL DET — Grupos de peças iguais";
             Theme.StyleDialog(this, 820, 600,
-                "Marque os conjuntos de peças iguais que devem andar juntos. Dá para desagrupar depois.");
+                "Marque o que agrupar. Dá para desfazer depois.");
             Controls.Add(Theme.HeaderBand("Grupos de peças iguais", "Alterar uma peça agrupada pergunta se aplica às demais — escolha o que agrupar"));
             var lTop = new Label { AutoSize = true, Location = new Point(16, 76), Font = Theme.Bold,
                 Text = existing > 0 ? $"{existing} peça(s) já estão em grupos. Agrupar de novo substitui o grupo delas." : "Nenhuma peça agrupada ainda." };

@@ -25,7 +25,9 @@ namespace HnMetal.Core
 
         // Arial: avanço de cada caractere em milésimos do corpo. A altura do texto no CAD é a da maiúscula (0,716 do corpo)
         // e o estilo HN_TEXTO usa fator de largura 0,9.
-        const double CapH = 0.716, XScale = 0.9;
+        /// <summary>Fator de largura dos textos das pranchas. O DBText não herda o do estilo: é gravado em cada texto.</summary>
+        public const double TxFator = 0.9;
+        const double CapH = 0.716, XScale = TxFator;
         static readonly Dictionary<char, int> Adv = BuildAdv();
         static Dictionary<char, int> BuildAdv()
         {
@@ -34,7 +36,7 @@ namespace HnMetal.Core
             Put(" .,:;/\\!|Iijl·'`", 278); Put("ijl", 222); Put("'", 191); Put("\"", 355);
             Put("0123456789$#?_abdeghnopquLß–", 556); Put("ckstvxyzJ", 500); Put("ft", 278); Put("r-()[]°²³ªº", 333); Put("mM", 833);
             Put("ABEKPSVXY&", 667); Put("CDHNRUw", 722); Put("FTZ", 611); Put("GOQØ", 778); Put("W", 944); Put("+=<>×÷±≤≥~", 584);
-            Put("%", 889); Put("@", 1015); Put("—…", 1000); Put("*", 389); Put("°", 400); Put("−", 584);
+            Put("%", 889); Put("•", 350); Put("½¼¾", 834); Put("@", 1015); Put("—…", 1000); Put("*", 389); Put("°", 400); Put("−", 584);
             return d;
         }
 

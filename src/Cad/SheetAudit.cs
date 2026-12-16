@@ -50,6 +50,16 @@ namespace HnMetal.Cad
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 var dict = (DBDictionary)tr.GetObject(db.LayoutDictionaryId, OpenMode.ForRead);
+                // as vistas 2D ficam no espaço do modelo (camadas HN2D_*) e aparecem pela janela: as cotas delas também estão lá
+                var cotasModelo = new List<Point3d>();
+                try
+                {
+                    var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    var msr = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+                    foreach (ObjectId id in msr)
+                        if (tr.GetObject(id, OpenMode.ForRead) is Dimension dm) cotasModelo.Add(dm.TextPosition);
+                }
+                catch (System.Exception exD) { Diag.Note(exD); }
                 foreach (var name in layouts)
                 {
                     var lay = (Layout)tr.GetObject(dict.GetAt(name), OpenMode.ForRead);
@@ -107,8 +117,15 @@ namespace HnMetal.Cad
                         boxes.Add(b);
                         if (!HnMetal.Core.Settings.Views2D) Cover(vp, snap, covered, sc);
                     }
+                    foreach (var vp in vps)
+                    {
+                        if (vp.CustomScale <= 0 || Math.Abs(vp.ViewDirection.GetNormal().Z) < 0.99) continue;
+                        double mw = vp.Width / vp.CustomScale / 2, mh = vp.Height / vp.CustomScale / 2;
+                        var vc = vp.ViewCenter;
+                        dims += cotasModelo.Count(q => Math.Abs(q.X - vc.X) <= mw && Math.Abs(q.Y - vc.Y) <= mh);
+                    }
                     bool isPlanOrElev = vps.Any(v => Math.Abs(v.ViewDirection.GetNormal().Z) > 0.99 || Math.Abs(v.ViewDirection.GetNormal().Z) < 0.01);
-                    bool isIso = name.IndexOf("ISOM", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("DETALHE", StringComparison.OrdinalIgnoreCase) >= 0;
+                    bool isIso = name.IndexOf("ISOM", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("DETALHE", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("PERSPECTIVA", StringComparison.OrdinalIgnoreCase) >= 0;
                     if (isPlanOrElev && !isIso && dims == 0) Add(Severity.Atencao, "Sem cotas", "Planta/elevação sem cotas entre eixos. Confira a malha de eixos (HN_EIXOS).");
                     foreach (var t in texts.Where(t => DwgStore.GetTag(t) == Sheets.Tag + ":titulo"))
                         foreach (var ct in connTypes) if (t.TextString.IndexOf(ConnLabel(ct), StringComparison.OrdinalIgnoreCase) >= 0) detailed.Add(ct);

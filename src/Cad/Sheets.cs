@@ -55,7 +55,7 @@ namespace HnMetal.Cad
                 tr.AddNewlyCreatedDBObject(r, true);
             }
             // Arial, como nas pranchas HN (carimbo do DWG base); a altura é sempre a do texto (estilo com altura 0)
-            try { r.FileName = "arial.ttf"; r.XScale = 0.9; r.TextSize = 0; } catch (System.Exception exD) { Diag.Note(exD); }
+            try { r.FileName = "arial.ttf"; r.XScale = DrawStd.TxFator; r.TextSize = 0; } catch (System.Exception exD) { Diag.Note(exD); }
             return r.ObjectId;
         }
 
@@ -259,7 +259,7 @@ namespace HnMetal.Cad
         static void Text(Ctx c, string s, double x, double y, double h, int align = 0, string layer = LyTexto, string tag = null)
         {
             if (string.IsNullOrEmpty(s)) return;
-            var t = new DBText { TextString = s, Height = h, TextStyleId = c.Txt, Position = P(c, x, y) };
+            var t = new DBText { TextString = s, Height = h, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Position = P(c, x, y) };
             if (align > 0)
             {
                 t.HorizontalMode = align == 1 ? TextHorizontalMode.TextCenter : TextHorizontalMode.TextRight;
@@ -295,7 +295,7 @@ namespace HnMetal.Cad
             foreach (double fy in new[] { H * 0.5 - 40, H * 0.5 + 40 })
                 Add(c, new Circle(P(c, ml / 2, fy), Vector3d.ZAxis, 2.5), LyFina);
             // direitos autorais: texto vertical fora da moldura, à direita
-            var cr = new DBText { TextString = cb.Direitos, Height = 1.8, TextStyleId = c.Txt, Rotation = Math.PI / 2, Position = P(c, W - m + 3.6, m + 2) };
+            var cr = new DBText { TextString = cb.Direitos, Height = 1.8, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Rotation = Math.PI / 2, Position = P(c, W - m + 3.6, m + 2) };
             Add(c, cr, LyFina);
 
             // ---- carimbo HN (175 × 161,5): faixa cinza "PROJETO ESTRUTURAL" + blocos
@@ -306,7 +306,7 @@ namespace HnMetal.Cad
             Add(c, hatchBand, LyFaixa);
             Rect(c, x0, y0, x1, yT, LyMoldura);
             Line(c, xb, y0, xb, yT, LyMoldura);
-            var disc = new DBText { TextString = cb.Disciplina, Height = 6.2 * Math.Min(1, k * 1.05), TextStyleId = c.Txt, Rotation = Math.PI / 2 };
+            var disc = new DBText { TextString = cb.Disciplina, Height = 6.2 * Math.Min(1, k * 1.05), TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Rotation = Math.PI / 2 };
             disc.HorizontalMode = TextHorizontalMode.TextCenter; disc.VerticalMode = TextVerticalMode.TextVerticalMid;
             disc.Position = disc.AlignmentPoint = P(c, x0 + band / 2, y0 + ch * 0.62);
             Add(c, disc, LyTitulo);
@@ -788,7 +788,7 @@ namespace HnMetal.Cad
                                 if (many)
                                 {
                                     double hT = 7 * v.Scale;
-                                    var hd = new DBText { TextString = g.Substring(2), Height = hT, TextStyleId = ctx.Txt, Position = new Point3d(_ax0, _ay - hT, 0) };
+                                    var hd = new DBText { TextString = g.Substring(2), Height = hT, TextStyleId = ctx.Txt, WidthFactor = DrawStd.TxFator, Position = new Point3d(_ax0, _ay - hT, 0) };
                                     Add(ctx, hd, StdLayer(ctx, Ly2D(ctx, "HN_REF_NP")));
                                     _ay -= hT * 2.2;
                                 }
@@ -847,7 +847,7 @@ namespace HnMetal.Cad
                     pl.AddVertexAt(0, new Point2d(x1, y1), 0, 0, 0); pl.AddVertexAt(1, new Point2d(x2, y2), 0, 0, 0); pl.AddVertexAt(2, new Point2d(x2 + 4 * S, y2), 0, 0, 0);
                     Add(c, pl, LyFina);
                     string tx = $"{h[3]:0} FURO{(h[3] > 1 ? "S" : "")} Ø{h[2].ToString("0.#", Br)}";
-                    var t = new DBText { TextString = tx, Height = TxChamada * S, TextStyleId = c.Txt, Position = new Point3d(x2 + 5 * S, y2 - TxChamada * S / 2, 0) };
+                    var t = new DBText { TextString = tx, Height = TxChamada * S, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Position = new Point3d(x2 + 5 * S, y2 - TxChamada * S / 2, 0) };
                     Add(c, t, LyTexto);
                     k++; n++;
                 }
@@ -855,11 +855,11 @@ namespace HnMetal.Cad
                 {
                     int rows = r.Dims.Count(d => d[5] < 0.5) > 1 ? 2 : 1;
                     double ty = r.Box[1] - (DrawStd.DimOff1 + rows * DrawStd.DimStep + 6 + TxTitulo) * S, tx0 = r.Box[0];
-                    var t1 = new DBText { TextString = title.ToUpperInvariant(), Height = TxTitulo * S, TextStyleId = c.Txt, Position = new Point3d(tx0, ty, 0) };
+                    var t1 = new DBText { TextString = title.ToUpperInvariant(), Height = TxTitulo * S, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Position = new Point3d(tx0, ty, 0) };
                     Add(c, t1, LyTitulo);
                     var ln = new Line(new Point3d(tx0 - S, ty - 1.5 * S, 0), new Point3d(tx0 + DrawStd.TextW(title.ToUpperInvariant(), TxTitulo) * S, ty - 1.5 * S, 0));
                     Add(c, ln, LyTitulo);
-                    var t2 = new DBText { TextString = "ESCALA 1:" + S.ToString("0", Br), Height = TxEscala * S, TextStyleId = c.Txt, Position = new Point3d(tx0 + S, ty - (3 + TxEscala) * S, 0) };
+                    var t2 = new DBText { TextString = "ESCALA 1:" + S.ToString("0", Br), Height = TxEscala * S, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Position = new Point3d(tx0 + S, ty - (3 + TxEscala) * S, 0) };
                     Add(c, t2, LyTexto);
                 }
                 tr.Commit();
@@ -947,6 +947,14 @@ namespace HnMetal.Cad
             if (!c.Standalone) ey0 = Math.Max(ey0, tb + TxTitulo + 1.5);
             ex0 -= 2; ey0 -= 1; ex1 += 2; ey1 += 2;
             double vw = ex1 - ex0, vh = ey1 - ey0, vcx = (ex0 + ex1) / 2, vcy = (ey0 + ey1) / 2;
+            // rede de segurança: com o tamanho real das anotações, a janela não sai da área útil nem entra na coluna de notas
+            double desloca = 0;
+            if (!c.Standalone)
+            {
+                var uu = SheetFormats.Usable(set?.Format ?? "A1");
+                if (ex1 > uu[2] + 6) desloca = uu[2] + 6 - ex1;
+                if (ex0 + desloca < uu[0] - 5) desloca = uu[0] - 5 - ex0;
+            }
 
             // 2) lugar no Model e desenho em verdadeira grandeza
             Point3d slot = Alloc(vw * S, vh * S);
@@ -979,11 +987,12 @@ namespace HnMetal.Cad
             pl.AddVertexAt(3, new Point2d(slot.X - vw * S / 2, slot.Y + vh * S / 2), 0, 0, 0);
             pl.Closed = true;
             Add(mc, pl, frameLy);
-            var nt = new DBText { TextString = v.Title + " — 1/" + S.ToString("0", Br), Height = 3 * S, TextStyleId = c.Txt, Position = new Point3d(slot.X - vw * S / 2, slot.Y + vh * S / 2 + 1.5 * S, 0) };
+            var nt = new DBText { TextString = v.Title + " — 1/" + S.ToString("0", Br), Height = 3 * S, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Position = new Point3d(slot.X - vw * S / 2, slot.Y + vh * S / 2 + 1.5 * S, 0) };
             Add(mc, nt, frameLy);
 
             if (c.Standalone) return;
             // viewport na prancha (camada que não plota: sem moldura no PDF), travada na escala
+            vcx += desloca; v.PaperX += desloca;      // o desenho no Model não muda: só a janela e o título andam na folha
             var vp = new Viewport { CenterPoint = P(c, vcx, vcy), Width = vw, Height = vh };
             Add(c, vp, LyVp);
             vp.On = true;
@@ -1064,6 +1073,18 @@ namespace HnMetal.Cad
                 double shift = cs.Average(q => q.ay + DrawStd.CallRise) - ys.Average();
                 if (shift > 0) shift = Math.Min(shift, top + v.DimT - ys[0]);
                 for (int i = 0; i < ys.Count; i++) ys[i] += Math.Max(0, shift);
+                // a pilha não desce sobre o título da vista: sobe até onde há espaço reservado e, se ainda faltar, aperta o passo
+                double piso = v.TitleBase + TxTitulo + 2.5;
+                if (ys[ys.Count - 1] < piso)
+                {
+                    double sobe = Math.Min(piso - ys[ys.Count - 1], Math.Max(0, top + v.ReserveTop - ys[0]));
+                    for (int i = 0; i < ys.Count; i++) ys[i] += sobe;
+                    if (ys[ys.Count - 1] < piso - 0.01 && ys.Count > 1)
+                    {
+                        double passo = Math.Max(th + 2.2, (ys[0] - piso) / (ys.Count - 1));
+                        for (int i = 1; i < ys.Count; i++) ys[i] = ys[0] - i * passo;
+                    }
+                }
                 var diag = new List<double[]>();           // trechos inclinados já desenhados: constante da reta, x inicial, x final, sentido
                 for (int i = 0; i < cs.Count; i++)
                 {
@@ -1291,11 +1312,17 @@ namespace HnMetal.Cad
             double sy(double z) => v.PaperY + z / v.Scale;
 
             // nomes dos perfis ao longo das peças (como nas pranchas HN)
+            var nomes = new List<double[]>();     // nomes de perfil já escritos: o mesmo lugar não recebe dois (barras que se projetam uma sobre a outra)
             foreach (var lb in v.Labels)
             {
                 double px = sx(lb.Item1), py = sy(lb.Item2);
                 if (px < left || px > right || py < bottom || py > top) continue;
-                var t = new DBText { TextString = lb.Item4, Height = DrawStd.TxPerfil, TextStyleId = c.Txt, Rotation = lb.Item3 };
+                double lw = DrawStd.TextW(lb.Item4, DrawStd.TxPerfil), lc = Math.Abs(Math.Cos(lb.Item3)), ls = Math.Abs(Math.Sin(lb.Item3));
+                double hx = lc * lw / 2 + ls * DrawStd.TxPerfil, hy = ls * lw / 2 + lc * DrawStd.TxPerfil;
+                var cx4 = new[] { px - hx, py - hy, px + hx, py + hy };
+                if (nomes.Any(o => cx4[0] < o[2] && cx4[2] > o[0] && cx4[1] < o[3] && cx4[3] > o[1])) continue;
+                nomes.Add(cx4);
+                var t = new DBText { TextString = lb.Item4, Height = DrawStd.TxPerfil, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator, Rotation = lb.Item3 };
                 t.HorizontalMode = TextHorizontalMode.TextCenter; t.VerticalMode = TextVerticalMode.TextBottom;
                 t.Position = t.AlignmentPoint = P(c, px, py);
                 Add(c, t, LyTexto);
@@ -1391,7 +1418,7 @@ namespace HnMetal.Cad
             pl.AddVertexAt(3, new Point2d(x0 + c.Off.X, cy + r + c.Off.Y), 1, 0, 0);
             pl.Closed = true;
             Add(c, pl, LyTexto);
-            var t = new DBText { TextString = text, Height = th, TextStyleId = c.Txt };
+            var t = new DBText { TextString = text, Height = th, TextStyleId = c.Txt, WidthFactor = DrawStd.TxFator };
             t.HorizontalMode = TextHorizontalMode.TextCenter; t.VerticalMode = TextVerticalMode.TextVerticalMid;
             t.Position = t.AlignmentPoint = P(c, cx, cy);
             Add(c, t, LyTexto);
