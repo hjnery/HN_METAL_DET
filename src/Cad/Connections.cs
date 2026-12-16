@@ -887,7 +887,7 @@ namespace HnMetal.Cad
             Point3d inside = E - dirOut * Math.Min(300, bar.Length / 2);
             Vector3d wv = inside - C;
             Vector3d u = wv - sup.Z * wv.DotProduct(sup.Z);
-            if (u.Length < 1e-6) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra alinhada com o eixo do apoio: não há face para soldar a chapa.")); return checks; }
+            if (u.Length < 1e-6) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra alinhada com o eixo do apoio: não há face para soldar a chapa.") { Block = true }); return checks; }
             u = u.GetNormal();
             // usa a face (mesa ou alma) que mais olha para a barra
             bool byY = Math.Abs(u.DotProduct(sup.Y)) >= Math.Abs(u.DotProduct(sup.X));
@@ -896,7 +896,7 @@ namespace HnMetal.Cad
             if (!byY && sup.Profile.Shape != ShapeKind.I) half = sup.Bf / 2;
             Point3d F = C + nf * half;                                 // ponto na face
             double den = dirOut.DotProduct(nf);
-            if (den > -0.15) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra quase paralela à face do apoio: use outro tipo de ligação.")); return checks; }
+            if (den > -0.15) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra quase paralela à face do apoio: use outro tipo de ligação.") { Block = true }); return checks; }
 
             // eixos da chapa: x = para o apoio (eixo da barra), y = no plano da chapa, perpendicular à barra
             Vector3d e1 = nf - dirOut * nf.DotProduct(dirOut);
@@ -1457,6 +1457,21 @@ namespace HnMetal.Cad
         }
 
         // ================================================================ GESTÃO
+
+        /// <summary>Peças de todas as ligações numa passada só. Para comandos que tratam muitas ligações: PartsOf varre o desenho inteiro a cada chamada.</summary>
+        public static Dictionary<string, List<ObjectId>> PartsByConn(Database db, Transaction tr)
+        {
+            var r = new Dictionary<string, List<ObjectId>>();
+            foreach (ObjectId id in DwgStore.ModelSpace(db, tr))
+            {
+                var br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
+                var pd = br == null ? null : DwgStore.ReadPart(br, tr);
+                if (pd == null || string.IsNullOrEmpty(pd.ConnId)) continue;
+                if (!r.TryGetValue(pd.ConnId, out var l)) r[pd.ConnId] = l = new List<ObjectId>();
+                l.Add(id);
+            }
+            return r;
+        }
 
         public static List<ObjectId> PartsOf(Database db, Transaction tr, string connId)
         {

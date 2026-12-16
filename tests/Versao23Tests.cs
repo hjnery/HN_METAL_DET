@@ -294,6 +294,28 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Contravento_X_propoe_cantoneira_que_comporta_o_parafuso_e_conta_as_gussets_criadas()
+        {
+            Apoio.Catalogo();
+            var prof = ConnectionDefs.XBraceProfile();
+            Assert.DoesNotContain(ConnectionDefs.Get(ConnectionDefs.XPlate).Check(ConnectionDefs.DefaultsXPlate(prof)), c => c.Level == CheckLevel.Erro);
+            // cantoneira pequena demais: dá erro de borda, mas as 4 gussets são criadas e a mensagem tem de dizer 4
+            var fina = Catalog.AllProfiles.First(p => p.Shape == ShapeKind.L && p.D < 15);
+            var db = new Database(); Connections.XBraceResult res;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                Peca(db, tr, MemberKind.Pilar, "W250x73", new Point3d(0, 0, 0), new Point3d(0, 0, 4500), Justify.Centro);
+                Peca(db, tr, MemberKind.Pilar, "W250x73", new Point3d(6000, 0, 0), new Point3d(6000, 0, 4500), Justify.Centro);
+                var pts = new[] { new Point3d(0, 0, 300), new Point3d(6000, 0, 300), new Point3d(6000, 0, 4200), new Point3d(0, 0, 4200) };
+                res = Connections.XBrace(db, tr, fina.Name, "ASTM A36", pts, ConnectionDefs.DefaultsXPlate(fina), ConnectionDefs.DefaultsGusset(fina));
+                tr.Commit();
+            }
+            Assert.Contains(res.Checks, c => c.Level == CheckLevel.Erro);
+            Assert.Equal(Pecas(db, d => d.ConnType == ConnectionDefs.Gusset && d.Kind == PartKind.Chapa).Count, res.Gussets);
+            Assert.Equal(4, res.Gussets);
+        }
+
+        [Fact]
         public void Chapa_central_do_X_e_refeita_ao_editar_com_as_tres_barras()
         {
             Apoio.Catalogo();

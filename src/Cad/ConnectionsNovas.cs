@@ -389,16 +389,18 @@ namespace HnMetal.Cad
             double larg = tc ? tube.D : Math.Abs(t2.DotProduct(tube.X)) * tube.Bf + Math.Abs(t2.DotProduct(tube.Y)) * tube.D;
             p.Set("_larg", larg);
             double outLen = ConnectionDefs.TubePlateOut(p);
+            // tubo inclinado: o canto da chapa chega ao apoio antes do eixo; a distância pedida vale para o canto
+            double canto = p.Num("wp") / 2 * Math.Abs(t2.DotProduct(m)) / -om;
             if (p.Bool("encurtar"))
             {
-                double mover = Lf - (outLen + p.Num("dist"));
+                double mover = Lf - (outLen + canto + p.Num("dist"));
                 if (Math.Abs(mover) > 0.5) { MoveEnd(db, tr, tube, end, EndPt(tube, end) + o * mover); E += o * mover; Lf -= mover; }
             }
             p.Set("encurtar", false);
             var checks = ConnectionDefs.Get(T).Check(p);
             var bolt = Catalog.FindBolt(p["paraf"]);
             if (bolt == null) return checks;
-            if (Lf < outLen + 5) checks.Add(new CheckItem(CheckLevel.Atencao, "A ponta da chapa encosta no apoio: afaste o tubo ou reduza as colunas de parafusos."));
+            if (Lf < outLen + canto + 5) checks.Add(new CheckItem(CheckLevel.Atencao, "A ponta da chapa encosta no apoio: afaste o tubo ou reduza as colunas de parafusos."));
 
             bool rasgo = !(p["var"] ?? "").StartsWith("Chapa sobreposta");
             double tp = p.Num("tp"), wp = p.Num("wp"), e = p.Num("e"), s = p.Num("s"), c = p.Num("c"), tg = p.Num("tg");
@@ -435,6 +437,8 @@ namespace HnMetal.Cad
                 E + o * outLen - t2 * (wp / 2) + dn, E + o * (x0 + c) - t2 * (wp / 2) + dn
             };
             var pg = new Pl(g0, o, t2, nrm);
+            // envoltória: com o tubo inclinado os seis pontos podem formar um contorno cruzado, que o ZWCAD recusa
+            gp = Hull(gp.Select(pg.To).ToList()).Select(v => g0 + o * v.X + t2 * v.Y).ToList();
             var gd = PolyPart(connId, T, tg, pg, gp, holes.Count, bolt.Hole, "Gusset do tubo");
             PutPlate(db, tr, gd, pg, gp, tg, holes.Select(q => q + dn), bolt.Hole);
             foreach (var q in holes) AddBolt(db, tr, connId, T, bolt, tp + tg, q + nrm * (tp / 2 + tg), -nrm, o);

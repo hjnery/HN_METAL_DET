@@ -219,3 +219,10 @@ Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se a
 | 132 | Rodar o `build.bat` com o ZWCAD aberto | Aparece "[ERRO] Compilou, mas NAO instalou", e não "Pronto". |
 
 Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 124 a 128 certos; 129 falhou, foi corrigido (T-08) e passou; 130 com as 4 linhas certas (falta a parte de apagar o suporte); 131 e 132 certos.
+
+## Resultado do roteiro completo no ZWCAD 2025 (16/12/2026, feito pelo Claude, parcial)
+- **Passam:** 1 a 37, 39, 40, 43 a 46, 49, 51, 53 a 56, 60, 61, 63 a 68, 70 a 77, 79 a 81, 84 a 105, 110 a 113, 124 a 129, 131, 132. Galeria de ligações do 69 e do 78: passa.
+- **Falharam e foram corrigidos (conferidos no ZWCAD):** 66 (`HN_TUBOCHAPA` não terminava com tubo inclinado), 71 (texto errado deixava lançar), 76 (cantoneira proposta não comportava o parafuso; "0 gusset(s)" com 4 criadas), 82 (falsas colisões na cumeeira e nos tirantes em X), 89 (a alma andava ao inverter), 112 (50 s; agora 2 s).
+- **Falham e ainda não foram corrigidos:** 47, 48 (menu do botão direito não aparece), 62 no U dobrado (a emenda recusa), 82 no que sobra (160 porcas sobrepostas nas correntes: ver T-12).
+- **Não feitos:** 38, 50, 52 (o Ctrl+Z do teste não representou o uso real), 57 a 59, 69 (pranchas das ligações novas), 78 (faixa e paleta), 83, 106 a 109, 114 a 123, parte do 130.
+- No 103, o NC1 traz os furos do `HN_FURO` (bloco BO); a mensagem dizia o contrário e foi corrigida.

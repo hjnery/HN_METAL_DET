@@ -419,6 +419,8 @@ namespace HnMetal.UI
                 MessageBox.Show(this, "Corrija os campos em vermelho: " + string.Join(", ", bad.Select(b => b.Label)), "HN METAL DET");
                 return;
             }
+            var block = _last.FirstOrDefault(x => x.Block);
+            if (block != null) { MessageBox.Show(this, "Corrija antes de continuar:\n\n" + block.Text, "HN METAL DET", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             int errs = _last.Count(x => x.Level == CheckLevel.Erro);
             if (errs > 0 && MessageBox.Show(this, $"Há {errs} erro(s) nas verificações. Aplicar mesmo assim?\n\nAs peças serão criadas e o aviso fica registrado na ligação.",
                     "HN METAL DET", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;

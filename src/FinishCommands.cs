@@ -87,8 +87,7 @@ namespace HnMetal
         public void MarksCmd() => Guard.Run("HN_MARCAS", () =>
         {
             var doc = ZwApp.DocumentManager.MdiActiveDocument; var ed = doc.Editor; var db = doc.Database;
-            var ko = new PromptKeywordOptions("\nMarcas das peças [Completar/Renumerar] <Completar>: ") { AllowNone = true };
-            ko.Keywords.Add("Completar"); ko.Keywords.Add("Renumerar");
+            var ko = Ask.Options("Marcas das peças", "Completar Renumerar", "Completar");
             var kr = ed.GetKeywords(ko);
             if (kr.Status == PromptStatus.Cancel) return;
             bool ren = kr.Status == PromptStatus.OK && kr.StringResult == "Renumerar";

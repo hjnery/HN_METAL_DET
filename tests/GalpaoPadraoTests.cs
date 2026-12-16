@@ -22,6 +22,18 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Galpao_do_assistente_nao_acusa_colisao_falsa()
+        {
+            Apoio.Catalogo(); Database d = null;
+            Apoio.Rodar((db, tr) => { d = db; new ShedBuilder(db, tr, ShedDef.Defaults()).Build(); });
+            var s = ModelReader.Snapshot(d);
+            var ligadas = Clash.Linked(s.Parts);
+            var hits = Clash.Find(s.Members.Select(Clash.BoxOf).Where(b => b != null).ToList(), 10).Where(h => !h.AtEnd && !ligadas.Contains(h.A.Handle + "|" + h.B.Handle)).ToList();
+            // as vigas unidas na cumeeira não contam; sobram só os tirantes que se cruzam em X, que a HN_COLISAO informa à parte
+            Assert.NotEmpty(hits); Assert.All(hits, h => Assert.True(h.RodCross, h.A.Label + " x " + h.B.Label));
+        }
+
+        [Fact]
         public void Nenhuma_peca_maior_que_o_galpao()
         {
             var s = Galpao(out _);

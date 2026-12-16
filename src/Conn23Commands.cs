@@ -91,7 +91,7 @@ namespace HnMetal
         {
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             string def = Settings.LastXBrace;
-            if (Catalog.Find(def) == null) def = Catalog.AllProfiles.FirstOrDefault(x => x.Shape == ShapeKind.L)?.Name;
+            if (Catalog.Find(def) == null) def = ConnectionDefs.XBraceProfile()?.Name;
             if (def == null) { Msg(ed, "Não há cantoneira nas bibliotecas ativas (HN_BIBLIOTECAS)."); return; }
             var o = new PromptKeywordOptions($"\nPerfil das diagonais: {def} — [Manter/Trocar]", "Manter Trocar") { AllowNone = true };
             o.Keywords.Default = "Manter";

@@ -67,8 +67,7 @@ namespace HnMetal
             ed.SetImpliedSelection(alvos.Select(t => t.A.Id).Distinct().ToArray());
             string onde = src.Mode == ConnCopy.Mode.Single ? $"{alvos.Count} peça(s) {src.A.Profile.Name}"
                         : $"{alvos.Count} nó(s) {src.A.Profile.Name} × {src.B.Profile.Name}";
-            var ko = new PromptKeywordOptions($"\n\"{titulo}\": achei {onde} iguais ao modelo (peças destacadas). Criar em todos? [Sim/Nao] <Sim>: ") { AllowNone = true };
-            ko.Keywords.Add("Sim"); ko.Keywords.Add("Nao"); ko.Keywords.Default = "Sim";
+            var ko = Ask.Options($"\"{titulo}\": achei {onde} iguais ao modelo (peças destacadas). Criar em todos?", "Sim Nao", "Sim");
             var kr = ed.GetKeywords(ko);
             if (kr.Status == PromptStatus.Cancel || (kr.Status == PromptStatus.OK && kr.StringResult == "Nao")) { ed.SetImpliedSelection(new ObjectId[0]); return; }
 

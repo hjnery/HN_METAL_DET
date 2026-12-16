@@ -58,7 +58,7 @@ namespace HnMetal.Tests
             Assert.DoesNotContain(r, c => c.Level == CheckLevel.Erro);
             Assert.Contains(r, c => c.Text.Contains("5 linha(s)") && c.Text.Contains("4×1500"));
             Assert.Contains(r, c => c.Text.Contains("3 apoios") && c.Text.Contains("10 terça(s)"));
-            p["esp"] = "x"; Assert.Contains(PurlinDef.Check(p), c => c.Level == CheckLevel.Erro);
+            p["esp"] = "x"; Assert.Contains(PurlinDef.Check(p), c => c.Level == CheckLevel.Erro && c.Block);   // a janela não deixa lançar
         }
     }
 }

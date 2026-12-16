@@ -13,6 +13,8 @@ namespace HnMetal.Core
         public CheckLevel Level;
         public string Text;
         public string Ref;
+        /// <summary>Sem corrigir isto nada pode ser criado: a janela não oferece "aplicar mesmo assim".</summary>
+        public bool Block;
         public CheckItem(CheckLevel l, string t, string r = "") { Level = l; Text = t; Ref = r; }
         public override string ToString() => (Level == CheckLevel.Ok ? "✓ " : Level == CheckLevel.Atencao ? "! " : "✗ ") + Text + (Ref != "" ? "  [" + Ref + "]" : "");
     }

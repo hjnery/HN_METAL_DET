@@ -211,7 +211,25 @@ namespace ZwSoft.ZwCAD.DatabaseServices
     public class Polyline : Curve { public bool Closed; public readonly List<Point2d> V = new List<Point2d>(); public void AddVertexAt(int i, Point2d p, double b, double sw, double ew) => V.Insert(i, p); public int NumberOfVertices => V.Count; }
     public class Circle : Curve { public Circle() { } public Circle(Point3d c, Vector3d n, double r) { } }
     public class Line : Curve { public Line() { } public Line(Point3d a, Point3d b) { } }
-    public class Region : Entity { public static DBObjectCollection CreateFromCurves(DBObjectCollection c) { var r = new DBObjectCollection(); r.Add(new Region()); return r; } }
+    public class Region : Entity
+    {
+        // o ZWCAD recusa contorno que se cruza ou de área nula ("Failed createFromCurves!"): o stub recusa igual
+        static void Conferir(List<Point2d> v)
+        {
+            int n = v.Count; double area = 0;
+            double Lado(Point2d a, Point2d b, Point2d c) => (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+            for (int i = 0; i < n; i++) { var a = v[i]; var b = v[(i + 1) % n]; area += a.X * b.Y - b.X * a.Y; }
+            if (n < 3 || System.Math.Abs(area) < 1e-6) throw new System.InvalidOperationException("Failed createFromCurves! (área nula)");
+            for (int i = 0; i < n; i++)
+                for (int j = i + 2; j < n; j++)
+                {
+                    if (i == 0 && j == n - 1) continue;
+                    Point2d a = v[i], b = v[(i + 1) % n], c = v[j], d = v[(j + 1) % n];
+                    if (Lado(a, b, c) * Lado(a, b, d) < -1e-6 && Lado(c, d, a) * Lado(c, d, b) < -1e-6)
+                        throw new System.InvalidOperationException("Failed createFromCurves! (contorno cruzado)");
+                }
+        }
+        public static DBObjectCollection CreateFromCurves(DBObjectCollection c) { foreach (var o in c) if (o is Polyline pl) Conferir(pl.V); var r = new DBObjectCollection(); r.Add(new Region()); return r; } }
     public class Hatch : Entity
     {
         public double PatternScale; public bool Associative;

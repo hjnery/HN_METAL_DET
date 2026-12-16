@@ -16,6 +16,13 @@ namespace HnMetal.Cad
         {
             var br = (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite);
             Point3d a = g.P1, b = g.P2;
+            // perfil aberto para um lado: o giro é em torno do meio da seção; o eixo recua para a alma continuar no mesmo lugar
+            var s = g.Profile?.Shape;
+            if (s == ShapeKind.U || s == ShapeKind.UD || s == ShapeKind.UE || s == ShapeKind.L)
+            {
+                var d = g.X * -(g.Bf - (s == ShapeKind.U ? g.Profile.Tw : g.Profile.T));
+                a += d; b += d;
+            }
             g.Data.RotationDeg = -g.Data.RotationDeg;
             if (!string.IsNullOrEmpty(g.Data.Holes))   // os furos acompanham: a distância passa a contar da outra ponta e o lado das mesas troca
                 g.Data.Holes = MemberHoles.Serialize(MemberHoles.Parse(g.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = g.Length - h.X, Y = h.Face == 'A' ? h.Y : -h.Y, D = h.D }));

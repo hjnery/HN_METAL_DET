@@ -27,7 +27,12 @@ namespace HnMetal.Tests
                 var g = MemberGeo.Read(tr, id); Vector3d x0 = g.X, y0 = g.Y; Point3d a = g.P1, b = g.P2;
                 Connections.FlipMember(db, tr, g);
                 var h = MemberGeo.Read(tr, id);
-                Assert.True(h.P1.DistanceTo(b) < 0.01 && h.P2.DistanceTo(a) < 0.01);
+                // a alma ocupa o mesmo lugar: face de fora antes em −bf/2; depois, a face de dentro da alma é que fica ali
+                double bf = g.Bf, t = g.Profile.T;
+                double antes = (a + x0 * (-bf / 2 + t / 2)).Y, depois = (h.P1 + h.X * (-bf / 2 + t / 2)).Y;   // meio da espessura da alma
+                double antesZ = (a + x0 * (-bf / 2 + t / 2)).Z, depoisZ = (h.P1 + h.X * (-bf / 2 + t / 2)).Z;
+                Assert.Equal(antes, depois, 1); Assert.Equal(antesZ, depoisZ, 1);
+                Assert.Equal(b.X, h.P1.X, 1); Assert.Equal(a.X, h.P2.X, 1);
                 Assert.True(h.Y.DotProduct(y0) > 0.9999, "a alma fica na mesma direção");
                 Assert.True(h.X.DotProduct(x0) < -0.9999, "a abertura passa para o outro lado");
                 Assert.Equal(6000, h.Data.Length, 1); Assert.Equal(-12, h.Data.RotationDeg, 6);

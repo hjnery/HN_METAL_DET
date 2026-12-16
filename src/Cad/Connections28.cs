@@ -10,10 +10,10 @@ namespace HnMetal.Cad
         /// Marca onde a ligação é montada: <paramref name="bolts"/> vale para parafusos, chumbadores e esticadores;
         /// <paramref name="welds"/>, para as chapas. null = não mexe; "" = volta ao padrão. Devolve quantas peças mudaram.
         /// </summary>
-        public static int SetSite(Database db, Transaction tr, string connId, string bolts, string welds)
+        public static int SetSite(Database db, Transaction tr, string connId, string bolts, string welds, List<ObjectId> parts = null)
         {
             int n = 0;
-            foreach (ObjectId id in PartsOf(db, tr, connId))
+            foreach (ObjectId id in parts ?? PartsOf(db, tr, connId))
             {
                 var br = (BlockReference)tr.GetObject(id, OpenMode.ForRead);
                 var pd = DwgStore.ReadPart(br, tr);

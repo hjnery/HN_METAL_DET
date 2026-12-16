@@ -73,7 +73,7 @@ namespace HnMetal
         public void ShowFieldCmd() => Guard.Run("HN_VEROBRA", () =>
         {
             var doc = Doc; var ed = doc.Editor;
-            var kr = ed.GetKeywords(new PromptKeywordOptions("\nMostrar o que é feito em obra [Soldas/Parafusos] <Soldas>: ", "Soldas Parafusos") { AllowNone = true });
+            var kr = ed.GetKeywords(Ask.Options("Mostrar o que é feito em obra", "Soldas Parafusos", "Soldas"));
             if (kr.Status == PromptStatus.Cancel) return;
             bool paraf = kr.Status == PromptStatus.OK && kr.StringResult == "Parafusos";
             var snap = ModelReader.Snapshot(doc.Database);
@@ -96,9 +96,11 @@ namespace HnMetal
             {
                 List<string> conns = geos.Count > 0 ? Connections.ConnsOfHosts(db, tr, new HashSet<string>(geos.Select(g => g.Handle)))
                     : ModelReader.Snapshot(db).Parts.Select(p => p.Data.ConnId).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+                var partes = Connections.PartsByConn(db, tr);
                 foreach (var c in conns)
                 {
-                    var main = Connections.PartsOf(db, tr, c).Select(id => DwgStore.ReadPart((BlockReference)tr.GetObject(id, OpenMode.ForRead), tr)).FirstOrDefault(pd => pd != null && !string.IsNullOrEmpty(pd.Params));
+                    if (!partes.TryGetValue(c, out var ids)) continue;
+                    var main = ids.Select(id => DwgStore.ReadPart((BlockReference)tr.GetObject(id, OpenMode.ForRead), tr)).FirstOrDefault(pd => pd != null && !string.IsNullOrEmpty(pd.Params));
                     if (main != null) mains.Add(main);
                 }
                 tr.Commit();
@@ -188,7 +190,7 @@ namespace HnMetal
             var geos = ConnCommands.SelectGeos(doc, "\nSelecione a peça (ou as peças) para ver de frente: ");
             if (geos.Count == 0) return;
             var g = geos[0];
-            var kr = ed.GetKeywords(new PromptKeywordOptions("\nOlhar a peça [Lado/Cima/Ponta] <Lado>: ", "Lado Cima Ponta") { AllowNone = true });
+            var kr = ed.GetKeywords(Ask.Options("Olhar a peça", "Lado Cima Ponta", "Lado"));
             if (kr.Status == PromptStatus.Cancel) return;
             string k = kr.Status == PromptStatus.OK ? kr.StringResult : "Lado";
             Vector3d dir = k == "Cima" ? g.Y : k == "Ponta" ? g.Z : g.X;
@@ -233,7 +235,7 @@ namespace HnMetal
         public void FilterCmd() => Guard.Run("HN_FILTRAR", () =>
         {
             var doc = Doc; var ed = doc.Editor;
-            var kr = ed.GetKeywords(new PromptKeywordOptions("\nFiltrar peças por [Perfil/Material/Marca/Funcao] <Perfil>: ", "Perfil Material Marca Funcao") { AllowNone = true });
+            var kr = ed.GetKeywords(Ask.Options("Filtrar peças por", "Perfil Material Marca Funcao", "Perfil"));
             if (kr.Status == PromptStatus.Cancel) return;
             string campo = kr.Status == PromptStatus.OK ? kr.StringResult : "Perfil";
             var sr = ed.GetString(new PromptStringOptions("\nTexto a procurar (parte do nome; W2* = começa com W2; *3/16\" = termina com): ") { AllowSpaces = true });

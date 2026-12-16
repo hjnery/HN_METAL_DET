@@ -95,7 +95,7 @@ namespace HnMetal
             double afast = 0;
             if (tipo == "CC")
             {
-                var a = AskNum(ed, "\nAfastamento entre as costas, igual à chapa de ligação (mm) <0>: ", 0);
+                var a = AskNum(ed, "\nAfastamento entre as costas, igual à chapa de ligação (mm): ", 0);
                 if (a == null) return;
                 afast = a.Value;
             }
@@ -131,7 +131,7 @@ namespace HnMetal
             if (p1.Status != PromptStatus.OK) return;
             var p2 = ed.GetPoint(new PromptPointOptions("\nSegundo ponto da linha de espelho: ") { UseBasePoint = true, BasePoint = p1.Value });
             if (p2.Status != PromptStatus.OK) return;
-            var ko = new PromptKeywordOptions("\nApagar as peças originais? [Sim/Nao] <Nao>: ", "Sim Nao") { AllowNone = true };
+            var ko = HnMetal.Ask.Options("Apagar as peças originais?", "Sim Nao", "Nao");
             var kr = ed.GetKeywords(ko);
             if (kr.Status == PromptStatus.Cancel) return;
             bool apagar = kr.Status == PromptStatus.OK && kr.StringResult == "Sim";
@@ -166,12 +166,12 @@ namespace HnMetal
             int end = Connections.NearEnd(g, pick);
             double dist0 = Math.Round(end == 1 ? g.Param(pick) : g.Length - g.Param(pick));
             dist0 = Math.Max(0, Math.Min(g.Length, dist0));
-            var dist = AskNum(ed, $"\nDistância do centro do furo à ponta mais próxima do clique (mm) <{dist0.ToString("0", Br)}>: ", dist0);
+            var dist = AskNum(ed, $"\nDistância do centro do furo à ponta mais próxima do clique (mm): ", dist0);
             if (dist == null) return;
-            var y = AskNum(ed, $"\nAfastamento do meio da {MemberHoles.FaceName(face, g.Profile.Shape)} (mm; negativo = para o outro lado) <0>: ", 0, true);
+            var y = AskNum(ed, $"\nAfastamento do meio da {MemberHoles.FaceName(face, g.Profile.Shape)} (mm; negativo = para o outro lado): ", 0, true);
             if (y == null) return;
             double d0 = Catalog.FindBolt(Settings.LastBolt)?.Hole ?? 18;
-            var d = AskNum(ed, $"\nDiâmetro do furo (mm) <{d0.ToString("0.#", Br)}>: ", d0);
+            var d = AskNum(ed, $"\nDiâmetro do furo (mm): ", d0);
             if (d == null) return;
             var nr = ed.GetInteger(new PromptIntegerOptions("\nQuantos furos em série ao longo da peça: ") { AllowNone = true, DefaultValue = 1, LowerLimit = 1, UpperLimit = 500 });
             if (nr.Status == PromptStatus.Cancel) return;
@@ -179,7 +179,7 @@ namespace HnMetal
             double passo = 0;
             if (n > 1)
             {
-                var ps = AskNum(ed, "\nPasso entre os furos (mm) <75>: ", 75);
+                var ps = AskNum(ed, "\nPasso entre os furos (mm): ", 75);
                 if (ps == null) return;
                 passo = ps.Value;
             }

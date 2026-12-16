@@ -276,7 +276,11 @@ namespace HnMetal.Tests
                 Assert.Equal(meia, g.Lo[0], 1);
                 Assert.Equal(meia + p.Num("dist"), cp.Lo[0], 1);                       // ponta da chapa à distância pedida da face
             }
-            else Assert.True(g.Lo[0] <= meia + 1, "a gusset tem de chegar à face do pilar");
+            else
+            {
+                Assert.True(g.Lo[0] <= meia + 1, "a gusset tem de chegar à face do pilar");
+                Assert.True(cp.Lo[0] > meia + p.Num("dist") * 0.7, "o canto da chapa entra no pilar");   // inclinado: o canto da chapa não entra no pilar
+            }
         }
 
         [Fact]

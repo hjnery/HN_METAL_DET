@@ -206,7 +206,7 @@ namespace HnMetal.Core
             if (p.Shape == ShapeKind.BR) { tf = 0; tw = 0; }
             var sb = new StringBuilder();
             sb.Append("ST\r\n");
-            sb.Append("** HN METAL DET - cabecalho para serra; furos e recortes nao incluidos\r\n");
+            sb.Append("** HN METAL DET - cabecalho para serra e furos avulsos; furos das ligacoes e recortes nao incluidos\r\n");
             foreach (var s in new[]
             {
                 Ascii(obra), Ascii(desenho), "1", Ascii(mark), Ascii(material), count.ToString(Inv), Ascii(p.Name), Code(p.Shape),
@@ -289,6 +289,7 @@ namespace HnMetal.Core
         public V3 P1, P2;            // pontas da peça
         public V3 C;                 // centro
         public V3[] A = new V3[3];   // eixos unitários
+        public bool Rod;             // barra redonda de até 25 mm (tirante, corrente)
         public double[] H = new double[3];   // meias-medidas
     }
 
@@ -297,6 +298,7 @@ namespace HnMetal.Core
         public ClashBox A, B;
         public double Depth;         // quanto uma entra na outra (mm), pela caixa envolvente da seção
         public bool AtEnd;           // a ponta de uma está dentro da outra: encontro de nó (normal em nó soldado ou antes da ligação)
+        public bool RodCross => A.Rod && B.Rod;   // dois tirantes finos que se cruzam no meio: na obra um passa ao lado do outro
     }
 
     public static class Clash
@@ -320,10 +322,26 @@ namespace HnMetal.Core
             if (x0 > x1) return null;
             return new ClashBox
             {
+                Rod = prof.Shape == ShapeKind.BR && prof.D <= 25.4,
                 P1 = p1, P2 = p2, Handle = m.Handle, Label = (string.IsNullOrEmpty(m.Data.Mark) ? "" : m.Data.Mark + " · ") + m.Data.Profile,
                 C = p1 + z * (len / 2) + x * ((x0 + x1) / 2) + y * ((y0 + y1) / 2),
                 A = new[] { x, y, z }, H = new[] { (x1 - x0) / 2, (y1 - y0) / 2, len / 2 }
             };
+        }
+
+        /// <summary>Pares "A|B" (nos dois sentidos) de peças unidas por uma ligação do programa: o encontro já foi tratado. Junta os hospedeiros de todas as partes da mesma ligação e os guardados nos parâmetros (a emenda de cumeeira guarda a segunda viga em _hostB).</summary>
+        public static HashSet<string> Linked(IEnumerable<PartSnap> parts)
+        {
+            var res = new HashSet<string>(); int avulsa = 0;
+            foreach (var g in parts.GroupBy(p => string.IsNullOrEmpty(p.Data.ConnId) ? "?" + avulsa++ : p.Data.ConnId))
+            {
+                var h = g.SelectMany(p => (p.Data.Hosts ?? "").Split(',')).ToList();
+                foreach (var p in g.Where(p => !string.IsNullOrEmpty(p.Data.Params)))
+                    h.AddRange(ConnParams.Parse(p.Data.Params).Values.Where(v => v.Key.StartsWith("_host")).SelectMany(v => (v.Value ?? "").Split(',')));
+                var l = h.Select(x => x.Trim()).Where(x => x.Length > 0).Distinct().ToList();
+                foreach (var a in l) foreach (var b in l) if (a != b) res.Add(a + "|" + b);
+            }
+            return res;
         }
 
         /// <summary>Quanto duas caixas se penetram (0 = não se tocam). Teste dos 15 eixos separadores.</summary>

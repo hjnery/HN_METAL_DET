@@ -59,10 +59,10 @@ namespace HnMetal.Core
         {
             var r = new List<CheckItem>();
             var prof = Catalog.Find(p["perfil"]);
-            if (prof == null) r.Add(new CheckItem(CheckLevel.Erro, "Escolha o perfil da terça."));
+            if (prof == null) r.Add(new CheckItem(CheckLevel.Erro, "Escolha o perfil da terça.") { Block = true });
             double water = p.Num("_agua");
             var sp = PurlinSpacing.Parse(p["esp"], water);
-            if (!sp.Ok) { r.Add(new CheckItem(CheckLevel.Erro, sp.Error ?? "Nenhuma terça.")); return r; }
+            if (!sp.Ok) { r.Add(new CheckItem(CheckLevel.Erro, sp.Error ?? "Nenhuma terça.") { Block = true }); return r; }
             r.Add(new CheckItem(CheckLevel.Ok, sp.Summary()));
             var vaos = Spans(p);
             if (vaos.Count > 0)

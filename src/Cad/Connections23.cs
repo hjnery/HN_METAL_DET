@@ -177,8 +177,8 @@ namespace HnMetal.Cad
                         var sup = NearestSupport(db, tr, pt, g.Handle, 600, s => s.Handle != gw.Handle && s.Handle != ga.Handle && s.Handle != gb.Handle);
                         if (sup == null) continue;
                         var c = Gusset(db, tr, g, end, sup, pc.Clone(), NewId());
-                        if (!c.Any(x => x.Level == CheckLevel.Erro)) res.Gussets++;
-                        else res.Checks.AddRange(c.Where(x => x.Level == CheckLevel.Erro));
+                        if (!c.Any(x => x.Block)) res.Gussets++;          // criada, mesmo com aviso de borda
+                        res.Checks.AddRange(c.Where(x => x.Level == CheckLevel.Erro));
                     }
                 }
             return res;

@@ -175,3 +175,24 @@ ZwMetal (só pela ajuda pública); conteúdo mínimo completo das pranchas (`PEN
 
 ## Projeto parado
 `HN_METAL_CALC` (programa de cálculo, v0.12) está parado por decisão dele; não está neste repositório.
+
+## Teste completo do roteiro no ZWCAD (16/12/2026): pendências
+Corrigido nesta rodada: tubo com chapa inclinado, bloqueio de texto errado nas terças, contravento em X, falsas colisões, `HN_INVERTER`,
+pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_PARAFUSOSMONTAGEM`. O stub dos testes agora recusa contorno cruzado, como o ZWCAD.
+
+| ID | Problema visto no ZWCAD | Situação |
+|---|---|---|
+| T-11 | Menu do botão direito não aparece: item com `Icon` some do menu do ZWCAD 2025 (`ShellCommands.cs`, `ContextMenus.Register`). Tirar o ícone e agrupar em "HN METAL DET". Com SHORTCUTMENU=0 o menu também não abre | corrigir |
+| T-12 | Galpão: duas correntes chegam no mesmo furo da terça, com porcas e arruelas sobrepostas (160 pontos) e contadas em dobro na lista | **decisão dele** (desencontrar os furos ou outra solução) |
+| T-13 | Pranchas: texto mais largo no ZWCAD que o estimado (`DrawStd.CharW`): notas passam da borda, sublinhado curto, "ESCALA" sobre o número | corrigir (mais grave) |
+| T-14 | Pranchas: notas do nó típico sobre o título; "EMENDA" sobre montantes; cotas sobrepostas na vista 1:50 e no apoio A | corrigir |
+| T-15 | Auditoria das pranchas acusa "Sem cotas" em folhas que têm cotas | corrigir |
+| T-16 | Verificar estrutura em treliça sozinha: montantes contados como pilares sem placa de base | corrigir |
+| T-17 | L/r dos banzos usa o comprimento total (1195) e 53 cantoneiras com presilhas a menos | **decisão dele** (critério) |
+| T-18 | Importar HTML do CYPE com "Reconstruir as treliças" perde o aço do cálculo (A572 vira A36; A36 vira ZAR 345) | corrigir |
+| T-19 | Importação do CYPE cria eixo em todo nó da treliça | corrigir |
+| T-20 | Textos cortados na paleta (Vistas, Modelo) | corrigir |
+| T-21 | `HN_EMENDA` recusa U dobrado, mas a mensagem diz que aceita "U" | **decisão dele** (aceitar ou só mudar a mensagem) |
+| T-22 | ZWCAD fechou sozinho uma vez (erro interno em clr.dll) no segundo `HN_CONSOLO`; não repetiu em 4 tentativas; causa desconhecida | observar |
+| T-23 | `D3` às vezes é atendido pelo ZwMetal instalado, que usa o mesmo nome | avaliar |
+| T-24 | Propagar consolo também cria nos nós que já têm outra ligação viga × pilar | avaliar |

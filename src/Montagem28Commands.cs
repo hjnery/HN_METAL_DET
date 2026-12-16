@@ -26,7 +26,7 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             string oque = parafusos ? "parafusos" : "soldas";
             var geos = ConnCommands.SelectGeos(doc, $"\nSelecione as peças cujas ligações terão os {oque} marcados (Enter = todas as ligações do modelo): ");
-            var ko = new PromptKeywordOptions($"\nOnde ficam os {oque} dessas ligações [Fabrica/Obra/Padrao]", "Fabrica Obra Padrao") { AllowNone = false };
+            var ko = new PromptKeywordOptions($"\nOnde ficam {(parafusos ? "os parafusos" : "as soldas")} dessas ligações [Fabrica/Obra/Padrao]", "Fabrica Obra Padrao") { AllowNone = false };
             var kr = ed.GetKeywords(ko);
             if (kr.Status != PromptStatus.OK) return;
             string site = kr.StringResult == "Fabrica" ? Erection.Shop : kr.StringResult == "Obra" ? Erection.Field : "";
@@ -36,9 +36,11 @@ namespace HnMetal
                 List<string> conns;
                 if (geos.Count > 0) conns = Connections.ConnsOfHosts(db, tr, new HashSet<string>(geos.Select(g => g.Handle)));
                 else conns = ModelReader.Snapshot(db).Parts.Select(p => p.Data.ConnId).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+                var partes = Connections.PartsByConn(db, tr);
                 foreach (var c in conns)
                 {
-                    int n = Connections.SetSite(db, tr, c, parafusos ? site : null, parafusos ? null : site);
+                    if (!partes.TryGetValue(c, out var ids)) continue;
+                    int n = Connections.SetSite(db, tr, c, parafusos ? site : null, parafusos ? null : site, ids);
                     if (n > 0) { nConn++; nPart += n; }
                 }
                 tr.Commit();

@@ -130,8 +130,7 @@ namespace HnMetal
             string what = "Selecao";
             if (pre.Count == 0)
             {
-                var ko = new PromptKeywordOptions("\nDesenhar o quê? [Eixo/Corte/Selecao/Ligacao] <Selecao>: ") { AllowNone = true };
-                ko.Keywords.Add("Eixo"); ko.Keywords.Add("Corte"); ko.Keywords.Add("Selecao"); ko.Keywords.Add("Ligacao");
+                var ko = Ask.Options("Desenhar o quê?", "Eixo Corte Selecao Ligacao", "Selecao");
                 var kr = ed.GetKeywords(ko);
                 if (kr.Status == PromptStatus.Cancel) return;
                 if (kr.Status == PromptStatus.OK) what = kr.StringResult;
@@ -204,8 +203,7 @@ namespace HnMetal
                     string title = string.IsNullOrWhiteSpace(ts.StringResult) ? def : ts.StringResult.ToUpperInvariant();
                     // vista: automática (plano do conjunto) ou a direção da vista atual
                     V3? dir = null;
-                    var kv = new PromptKeywordOptions("\nDireção da vista [Automatica/Atual/Topo/Frente/Lateral] <Automatica>: ") { AllowNone = true };
-                    kv.Keywords.Add("Automatica"); kv.Keywords.Add("Atual"); kv.Keywords.Add("Topo"); kv.Keywords.Add("Frente"); kv.Keywords.Add("Lateral");
+                    var kv = Ask.Options("Direção da vista", "Automatica Atual Topo Frente Lateral", "Automatica");
                     var kr2 = ed.GetKeywords(kv);
                     if (kr2.Status == PromptStatus.Cancel) return;
                     string kd = kr2.Status == PromptStatus.OK ? kr2.StringResult : "Automatica";
@@ -322,8 +320,7 @@ namespace HnMetal
         void LegendCmdCore()
         {
             var doc = Doc; var db = doc.Database; var ed = doc.Editor;
-            var ko = new PromptKeywordOptions("\nInserir [Legenda/Notas/Ambas] <Ambas>: ") { AllowNone = true };
-            ko.Keywords.Add("Legenda"); ko.Keywords.Add("Notas"); ko.Keywords.Add("Ambas");
+            var ko = Ask.Options("Inserir", "Legenda Notas Ambas", "Ambas");
             var kr = ed.GetKeywords(ko);
             if (kr.Status == PromptStatus.Cancel) return;
             string what = kr.Status == PromptStatus.OK ? kr.StringResult : "Ambas";

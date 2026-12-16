@@ -140,6 +140,13 @@ namespace HnMetal.Core
             return d;
         }
 
+        /// <summary>Cantoneira proposta para o contravento em X: a primeira do catálogo cuja aba comporta o parafuso da proposta.</summary>
+        public static Profile XBraceProfile()
+        {
+            var ls = Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.L).ToList();
+            return ls.FirstOrDefault(x => Get(XPlate).Check(DefaultsXPlate(x)).All(c => c.Level != CheckLevel.Erro)) ?? ls.FirstOrDefault();
+        }
+
         public static ConnParams DefaultsXPlate(Profile bar)
         {
             var p = new ConnParams();
