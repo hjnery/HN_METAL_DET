@@ -228,3 +228,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-30 (antigo, grave, corrigido):** no `HN_COBERTURA` a auditoria dava "Barra solta no espaço" para todos os banzos inferiores, com a correção automática "Apagar a barra". A chapa de apoio sobre o concreto agora conta como apoio, e banzo com diagonal ou montante chegando nele nunca é oferecido para apagar.
 - **Esbeltez que sobra é real (decisão dele):** com os perfis padrão, passam de L/r 200: 64 mãos-francesas no galpão de duas águas; 90 montantes, 108 diagonais e 96 mãos-francesas no galpão em arco de banzo reto (montantes de até 3,5 m, L/r até cerca de 226); 172 peças na cobertura em arco de banzo reto; 20 mãos-francesas na cobertura com balanço.
 - Auditados no ZWCAD: galpão de alma cheia, duas águas e os dois arcos; cobertura de duas águas, dois arcos, marquise e com balanço. Falta a cobertura contínua.
+
+### Versão 2.10.2 (16/12/2026)
+- **Mão-francesa na treliça alta (pedido do dono: "sugira como agir melhor e siga"):** `KneeSlender` (`src/Core/RoofArc.cs`), usada no `ShedBuilder` e no `CoverBuilder`. Mais em pé só quando a 45° passa de L/r 200, até 2:1; senão fica a 45° e avisa. O comprimento é o final, já com a ligação (`TrussKit.KneeLength`). Não troca o perfil nem a altura da treliça. Só fora do CAD (`tests/MaoFrancesaEsbeltaTests.cs`).
+- **Pendente de decisão do dono:** altura padrão da treliça no apoio. Ele disse que 1,0 m no apoio (2,08 m na cumeeira, vão/10) afasta demais os banzos. Com 600 mm (1,6 m na cumeeira, vão/12,5) todas as mãos-francesas `L 2" x 3/16"` passam. Valor padrão não foi mudado.
+- **T-21 feito:** `HN_EMENDA` em U/Ue dobrado cria a tala soldada (`TrussKit.SplicePlate`, a mesma conta do gerador). Não confere a distância aos nós; só avisa na mensagem. Só fora do CAD.
+- **T-27 feito:** `ShowHandles` enquadra pela caixa orientada da peça; `HN_VISTAPECA` usa janela mínima de 400 mm. Só fora do CAD.
+- **T-16, T-17, T-28 (parte) e T-30:** corrigidos e conferidos no ZWCAD pela sessão do PC (commit e35a7f9).
+- **Falta ver no ZWCAD:** passos 141 a 144 do roteiro.
+- Continuam abertas: T-11, T-13 a T-15, T-18 a T-20, T-22 a T-24, T-28 (frechal × banzo, 32 avisos), T-29 e os passos sem teste.

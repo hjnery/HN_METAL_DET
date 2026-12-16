@@ -2,6 +2,21 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.10.2 — MÃO-FRANCESA NA TRELIÇA ALTA, EMENDA SOLDADA E AUDITORIA TESTADA NO ZWCAD (16/12/2026)
+  C-01  Mão-francesa de treliça (HN_GALPAO e HN_COBERTURA): quando a 45° ela passaria de L/r 200, o assistente
+        a põe mais em pé, só o necessário, até 2 na vertical para 1 na horizontal. Se nem assim couber, ela fica
+        a 45° e o relatório avisa quantas são, o comprimento e o perfil que atende. O perfil escolhido não é trocado.
+        Galpão padrão (20 m, treliça de 1,0 m no apoio): de 64 fora do limite sobram 32, as vizinhas da cumeeira.
+        Com 0,6 m no apoio todas passam. Só fora do CAD.
+  C-02  HN_EMENDA em U/Ue dobrado (T-21): cria a tala soldada por dentro da alma, a mesma do assistente de
+        treliças, no ponto clicado (a pelo menos 600 mm das pontas). A peça continua uma só. Só fora do CAD.
+  C-03  HN_VISTAPECA (T-27): a peça inclinada vista de ponta passa a ocupar a tela. Só fora do CAD.
+  C-04  Auditoria, feito e conferido no ZWCAD pela sessão do PC: L/r do banzo com o raio de cada plano;
+        montante não conta como pilar fora dos eixos nem sem placa de base; banzo inferior do HN_COBERTURA não
+        sai mais como "Barra solta no espaço" com a opção de apagar; toco do banzo no arco sem falso cruzamento.
+  A decidir com o dono: altura padrão da treliça no apoio (hoje 1000 mm no galpão e 800 mm na cobertura);
+  perfis padrão do arco de banzo reto com L/r > 200 (montantes e diagonais).
+
 NOVO NA 2.10.1 — AUDITORIA DA TRELIÇA E MÃO-FRANCESA NO ARCO (16/12/2026)
   B-01  Arco: a mão-francesa que encostava no contravento de cobertura fica mais em pé (10 mm livres entre as
         faces); se não couber, o assistente avisa. Só muda no arco. Conferido no ZWCAD 2025 com HN_COLISAO.

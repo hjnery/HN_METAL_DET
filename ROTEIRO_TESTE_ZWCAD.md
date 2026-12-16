@@ -256,3 +256,12 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (versão 2.10.0 em 1773731
 | 140 | `HN_COBERTURA` com os valores padrão, depois `HN_VERIFICAR_ESTRUTURA` | Nenhum erro: só a linha de informação das barras sem detalhe de nó. Nunca "Barra solta no espaço" para o banzo. |
 
 Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 137 e 138 certos. 139 falhou no arco de banzos paralelos com flecha de 3 m (36 banzos reprovados por engano), foi corrigido e passou. 140 falhou (6 banzos inferiores como "Barra solta", com a opção de apagar), foi corrigido e passou.
+
+## Versão 2.10.2 — mão-francesa na treliça alta, emenda soldada e vista da peça (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 141 | `HN_GALPAO` com pórtico em Treliça, valores padrão | No relatório final: "32 mão(s)-francesa(s) L 2" x 3/16" ficam com L/r > 200 ... Use L 3" x 3/16" ou maior". No 3D, as mãos-francesas do meio de cada água estão mais em pé que as do beiral; `HN_COLISAO` sem colisão nova. |
+| 142 | Repetir com Altura da treliça no apoio = 600 | Sem o aviso; `HN_VERIFICAR_ESTRUTURA` não lista mão-francesa na esbeltez. |
+| 143 | `HN_EMENDA`, clicar um banzo U dobrado e depois um ponto no meio de um painel | Mensagem de emenda soldada; aparece a tala por dentro da alma, centrada no ponto; a peça continua uma só. Ponto a menos de 600 mm da ponta é recusado. Em perfil W continua a emenda parafusada de antes. |
+| 144 | `HN_VISTAPECA` › Ponta numa diagonal de treliça | A seção da peça ocupa boa parte da tela (antes aparecia pequena). `HN_VERIFICAR_ESTRUTURA` › mostrar um item continua enquadrando com folga. |
