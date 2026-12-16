@@ -71,6 +71,28 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Consolo_nao_e_propagado_para_ponta_que_ja_tem_chapa_de_topo()
+        {
+            // T-24: a ponta da viga que já tem outra ligação viga × pilar ficava com duas ligações
+            var db = Porticos(3, out var pil, out var vig);
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                MemberGeo V(int i) => MemberGeo.Read(tr, vig[i]); MemberGeo P(int i) => MemberGeo.Read(tr, pil[i]);
+                string id = Connections.NewId();
+                Connections.Bracket(db, tr, V(0), 1, P(0), ConnectionDefs.DefaultsBracket(V(0).Profile), id);
+                var src = ConnCopy.Read(db, tr, id);
+                int antes = ConnCopy.FindEqual(db, tr, src).Count;
+                Assert.True(antes >= 2);
+                // chapa de topo na ponta 1 da segunda viga
+                Connections.EndPlate(db, tr, V(1), 1, ConnectionDefs.DefaultsEndPlate(V(1).Profile, P(2).Profile, false, false), Connections.NewId(), P(2));
+                var depois = ConnCopy.FindEqual(db, tr, ConnCopy.Read(db, tr, id));
+                Assert.Equal(antes - 1, depois.Count);
+                Assert.DoesNotContain(depois, t => t.A.Handle == V(1).Handle && t.End == 1);
+                tr.Commit();
+            }
+        }
+
+        [Fact]
         public void Propagar_respeita_a_selecao()
         {
             var db = Porticos(3, out var pil, out _);

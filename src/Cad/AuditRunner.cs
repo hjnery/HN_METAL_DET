@@ -240,6 +240,15 @@ namespace HnMetal.Cad
             }
             int n = 0;
             var done = new HashSet<string>();
+            // fila de cada terça ao longo da água, para desencontrar os furos como nos assistentes (SagRods.Offset): duas correntes
+            // nunca chegam no mesmo furo da terça
+            Vector3d eixo = sel[0].Z, atraves = eixo.CrossProduct(Vector3d.ZAxis);
+            if (atraves.Length < 1e-6) atraves = Vector3d.XAxis;
+            atraves = atraves.GetNormal();
+            var filas = new List<double>();
+            foreach (double q in all.Where(b => Math.Abs(b.Z.DotProduct(eixo)) > 0.99).Select(b => b.P1.GetAsVector().DotProduct(atraves)).OrderBy(q => q))
+                if (filas.Count == 0 || q - filas[filas.Count - 1] > 100) filas.Add(q);
+            int Fila(MemberGeo g) { double q = g.P1.GetAsVector().DotProduct(atraves); int best = 0; for (int i = 1; i < filas.Count; i++) if (Math.Abs(filas[i] - q) < Math.Abs(filas[best] - q)) best = i; return best; }
             foreach (var a in sel)
             {
                 int lines = a.Length <= 6500 ? 1 : 2;
@@ -253,10 +262,11 @@ namespace HnMetal.Cad
                     if (!done.Add(key)) continue;
                     for (int k = 1; k <= lines; k++)
                     {
-                        var pa = a.At(0, a.YMid, a.Length * k / (lines + 1));
+                        double desl = HnMetal.Core.SagRods.Offset(Math.Min(Fila(a), Fila(b)));
+                        var pa = a.At(0, a.YMid, a.Length * k / (lines + 1)) + eixo * desl;
                         double zb = (pa - b.P1).DotProduct(b.Z);
                         if (zb < 0 || zb > b.Length) continue;
-                        var m = new MemberData { Kind = MemberKind.Barra, Profile = "BR 3/8\"", Material = "SAE 1020", Justify = Justify.Centro, Note = "Correntes" };
+                        var m = new MemberData { Kind = MemberKind.Barra, Profile = "BR 3/8\"", Material = "SAE 1020", Justify = Justify.Centro, Role = Roles.Corrente, Note = "Correntes" };
                         try { MemberFactory.Create(db, tr, m, pa, b.At(0, b.YMid, zb)); n++; } catch { }
                     }
                 }

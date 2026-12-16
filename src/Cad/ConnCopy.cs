@@ -37,6 +37,8 @@ namespace HnMetal.Cad
         }
 
         /// <summary>Tipos em que a ponta é numerada 1/2 (os outros usam 0/1).</summary>
+        /// <summary>Ligações que ocupam a ponta de uma viga no apoio: só cabe uma por ponta.</summary>
+        static readonly string[] EndTypes = { ConnectionDefs.EndPlate, ConnectionDefs.BeamBeam, ConnectionDefs.FlangePlates, ConnectionDefs.Bracket, ConnectionDefs.TubePlate };
         static bool OneBased(string type) => type == ConnectionDefs.EndPlate || type == ConnectionDefs.BeamBeam
             || type == ConnectionDefs.FlangePlates || type == ConnectionDefs.Bracket || type == ConnectionDefs.TubePlate;
 
@@ -201,7 +203,10 @@ namespace HnMetal.Cad
                         if (ByFlange(Into(a, end, s.Type), b) != fl0) continue;
                         best = b; bd = d;
                     }
-                    if (best != null && !done.Contains(Key(s.Type, a.Handle, end, best.Handle))) found.Add(new Target { A = a, B = best, End = end });
+                    if (best == null || done.Contains(Key(s.Type, a.Handle, end, best.Handle))) continue;
+                    // a ponta da viga já tem outra ligação viga × apoio (chapa de topo, talas, consolo…): não cria uma segunda por cima (T-24)
+                    if (OneBased(s.Type) && EndTypes.Any(t => t != s.Type && done.Contains(Key(t, a.Handle, end, best.Handle)))) continue;
+                    found.Add(new Target { A = a, B = best, End = end });
                 }
             return found;
         }

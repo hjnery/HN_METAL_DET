@@ -196,6 +196,13 @@ namespace HnMetal
             Vector3d dir = k == "Cima" ? g.Y : k == "Ponta" ? g.Z : g.X;
             DisplayCommands.SetView(dir, "Peça " + (string.IsNullOrWhiteSpace(g.Data.Mark) ? g.Profile.Name : g.Data.Mark) + " — " + k.ToLowerInvariant());
             FinishCommands.ShowHandles(doc, geos.Select(x => x.Handle), 400);   // vista de ponta: a seção tem poucos centímetros
+            if (k == "Ponta")
+            {
+                // de ponta, as peças vizinhas ficam na frente da seção (teste no ZWCAD, T-31): isola a seleção
+                UI.PaletteHost.RunKeep("_.ISOLATEOBJECTS");
+                Msg(ed, "Vista de ponta, com a peça isolada. Para voltar: botão direito › Mostrar tudo de novo (ou UNISOLATEOBJECTS); HN_PLANTA ou HN_ELEVACAO voltam às vistas da obra.");
+                return;
+            }
             Msg(ed, "Vista alinhada com a peça. HN_PLANTA ou HN_ELEVACAO voltam às vistas da obra.");
         });
 
