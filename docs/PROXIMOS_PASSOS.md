@@ -7,9 +7,9 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 - Versão **2.4.0** (plano de corte, lista de compras, NC1/DXF e colisão; antes a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
-  194 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+  196 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
 - **Nada das versões 1.4 a 2.4 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (83 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3, 79–83 da 2.4).
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (84 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3, 79–84 da 2.4).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -24,7 +24,7 @@ Feito até a 2.4: interface, propagar/copiar ligação, catálogos Gerdau, 6 lig
 contravento em X, plano de corte, lista de compras, NC1 (cabeçalho) + DXF de chapa, colisão.
 Falta, na ordem sugerida (cada bloco é uma rodada; ver `docs/ESTUDO_ZWMETAL.md`, seção 2):
 1. Ligações: placa de base dupla, viga em concreto, conectores, consolo em toco, emenda de T; propagar/copiar
-   para as ligações da 2.2 e 2.3; caderno de ligações.
+   para emenda, inserto e chapa do X (talas de mesa, consolo e tubo com chapa já propagam); caderno de ligações.
 2. Macros: unir terças, deslocar/inverter/editar terça, telhas calandradas, beiral, frechal, copiar por vãos,
    contravento em tirante e de compressão, vigas secundárias; escada e guarda-corpo.
 3. Chapas avulsas (rápida, por contorno, dobrada, planificar) e furos avulsos (série, tabela de furação) —

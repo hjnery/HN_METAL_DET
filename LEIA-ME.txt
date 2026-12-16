@@ -19,8 +19,10 @@ F-04  HN_COLISAO: lista os pares de peças que entram uma na outra mais do que a
       parafusos sobrepostos, e deixa as peças selecionadas. Peças já unidas por uma ligação do programa não
       contam. Os encontros de ponta (uma peça terminando dentro da outra, normal em nó soldado) só aparecem
       com a opção Tudo. A conta usa a caixa envolvente da seção: é triagem, confira no 3D.
+F-06  HN_PROPAGARLIGACAO e HN_COPIARLIGACAO passam a valer também para a viga × pilar rígida, o consolo e o
+      tubo com chapa (no nó novo a peça recua até a folga, como no original).
 F-05  Os quatro comandos estão na faixa (HN Documentação › Conferir) e na etapa 4 da paleta.
-Nada disso muda o modelo. Verificado fora do CAD (194 testes, compilação contra a API do ZWCAD 2025).
+Nada disso muda o modelo. Verificado fora do CAD (196 testes, compilação contra a API do ZWCAD 2025).
 
 NOVO NA 2.3 — TERÇAS, VIGA × PILAR RÍGIDA E CONTRAVENTO EM X (do vídeo, das fotos e do ZwMetal r410)
 -----------------------------------------------------------------------------------------------------

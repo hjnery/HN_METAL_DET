@@ -108,6 +108,7 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 81. `HN_NC1`: escolha uma pasta vazia. Devem aparecer as subpastas `NC1` e `DXF chapas`. Abra um DXF de chapa no ZWCAD: contorno e furos em tamanho real. **Mande um NC1 e um DXF**; se tiver a máquina ou o programa dela, diga se o NC1 abriu.
 82. `HN_COLISAO` (Enter, Enter): num modelo limpo, "Nenhuma colisão". Desenhe uma viga atravessando outra no mesmo nível e repita: o par aparece com quantos mm entra, e as duas ficam selecionadas. Com a opção Tudo, aparecem também os encontros de ponta. **Print da linha de comando.**
 83. Etapa 4 da paleta e aba HN Documentação: aparecem Colisão, Plano de corte, Lista de compras e NC1 e DXF, com ícone.
+84. Pórtico com dois pilares e uma viga: `HN_LIGTALASMESA` numa ponta e depois `HN_PROPAGARLIGACAO` clicando essa ligação. A outra ponta é destacada; confirme. A ligação aparece lá e a viga recua igual. Repita com `HN_CONSOLO`. **Print.**
 
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).

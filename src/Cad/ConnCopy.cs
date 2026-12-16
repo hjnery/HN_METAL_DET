@@ -37,7 +37,8 @@ namespace HnMetal.Cad
         }
 
         /// <summary>Tipos em que a ponta é numerada 1/2 (os outros usam 0/1).</summary>
-        static bool OneBased(string type) => type == ConnectionDefs.EndPlate || type == ConnectionDefs.BeamBeam;
+        static bool OneBased(string type) => type == ConnectionDefs.EndPlate || type == ConnectionDefs.BeamBeam
+            || type == ConnectionDefs.FlangePlates || type == ConnectionDefs.Bracket || type == ConnectionDefs.TubePlate;
 
         public static Mode ModeOf(string type, int hosts)
         {
@@ -46,7 +47,8 @@ namespace HnMetal.Cad
                 case ConnectionDefs.BasePlate: case ConnectionDefs.CapPlate: return hosts == 1 ? Mode.Single : Mode.Unsupported;
                 case ConnectionDefs.Strut: return Mode.Single;
                 case ConnectionDefs.EndPlate: case ConnectionDefs.BeamBeam: case ConnectionDefs.Gusset:
-                case ConnectionDefs.RodPlate: case ConnectionDefs.RodWeb: return hosts >= 2 ? Mode.End : Mode.Unsupported;
+                case ConnectionDefs.RodPlate: case ConnectionDefs.RodWeb:
+                case ConnectionDefs.FlangePlates: case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate: return hosts >= 2 ? Mode.End : Mode.Unsupported;
                 case ConnectionDefs.PurlinCleat: case ConnectionDefs.GirtCleat: return hosts >= 2 ? Mode.Cross : Mode.Unsupported;
                 default: return Mode.Unsupported;
             }
@@ -208,7 +210,9 @@ namespace HnMetal.Cad
         public static ConnParams ParamsFor(Source s, MemberGeo a)
         {
             var p = s.P.Clone();
-            foreach (string k in new[] { "_z", "_hostB", "_pontaA", "_pontaB", "_lados", "_tipoUsado", "_tab" }) p.Values.Remove(k);
+            foreach (string k in new[] { "_z", "_hostB", "_pontaA", "_pontaB", "_lados", "_tipoUsado", "_tab", "_face" }) p.Values.Remove(k);
+            // ligações que recuam a peça até a folga: no nó novo a ponta ainda não foi recuada
+            if (s.Type == ConnectionDefs.FlangePlates || s.Type == ConnectionDefs.Bracket || s.Type == ConnectionDefs.TubePlate) p.Set("encurtar", true);
             // perfil diferente do de origem (só na cópia manual): atualiza os dados do perfil que a janela guardou
             if (a.Profile != null && p.Values.ContainsKey("_perfil") && s.A?.Profile != null && p["_perfil"] == s.A.Profile.Name && a.Profile.Name != s.A.Profile.Name)
                 ConnectionDefs.PutHost(p, a.Profile);
@@ -228,6 +232,9 @@ namespace HnMetal.Cad
                 case ConnectionDefs.EndPlate: return Connections.EndPlate(db, tr, t.A, t.End, p, id, t.B);
                 case ConnectionDefs.BeamBeam: return Connections.EndPlate(db, tr, t.A, t.End, p, id, t.B, false, true, ConnectionDefs.BeamBeam);
                 case ConnectionDefs.Gusset: return Connections.Gusset(db, tr, t.A, t.End, t.B, p, id);
+                case ConnectionDefs.FlangePlates: return Connections.FlangePlates(db, tr, t.A, t.End, t.B, p, id);
+                case ConnectionDefs.Bracket: return Connections.Bracket(db, tr, t.A, t.End, t.B, p, id);
+                case ConnectionDefs.TubePlate: return Connections.TubePlate(db, tr, t.A, t.End, t.B, p, id);
                 case ConnectionDefs.RodPlate: return Connections.RodPlate(db, tr, t.A, t.End, t.B, p, id);
                 case ConnectionDefs.RodWeb: return Connections.RodThroughWeb(db, tr, t.A, t.End, t.B, p, id);
                 case ConnectionDefs.PurlinCleat: return Connections.PurlinCleat(db, tr, t.A, t.B, p, id);
