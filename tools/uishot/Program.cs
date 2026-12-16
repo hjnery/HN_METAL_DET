@@ -64,6 +64,10 @@ static class P {
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));
         var chp = ConnectionDefs.DefaultsLoosePlate(); chp.Set("furos", true);
         J("v26_chapa", ConnectionDefs.LoosePlate, chp);
+        var vv = ConnectionDefs.DefaultsTaperBeam(); vv.Set("abert", true); vv.Set("_L", 8000);
+        J("v27_vigavariavel", ConnectionDefs.TaperBeam, vv);
+        var cc = ConnectionDefs.DefaultsContourPlate(); cc["_pts"] = "0,0;300,0;300,100;100,100;100,250;0,250";
+        J("v27_chapacontorno", ConnectionDefs.ContourPlate, cc);
         Shot("v23_tercas", () => new SchemaForm("Terças", "Uma terça por vão entre os apoios selecionados", "Escreva os espaços ao longo da água, a partir do beiral.",
             PurlinDef.Fields(), PurlinDef.Defaults(7620, "6000;6000;6000;6000", 10), PurlinDef.Check, Previews.Purlins, "Lançar terças", 1180, 720));
         Shot("lig22_variantes_cantoneira", () => new VariantForm("Emenda de cantoneira", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.SpliceL), null));

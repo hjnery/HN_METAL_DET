@@ -190,14 +190,17 @@ namespace HnMetal.Core
                 case ShapeKind.TC: return "RO";
                 case ShapeKind.BR: return "RU";
                 case ShapeKind.FB: return "B";
+                case ShapeKind.T: return "T";
+                case ShapeKind.Z: case ShapeKind.ZE: return "Z";
+                case ShapeKind.CA: case ShapeKind.COMP: return "SO";
                 default: return "C";      // U e Ue dobrados
             }
         }
 
-        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length)
+        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length, string holes = null)
         {
-            double tf = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U ? p.Tf : p.Shape == ShapeKind.FB ? p.D : p.T;
-            double tw = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U ? p.Tw : p.Shape == ShapeKind.FB ? p.D : p.T;
+            double tf = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tf : p.Shape == ShapeKind.FB ? p.D : p.T;
+            double tw = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tw : p.Shape == ShapeKind.FB ? p.D : p.T;
             double h = p.Shape == ShapeKind.FB ? p.Bf : p.D;
             double b = p.Shape == ShapeKind.TC || p.Shape == ShapeKind.BR ? p.D : p.Bf;
             if (p.Shape == ShapeKind.BR) { tf = 0; tw = 0; }
@@ -211,6 +214,7 @@ namespace HnMetal.Core
                 F(0), F(0), F(0), F(0), "", "", "", ""
             })
                 sb.Append("  ").Append(s).Append("\r\n");
+            sb.Append(MemberHoles.Nc1Block(p, holes));   // furos avulsos (HN_FURO); os das ligações não entram
             sb.Append("EN\r\n");
             return sb.ToString();
         }
@@ -421,7 +425,8 @@ namespace HnMetal.Core
                 var p = Catalog.Find(r.Profile);
                 if (p == null || r.LengthMm <= 0) continue;
                 string name = Unique(files, Nc1.FileName(r.Mark, r.Profile), ".nc1");
-                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm); nc++;
+                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm,
+                    snap.Members.FirstOrDefault(m => (m.Data.Mark ?? "").Trim() == r.Mark)?.Data.Holes); nc++;
             }
             string Key(string sh) { var f = (sh ?? "").Split('|'); if (f.Length > 2) f[1] = "0"; return string.Join("|", f); }
             int n = 0;

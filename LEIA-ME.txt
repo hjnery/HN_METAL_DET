@@ -2,6 +2,27 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.7 — PERFIS ESPECIAIS, CHAPA POR CONTORNO, FUROS NAS PEÇAS E EMENDA DE T
+--------------------------------------------------------------------------------
+I-01  Formas novas de perfil: T, Z, Z enrijecido e cartola. O T laminado da Gerdau (10 bitolas, até 2") entrou na
+      biblioteca Gerdau (aparece sozinho se a biblioteca Gerdau está ativa).
+I-02  HN_PERFILDOBRADO: perfil de chapa dobrada com as medidas que você digitar (L, U, UE, Z, ZE ou CA = cartola).
+      O nome diz as medidas, ex.: DOB UE 200x75x25x3. Aplica nas peças selecionadas ou vira o perfil ativo de Barra.
+      Peso calculado pela área (cantos vivos). É também o caminho para a cantoneira de abas desiguais.
+I-03  HN_COMPOSTO: dois perfis iguais costas com costas (com afastamento) ou em caixão; vale para cantoneira, U e Ue.
+      Peso em dobro. Presilhas e chapas espaçadoras não são criadas.
+I-04  HN_VIGAVARIAVEL: viga soldada com altura diferente em cada ponta (duas mesas e alma em chapa), com aberturas
+      circulares opcionais na alma. Sai como conjunto de três chapas. O programa NÃO verifica a resistência.
+I-05  HN_ESPELHAR: espelha peças em planta (cópia ou não), levando a abertura do perfil e os furos.
+I-06  HN_CHAPACONTORNO: chapa com o contorno de uma polilinha fechada. Trechos em arco viram retas.
+I-07  HN_FURO: furo ou série de furos na alma ou nas mesas de uma peça. O furo é cortado no sólido, a peça ganha
+      marca própria e os furos vão para o NC1. HN_COPIARFUROS leva a furação para outras peças; HN_APAGARFUROS tira.
+      O programa só confere se o furo cabe na peça; bordas e passos da NBR 8800 ficam por sua conta.
+I-08  HN_PLANIFICAR: largura da tira de cada perfil de chapa dobrada, em Excel (linha média, sem raio de dobra).
+I-09  HN_EMENDA em perfil T: uma tala na mesa e talas na alma.
+Inverter, unir e quebrar peças agora levam os furos junto.
+Verificado fora do CAD (219 testes, compilação contra a API do ZWCAD 2025); falta o ZWCAD.
+
 NOVO NA 2.6 — EDITAR PEÇAS, CHAPA AVULSA, COMPARAR CONJUNTOS E TABELAS
 ---------------------------------------------------------------------
 H-01  HN_INVERTER: troca as pontas das peças selecionadas. A alma fica onde está e a abertura do U, Ue ou

@@ -125,6 +125,18 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 94. `HN_COMPARAR`: dois pórticos iguais (resposta: IGUAIS); apague uma peça de um deles e repita (lista a diferença). **Print da linha de comando.**
 95. `HN_TABELAFUROS` e `HN_AUDITARCHAPAS`: grave a tabela e **mande o arquivo**; a auditoria lista as espessuras do modelo.
 
+## Perfis especiais, chapa por contorno e furos (2.7)
+96. `HN_PERFILDOBRADO`: forma `ZE`, medidas `200x75x20x3`, Enter na seleção; depois `HN_BARRA` com dois pontos. **Print da seção em 3D** (Z com os dois enrijecedores). Repita com `CA` e `100x80x25x2` (cartola).
+97. `HN_BARRA` com o perfil `T 2" x 1/4"` (escolha na janela de perfis, biblioteca Gerdau). **Print.**
+98. `HN_COMPOSTO`: tipo `CC`, afastamento 8, selecione duas diagonais de cantoneira. Ficam duas cantoneiras costas com costas, 8 mm afastadas. Repita com `CX` numa terça Ue. **Print dos dois.**
+99. `HN_VIGAVARIAVEL`: 600 → 300, com aberturas Ø 200 a cada 300; clique dois pontos a 8 m. **Print em elevação e em 3D.** Depois `HN_EDITARLIGACAO` nela, mudando a altura final.
+100. `HN_ESPELHAR`: selecione meia água de terças Ue e espelhe pela cumeeira, sem apagar. As abas das cópias ficam espelhadas. **Print.**
+101. `HN_CHAPACONTORNO`: desenhe uma polilinha fechada em L e clique nela; espessura 9,5. **Print em 3D**; confira o peso na `HN_LISTA`.
+102. `HN_FURO` numa viga W: face A, 3 furos em série com passo 75; depois face S com afastamento 40. **Print em 3D mostrando os furos cortados.** Este é o ponto mais importante: os furos nunca foram cortados dentro do ZWCAD.
+103. `HN_COPIARFUROS` para outra viga igual; `HN_MARCAS`: as duas furadas ganham a mesma marca, diferente das lisas. `HN_NC1`: **mande o NC1 da peça furada.**
+104. `HN_PLANIFICAR` num galpão com terças Ue: **mande o arquivo.**
+105. `HN_EMENDA` em duas barras T alinhadas, com 5 mm entre as pontas. **Print.**
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

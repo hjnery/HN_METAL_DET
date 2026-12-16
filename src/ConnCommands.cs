@@ -750,6 +750,12 @@ namespace HnMetal
                     if (ckp == null) { if (ed != null) Msg(ed, "A posição da chapa não está gravada. Apague e lance de novo."); return null; }
                     tr.Commit(); return ckp;
                 }
+                if (pd.ConnType == ConnectionDefs.ContourPlate || pd.ConnType == ConnectionDefs.TaperBeam)   // também sem hospedeira
+                {
+                    var ckf = Connections.RebuildFree27(db, tr, pd.ConnType, connId, p, Connections.NewId());
+                    if (ckf == null) { if (ed != null) Msg(ed, "A posição não está gravada. Apague e lance de novo."); return null; }
+                    tr.Commit(); return ckf;
+                }
                 if (g0 == null) { if (ed != null) Msg(ed, "A peça onde a ligação estava não existe mais. Apague a ligação."); return null; }
                 string nid = Connections.NewId();
                 switch (pd.ConnType)

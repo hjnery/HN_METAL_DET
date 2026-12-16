@@ -105,6 +105,7 @@ namespace HnMetal.Cad
             var bolt = Catalog.FindBolt(p["paraf"]);
             if (bolt == null || checks.Any(c => c.Level == CheckLevel.Erro && c.Text.StartsWith("Marque"))) return checks;
             bool isI = p["_forma"] != "U";
+            bool isT = a.Profile != null && a.Profile.Shape == ShapeKind.T;   // T: uma mesa só (em cima) e alma abaixo dela
             double d = a.D, bf = a.Bf, tw = p.Num("_tw"), tf = p.Num("_tf"), e = p.Num("e");
             Point3d c = j + a.Y * a.YMid;                      // centro da seção na junta
             Vector3d X = a.X, Y = a.Y;
@@ -121,7 +122,7 @@ namespace HnMetal.Cad
                 double lm = ConnectionDefs.SpliceLen(Math.Max(0, gap), nm, p.Num("sm"), e);
                 var xs = isI ? new[] { -p.Num("gm") / 2, p.Num("gm") / 2 } : new[] { tw / 2 };   // U: meio da parte livre da mesa (alma em x = -bf/2)
                 var st = Stations(Math.Max(0, gap), nm, p.Num("sm"), e);
-                foreach (int sg in new[] { 1, -1 })
+                foreach (int sg in isT ? new[] { 1 } : new[] { 1, -1 })
                 {
                     Point3d face = c + Y * (sg * d / 2);
                     var pl = new Pl(face, u, X, Y * sg);
@@ -138,7 +139,7 @@ namespace HnMetal.Cad
                 int lados = isI && !(p["lados"] ?? "").StartsWith("1") ? 2 : 1;
                 double la = ConnectionDefs.SpliceLen(Math.Max(0, gap), nc, p.Num("sa"), e);
                 var st = Stations(Math.Max(0, gap), nc, p.Num("sa"), e);
-                var ys = Enumerable.Range(0, nl).Select(k => (k - (nl - 1) / 2.0) * sv).ToList();
+                var ys = Enumerable.Range(0, nl).Select(k => (k - (nl - 1) / 2.0) * sv - (isT ? tf / 2 : 0)).ToList();
                 // faces da alma: I em x = ±tw/2; U com a alma em x = -bf/2 (lado plano para fora)
                 double xPos = isI ? tw / 2 : -bf / 2 + tw, xNeg = isI ? -tw / 2 : -bf / 2;
                 var sides = lados == 2 ? new[] { 1, -1 } : new[] { isI ? 1 : -1 };
@@ -149,7 +150,7 @@ namespace HnMetal.Cad
                     var hs = (from s in st from y in ys select face + u * s + Y * y).ToList();
                     var pd = PlatePart(connId, T, ta, ha, la, HolesArea(hs.Count, bolt.Hole));
                     pd.Spec = "Tala de alma " + pd.Spec;
-                    Add(pd, pl, RectPts(face, u, -la / 2, la / 2, Y, -ha / 2, ha / 2), ta, hs);
+                    Add(pd, pl, RectPts(face, u, -la / 2, la / 2, Y, -ha / 2 - (isT ? tf / 2 : 0), ha / 2 - (isT ? tf / 2 : 0)), ta, hs);
                 }
                 int s0 = sides[0];
                 Point3d head = c + X * ((s0 > 0 ? xPos : xNeg) + s0 * ta);
@@ -518,7 +519,7 @@ namespace HnMetal.Cad
             if (p == null) return null;
             switch (p.Shape)
             {
-                case ShapeKind.I: case ShapeKind.U: return ConnectionDefs.Splice;
+                case ShapeKind.I: case ShapeKind.U: case ShapeKind.T: return ConnectionDefs.Splice;
                 case ShapeKind.L: return ConnectionDefs.SpliceL;
                 case ShapeKind.TR: case ShapeKind.TC: return ConnectionDefs.SpliceTube;
                 default: return null;
@@ -558,6 +559,12 @@ namespace HnMetal.Cad
             if (z < 100 + gap / 2 || z > L - 100 - gap / 2) return ObjectId.Null;
             Point3d fim = g.P2, c1 = g.P1 + g.Z * (z - gap / 2), c2 = g.P1 + g.Z * (z + gap / 2);
             var nova = g.Data.CloneWithNewId();
+            if (!string.IsNullOrEmpty(g.Data.Holes))   // os furos avulsos ficam na parte em que caem
+            {
+                var hs = MemberHoles.Parse(g.Data.Holes);
+                g.Data.Holes = MemberHoles.Serialize(hs.Where(h => h.X + h.D / 2 <= z - gap / 2));
+                nova.Holes = MemberHoles.Serialize(hs.Where(h => h.X - h.D / 2 >= z + gap / 2).Select(h => new MemberHole { Face = h.Face, X = h.X - (z + gap / 2), Y = h.Y, D = h.D }));
+            }
             MoveEnd(db, tr, g, 2, c1);
             return MemberFactory.Create(db, tr, nova, c2, fim);
         }

@@ -62,7 +62,16 @@ namespace HnMetal.UI
             A("unir", "HN_UNIR", "Unir peças", "Junta peças alinhadas do mesmo perfil que estão ponta com ponta.");
             A("quebrar", "HN_QUEBRAR", "Quebrar peça", "Corta a peça em duas no ponto clicado, com folga opcional.");
             A("copiarvaos", "HN_COPIARVAOS", "Copiar por vãos", "Repete as peças selecionadas numa direção, com os vãos que você digitar (3x6000 4500).");
+            A("planificar", "HN_PLANIFICAR", "Planificar dobrados", "Largura da tira de cada perfil de chapa dobrada do modelo, em Excel.");
             A("chapa", "HN_CHAPA", "Chapa avulsa", "Chapa retangular com malha de furos opcional, no ponto clicado.");
+            A("chapacontorno", "HN_CHAPACONTORNO", "Chapa por contorno", "Chapa com o contorno de uma polilinha fechada do desenho.");
+            A("vigavariavel", "HN_VIGAVARIAVEL", "Viga de alma variável", "Viga soldada com altura diferente em cada ponta; aberturas circulares opcionais.");
+            A("perfildobrado", "HN_PERFILDOBRADO", "Perfil dobrado sob medida", "L, U, Ue, Z, Z enrijecido ou cartola com as medidas que você digitar.");
+            A("composto", "HN_COMPOSTO", "Perfil composto", "Dois perfis iguais costas com costas ou em caixão (cantoneira, U, Ue).");
+            A("espelhar", "HN_ESPELHAR", "Espelhar peças", "Espelha as peças em planta, com a abertura do perfil e os furos.");
+            A("furo", "HN_FURO", "Furo na peça", "Furo ou série de furos na alma ou nas mesas; sai no sólido, na marca e no NC1.");
+            A("copiarfuros", "HN_COPIARFUROS", "Copiar furação", "Leva os furos de uma peça para outras, nas mesmas distâncias.");
+            A("apagarfuros", "HN_APAGARFUROS", "Apagar furos", "Tira os furos avulsos das peças selecionadas.");
             A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
 
             P(TabModelo, "Travamentos", Fam.Travar);

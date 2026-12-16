@@ -24,6 +24,7 @@ namespace HnMetal.Core
         public string Note = "";
         public string Role = "";            // função (Roles): decide camada, grupos e ligação proposta
         public string Group = "";           // grupo de peças iguais: alterar uma pode alterar todas
+        public string Holes = "";           // furos avulsos (MemberHoles): "face:x:y:d|..."; vazio = sem furos
         public double Camber;               // contraflecha da treliça no meio do vão (mm), gravada nos banzos; 0 = sem
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -43,7 +44,8 @@ namespace HnMetal.Core
             ["funcao"] = Role ?? "",
             ["grupo"] = Group ?? "",
             ["contraflecha"] = Camber.ToString("R", Inv)
-        };
+        }.Concat(string.IsNullOrEmpty(Holes) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("furos", Holes) })
+         .ToDictionary(kv => kv.Key, kv => kv.Value);
 
         public static MemberData FromDict(Dictionary<string, string> d)
         {
@@ -60,6 +62,7 @@ namespace HnMetal.Core
             m.Note = g("obs");
             m.Role = g("funcao");
             m.Group = g("grupo");
+            m.Holes = g("furos");
             double.TryParse(g("contraflecha"), NumberStyles.Float, Inv, out m.Camber);
             return m;
         }

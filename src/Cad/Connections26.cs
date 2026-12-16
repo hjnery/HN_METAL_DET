@@ -17,6 +17,8 @@ namespace HnMetal.Cad
             var br = (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite);
             Point3d a = g.P1, b = g.P2;
             g.Data.RotationDeg = -g.Data.RotationDeg;
+            if (!string.IsNullOrEmpty(g.Data.Holes))   // os furos acompanham: a distância passa a contar da outra ponta e o lado das mesas troca
+                g.Data.Holes = MemberHoles.Serialize(MemberHoles.Parse(g.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = g.Length - h.X, Y = h.Face == 'A' ? h.Y : -h.Y, D = h.D }));
             MemberFactory.Rebuild(db, tr, br, g.Data, newP1: b, newP2: a);
         }
 
@@ -52,6 +54,16 @@ namespace HnMetal.Cad
                 }
                 if (used.Count == 0) continue;
                 Point3d p1 = first.P1 + z * lo, p2 = first.P1 + z * hi;
+                if (!string.IsNullOrEmpty(first.Data.Holes) || used.Any(g => !string.IsNullOrEmpty(g.Data.Holes)))   // furos avulsos: todos passam para a peça única
+                {
+                    var all = MemberHoles.Parse(first.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = h.X - lo, Y = h.Y, D = h.D }).ToList();
+                    foreach (var g in used)
+                    {
+                        bool same2 = g.Z.DotProduct(z) > 0; double g0 = (g.P1 - first.P1).DotProduct(z);
+                        all.AddRange(MemberHoles.Parse(g.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = g0 + (same2 ? h.X : -h.X) - lo, Y = same2 || h.Face == 'A' ? h.Y : -h.Y, D = h.D }));
+                    }
+                    first.Data.Holes = MemberHoles.Serialize(all);
+                }
                 var br = (BlockReference)tr.GetObject(first.Id, OpenMode.ForWrite);
                 MemberFactory.Rebuild(db, tr, br, first.Data, newP1: p1, newP2: p2);
                 foreach (var g in used) { ((BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite)).Erase(); rest.Remove(g); joined++; }

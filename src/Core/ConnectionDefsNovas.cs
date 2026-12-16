@@ -38,6 +38,8 @@ namespace HnMetal.Core
                 case XPlate: return XPlateDef();
                 case Studs: return StudsDef();
                 case LoosePlate: return LoosePlateDef();
+                case ContourPlate: return ContourPlateDef();
+                case TaperBeam: return TaperBeamDef();
                 default: return null;
             }
         }
@@ -45,7 +47,7 @@ namespace HnMetal.Core
         static string TitleNew(string type) =>
             type == Splice ? "Emenda com talas" : type == SpliceL ? "Emenda de cantoneira" : type == SpliceTube ? "Emenda de tubo com flanges"
             : type == Bracket ? "Consolo" : type == TubePlate ? "Tubo com chapa de ponta" : type == Insert ? "Inserto em concreto"
-            : type == FlangePlates ? "Viga × pilar com talas de mesa" : type == XPlate ? "Chapa central do contravento em X" : type == Studs ? "Conectores de cisalhamento" : type == LoosePlate ? "Chapa avulsa" : null;
+            : type == FlangePlates ? "Viga × pilar com talas de mesa" : type == XPlate ? "Chapa central do contravento em X" : type == Studs ? "Conectores de cisalhamento" : type == LoosePlate ? "Chapa avulsa" : type == ContourPlate ? "Chapa por contorno" : type == TaperBeam ? "Viga soldada de alma variável" : null;
 
         static BoltSpec BoltBySize(double largura)
         {

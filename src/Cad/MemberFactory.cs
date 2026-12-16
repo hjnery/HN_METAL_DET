@@ -54,7 +54,7 @@ namespace HnMetal.Cad
             if (prof == null) throw new InvalidOperationException($"Perfil \"{m.Profile}\" não está no catálogo.");
 
             m.Length = Math.Round(len, 1);
-            ObjectId defId = CreateDefinition(db, tr, prof, m.Justify, m.Length);
+            ObjectId defId = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Holes);
 
             var ms = DwgStore.ModelSpace(db, tr, OpenMode.ForWrite);
             var br = new BlockReference(Point3d.Origin, defId);
@@ -78,7 +78,7 @@ namespace HnMetal.Cad
 
             m.Length = Math.Round(p1.DistanceTo(p2), 1);
             ObjectId oldDef = br.BlockTableRecord;
-            ObjectId newDef = CreateDefinition(db, tr, prof, m.Justify, m.Length);
+            ObjectId newDef = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Holes);
 
             if (!br.IsWriteEnabled) br.UpgradeOpen();
             br.BlockTableRecord = newDef;
@@ -98,19 +98,20 @@ namespace HnMetal.Cad
         // peças iguais (perfil, alinhamento e comprimento) compartilham a mesma definição: desenho mais leve e rápido
         static readonly Dictionary<string, ObjectId> DefCache = new Dictionary<string, ObjectId>();
 
-        static ObjectId CreateDefinition(Database db, Transaction tr, Profile prof, Justify j, double length)
+        static ObjectId CreateDefinition(Database db, Transaction tr, Profile prof, Justify j, double length, string holes = null)
         {
-            string key = db.GetHashCode() + "|" + prof.Name + "|" + j + "|" + Math.Round(length, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string key = db.GetHashCode() + "|" + prof.Name + "|" + j + "|" + Math.Round(length, 1).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + (string.IsNullOrEmpty(holes) ? "" : "|" + holes);
             if (DefCache.TryGetValue(key, out var cached) && !cached.IsNull && !cached.IsErased && cached.Database == db)
             {
                 try { if (tr.GetObject(cached, OpenMode.ForRead) is BlockTableRecord) return cached; } catch { }
             }
-            var created = CreateDefinitionNew(db, tr, prof, j, length);
+            var created = CreateDefinitionNew(db, tr, prof, j, length, holes);
             DefCache[key] = created;
             return created;
         }
 
-        static ObjectId CreateDefinitionNew(Database db, Transaction tr, Profile prof, Justify j, double length)
+        static ObjectId CreateDefinitionNew(Database db, Transaction tr, Profile prof, Justify j, double length, string holes)
         {
             var bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
             var btr = new BlockTableRecord();
@@ -120,7 +121,7 @@ namespace HnMetal.Cad
             ObjectId id = bt.Add(btr);
             tr.AddNewlyCreatedDBObject(btr, true);
 
-            Solid3d solid = BuildSolid(prof, j, length);
+            Solid3d solid = BuildSolid(prof, j, length, holes);
             solid.SetDatabaseDefaults(db);
             solid.Layer = "0";
             solid.ColorIndex = 0; // PorBloco: pega a cor da camada da peça
@@ -130,7 +131,7 @@ namespace HnMetal.Cad
         }
 
         /// <summary>Sólido da seção extrudado em +Z local.</summary>
-        public static Solid3d BuildSolid(Profile prof, Justify j, double length)
+        public static Solid3d BuildSolid(Profile prof, Justify j, double length, string memberHoles = null)
         {
             Solid3d result = null;
             var holes = new List<Solid3d>();
@@ -146,6 +147,22 @@ namespace HnMetal.Cad
             {
                 result.BooleanOperation(BooleanOperationType.BoolSubtract, h);
                 h.Dispose();
+            }
+            // furos avulsos da peça (HN_FURO): cilindros subtraídos na alma ou nas mesas
+            if (!string.IsNullOrEmpty(memberHoles))
+            {
+                double dy = j == Justify.Topo ? -prof.D / 2.0 : j == Justify.Base ? prof.D / 2.0 : 0;
+                foreach (var mh in MemberHoles.Parse(memberHoles))
+                {
+                    var c = MemberHoles.Cut(prof, mh);
+                    if (c == null) continue;
+                    var k = c.Value;
+                    Point3d a = k.AlongX ? new Point3d(k.A0, k.U + dy, mh.X) : new Point3d(k.U, k.A0 + dy, mh.X);
+                    Point3d b = k.AlongX ? new Point3d(k.A1, k.U + dy, mh.X) : new Point3d(k.U, k.A1 + dy, mh.X);
+                    var cyl = PartFactory.CylinderBetween(mh.D / 2.0, a, b);
+                    result.BooleanOperation(BooleanOperationType.BoolSubtract, cyl);
+                    cyl.Dispose();
+                }
             }
             return result;
         }

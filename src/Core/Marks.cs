@@ -40,7 +40,8 @@ namespace HnMetal.Core
 
         /// <summary>Chave de igualdade de fabricação: prefixo, perfil, material e comprimento (mm inteiro).</summary>
         public static string Key(MemberData m) =>
-            Prefix(m) + "|" + (m.Profile ?? "").Trim().ToUpperInvariant() + "|" + (m.Material ?? "").Trim().ToUpperInvariant() + "|" + Math.Round(m.Length).ToString("0");
+            Prefix(m) + "|" + (m.Profile ?? "").Trim().ToUpperInvariant() + "|" + (m.Material ?? "").Trim().ToUpperInvariant() + "|" + Math.Round(m.Length).ToString("0")
+            + (string.IsNullOrEmpty(m.Holes) ? "" : "|F" + MemberHoles.Key(m.Holes));
 
         /// <summary>Preenche a marca das barras que ainda não têm. Devolve quantas marcas distintas existem no fim.</summary>
         public static int Assign(IList<MemberData> members)

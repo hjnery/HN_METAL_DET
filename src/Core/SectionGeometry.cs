@@ -117,6 +117,9 @@ namespace HnMetal.Core
                 case ShapeKind.FB:
                     r.Add(Poly(new P2(x0, h), new P2(x1, h), new P2(x1, -h), new P2(x0, -h)));
                     break;
+                default:
+                    r.AddRange(SectionExtra.Raw(p));
+                    break;
             }
             return r;
         }

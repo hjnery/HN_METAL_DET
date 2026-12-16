@@ -18,7 +18,12 @@ namespace HnMetal.Core
         TR,     // tubo retangular/quadrado (d, bf, t)
         TC,     // tubo circular (d = diâmetro externo, t)
         BR,     // barra redonda maciça (d)
-        FB      // barra chata (d = espessura, bf = largura)
+        FB,     // barra chata (d = espessura, bf = largura)
+        T,      // T laminado (d = altura total, bf = mesa, tw = alma, tf = mesa); mesa em cima
+        Z,      // Z simples dobrado (d, bf = cada aba medida da face de fora da alma, t)
+        ZE,     // Z enrijecido dobrado (d, bf, c, t)
+        CA,     // cartola dobrada (d = altura, bf = largura do topo, c = aba de apoio, t)
+        COMP    // composto de dois perfis (contornos em Profile.Custom)
     }
 
     /// <summary>Um perfil do catálogo. Medidas em mm, peso em kg/m.</summary>
@@ -30,6 +35,8 @@ namespace HnMetal.Core
         public double D, Bf, Tw, Tf, T, C;
         public double KgM;        // peso linear (kg/m)
         public bool KgMCalculated;
+        public List<Loop> Custom;   // só para COMP: contornos prontos, centrados no retângulo envolvente
+        public Profile BaseProfile; // só para COMP: o perfil que foi duplicado
 
         public double Area => SectionGeometry.Area(this);   // mm²
 
@@ -41,7 +48,12 @@ namespace HnMetal.Core
             {
                 case ShapeKind.I:
                 case ShapeKind.U:
+                case ShapeKind.T:
                     dims = string.Format(ci, "d={0:0.#} bf={1:0.#} tw={2:0.##} tf={3:0.##}", D, Bf, Tw, Tf); break;
+                case ShapeKind.COMP:
+                    dims = string.Format(ci, "2 × {0} · {1:0.#} × {2:0.#}", BaseProfile?.Name, D, Bf); break;
+                case ShapeKind.ZE:
+                case ShapeKind.CA:
                 case ShapeKind.UE:
                     dims = string.Format(ci, "d={0:0.#} bf={1:0.#} c={2:0.#} t={3:0.##}", D, Bf, C, T); break;
                 case ShapeKind.TC:
@@ -349,7 +361,8 @@ namespace HnMetal.Core
             if (string.IsNullOrWhiteSpace(name)) return null;
             string n = Normalize(name);
             return AllProfiles.FirstOrDefault(p => Normalize(p.Name) == n)
-                ?? AllProfiles.FirstOrDefault(p => Loose(p.Name) == Loose(name));   // "W150x13" = "W150x13,0"
+                ?? AllProfiles.FirstOrDefault(p => Loose(p.Name) == Loose(name))    // "W150x13" = "W150x13,0"
+                ?? CustomProfiles.TryParse(name);                                   // sob medida ("DOB U 150x60x3") e compostos ("2CC ...")
         }
 
         /// <summary>Comparação tolerante: ignora espaços, ponto/vírgula e ",0" no fim dos números.</summary>
@@ -409,7 +422,8 @@ namespace HnMetal.Core
                     }
                 }
                 // Normalizações por forma
-                if (p.Shape == ShapeKind.UD || p.Shape == ShapeKind.UE || p.Shape == ShapeKind.L || p.Shape == ShapeKind.TR)
+                if (p.Shape == ShapeKind.UD || p.Shape == ShapeKind.UE || p.Shape == ShapeKind.L || p.Shape == ShapeKind.TR
+                    || p.Shape == ShapeKind.Z || p.Shape == ShapeKind.ZE || p.Shape == ShapeKind.CA)
                 { if (p.Tw <= 0) p.Tw = p.T; if (p.Tf <= 0) p.Tf = p.T; }
                 if (p.Shape == ShapeKind.TC || p.Shape == ShapeKind.BR) p.Bf = p.D;
 
@@ -422,7 +436,7 @@ namespace HnMetal.Core
             return fam;
         }
 
-        static string Validate(Profile p)
+        internal static string Validate(Profile p)
         {
             if (string.IsNullOrEmpty(p.Name)) return "sem nome";
             if (p.D <= 0) return "d inválido";
@@ -432,6 +446,19 @@ namespace HnMetal.Core
                 case ShapeKind.U:
                     if (p.Bf <= 0 || p.Tw <= 0 || p.Tf <= 0) return "bf/tw/tf inválidos";
                     if (2 * p.Tf >= p.D) return "mesas maiores que a altura";
+                    break;
+                case ShapeKind.T:
+                    if (p.Bf <= 0 || p.Tw <= 0 || p.Tf <= 0) return "bf/tw/tf inválidos";
+                    if (p.Tf >= p.D || p.Tw >= p.Bf) return "espessura grande demais";
+                    break;
+                case ShapeKind.ZE:
+                case ShapeKind.CA:
+                    if (p.C <= p.T) return "aba c menor que t";
+                    goto case ShapeKind.UD;
+                case ShapeKind.Z:
+                    goto case ShapeKind.UD;
+                case ShapeKind.COMP:
+                    if (p.Custom == null || p.Custom.Count == 0) return "composto sem contorno";
                     break;
                 case ShapeKind.UE:
                     if (p.C <= p.T) return "enrijecedor c menor que t";
