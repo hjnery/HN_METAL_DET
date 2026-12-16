@@ -110,6 +110,12 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 83. Etapa 4 da paleta e aba HN Documentação: aparecem Colisão, Plano de corte, Lista de compras e NC1 e DXF, com ícone.
 84. Pórtico com dois pilares e uma viga: `HN_LIGTALASMESA` numa ponta e depois `HN_PROPAGARLIGACAO` clicando essa ligação. A outra ponta é destacada; confirme. A ligação aparece lá e a viga recua igual. Repita com `HN_CONSOLO`. **Print.**
 
+## Placa de base dupla, conectores e caderno (2.5)
+85. Dois pilares W a 600 mm um do outro: selecione os dois e rode `HN_PLACABASEDUPLA`. Uma placa só, centrada entre eles, cobrindo os dois, com chumbadores. **Print em planta e em 3D**; diga como ficaram as nervuras.
+86. `HN_PLACABASEDUPLA` com um pilar só, ou com dois a mais de 3 m: só a mensagem explicando.
+87. `HN_CONECTORES` numa viga W: pinos em cima da mesa, no eixo, com o passo pedido e a mesma sobra nas duas pontas. Edite (`HN_EDITARLIGACAO`) para 2 filas. **Print de lado.**
+88. `HN_CADERNOLIGACOES` num galpão do assistente: a linha de comando lista L1, L2… com a quantidade; grave o CSV. **Mande o arquivo.**
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

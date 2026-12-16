@@ -116,6 +116,7 @@ namespace HnMetal.Core
             new[] { ConnectionDefs.Stiffener, "Enrijecedores", "par de chapas entre as mesas", "HN_ENRIJECEDOR" },
             new[] { ConnectionDefs.FlangePlates, "Viga × pilar com talas de mesa", "rígida: talas nas mesas, chapa na alma, enrijecedores", "HN_LIGTALASMESA" },
             new[] { ConnectionDefs.XPlate, "Contravento em X de cantoneira", "chapa central e gusset nas 4 pontas", "HN_CONTRAVENTOX" },
+            new[] { ConnectionDefs.Studs, "Conectores de cisalhamento", "pinos com cabeça na mesa da viga mista", "HN_CONECTORES" },
             new[] { ConnectionDefs.Splice, "Emenda de peça", "talas (I/H, U), cantoneira ou flanges de tubo", "HN_EMENDA" },
             new[] { ConnectionDefs.Bracket, "Consolo", "assento com nervura soldado no pilar", "HN_CONSOLO" },
             new[] { ConnectionDefs.TubePlate, "Tubo com chapa", "chapa de ponta no tubo e gusset no apoio", "HN_TUBOCHAPA" },

@@ -34,6 +34,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.Insert: InsertSk(d, v); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
+                case ConnectionDefs.Studs: StudsSk(d); break;
             }
         }
 
@@ -129,6 +130,14 @@ namespace HnMetal.Core
             d.Poly("sec", 14, 22, 22, 12, 96, 59, 88, 69);                                 // metade de cima
             d.Poly("sec", 124, 91, 132, 81, 206, 128, 198, 138);                           // metade de baixo
             d.Bolt(102, 80); d.Bolt(118, 70); d.Bolt(80, 59); d.Bolt(92, 66); d.Bolt(128, 84); d.Bolt(140, 91);
+        }
+
+        /// <summary>Viga de lado com os pinos na mesa de cima e a laje tracejada.</summary>
+        static void StudsSk(D d)
+        {
+            d.Rect(14, 92, 192, 6, "main"); d.Rect(14, 134, 192, 6, "main"); d.Line("main", 14, 98, 14, 134); d.Line("main", 206, 98, 206, 134);
+            for (double x = 30; x <= 190; x += 20) { d.Rect(x - 2, 66, 4, 26, "plate"); d.Rect(x - 5, 62, 10, 4, "plate"); }
+            d.Line("sec", 8, 52, 212, 52); d.Line("sec", 8, 92, 14, 92); d.Line("sec", 206, 92, 212, 92);
         }
     }
 }

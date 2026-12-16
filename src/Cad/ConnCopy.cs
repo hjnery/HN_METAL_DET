@@ -45,7 +45,7 @@ namespace HnMetal.Cad
             switch (type)
             {
                 case ConnectionDefs.BasePlate: case ConnectionDefs.CapPlate: return hosts == 1 ? Mode.Single : Mode.Unsupported;
-                case ConnectionDefs.Strut: return Mode.Single;
+                case ConnectionDefs.Strut: case ConnectionDefs.Studs: return Mode.Single;
                 case ConnectionDefs.EndPlate: case ConnectionDefs.BeamBeam: case ConnectionDefs.Gusset:
                 case ConnectionDefs.RodPlate: case ConnectionDefs.RodWeb:
                 case ConnectionDefs.FlangePlates: case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate: return hosts >= 2 ? Mode.End : Mode.Unsupported;
@@ -229,6 +229,7 @@ namespace HnMetal.Cad
                 case ConnectionDefs.BasePlate: return Connections.BasePlate(db, tr, t.A, p, id);
                 case ConnectionDefs.CapPlate: return Connections.CapPlate(db, tr, t.A, p, id);
                 case ConnectionDefs.Strut: return Connections.StrutEnds(db, tr, t.A, p, id);
+                case ConnectionDefs.Studs: return Connections.Studs(db, tr, t.A, p, id);
                 case ConnectionDefs.EndPlate: return Connections.EndPlate(db, tr, t.A, t.End, p, id, t.B);
                 case ConnectionDefs.BeamBeam: return Connections.EndPlate(db, tr, t.A, t.End, p, id, t.B, false, true, ConnectionDefs.BeamBeam);
                 case ConnectionDefs.Gusset: return Connections.Gusset(db, tr, t.A, t.End, t.B, p, id);

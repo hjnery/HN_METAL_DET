@@ -38,7 +38,7 @@ namespace HnMetal
         static string Obra(ModelSnapshot snap, Document doc) =>
             string.IsNullOrWhiteSpace(snap.Project.Info.Obra) ? Path.GetFileNameWithoutExtension(doc.Name) : snap.Project.Info.Obra;
 
-        static void SaveCsv(Document doc, string titulo, string nome, string csv)
+        internal static void SaveCsv(Document doc, string titulo, string nome, string csv)
         {
             using (var dlg = new System.Windows.Forms.SaveFileDialog { Title = titulo, Filter = "Planilha CSV (Excel)|*.csv", FileName = nome + ".csv" })
             {

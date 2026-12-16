@@ -582,6 +582,9 @@ namespace HnMetal.Cad
                 case ConnectionDefs.Insert:
                     Erase(db, tr, oldId);
                     return Insert(db, tr, g0, p.Int("_ponta", 1), p, newId);
+                case ConnectionDefs.Studs:
+                    Erase(db, tr, oldId);
+                    return Studs(db, tr, g0, p, newId);
                 case ConnectionDefs.XPlate:
                     if (g1 == null || g2 == null) return null;
                     Erase(db, tr, oldId);

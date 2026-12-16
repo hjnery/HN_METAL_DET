@@ -2,6 +2,22 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.5 — PLACA DE BASE DUPLA, CONECTORES E CADERNO DE LIGAÇÕES
+------------------------------------------------------------------
+G-01  HN_PLACABASEDUPLA: selecione DOIS pilares verticais paralelos (até 3 m um do outro, bases no mesmo nível).
+      Sai uma placa de base só, centrada no meio entre os dois, com a janela e as verificações da placa de base
+      normal (chumbadores, nervuras, graute). Edita e apaga como as outras ligações. As nervuras seguem o
+      contorno do conjunto, não cada pilar: confira no 3D.
+G-02  HN_CONECTORES: pinos com cabeça na mesa de cima das vigas selecionadas (viga mista): diâmetro, altura,
+      1 ou 2 filas, passo e distância da ponta; a sobra fica igual nas duas pontas. Confere passo mínimo (6 d)
+      e máximo (8 × laje, se você informar a laje), altura mínima (4 d), distância entre filas (4 d) e pino fora
+      da alma (até 2,5 × a mesa) — limites do Anexo O da NBR 8800, PARA O HENRIQUE CONFIRMAR.
+      A QUANTIDADE de conectores não é calculada: vem do cálculo da viga mista (sai sempre um ponto de atenção).
+G-03  HN_CADERNOLIGACOES: lista as ligações do modelo agrupadas por tipo e por parâmetros iguais (L1, L2, ...),
+      com a quantidade e o resumo das verificações, e grava em Excel (CSV).
+G-04  Conectores entram em HN_LIGACAO, HN_EDITARLIGACAO, HN_PROPAGARLIGACAO e na lista de material.
+Verificado fora do CAD (201 testes, compilação contra a API do ZWCAD 2025, foto da janela); falta o ZWCAD.
+
 NOVO NA 2.4 — FABRICAÇÃO E CONFERÊNCIA (plano de corte, compras, NC1/DXF e colisão)
 -----------------------------------------------------------------------------------
 F-01  HN_PLANOCORTE: encaixa as peças (pela lista de marcas) em barras de estoque e grava em Excel (CSV):

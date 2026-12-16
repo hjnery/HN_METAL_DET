@@ -726,10 +726,11 @@ namespace HnMetal
         /// Pilar da placa de base / chapa de topo. Em pilar treliçado a ligação pertence aos DOIS banzos: refaz o mesmo
         /// "pilar envolvente" usado na criação, para a placa continuar centrada e na mesma orientação ao editar.
         /// </summary>
-        static MemberGeo ColumnHost(MemberGeo g0, MemberGeo g1)
+        internal static MemberGeo ColumnHost(MemberGeo g0, MemberGeo g1)
         {
             if (g0 == null || g1 == null || g0.Profile == null || g1.Profile == null) return g0;
-            if (!g0.IsVertical || !g1.IsVertical || !TrussKit.IsChannel(g0.Profile) || !TrussKit.IsChannel(g1.Profile)) return g0;
+            if (!g0.IsVertical || !g1.IsVertical) return g0;
+            if (!TrussKit.IsChannel(g0.Profile) || !TrussKit.IsChannel(g1.Profile)) return Connections.TwinColumn(g0, g1, out _) ?? g0;   // placa de base dupla (2.5)
             var c0 = new ChordInfo { Geo = g0, Prof = g0.Profile, OpenInward = true };
             var c1 = new ChordInfo { Geo = g1, Prof = g1.Profile, OpenInward = true };
             return TrussKit.Envelope(c0, c1);

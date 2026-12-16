@@ -187,7 +187,7 @@ namespace HnMetal.UI
             Tiles("HN_LIGACAO");
             Sec("LIGAÇÕES");
             Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR",
-                  "HN_LIGTALASMESA", "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
+                  "HN_LIGTALASMESA", "HN_PLACABASEDUPLA", "HN_CONECTORES", "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
             Sec("REPETIR E ALTERAR");
             Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
             Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");
@@ -197,7 +197,7 @@ namespace HnMetal.UI
             Sec("ROTEIRO");
             body.Controls.Add(steps[6]);
             Sec("CONFERIR");
-            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
+            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_CADERNOLIGACOES", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
             Sec("AVISOS DO MODELO");
             lWarnHead.Margin = new Padding(0, 2, 0, 4);
             body.Controls.Add(lWarnHead); body.Controls.Add(warnList);

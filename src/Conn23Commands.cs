@@ -133,5 +133,63 @@ namespace HnMetal
                 ConnCommands.Report(ed, "Contravento em X", res.Checks);
             }
         }
+
+        // ------------------------------------------------------------------ 2.5: placa de base dupla, conectores, caderno
+
+        [CommandMethod("HN_PLACABASEDUPLA", CommandFlags.UsePickSet)]
+        public void TwinBasePlateCmd() => Guard.Run("HN_PLACABASEDUPLA", () =>
+        {
+            var doc = Doc; var ed = doc.Editor; var db = doc.Database;
+            var cols = ConnCommands.SelectGeos(doc, "\nSelecione os DOIS pilares que dividem a placa de base: ", g => g.IsVertical);
+            if (cols.Count != 2) { Msg(ed, "Selecione exatamente dois pilares (peças verticais)."); return; }
+            var env = ConnCommands.ColumnHost(cols[0], cols[1]);
+            if (env == null || env.Handle == cols[0].Handle)
+            {
+                Connections.TwinColumn(cols[0], cols[1], out string why);
+                Msg(ed, why ?? "Não consegui montar a placa para esses dois pilares."); return;
+            }
+            var p = ConnCommands.AskConn(ConnectionDefs.BasePlate, ConnectionDefs.DefaultsBasePlate(env.Profile));
+            if (p == null) return;
+            Settings.LastAnchor = p["chumb"]; Settings.Save();
+            List<CheckItem> checks;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                DwgStore.EnsureStandardLayers(db, tr);
+                checks = Connections.BasePlate(db, tr, env, p, Connections.NewId());
+                tr.Commit();
+            }
+            ConnCommands.Report(ed, "Placa de base dupla", checks);
+        });
+
+        [CommandMethod("HN_CONECTORES", CommandFlags.UsePickSet)]
+        public void StudsCmd() => Guard.Run("HN_CONECTORES", () =>
+        {
+            var doc = Doc; var ed = doc.Editor; var db = doc.Database;
+            var beams = ConnCommands.SelectGeos(doc, "\nSelecione as VIGAS que recebem conectores: ", g => !g.IsVertical);
+            if (beams.Count == 0) { Msg(ed, "Nenhuma viga na seleção."); return; }
+            var p = ConnCommands.AskConn(ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(beams[0].Profile));
+            if (p == null) return;
+            List<CheckItem> last = null;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                DwgStore.EnsureStandardLayers(db, tr);
+                foreach (var b in beams) last = Connections.Studs(db, tr, b, p.Clone(), Connections.NewId());
+                tr.Commit();
+            }
+            ConnCommands.Report(ed, $"Conectores em {beams.Count} viga(s)", last ?? new List<CheckItem>());
+        });
+
+        [CommandMethod("HN_CADERNOLIGACOES")]
+        public void ConnBookCmd() => Guard.Run("HN_CADERNOLIGACOES", () =>
+        {
+            var doc = Doc; var ed = doc.Editor;
+            var snap = ModelReader.Snapshot(doc.Database);
+            var rows = ConnBook.Build(snap.Parts.Select(x => x.Data));
+            if (rows.Count == 0) { Msg(ed, "Nenhuma ligação no modelo ainda."); return; }
+            int n = 0;
+            foreach (var r in rows) Msg(ed, $"L{++n}  {r.Title}: {r.Count} un. · {r.Checks}");
+            string obra = string.IsNullOrWhiteSpace(snap.Project.Info.Obra) ? System.IO.Path.GetFileNameWithoutExtension(doc.Name) : snap.Project.Info.Obra;
+            FabCommands.SaveCsv(doc, "Caderno de ligações", "Caderno de ligações - " + obra, ConnBook.ToCsv(rows, obra));
+        });
     }
 }

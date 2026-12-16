@@ -75,6 +75,8 @@ namespace HnMetal.UI
             A("vigaviga", "HN_LIGVIGAVIGA", "Viga × viga", "Secundária na alma da principal: aleta, cantoneira dupla, chapa de topo ou assento.");
             A("vigapilar", "HN_LIGVIGAPILAR", "Viga × pilar", "Chapa de extremidade, com enrijecedores opcionais.");
             A("talasmesa", "HN_LIGTALASMESA", "Viga × pilar rígida", "Talas soldadas no pilar e parafusadas nas mesas da viga, chapa na alma e enrijecedores no pilar.");
+            A("placabasedupla", "HN_PLACABASEDUPLA", "Placa de base dupla", "Uma placa só para dois pilares paralelos, centrada entre eles.");
+            A("conectores", "HN_CONECTORES", "Conectores", "Pinos com cabeça na mesa de cima da viga mista, com passo e filas.");
             A("placabase", "HN_PLACABASE", "Placa de base", "Pilar × placa × chumbadores × graute × bloco.");
             A("chapatopo", "HN_CHAPATOPO", "Chapa de topo", "Apoio de treliça ou viga sobre o pilar.");
             A("cumeeira", "HN_CUMEEIRA", "Cumeeira", "Emenda de topo com duas chapas parafusadas.");
@@ -105,6 +107,7 @@ namespace HnMetal.UI
             A("avisos", "HN_AVISOS", "Avisos", "Lista dos avisos do modelo, com zoom em cada um.");
             A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
             A("colisao", "HN_COLISAO", "Colisão", "Peças que entram uma na outra e parafusos sobrepostos.");
+            A("caderno", "HN_CADERNOLIGACOES", "Caderno de ligações", "As ligações do modelo por tipo e parâmetros iguais, com as verificações; grava em Excel.");
             A("planocorte", "HN_PLANOCORTE", "Plano de corte", "Encaixa as peças em barras de 6 ou 12 m, com a perda da serra; grava em Excel.");
             A("compras", "HN_LISTACOMPRAS", "Lista de compras", "Barras por perfil, chapas por espessura e fixadores; grava em Excel.");
             A("nc1", "HN_NC1", "NC1 e DXF", "Um NC1 (DSTV) por marca, para a serra, e um DXF por chapa, para o corte.");
