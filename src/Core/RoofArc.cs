@@ -182,4 +182,49 @@ namespace HnMetal.Core
             ok = false; return reach;
         }
     }
+
+    /// <summary>
+    /// Mão-francesa de treliça alta: a 45° ela fica comprida demais para a cantoneira (L/r > 200, o limite que a auditoria cobra
+    /// de peça comprimida). Pedido do Henrique (16/12/2026): agir melhor na mão-francesa. Ela fica mais em pé, só o necessário
+    /// para caber em L/r ≤ 200, sem passar de 2 na vertical para 1 na horizontal; se nem assim couber, fica a 45° e o assistente avisa.
+    /// </summary>
+    public class KneeSlender
+    {
+        public const double Limit = 200;
+        readonly string knee; readonly double lmax;
+        public int Steeper, Failed; public double Worst;
+
+        public KneeSlender(string knee)
+        {
+            this.knee = knee;
+            var pk = Catalog.Find(knee);
+            double rmin = pk == null ? 0 : SectionGeometry.Props(pk).rmin;
+            lmax = rmin > 0 ? Limit * rmin : double.MaxValue;
+        }
+
+        /// <summary>Afastamento horizontal do topo. length(reach) = comprimento da peça para esse afastamento; rise = desnível terça × banzo.</summary>
+        public double Reach(double reach, double rise, Func<double, double> length)
+        {
+            if (length(reach) <= lmax) return reach;
+            double min = Math.Max(300, rise / 2);
+            for (double a = reach - 25; a >= min; a -= 25)
+                if (length(a) <= lmax) { Steeper++; return a; }
+            Failed++; Worst = Math.Max(Worst, length(reach));
+            return reach;
+        }
+
+        /// <summary>Aviso para o relatório do assistente, ou null se todas couberam.</summary>
+        public string Warning()
+        {
+            if (Failed == 0) return null;
+            var inv = System.Globalization.CultureInfo.GetCultureInfo("pt-BR");
+            var pk = Catalog.Find(knee); var fam = pk == null ? null : Catalog.FamilyOf(pk);
+            // sugestão: a mais leve da mesma família (laminada continua laminada), com espessura igual ou maior
+            var sug = (fam?.Profiles ?? new List<Profile>()).Where(q => q.Shape == ShapeKind.L && Limit * SectionGeometry.Props(q).rmin >= Worst && Math.Max(q.T, q.Tf) >= Math.Max(pk.T, pk.Tf) - 0.01)
+                          .OrderBy(q => q.KgM).FirstOrDefault();
+            return string.Format(inv, "{0} mão(s)-francesa(s) {1} ficam com L/r > {2:0} (até {3:0.00} m; o perfil atende até {4:0.00} m), mesmo mais em pé. ",
+                       Failed, knee, Limit, Worst / 1000, lmax / 1000) +
+                   (sug != null ? $"Use {sug.Name} ou maior, cantoneira dupla, ou diminua a altura da treliça." : "Use cantoneira dupla ou diminua a altura da treliça.");
+        }
+    }
 }

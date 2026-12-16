@@ -84,6 +84,14 @@ namespace HnMetal.Core
             len = 250;
         }
 
+        /// <summary>Confere um ponto de emenda escolhido à mão (z = distância da ponta 1). Devolve a mensagem de erro, ou null.</summary>
+        public static string CheckAt(double length, double z)
+        {
+            if (z < MinPiece || z > length - MinPiece)
+                return $"o ponto tem de ficar a pelo menos {MinPiece:0} mm de cada ponta da peça (menor trecho de barra aceito).";
+            return null;
+        }
+
         public const string ConnType = "EMENDA_BANZO";
         /// <summary>Distância mínima do centro da emenda a um nó: meia tala (125) + zona da ponta da diagonal (~100).</summary>
         public const double NodeClear = 225;

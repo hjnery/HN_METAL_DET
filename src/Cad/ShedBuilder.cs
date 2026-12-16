@@ -338,6 +338,7 @@ namespace HnMetal.Cad
             if (L.Truss && p["maof"] != "Nenhuma")
             {
                 int step = p["maof"].StartsWith("Todas") ? 1 : 2;
+                var esbelta = new KneeSlender(p["perfilMaof"]);   // treliça alta: mão-francesa mais em pé até caber em L/r ≤ 200
                 var tp = Catalog.Find(p["terca"]);
                 var roofBraces = RoofBraces();
                 foreach (var water in new[] { "E", "D" })
@@ -362,6 +363,7 @@ namespace HnMetal.Cad
                                     Point3d t = pg.At(-(tp?.Bf ?? 60) / 2 - 15, pg.YMid, zp);
                                     return Tuple.Create(P(ii * L.Lb, t.Y, zbBottom - 45), t);
                                 }
+                                a = esbelta.Reach(a, rise, TrussKit.KneeLength(Axis, p["perfilMaof"], chord, pg, p.Bool("lKneeB") ? KneeParams(Catalog.Find(p["perfilMaof"])) : null));
                                 if (L.Arc != null) a = TrussKit.KneeReach(a, rise, Axis, roofBraces, p["perfilMaof"], p["barraCv"], Problems,
                                         chord, pg, p.Bool("lKneeB") ? KneeParams(Catalog.Find(p["perfilMaof"])) : null);
                                 Point3d bot = Axis(a).Item1, top = Axis(a).Item2;
@@ -375,6 +377,7 @@ namespace HnMetal.Cad
                             }
                         }
                 }
+                { string aviso = esbelta.Warning(); if (aviso != null) Problems.Add(aviso); }
             }
 
             // ------------------------------------------------ fechamento (longarinas, pilares de oitão, telhas)

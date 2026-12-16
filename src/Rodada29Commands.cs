@@ -195,7 +195,7 @@ namespace HnMetal
             string k = kr.Status == PromptStatus.OK ? kr.StringResult : "Lado";
             Vector3d dir = k == "Cima" ? g.Y : k == "Ponta" ? g.Z : g.X;
             DisplayCommands.SetView(dir, "Peça " + (string.IsNullOrWhiteSpace(g.Data.Mark) ? g.Profile.Name : g.Data.Mark) + " — " + k.ToLowerInvariant());
-            FinishCommands.ShowHandles(doc, geos.Select(x => x.Handle));
+            FinishCommands.ShowHandles(doc, geos.Select(x => x.Handle), 400);   // vista de ponta: a seção tem poucos centímetros
             Msg(ed, "Vista alinhada com a peça. HN_PLANTA ou HN_ELEVACAO voltam às vistas da obra.");
         });
 

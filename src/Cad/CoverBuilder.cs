@@ -297,6 +297,7 @@ namespace HnMetal.Cad
             if (p["maof"] != "Nenhuma")
             {
                 int step = p["maof"].StartsWith("Todas") ? 1 : 2;
+                var esbelta = new KneeSlender(p["perfilMaof"]);   // treliça alta: mão-francesa mais em pé até caber em L/r ≤ 200
                 for (int w = 0; w < waters.Count; w++)
                     for (int j = 1; j + 1 < lines[w].Count; j += step)
                         for (int i = 0; i < n; i++)
@@ -317,6 +318,7 @@ namespace HnMetal.Cad
                                     Point3d t = pg.At(-pg.Bf / 2 - 15, pg.YMid, zp);
                                     return Tuple.Create(P(ii * esp, LY(t), zbBottom - 45), t);
                                 }
+                                a = esbelta.Reach(a, rise, TrussKit.KneeLength(Axis, p["perfilMaof"], chord, pg, KneeParams(Catalog.Find(p["perfilMaof"]))));
                                 if (lay.Arc != null) a = TrussKit.KneeReach(a, rise, Axis, roofBraces, p["perfilMaof"], p["barraCv"], Problems, chord, pg, KneeParams(Catalog.Find(p["perfilMaof"])));
                                 Point3d bot = Axis(a).Item1, top = Axis(a).Item2;
                                 var mf = Add(p["perfilMaof"], bot, top, Roles.MaoFrancesa, "Mãos-francesas");
@@ -328,6 +330,7 @@ namespace HnMetal.Cad
                                 Inc("Ligações das mãos-francesas");
                             }
                         }
+                { string aviso = esbelta.Warning(); if (aviso != null) Note(aviso); }
             }
 
             // ---- contraventos da cobertura

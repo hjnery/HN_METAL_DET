@@ -45,30 +45,51 @@ namespace HnMetal
         }
 
         /// <summary>Seleciona as peças e enquadra a vista nelas.</summary>
-        internal static void ShowHandles(Document doc, IEnumerable<string> handles)
+        /// <param name="minimo">Menor largura/altura da janela enquadrada (mm): 1500 dá contexto em volta do problema; a vista de uma peça usa menos.</param>
+        internal static void ShowHandles(Document doc, IEnumerable<string> handles, double minimo = 1500)
         {
             var db = doc.Database; var ed = doc.Editor;
             var ids = handles.Select(h => AuditRunner.IdOf(db, h)).Where(id => !id.IsNull).ToList();
             if (ids.Count == 0) { Msg(ed, "As peças desse item não existem mais."); return; }
-            Extents3d ext = new Extents3d(); bool any = false;
+            // cantos das peças: caixa orientada pelo eixo da peça (a caixa alinhada ao desenho de uma peça inclinada é muito
+            // maior que ela e a peça aparecia pequena na vista de ponta); o que não é peça entra pela caixa comum
+            var pts = new List<Point3d>();
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 foreach (var id in ids)
                 {
-                    try { var e = (Entity)tr.GetObject(id, OpenMode.ForRead); var x = e.GeometricExtents; if (!any) { ext = x; any = true; } else ext.AddExtents(x); } catch { }
+                    try
+                    {
+                        var g = MemberGeo.Read(tr, id);
+                        if (g != null && g.Profile != null)
+                        {
+                            double hx = Math.Max(g.Bf, 1) / 2;
+                            foreach (double z in new[] { 0.0, g.Length })
+                                foreach (double x in new[] { -hx, hx })
+                                    foreach (double y in new[] { g.YBottom, g.YTop })
+                                        pts.Add(g.At(x, y, z));
+                            continue;
+                        }
+                        var x3 = ((Entity)tr.GetObject(id, OpenMode.ForRead)).GeometricExtents;
+                        foreach (double x in new[] { x3.MinPoint.X, x3.MaxPoint.X })
+                            foreach (double y in new[] { x3.MinPoint.Y, x3.MaxPoint.Y })
+                                foreach (double z in new[] { x3.MinPoint.Z, x3.MaxPoint.Z })
+                                    pts.Add(new Point3d(x, y, z));
+                    }
+                    catch { }
                 }
                 tr.Commit();
             }
-            if (any)
+            if (pts.Count > 0)
             {
                 // enquadra na vista atual (3D ou planta), com folga
                 using (var view = ed.GetCurrentView())
                 {
                     var wcs2dcs = Matrix3d.WorldToPlane(new Plane(view.Target, view.ViewDirection));
-                    var e2 = ext; e2.TransformBy(wcs2dcs);
-                    double w = Math.Max(1500, (e2.MaxPoint.X - e2.MinPoint.X) * 1.6), h = Math.Max(1500, (e2.MaxPoint.Y - e2.MinPoint.Y) * 1.6);
-                    var c = new Point3d((e2.MinPoint.X + e2.MaxPoint.X) / 2, (e2.MinPoint.Y + e2.MaxPoint.Y) / 2, 0);
-                    view.CenterPoint = new Point2d(c.X, c.Y);
+                    var q = pts.Select(p => p.TransformBy(wcs2dcs)).ToList();
+                    double x0 = q.Min(p => p.X), x1 = q.Max(p => p.X), y0 = q.Min(p => p.Y), y1 = q.Max(p => p.Y);
+                    double w = Math.Max(minimo, (x1 - x0) * 1.6), h = Math.Max(minimo, (y1 - y0) * 1.6);
+                    view.CenterPoint = new Point2d((x0 + x1) / 2, (y0 + y1) / 2);
                     double ratio = view.Width / Math.Max(1e-9, view.Height);
                     if (w / h > ratio) { view.Width = w; view.Height = w / ratio; } else { view.Height = h; view.Width = h * ratio; }
                     ed.SetCurrentView(view);

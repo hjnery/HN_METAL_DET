@@ -106,6 +106,20 @@ namespace HnMetal.Cad
             return new ChordInfo { Geo = g, Prof = p, Out = -inw, OpenInward = IsChannel(p) };
         }
 
+        /// <summary>Comprimento da mão-francesa para um afastamento, já na posição final (com a ligação, ela encosta na chapa e na alma da terça).</summary>
+        public static Func<double, double> KneeLength(Func<double, Tuple<Point3d, Point3d>> axis, string knee, MemberGeo chord, MemberGeo purlin, ConnParams conn)
+        {
+            var pk = Catalog.Find(knee);
+            var bolt = conn == null ? null : Catalog.FindBolt(conn["paraf"]);
+            var fr = bolt == null || pk == null ? null : new Connections.KneeFrame(chord, purlin, conn, bolt.D);
+            return r =>
+            {
+                var k = axis(r);
+                if (fr != null && fr.Ok && fr.Rod(purlin, pk.Bf, k.Item2, fr.Side(k.Item2), out _, out _, out _, out var A, out var B)) return A.DistanceTo(B);
+                return k.Item1.DistanceTo(k.Item2);
+            };
+        }
+
         /// <summary>Afastamento do topo da mão-francesa no arco: diminui (peça mais em pé) só quando ela cruza um contravento de cobertura. Ver <see cref="KneeClear"/>.</summary>
         public static double KneeReach(double reach, double rise, Func<double, Tuple<Point3d, Point3d>> axis, List<Tuple<Point3d, Point3d>> braces, string knee, string brace, List<string> problems,
             MemberGeo chord, MemberGeo purlin, ConnParams conn)
@@ -243,6 +257,30 @@ namespace HnMetal.Cad
         public int SpliceCount;
 
         /// <summary>
+        /// Uma tala de emenda soldada por dentro da alma de um U/Ue, centrada no ponto "on" do eixo.
+        /// outDir = do eixo para a alma; n = direção da altura da alma; d = eixo da peça. Usada pelo gerador e pelo HN_EMENDA.
+        /// </summary>
+        public static PartData SplicePlate(Database db, Transaction tr, MemberGeo geo, Profile prof, Vector3d outDir, Vector3d n, Vector3d d, Point3d on)
+        {
+            ChordSplice.Plate(prof, out double t, out double w, out double pl);
+            double webInner = prof.Bf / 2 - ChordInfo.Web(prof);
+            // a tala encosta na face interna da alma: ocupa de (webInner - t) a webInner, na direção "para fora"
+            Point3d org = on + outDir * (webInner - t) - n * (w / 2) - d * (pl / 2);
+            var frame = PartFactory.FrameOf(org, n, d);
+            Vector3d fz = Vector3d.ZAxis.TransformBy(frame);
+            double z0 = fz.DotProduct(outDir) > 0 ? 0 : -t;
+            var pd = new PartData
+            {
+                Kind = PartKind.Chapa, ConnId = Connections.NewId(), ConnType = ChordSplice.ConnType, Material = "ASTM A36", Thickness = t,
+                Spec = $"Tala de emenda do banzo CH {t:0.##} x {w:0} x {pl:0} — emenda de fábrica: topo do banzo soldado + filete em todo o contorno da tala",
+                Group = $"CH {t:0.##}", AreaMm2 = w * pl, Hosts = geo.Handle
+            };
+            pd.WeightKg = pd.AreaMm2 * t * 7.85e-6;
+            PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, w, pl), t, null, z0), frame);
+            return pd;
+        }
+
+        /// <summary>
         /// Emendas de fábrica de um banzo: tala soldada por dentro da alma, no meio do painel, a cada barra comercial.
         /// nodes = nós da treliça sobre este banzo (pontos no eixo). O banzo continua uma peça só no modelo (a treliça
         /// sai inteira da fábrica); as talas marcam onde as barras são emendadas. fromEnd desencontra banzo de cima e de baixo.
@@ -256,24 +294,11 @@ namespace HnMetal.Cad
             var along = (nodes ?? new Point3d[0]).Select(q => (q - a).DotProduct(d)).ToList();
             var pos = ChordSplice.Positions(len, BarLength, along, fromEnd);
             if (pos.Count == 0) return made;
-            ChordSplice.Plate(c.Prof, out double t, out double w, out double pl);
             var segs = ChordSplice.Segments(len, pos);
             foreach (double s in pos)
             {
                 Point3d on = a + d * s;
-                // a tala encosta na face interna da alma: ocupa de (WebInnerOut - t) a WebInnerOut, na direção "para fora"
-                Point3d org = on + c.Out * (c.WebInnerOut - t) - N * (w / 2) - d * (pl / 2);
-                var frame = PartFactory.FrameOf(org, N, d);
-                Vector3d fz = Vector3d.ZAxis.TransformBy(frame);
-                double z0 = fz.DotProduct(c.Out) > 0 ? 0 : -t;
-                var pd = new PartData
-                {
-                    Kind = PartKind.Chapa, ConnId = Connections.NewId(), ConnType = ChordSplice.ConnType, Material = "ASTM A36", Thickness = t,
-                    Spec = $"Tala de emenda do banzo CH {t:0.##} x {w:0} x {pl:0} — emenda de fábrica: topo do banzo soldado + filete em todo o contorno da tala",
-                    Group = $"CH {t:0.##}", AreaMm2 = w * pl, Hosts = c.Geo.Handle
-                };
-                pd.WeightKg = pd.AreaMm2 * t * 7.85e-6;
-                PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, w, pl), t, null, z0), frame);
+                SplicePlate(db, tr, c.Geo, c.Prof, c.Out, N, d, on);
                 made.Add(on); SpliceCount++;
             }
             Warnings.Add($"Banzo {c.Prof.Name} de {len:0} mm emendado na fábrica em {pos.Count} ponto(s): barras de {string.Join(" + ", segs.Select(x => x.ToString("0")))} mm (barra comercial de {BarLength:0} mm).");

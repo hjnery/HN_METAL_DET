@@ -39,8 +39,10 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             var a = ConnCommands.PickGeo(doc, "\nClique a PRIMEIRA peça, perto da ponta a emendar: ", out var pick);
             if (a == null) return;
+            // U/Ue dobrado (banzo de treliça): emenda de fábrica com tala soldada por dentro da alma, a mesma do assistente
+            if (a.Profile != null && (a.Profile.Shape == ShapeKind.UD || a.Profile.Shape == ShapeKind.UE)) { WeldedSplice(doc, a); return; }
             string type = Connections.SpliceTypeFor(a.Profile);
-            if (type == null) { Msg(ed, "A emenda é para perfis I/H, U, cantoneira e tubos."); return; }
+            if (type == null) { Msg(ed, "A emenda é para perfis I/H, U (laminado com talas parafusadas; dobrado com tala soldada), cantoneira e tubos."); return; }
             int endA = Connections.NearEnd(a, pick);
             var b = ConnCommands.PickGeo(doc, "\nClique a SEGUNDA peça (ou Enter para cortar a primeira num ponto e emendar ali): ", out _, allowNone: true);
             Point3d? corte = null;
@@ -79,6 +81,32 @@ namespace HnMetal
                 tr.Commit();
             }
             ConnCommands.Report(ed, ConnectionDefs.TitleOf(type) + (corte != null ? " (peça cortada em duas)" : ""), checks);
+        }
+
+        /// <summary>
+        /// Emenda soldada de U/Ue dobrado num ponto da peça: tala por dentro da alma (ChordSplice). A peça continua uma só
+        /// no modelo, como no assistente de treliças; a tala marca onde as barras são emendadas na fábrica.
+        /// </summary>
+        void WeldedSplice(Document doc, MemberGeo a)
+        {
+            var ed = doc.Editor; var db = doc.Database;
+            Msg(ed, $"{a.Profile.Name}: perfil dobrado recebe emenda de fábrica com tala soldada por dentro da alma (sem parafusos).");
+            var r = ed.GetPoint(new PromptPointOptions("\nPonto da emenda sobre a peça: "));
+            if (r.Status != PromptStatus.OK) return;
+            double z = a.Param(r.Value.TransformBy(ed.CurrentUserCoordinateSystem));
+            string erro = ChordSplice.CheckAt(a.Length, z);
+            if (erro != null) { Msg(ed, "Emenda não criada: " + erro); return; }
+            PartData pd;
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                DwgStore.EnsureStandardLayers(db, tr);
+                var g = MemberGeo.Read(tr, a.Id);
+                // seção do U: alma do lado -X, abas para +X; a tala fica centrada na altura da alma
+                pd = TrussKit.SplicePlate(db, tr, g, g.Profile, -g.X, g.Y, g.Z, g.At(0, g.YMid, z));
+                tr.Commit();
+            }
+            Msg(ed, $"Emenda soldada criada a {z:0} mm da ponta 1: {pd.Spec}. A peça continua uma só no modelo; " +
+                    $"mantenha a tala a pelo menos {ChordSplice.NodeClear:0} mm dos nós (diagonais e montantes).");
         }
 
         // ------------------------------------------------------------------ consolo

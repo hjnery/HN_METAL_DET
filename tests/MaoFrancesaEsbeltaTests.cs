@@ -1,0 +1,60 @@
+using System;
+using System.Linq;
+using HnMetal.Cad;
+using HnMetal.Core;
+using Xunit;
+using ZwSoft.ZwCAD.DatabaseServices;
+
+namespace HnMetal.Tests
+{
+    /// <summary>
+    /// Treliça alta: a mão-francesa a 45° passa de L/r 200. O assistente a põe mais em pé (até 2:1) e avisa quando nem assim cabe.
+    /// </summary>
+    public class MaoFrancesaEsbeltaTests
+    {
+        static double Lmax => KneeSlender.Limit * SectionGeometry.Props(Catalog.Find("L 2\" x 3/16\"")).rmin;
+
+        [Fact]
+        public void Regra_mais_em_pe_so_o_necessario()
+        {
+            Apoio.Catalogo();
+            Func<double, Func<double, double>> comp = rise => a => Math.Sqrt(a * a + rise * rise);
+            var k = new KneeSlender("L 2\" x 3/16\"");
+            Assert.Equal(1200, k.Reach(1200, 1200, comp(1200)));              // 1,70 m: cabe a 45°, não mexe
+            double a = k.Reach(1700, 1700, comp(1700));                         // 2,40 m a 45°: fica mais em pé
+            Assert.InRange(a, 850, 1699); Assert.True(comp(1700)(a) <= Lmax); Assert.True(comp(1700)(a + 25) > Lmax);
+            Assert.Equal(2100, k.Reach(2100, 2100, comp(2100)));              // nem em pé cabe: fica a 45° e avisa
+            Assert.Equal(1, k.Steeper); Assert.Equal(1, k.Failed);
+            Assert.Contains("L/r > 200", k.Warning());
+            Assert.Null(new KneeSlender("L 2\" x 3/16\"").Warning());
+        }
+
+        static ModelSnapshot Galpao(double h0, out ShedBuilder b)
+        {
+            Apoio.Catalogo(); ShedBuilder sb = null;
+            var s = Apoio.Rodar((db, tr) => { var p = ShedDef.Defaults(); p["tipo"] = "Treliça (tesoura)"; p.Set("h0", h0); sb = new ShedBuilder(db, tr, p); sb.Build(); });
+            b = sb; return s;
+        }
+
+        [Fact]
+        public void Trelica_de_600_no_apoio_todas_as_maos_francesas_cabem()
+        {
+            var s = Galpao(600, out var b);
+            var mf = s.Members.Where(m => m.Data.Role == Roles.MaoFrancesa).ToList();
+            Assert.Equal(96, mf.Count);
+            Assert.All(mf, m => Assert.True(m.Data.Length <= Lmax + 1, $"{m.Data.Length:0} mm"));
+            Assert.DoesNotContain(b.Problems, x => x.Contains("L/r >"));
+        }
+
+        [Fact]
+        public void Trelica_padrao_de_1000_avisa_as_que_nao_cabem()
+        {
+            var s = Galpao(1000, out var b);
+            var mf = s.Members.Where(m => m.Data.Role == Roles.MaoFrancesa).ToList();
+            Assert.Equal(96, mf.Count);
+            int fora = mf.Count(m => m.Data.Length > Lmax + 1);
+            Assert.Equal(32, fora);                                             // só as vizinhas da cumeeira (treliça com mais de 2 m)
+            Assert.True(b.Problems.Any(x => x.StartsWith("32 mão(s)-francesa(s)") && x.Contains("L 3\" x 3/16\"")), string.Join(" | ", b.Problems));
+        }
+    }
+}
