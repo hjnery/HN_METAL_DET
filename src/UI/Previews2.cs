@@ -230,14 +230,13 @@ namespace HnMetal.UI
             using (var ch = new Pen(Theme.Navy, 2.2f))
             using (var web = new Pen(Theme.Navy2, 1))
             {
-                g.DrawLine(ch, m.P(L.BotStart, zb), m.P(L.BotEnd, zb));
-                for (int k = 0; k + 1 < nodes.Count; k++) g.DrawLine(ch, m.P(nodes[k], L.TopZ(nodes[k])), m.P(nodes[k + 1], L.TopZ(nodes[k + 1])));
-                foreach (var y in nodes) g.DrawLine(web, m.P(y, zb), m.P(y, L.TopZ(y)));
+                foreach (var path in new[] { L.BotPath(), L.TopPath() }) g.DrawLines(ch, path.Select(q => m.P(q.X, q.Y)).ToArray());
+                foreach (var y in nodes) g.DrawLine(web, m.P(y, L.BotZ(y)), m.P(y, L.TopZ(y)));
                 for (int k = 0; k + 1 < nodes.Count; k++)
                 {
                     double ya = nodes[k], yb = nodes[k + 1];
                     bool fromTopA = L.DiagonalFromTopA(ya, yb, k);
-                    g.DrawLine(web, fromTopA ? m.P(ya, L.TopZ(ya)) : m.P(ya, zb), fromTopA ? m.P(yb, zb) : m.P(yb, L.TopZ(yb)));
+                    g.DrawLine(web, fromTopA ? m.P(ya, L.TopZ(ya)) : m.P(ya, L.BotZ(ya)), fromTopA ? m.P(yb, L.BotZ(yb)) : m.P(yb, L.TopZ(yb)));
                 }
             }
             g.DrawLine(DimPen, m.P(L.YStart - 800, 0), m.P(L.YEnd + 800, 0));
@@ -245,7 +244,7 @@ namespace HnMetal.UI
             foreach (var s in L.Spans) { DimH(g, m, acc, acc + s, -180, N(s / 1000) + " m"); acc += s; }
             DimV(g, m, zb, zb + L.H0, L.YStart - 250, "h " + N(L.H0));
             string sys = p["sistema"];
-            Label(g, $"{sys} · {p["apoio"]} · apoiada pelo {(L.Lateral ? "montante" : "banzo inferior")}", new PointF(top.X + 4, top.Y + 8), false, TextBrush);
+            Label(g, $"{sys} · {p["apoio"]} · apoiada pelo {(L.Lateral ? "montante" : "banzo inferior")}{(L.Arc != null ? $" · arco: flecha {N(L.Arc.Rise)}, raio {N(L.Arc.R / 1000)} m" : "")}", new PointF(top.X + 4, top.Y + 8), false, TextBrush);
             // corte do banzo
             var inset = new Rectangle(top.Right - top.Width * 30 / 100 - 2, top.Y + 22, top.Width * 30 / 100, top.Height * 34 / 100);
             if (tab == "Treliça") ChordSection(g, inset, p["bi"], p["diag"], p.Num("folga", 5));

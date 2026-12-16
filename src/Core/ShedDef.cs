@@ -21,8 +21,9 @@ namespace HnMetal.Core
                 FieldDef.Num("Geometria", "npor", "Número de vãos entre pórticos", "", "Pórticos = vãos + 1."),
                 FieldDef.Num("Geometria", "esp", "Espaçamento entre pórticos", "mm", "Usual: 5000 a 7500 mm."),
                 FieldDef.Num("Geometria", "altura", "Altura no pilar (topo de aço no beiral)", "mm", ""),
-                FieldDef.Num("Geometria", "incl", "Inclinação da cobertura", "%", "Telha trapezoidal: geralmente ≥ 5% (conferir com o fabricante)."),
-                FieldDef.Pick("Geometria", "aguas", "Águas", () => new[] { "2 águas", "1 água" }, ""),
+                FieldDef.Num("Geometria", "incl", "Inclinação da cobertura", "%", "Telha trapezoidal: geralmente ≥ 5% (conferir com o fabricante).").When(p => !RoofArc.Is(p["aguas"])),
+                FieldDef.Pick("Geometria", "aguas", "Águas", () => new[] { "2 águas", "1 água", RoofArc.StraightBottom, RoofArc.ParallelBottom }, "Arco: só com treliça. O banzo é feito de segmentos retos de nó a nó, soldados no nó (sem calandra)."),
+                FieldDef.Num("Geometria", "flecha", "Flecha do arco (0 = vão/8)", "mm", "Altura do meio do banzo superior acima das pontas dele. O raio sai da flecha e do vão.").When(p => RoofArc.Is(p["aguas"])),
                 FieldDef.Check("Geometria", "eixos", "Criar eixos e níveis do galpão", "Substitui a malha de eixos atual do desenho."),
                 FieldDef.Check("Geometria", "agrupar", "Agrupar peças iguais", "Treliças iguais, pilares, terças... ficam em grupos: ao alterar uma peça, o programa pergunta se aplica ao grupo todo."),
 
@@ -64,7 +65,7 @@ namespace HnMetal.Core
                 FieldDef.Pick("Cobertura", "corr", "Correntes entre terças", () => new[] { "Automático", "Nenhuma", "1 linha", "2 linhas", "3 linhas" }, "Automático: 1 linha até 6,5 m de vão da terça; 2 linhas acima."),
                 FieldDef.Prof("Cobertura", "barraCorr", "Barra das correntes", "").When(p => p["corr"] != "Nenhuma"),
                 FieldDef.Check("Cobertura", "lCorr", "Correntes presas na alma das terças (arruela + porca)", "").When(p => p["corr"] != "Nenhuma"),
-                FieldDef.Check("Cobertura", "tirante", "Tirante entre as terças da cumeeira", "Liga as correntes das duas águas.").When(p => p["aguas"].StartsWith("2") && p["corr"] != "Nenhuma"),
+                FieldDef.Check("Cobertura", "tirante", "Tirante entre as terças da cumeeira", "Liga as correntes das duas águas.").When(p => !p["aguas"].StartsWith("1") && p["corr"] != "Nenhuma"),
                 FieldDef.Pick("Cobertura", "maof", "Mãos-francesas", () => new[] { "Nenhuma", "Todas as terças", "Terça sim, terça não" }, "Alma cheia: travam a mesa inferior da viga. Treliça: cantoneira do banzo inferior à terça, dos dois lados."),
                 FieldDef.Prof("Cobertura", "perfilMaof", "Perfil das mãos-francesas", "").When(p => p["maof"] != "Nenhuma"),
                 FieldDef.Check("Cobertura", "lKneeB", "Ligações das mãos-francesas (chapa no banzo + parafusos)", "").When(p => p["maof"] != "Nenhuma"),
@@ -153,7 +154,7 @@ namespace HnMetal.Core
         public static ConnParams Defaults()
         {
             var p = new ConnParams();
-            p.Set("vao", 20000); p.Set("npor", 8); p.Set("esp", 5000); p.Set("altura", 6000); p.Set("incl", 10);
+            p.Set("vao", 20000); p.Set("npor", 8); p.Set("esp", 5000); p.Set("altura", 6000); p.Set("incl", 10); p.Set("flecha", 0);
             p["aguas"] = "2 águas"; p.Set("eixos", true);
             p["tipo"] = "Alma cheia (viga I)"; p["pilar"] = "W310x38,7"; p["viga"] = "W310x32,7";
             p["trel"] = "Pratt"; p.Set("h0", 1000); p.Set("paineis", 0);
@@ -235,8 +236,11 @@ namespace HnMetal.Core
             if (n < 1) r.Add(new CheckItem(CheckLevel.Erro, "Pelo menos 1 vão entre pórticos."));
             if (esp < 2000) r.Add(new CheckItem(CheckLevel.Erro, "Espaçamento entre pórticos menor que 2 m: confira (mm)."));
             if (h < 2500) r.Add(new CheckItem(CheckLevel.Erro, "Altura menor que 2,5 m: confira (mm)."));
-            if (incl < 3) r.Add(new CheckItem(CheckLevel.Atencao, $"Inclinação de {incl:0.#}%: abaixo do mínimo usual das telhas trapezoidais (confira o fabricante)."));
-            if (incl > 40) r.Add(new CheckItem(CheckLevel.Atencao, "Inclinação acima de 40%: confira."));
+            bool arco = RoofArc.Is(p["aguas"]);
+            if (arco && alma) r.Add(new CheckItem(CheckLevel.Erro, "Cobertura em arco só com treliça: mude o tipo de pórtico para Treliça (tesoura).") { Block = true });
+            if (arco && (p.Num("flecha") < 0 || p.Num("flecha") > vao / 2)) r.Add(new CheckItem(CheckLevel.Erro, "Flecha do arco fora do possível: use de 0 até metade do vão.") { Block = true });
+            if (!arco && incl < 3) r.Add(new CheckItem(CheckLevel.Atencao, $"Inclinação de {incl:0.#}%: abaixo do mínimo usual das telhas trapezoidais (confira o fabricante)."));
+            if (!arco && incl > 40) r.Add(new CheckItem(CheckLevel.Atencao, "Inclinação acima de 40%: confira."));
             if (esp > 7500) r.Add(new CheckItem(CheckLevel.Atencao, $"Terças com {esp / 1000:0.0} m de vão: perfis dobrados ficam pesados; avalie treliças ou vigas de terça."));
             if (p.Num("smax") > 2500) r.Add(new CheckItem(CheckLevel.Atencao, "Terças a mais de 2,5 m: confira o vão admissível da telha."));
             var roof = Catalog.FindRoof(p["telha"]);
@@ -265,8 +269,9 @@ namespace HnMetal.Core
                     r.Add(new CheckItem(CheckLevel.Atencao, $"Terça com L/r = {lb / sp.rmin:0} entre correntes (> 200): aumente as correntes.", "NBR 8800 5.3.4"));
             }
             var lay = new ShedLayout(p);
+            if (lay.Arc != null) RoofArc.Check(r, lay.Arc, lay.ArcBottom, p["telha"] != "Não desenhar", false);
             if (lay.Valid)
-                r.Add(new CheckItem(CheckLevel.Ok, $"{n + 1} pórticos · {lay.PurlinLinesTotal} linhas de terças · cumeeira a {lay.RidgeZ / 1000:0.00} m"));
+                r.Add(new CheckItem(CheckLevel.Ok, $"{n + 1} pórticos · {lay.PurlinLinesTotal} linhas de terças · {(lay.Arc != null ? "topo do arco" : "cumeeira")} a {lay.RidgeZ / 1000:0.00} m"));
             return r;
         }
 
@@ -290,14 +295,21 @@ namespace HnMetal.Core
         public int N;                        // vãos entre pórticos
         public double DC, DR, DT, TKnee, TRidge, H0, DBS, DBI, TCap;
         public int Panels;
+        /// <summary>Banzo superior em arco (segmentos retos de nó a nó); null = cobertura reta.</summary>
+        public RoofArc Arc;
+        /// <summary>Arco com o banzo inferior paralelo ao superior.</summary>
+        public bool ArcBottom;
+        double seat;                          // meio comprimento da chapa de apoio sobre o pilar
         public double Eave, Gable;            // beiral lateral (além do eixo do pilar) e de oitão (além do 1º/último pórtico)
         public List<double> PurlinYLeft = new List<double>(), PurlinYRight = new List<double>();
 
         public ShedLayout(ConnParams p)
         {
             W = p.Num("vao"); Lb = p.Num("esp"); H = p.Num("altura"); S = p.Num("incl") / 100.0; N = p.Int("npor");
-            TwoWaters = p["aguas"].StartsWith("2");
             Truss = !p["tipo"].StartsWith("Alma");
+            bool arco = Truss && RoofArc.Is(p["aguas"]);
+            TwoWaters = p["aguas"].StartsWith("2") || arco;      // no arco, terças e travamentos seguem as duas metades
+            if (RoofArc.Is(p["aguas"])) S = 0;
             Alpha = Math.Atan(S);
             LatticeColumn = (p["pilarTipo"] ?? "").StartsWith("Pilar tre");
             DC = LatticeColumn ? p.Num("ptLarg", 400) + (Catalog.Find(p["ptBanzo"])?.Bf ?? 60) : Catalog.Find(p["pilar"])?.D ?? 300;
@@ -315,6 +327,12 @@ namespace HnMetal.Core
             if (pan <= 0) pan = (int)Math.Max(4, Math.Round(W / 1500.0));
             if (TwoWaters && pan % 2 == 1) pan++;
             Panels = pan;
+            if (arco)
+            {
+                Arc = new RoofArc(0, W, RoofArc.RiseOf(p.Num("flecha"), W), pan);
+                ArcBottom = RoofArc.IsParallel(p["aguas"]);
+                seat = Math.Min((LatticeColumn ? DC : ConnectionDefs.DefaultsCapPlate(Catalog.Find(p["pilar"])).Num("L")) / 2, (Arc.Y[1] - Arc.Y[0]) / 2);
+            }
 
             double yEnd = TwoWaters ? W / 2 : W;
             double y0 = Truss ? 150 : DC / 2 + TKnee + 100;
@@ -329,7 +347,8 @@ namespace HnMetal.Core
                 int me = Math.Max(1, (int)Math.Ceiling((y0 - yE) / smaxH));
                 for (int i = 0; i < me; i++) PurlinYLeft.Add(yE + (y0 - yE) * i / me);
             }
-            for (int i = 0; i <= m; i++) PurlinYLeft.Add(y0 + (y1 - y0) * i / m);
+            if (Arc != null) PurlinYLeft.AddRange(Arc.Purlins(y0, y1, Math.Max(500, p.Num("smax"))));
+            else for (int i = 0; i <= m; i++) PurlinYLeft.Add(y0 + (y1 - y0) * i / m);
             if (TwoWaters) PurlinYRight = PurlinYLeft.Select(y => W - y).ToList();
             else if (Eave >= 300)
             {
@@ -350,6 +369,7 @@ namespace HnMetal.Core
         /// <summary>Linha de apoio das terças (topo da viga ou do banzo superior).</summary>
         public double RoofZ(double y)
         {
+            if (Arc != null) { double g = Arc.Slope(y); return TopChordZ(y) + DBS / 2 * Math.Sqrt(1 + g * g); }
             double yy = TwoWaters && y > W / 2 ? W - y : y;
             return Truss ? BottomChordZ + H0 + S * yy + DBS / 2 : H + S * yy;
         }
@@ -360,11 +380,45 @@ namespace HnMetal.Core
         /// <summary>Eixo do banzo superior em y.</summary>
         public double TopChordZ(double y)
         {
+            if (Arc != null) return BottomChordZ + H0 + Arc.At(y);
             double yy = TwoWaters && y > W / 2 ? W - y : y;
             return BottomChordZ + H0 + S * yy;
         }
 
         public double RidgeZ => RoofZ(RidgeY);
+
+        /// <summary>Inclinação (dz/dy) da cobertura em y.</summary>
+        public double Slope(double y) => Arc != null ? Arc.Slope(y) : TwoWaters && y > W / 2 ? -S : S;
+
+        /// <summary>Vértices do banzo superior entre as pontas dadas (o banzo é reto entre dois vértices).</summary>
+        public List<P2> TopPath(double ya, double yb)
+        {
+            var ys = new List<double> { ya };
+            if (Arc != null) ys.AddRange(Arc.Y.Skip(1).Take(Arc.Y.Count - 2));
+            else if (TwoWaters) ys.Add(W / 2);
+            ys.Add(yb);
+            return ys.Select(y => new P2(y, TopChordZ(y))).ToList();
+        }
+
+        /// <summary>Vértices do banzo inferior. Em arco, começa com um trecho horizontal sobre a chapa de topo do pilar.</summary>
+        public List<P2> BotPath()
+        {
+            double zb = BottomChordZ;
+            if (Arc == null || !ArcBottom) return new List<P2> { new P2(0, zb), new P2(W, zb) };
+            var r = new List<P2> { new P2(0, zb), new P2(seat, zb) };
+            for (int k = 1; k + 1 < Arc.Y.Count; k++) r.Add(new P2(Arc.Y[k], zb + Arc.Z[k]));
+            r.Add(new P2(W - seat, zb)); r.Add(new P2(W, zb));
+            return r;
+        }
+
+        /// <summary>Eixo do banzo inferior em y.</summary>
+        public double BotZ(double y)
+        {
+            if (Arc == null || !ArcBottom) return BottomChordZ;
+            var v = BotPath();
+            int k = 0; while (k + 2 < v.Count && y > v[k + 1].X) k++;
+            return v[k].Y + (v[k + 1].Y - v[k].Y) / (v[k + 1].X - v[k].X) * (y - v[k].X);
+        }
 
         /// <summary>Topo do pilar no lado y = 0 (side = 0) ou y = W (side = 1).</summary>
         public double ColumnTop(int side)
@@ -377,6 +431,7 @@ namespace HnMetal.Core
         /// <summary>Normal (y, z) do plano da água em y.</summary>
         public void Normal(double y, out double ny, out double nz)
         {
+            if (Arc != null) { double g = Arc.Slope(y), l = Math.Sqrt(1 + g * g); ny = -g / l; nz = 1 / l; return; }
             bool right = TwoWaters && y > W / 2;
             ny = (right ? 1 : -1) * Math.Sin(Alpha);
             nz = Math.Cos(Alpha);
@@ -385,6 +440,7 @@ namespace HnMetal.Core
         /// <summary>Nós da treliça: y dos nós (painéis iguais).</summary>
         public List<double> TrussNodes()
         {
+            if (Arc != null) return Arc.Y.ToList();
             var l = new List<double>();
             for (int k = 0; k <= Panels; k++) l.Add(W * k / Panels);
             return l;

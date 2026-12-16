@@ -99,6 +99,9 @@ namespace HnMetal.Cad
         }
 
         double TopZ(double y) => lay.TopZ(y);
+        double BotZ(double y) => lay.BotZ(y);
+        /// <summary>Cota onde a terça senta: face de cima do banzo superior (no arco, medida na normal da barra).</summary>
+        double SeatZ(double y) { double m = lay.Arc == null ? 0 : lay.TopSlope(y); return TopZ(y) + dbs / 2 * Math.Sqrt(1 + m * m); }
         double RidgeY => lay.RidgeY;
         List<double> Nodes() => lay.Nodes();
 
@@ -132,9 +135,8 @@ namespace HnMetal.Cad
             if (spans.Count == 0) { Problems.Add("Sem vão."); return; }
             DwgStore.EnsureStandardLayers(db, tr);
             var nodes = Nodes();
-            var tops = new List<ChordInfo[]>();
-            var bottoms = new List<MemberGeo>();
-            double ang = Math.Atan(s) * 180 / Math.PI;
+            var tops = new List<ChordRun>();
+            var bottoms = new List<ChordRun>();
 
             for (int i = 0; i < n; i++)
             {
@@ -143,36 +145,24 @@ namespace HnMetal.Cad
                 foreach (var ys in supportsY) Support(x, ys, ys == supportsY.Last() && ys != supportsY.First(), i);
                 // ---- treliça
                 var kit = new TrussKit(db, tr, EX, AddData) { Folga = p.Num("folga", 5), Presilhas = p.Bool("presilhas"), TiesForced = ShedDef.TiesForced(p), Group = Grouping ? "TR1" : "", FolgaNo = p.Num("folgaNo", TrussNode.FolgaPadrao), Camber = Math.Max(0, p.Num("contraflecha")), BarLength = p["emenda"] == "0" ? 0 : p.Num("barra", 6000) };
-                var cBot = kit.Chord(p["bi"], P(x, lay.BotStart, zb), P(x, lay.BotEnd, zb), Vector3d.ZAxis, Roles.BanzoInf, "Banzos inferiores");
-                ChordInfo cTopA, cTopB = null;
-                Vector3d N(double y0, double y1) { var d = (P(x, y1, TopZ(y1)) - P(x, y0, TopZ(y0))).GetNormal(); return EX.CrossProduct(d).GetNormal(); }
-                if (twoWaters)
+                var cBot = kit.ChordPath(p["bi"], lay.BotPath(), RidgeY, (y, z) => P(x, y, z), false, Roles.BanzoInf, "Banzos inferiores");
+                var cTop = kit.ChordPath(p["bs"], lay.TopPath(), RidgeY, (y, z) => P(x, y, z), true, Roles.BanzoSup, "Banzos superiores");
+                tops.Add(cTop);
+                bottoms.Add(cBot);
+                if (cBot.Ok && cTop.Ok)
                 {
-                    double yr = RidgeY;
-                    var nA = N(yStart, yr); if (nA.Z < 0) nA = -nA;
-                    var nB = N(yr, yEnd); if (nB.Z < 0) nB = -nB;
-                    cTopA = kit.Chord(p["bs"], P(x, lay.TopStart, TopZ(lay.TopStart)), P(x, yr, TopZ(yr)), -nA, Roles.BanzoSup, "Banzos superiores");
-                    cTopB = kit.Chord(p["bs"], P(x, lay.TopEnd, TopZ(lay.TopEnd)), P(x, yr, TopZ(yr)), -nB, Roles.BanzoSup, "Banzos superiores");
-                }
-                else
-                {
-                    var nA = N(yStart, yEnd); if (nA.Z < 0) nA = -nA;
-                    cTopA = kit.Chord(p["bs"], P(x, lay.TopStart, TopZ(lay.TopStart)), P(x, lay.TopEnd, TopZ(lay.TopEnd)), -nA, Roles.BanzoSup, "Banzos superiores");
-                }
-                tops.Add(new[] { cTopA, cTopB });
-                bottoms.Add(cBot?.Geo);
-                if (cBot != null && cTopA != null)
-                {
-                    ChordInfo TopAt(double y) => twoWaters && y > RidgeY + 1 ? (cTopB ?? cTopA) : cTopA;
+                    // num nó de quina do arco, cada diagonal usa a barra do lado do seu painel
+                    ChordInfo TopAt(double y, double toward = double.NaN) => cTop.At(y, lay.Arc != null ? toward : double.NaN);
+                    ChordInfo BotAt(double y, double toward = double.NaN) => cBot.At(y, toward);
                     bool postOn = p["postBanzo"] != "0";          // padrão ligado (desenhos antigos não têm o campo)
                     foreach (var y in nodes)
                     {
                         bool first = y == nodes.First(), last = y == nodes.Last();
                         if ((first || last) && postOn &&
-                            kit.EndPost(p["bs"], P(x, y, zb), cBot, P(x, y, TopZ(y)), TopAt(y), first ? EY : -EY, Roles.Montante, "Fechamentos de extremidade da treliça") != null) continue;
+                            kit.EndPost(p["bs"], P(x, y, BotZ(y)), BotAt(y), P(x, y, TopZ(y)), TopAt(y), first ? EY : -EY, Roles.Montante, "Fechamentos de extremidade da treliça") != null) continue;
                         // em cima de um apoio (fora das pontas): montante com o perfil dos banzos, se pedido
                         bool onSup = p.Bool("postApoio") && !lateral && supportsY.Any(sy => Math.Abs(sy - y) < 1);
-                        kit.Web(onSup ? p["bs"] : CoverDef.Mont(p), P(x, y, zb), cBot, P(x, y, TopZ(y)), TopAt(y), Roles.Montante, onSup ? "Montantes sobre os apoios" : "Montantes");
+                        kit.Web(onSup ? p["bs"] : CoverDef.Mont(p), P(x, y, BotZ(y)), BotAt(y), P(x, y, TopZ(y)), TopAt(y), Roles.Montante, onSup ? "Montantes sobre os apoios" : "Montantes");
                     }
                     for (int k = 0; k + 1 < nodes.Count; k++)
                     {
@@ -182,28 +172,24 @@ namespace HnMetal.Cad
                         bool endA = postOn && k == 0, endB = postOn && k + 2 == nodes.Count;
                         double wm0 = TrussKit.WidthInPlane(Catalog.Find(CoverDef.Mont(p))) / 2, wp = TrussKit.WidthInPlane(Catalog.Find(p["bs"]));
                         double MontHalf(double yy) => p.Bool("postApoio") && !lateral && supportsY.Any(sy => Math.Abs(sy - yy) < 1) ? wp / 2 : wm0;
-                        ChordInfo chA = fromTopA ? TopAt(ya) : cBot, chB = fromTopA ? cBot : TopAt(yb2);
-                        Point3d na = fromTopA ? P(x, ya, TopZ(ya)) : P(x, ya, zb), nb = fromTopA ? P(x, yb2, zb) : P(x, yb2, TopZ(yb2));
+                        ChordInfo chA = fromTopA ? TopAt(ya, yb2) : BotAt(ya, yb2), chB = fromTopA ? BotAt(yb2, ya) : TopAt(yb2, ya);
+                        Point3d na = fromTopA ? P(x, ya, TopZ(ya)) : P(x, ya, BotZ(ya)), nb = fromTopA ? P(x, yb2, BotZ(yb2)) : P(x, yb2, TopZ(yb2));
                         kit.DiagonalNodes(p["diag"], ref na, chA, endA ? wp : MontHalf(nodes[k]), ref nb, chB, endB ? wp : MontHalf(nodes[k + 1]));
                         kit.Web(p["diag"], na, chA, nb, chB, Roles.Diagonal, "Diagonais");
                     }
                 }
-                if (cBot != null && cTopA != null)
+                if (cBot.Ok && cTop.Ok)
                 {
                     // emendas de fábrica dos banzos, desencontradas (inferior conta as barras pela outra ponta)
-                    kit.SpliceChord(cBot, nodes.Select(y => P(x, y, zb)), true);
-                    if (twoWaters)
-                    {
-                        kit.SpliceChord(cTopA, nodes.Where(y => y <= RidgeY + 1).Select(y => P(x, y, TopZ(y))), false);
-                        kit.SpliceChord(cTopB, nodes.Where(y => y >= RidgeY - 1).Select(y => P(x, y, TopZ(y))), false);
-                    }
-                    else kit.SpliceChord(cTopA, nodes.Select(y => P(x, y, TopZ(y))), false);
+                    // (no arco, as barras já são cortadas em todos os nós: nada a emendar)
+                    foreach (var c in cBot.All) kit.SpliceChord(c, nodes.Select(y => P(x, y, BotZ(y))), true);
+                    foreach (var c in cTop.All) kit.SpliceChord(c, nodes.Select(y => P(x, y, TopZ(y))), false);
                     if (kit.SpliceCount > 0) Inc("Emendas de banzo (talas)", kit.SpliceCount);
                 }
                 foreach (var w in kit.Warnings.Distinct()) if (!Problems.Contains(w)) Problems.Add(w);
                 if (kit.TieCount > 0) Inc("Presilhas", kit.TieCount);
                 if (kit.Eccentricity > 1) Note($"Nó soldado direto: a diagonal fica deslocada até {kit.Eccentricity:0} mm do eixo do montante (excentricidade). Considere esse momento na verificação do banzo.");
-                if (cantilever && cBot != null && cTopA != null) Fixed(x, cTopA, cBot);
+                if (cantilever && cBot.Ok && cTop.Ok) Fixed(x, cTop.At(yStart), cBot.At(yStart));
             }
 
             if (only)
@@ -222,19 +208,21 @@ namespace HnMetal.Cad
             {
                 double ya = waters[w].Item1, yb = waters[w].Item2;
                 double sign = yb > ya ? 1 : -1;
-                double a0 = ya + sign * 150, a1 = yb - sign * (twoWaters ? 150 : 150);
-                double horiz = Math.Max(500, p.Num("smax")) * Math.Cos(Math.Atan(s));
-                int m = Math.Max(1, (int)Math.Ceiling(Math.Abs(a1 - a0) / horiz));
-                var ys = new List<double>();
-                for (int k = 0; k <= m; k++) ys.Add(a0 + (a1 - a0) * k / m);
+                double a0 = ya + sign * 150, a1 = yb - sign * 150;
+                List<double> ys;
+                if (lay.Arc != null) ys = lay.Arc.Purlins(a0, a1, Math.Max(500, p.Num("smax")));
+                else
+                {
+                    double horiz = Math.Max(500, p.Num("smax")) * Math.Cos(Math.Atan(s));
+                    int m = Math.Max(1, (int)Math.Ceiling(Math.Abs(a1 - a0) / horiz));
+                    ys = Enumerable.Range(0, m + 1).Select(k => a0 + (a1 - a0) * k / m).ToList();
+                }
                 lines.Add(ys);
-                // giro: a terça acompanha a água (sobe no sentido de y crescente → ângulo positivo)
-                double slopeSign = Math.Sign(TopZ(ys.Last()) - TopZ(ys.First())) * Math.Sign(ys.Last() - ys.First());
-                double rot = flat ? 0 : slopeSign * ang;
                 for (int j = 0; j < ys.Count; j++)
                     for (int i = 0; i + 1 < n; i++)
                     {
-                        double y = ys[j], z = TopZ(y) + dbs / 2;
+                        // giro: a terça acompanha a água (sobe no sentido de y crescente → ângulo positivo)
+                        double y = ys[j], z = SeatZ(y), rot = Math.Atan(lay.TopSlope(y)) * 180 / Math.PI;
                         var g = Add(p["terca"], P(i * esp, y, z), P((i + 1) * esp, y, z), Roles.Terca, "Terças", rot, Justify.Base, "Terças");
                         if (g != null) purl[$"{w}|{j}|{i}"] = g;
                     }
@@ -244,7 +232,7 @@ namespace HnMetal.Cad
                     for (int j = 0; j < lines[w].Count; j++)
                         for (int i = 0; i < n; i++)
                         {
-                            var sup = tops[i][twoWaters && w == 1 ? 1 : 0]?.Geo;
+                            var sup = tops[i].At(lines[w][j])?.Geo;
                             if (sup == null) continue;
                             purl.TryGetValue($"{w}|{j}|{i}", out var next); purl.TryGetValue($"{w}|{j}|{i - 1}", out var prev);
                             var pg = next ?? prev;
@@ -260,12 +248,13 @@ namespace HnMetal.Cad
                 for (int i = 0; i + 1 < n; i++)
                     for (int k = 1; k <= corr; k++)
                     {
-                        double x = i * esp + esp * k / (corr + 1);
+                        double x0c = i * esp + esp * k / (corr + 1);
                         for (int w = 0; w < waters.Count; w++)
                             for (int j = 0; j + 1 < lines[w].Count; j++)
                             {
                                 purl.TryGetValue($"{w}|{j}|{i}", out var pa); purl.TryGetValue($"{w}|{j + 1}|{i}", out var pb);
                                 if (pa == null || pb == null) continue;
+                                double x = x0c + SagRods.Offset(j);       // desencontradas: cada corrente com seu furo na terça
                                 Point3d A = pa.At(0, pa.YMid, x - i * esp), B = pb.At(0, pb.YMid, x - i * esp);
                                 var cg = Add(p["barraCorr"], A, B, Roles.Corrente, "Correntes", 0, Justify.Centro, "Correntes");
                                 if (cg != null && cg.Profile?.Shape == ShapeKind.BR)
@@ -281,19 +270,18 @@ namespace HnMetal.Cad
             if (p["maof"] != "Nenhuma")
             {
                 int step = p["maof"].StartsWith("Todas") ? 1 : 2;
-                double zbBottom = zb - dbi / 2;
                 for (int w = 0; w < waters.Count; w++)
                     for (int j = 1; j + 1 < lines[w].Count; j += step)
                         for (int i = 0; i < n; i++)
                         {
-                            var chord = bottoms[i];
+                            var chord = bottoms[i].At(lines[w][j])?.Geo;
                             if (chord == null) continue;
                             var pairs = new List<Tuple<MemberGeo, MemberGeo>>();
                             foreach (int sg in new[] { -1, 1 })
                             {
                                 int bay = sg > 0 ? i : i - 1;
                                 if (!purl.TryGetValue($"{w}|{j}|{bay}", out var pg) || pg == null) continue;
-                                double rise = TopZ(lines[w][j]) - zbBottom;
+                                double zbBottom = BotZ(lines[w][j]) - dbi / 2, rise = TopZ(lines[w][j]) - zbBottom;
                                 double a = Math.Max(300, Math.Min(rise, esp / 2 - 200));
                                 double zp = pg.Param(P(i * esp + sg * a, lines[w][j], 0));
                                 Point3d top = pg.At(-pg.Bf / 2 - 15, pg.YMid, zp);
@@ -342,7 +330,12 @@ namespace HnMetal.Cad
 
             // ---- telhas
             var sheet = p["telha"] == "Não desenhar" ? null : Catalog.FindRoof(p["telha"]);
-            if (sheet != null)
+            if (sheet != null && lay.Arc != null)
+            {
+                Connections.ArcRoofPanel(db, tr, sheet, RoofArcTop(), (y, z) => P(0, y, z), EX, (n - 1) * esp, lay.Arc, Connections.NewId());
+                Inc("Telha em arco");
+            }
+            else if (sheet != null)
                 foreach (var wt in waters)
                 {
                     double ya = wt.Item1 + (wt.Item1 < wt.Item2 ? -150 : 150), yb = wt.Item2;
@@ -354,6 +347,13 @@ namespace HnMetal.Cad
                 }
             if (!cantilever && p["fixo"].StartsWith("Um fixo") && supportsY.Count > 1)
                 Problems.Add("Apoio A fixo; demais apoios com furos oblongos na direção do vão (indicados na especificação das chapas).");
+        }
+
+        /// <summary>Face de cima das terças, de beiral a beiral (150 mm além das pontas), em segmentos como o banzo.</summary>
+        List<P2> RoofArcTop()
+        {
+            var ys = new List<double> { yStart - 150 }; ys.AddRange(lay.Arc.Y.Skip(1).Take(lay.Arc.Y.Count - 2)); ys.Add(yEnd + 150);
+            return ys.Select(y => new P2(y, TopZ(y))).ToList().Offset(dbs / 2 + dt);
         }
 
         bool DiagonalFromTopA(double ya, double yb, int k) => lay.DiagonalFromTopA(ya, yb, k);
@@ -371,7 +371,7 @@ namespace HnMetal.Cad
             bool side = lateral && !interior && !cantilever;   // treliça chega pela lateral do apoio
             bool cont = p["engTipo"].StartsWith("Chapa cont");
             double topCol = lateral ? zb + h0 + 150 : zA;
-            double zLo = zb - dbi / 2, x0 = -300, x1 = (n - 1) * esp + 300;
+            double x0 = -300, x1 = (n - 1) * esp + 300;
 
             if (CoverDef.SteelCol(p))
             {
@@ -397,7 +397,7 @@ namespace HnMetal.Cad
                     }
                     else SteelSeat(x, ys, 2 * lay.BearingHalf, cTf, mov);
                 }
-                else if (cont) ContinuousEndPlate(x, ys + face * (cD / 2), face, zLo, TopZ(ys + face * (cD / 2)) + dbs / 2, false, mov, null, cTf);
+                else if (cont) ContinuousEndPlate(x, ys + face * (cD / 2), face, BotZ(ys + face * (cD / 2)) - dbi / 2, TopZ(ys + face * (cD / 2)) + dbs / 2, false, mov, null, cTf);
                 else TwoSidePlates(x, ys + face * (cD / 2), face, Math.Min(cBf, 200), t, false, mov, null, cTf);
                 return;
             }
@@ -411,7 +411,7 @@ namespace HnMetal.Cad
                 if (cantilever) return;
                 if (!side) { SteelSeat(x, ys, vb.Bf, tf, mov, tw); return; }
                 // pela lateral: chapa de topo da treliça parafusada na ALMA da viga, limitada à alma livre
-                ContinuousEndPlate(x, ys + face * (tw / 2), face, zLo, TopZ(ys + face * (tw / 2)) + dbs / 2, false, mov, null, tw,
+                ContinuousEndPlate(x, ys + face * (tw / 2), face, BotZ(ys + face * (tw / 2)) - dbi / 2, TopZ(ys + face * (tw / 2)) + dbs / 2, false, mov, null, tw,
                     zA - vb.D + tf + 15, zA - tf - 15, "parafusada na alma da viga");
                 return;
             }
@@ -423,7 +423,7 @@ namespace HnMetal.Cad
                 if (!side) { lay.InsertSize(out double bx, out double by); InsertPlate(x, ys, zA, bx, by, t, anchor, mov, b); }
                 else
                     // pela lateral: insert na face da viga, só na altura da viga (30 mm de borda em cima e embaixo)
-                    ContinuousEndPlate(x, ys + face * b / 2, face, zLo, TopZ(ys + face * b / 2) + dbs / 2, true, mov, anchor, 0,
+                    ContinuousEndPlate(x, ys + face * b / 2, face, BotZ(ys + face * b / 2) - dbi / 2, TopZ(ys + face * b / 2) + dbs / 2, true, mov, anchor, 0,
                         zA - h + 30, zA - 30, "insert na face da viga");
                 return;
             }
@@ -440,14 +440,14 @@ namespace HnMetal.Cad
                     Concrete(P(x - cb / 2, y0, zA - alt), cb, proj, alt, "Console de concreto");
                 }
                 if (cantilever) return;
-                if (lateral && cont) ContinuousEndPlate(x, yc + face * ch / 2, face, zLo, TopZ(yc + face * ch / 2) + dbs / 2, true, mov, anchor, 0);
+                if (lateral && cont) ContinuousEndPlate(x, yc + face * ch / 2, face, BotZ(yc + face * ch / 2) - dbi / 2, TopZ(yc + face * ch / 2) + dbs / 2, true, mov, anchor, 0);
                 else if (lateral) TwoSidePlates(x, yc + face * ch / 2, face, cb - 40, t, true, mov, anchor, 0);
                 else { lay.InsertSize(out double bx, out double by); InsertPlate(x, ys, zA, bx, by, t, anchor, mov, proj); }
                 return;
             }
             if (drawSup) Concrete(P(x - cb / 2, ys - ch / 2, 0), cb, ch, lateral ? topCol : zA, "Pilar de concreto");
             if (cantilever) return;
-            if (side && cont) ContinuousEndPlate(x, ys + face * ch / 2, face, zLo, TopZ(ys + face * ch / 2) + dbs / 2, true, mov, anchor, 0);
+            if (side && cont) ContinuousEndPlate(x, ys + face * ch / 2, face, BotZ(ys + face * ch / 2) - dbi / 2, TopZ(ys + face * ch / 2) + dbs / 2, true, mov, anchor, 0);
             else if (side) TwoSidePlates(x, ys + face * ch / 2, face, cb - 40, t, true, mov, anchor, 0);
             else { lay.InsertSize(out double bx, out double by); InsertPlate(x, ys, zA, bx, by, t, anchor, mov, ch); }
         }
@@ -719,7 +719,7 @@ namespace HnMetal.Cad
         {
             double yT = faceY + face * t;
             SidePlate(x, faceY, face, TopZ(yT), dbs, w, t, concrete, movable, a, steelGrip, "superior");
-            SidePlate(x, faceY, face, zb, dbi, w, t, concrete, movable, a, steelGrip, "inferior");
+            SidePlate(x, faceY, face, BotZ(yT), dbi, w, t, concrete, movable, a, steelGrip, "inferior");
         }
 
         /// <summary>Chapa vertical na face do apoio, centrada num banzo, com 2 linhas de parafusos ou chumbadores (acima e abaixo do banzo).</summary>

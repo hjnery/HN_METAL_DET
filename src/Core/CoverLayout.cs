@@ -21,6 +21,10 @@ namespace HnMetal.Core
         public double TopEnd => YEnd + StubEnd;
         public readonly List<string> Warnings = new List<string>();
         public bool Lateral, Cantilever, TwoWaters, Flat;
+        /// <summary>Banzo superior em arco (segmentos retos de nó a nó); null = cobertura reta.</summary>
+        public RoofArc Arc;
+        /// <summary>Arco com o banzo inferior paralelo ao superior.</summary>
+        public bool ArcBottom;
         public int N;
         public double Esp;
         public bool Valid => Spans.Count > 0 && H0 > 50 && YEnd - YStart > 500;
@@ -32,8 +36,10 @@ namespace HnMetal.Core
             Cantilever = p["sistema"].StartsWith("Engastada");
             Lateral = p["apoioPor"].StartsWith("Montante") || Cantilever;
             TwoWaters = p["forma"].StartsWith("2") && !Cantilever;
+            bool arco = RoofArc.Is(p["forma"]) && !Cantilever;
+            TwoWaters |= arco;                         // terças e travamentos seguem as duas metades, como nas 2 águas
             Flat = p["forma"].StartsWith("Banzos");
-            S = Flat ? 0 : p.Num("incl") / 100.0;
+            S = Flat || RoofArc.Is(p["forma"]) ? 0 : p.Num("incl") / 100.0;
             H0 = p.Num("h0");
             N = Math.Max(1, p.Int("ntrel"));
             Esp = p.Num("esp");
@@ -83,6 +89,15 @@ namespace HnMetal.Core
                 double over = BearingHalf;
                 if (Math.Abs(YStart - SupportsY.First()) < 1) BotStart = YStart - over;
                 if (Math.Abs(YEnd - SupportsY.Last()) < 1) BotEnd = YEnd + over;
+            }
+            if (arco && YEnd - YStart > 500)
+            {
+                double f = RoofArc.RiseOf(p.Num("flecha"), YEnd - YStart);
+                bool interior = SupportsY.Any(y => y > YStart + 1 && y < YEnd - 1);
+                ArcBottom = RoofArc.IsParallel(p["forma"]);
+                // sem apoio no meio, segmentos iguais (um corte só); com apoio, os nós têm de cair nos apoios
+                int k = Math.Max(2, 2 * (int)Math.Round((YEnd - YStart) / Math.Max(500, p.Num("painel")) / 2));
+                Arc = new RoofArc(YStart, YEnd, f, k, interior ? Nodes() : null);
             }
             if (Cantilever)
             {
@@ -136,14 +151,57 @@ namespace HnMetal.Core
 
         public double TopZ(double y)
         {
+            if (Arc != null) return Zb + H0 + Arc.At(y);
             if (Flat) return Zb + H0;
             if (Cantilever) return Zb + H0 - S * (y - YStart);
             if (TwoWaters) return Zb + H0 + S * Math.Min(y - YStart, YEnd - y);
             return Zb + H0 + S * (y - YStart);
         }
 
+        /// <summary>Inclinação (dz/dy) do banzo superior em y.</summary>
+        public double TopSlope(double y) =>
+            Arc != null ? Arc.Slope(y) : Flat ? 0 : Cantilever ? -S : TwoWaters && y > RidgeY ? -S : S;
+
+        /// <summary>Vértices do banzo superior, de ponta a ponta (o banzo é reto entre dois vértices).</summary>
+        public List<P2> TopPath()
+        {
+            var ys = new List<double> { TopStart };
+            if (Arc != null) ys.AddRange(Arc.Y.Skip(1).Take(Arc.Y.Count - 2));
+            else if (TwoWaters) ys.Add(RidgeY);
+            ys.Add(TopEnd);
+            return ys.Select(y => new P2(y, TopZ(y))).ToList();
+        }
+
+        /// <summary>
+        /// Vértices do banzo inferior. Em arco e sentado sobre o apoio, o banzo começa com um trecho horizontal do
+        /// tamanho da chapa de apoio: a alma assenta plana e só depois o arco sobe.
+        /// </summary>
+        public List<P2> BotPath()
+        {
+            if (Arc == null || !ArcBottom) return new List<P2> { new P2(BotStart, Zb), new P2(BotEnd, Zb) };
+            var r = new List<P2>();
+            int n = Arc.Y.Count - 1;
+            double seat = Lateral ? 0 : Math.Min(BearingHalf, (Arc.Y[1] - Arc.Y[0]) / 2);
+            r.Add(new P2(BotStart, Lateral ? Zb + Arc.At(BotStart) : Zb));
+            if (seat > 1) r.Add(new P2(YStart + seat, Zb));
+            for (int k = 1; k < n; k++) r.Add(new P2(Arc.Y[k], Zb + Arc.Z[k]));
+            if (seat > 1) r.Add(new P2(YEnd - seat, Zb));
+            r.Add(new P2(BotEnd, Lateral ? Zb + Arc.At(BotEnd) : Zb));
+            return r;
+        }
+
+        /// <summary>Eixo do banzo inferior em y.</summary>
+        public double BotZ(double y)
+        {
+            if (Arc == null || !ArcBottom) return Zb;
+            var v = BotPath();
+            int k = 0; while (k + 2 < v.Count && y > v[k + 1].X) k++;
+            return v[k].Y + (v[k + 1].Y - v[k].Y) / (v[k + 1].X - v[k].X) * (y - v[k].X);
+        }
+
         public List<double> Nodes()
         {
+            if (Arc != null) return Arc.Y.ToList();
             var brk = new List<double> { YStart, YEnd };
             brk.AddRange(SupportsY.Where(y => y > YStart + 1 && y < YEnd - 1));
             if (TwoWaters) brk.Add(RidgeY);

@@ -468,7 +468,7 @@ namespace HnMetal
                     var a = sorted[i]; var b = sorted[i + 1];
                     for (int k = 1; k <= lines; k++)
                     {
-                        double z = a.Length * k / (lines + 1);
+                        double z = a.Length * k / (lines + 1) + SagRods.Offset(i) * (a.Z.DotProduct(dir) < 0 ? -1 : 1);
                         Point3d pa = a.At(0, a.YMid, z);
                         double zb = (pa - b.P1).DotProduct(b.Z);
                         if (zb < 0 || zb > b.Length) continue;

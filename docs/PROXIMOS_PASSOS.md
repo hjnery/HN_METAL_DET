@@ -196,3 +196,11 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 | T-22 | ZWCAD fechou sozinho uma vez (erro interno em clr.dll) no segundo `HN_CONSOLO`; não repetiu em 4 tentativas; causa desconhecida | observar |
 | T-23 | `D3` às vezes é atendido pelo ZwMetal instalado, que usa o mesmo nome | avaliar |
 | T-24 | Propagar consolo também cria nos nós que já têm outra ligação viga × pilar | avaliar |
+
+## Decisões dele em 16/12/2026 e situação (sessão do PC, branch claude/teste-zwcad-pc01)
+- **T-12, correntes:** "desencontrar". Feito nos dois assistentes e no `HN_CORRENTES`: cada corrente com o seu furo, a 60 mm do vizinho (`SagRods.Gap`). Falta na correção automática da auditoria (`AuditRunner.SagRods`).
+- **T-17, L/r dos banzos:** "entre travamentos". No plano, distância entre nós; fora do plano, entre terças (superior) ou mãos-francesas (inferior); vale o pior. **Não feito.** Na mesma função, usar na auditoria a regra de presilhas do gerador (`TrussKit.TieCountFor`), para as duas não se contradizerem.
+- **T-21, `HN_EMENDA` em U dobrado de banzo:** "usar soldado" (tala soldada por dentro da alma, a de `ChordSplice`, e não parafusos). **Não feito.**
+- **Cobertura treliçada curva (pedido novo):** banzo em **segmentos retos de nó a nó**, soldados no nó, sem calandra; duas formas, banzo inferior reto e banzos paralelos. Gerador pronto no `HN_GALPAO` (campo Águas) e no `HN_COBERTURA` (campo Forma), com flecha, telha, terças, correntes e contraventos (`src/Core/RoofArc.cs`, `tests/ArcoTests.cs`). Conferido **só nos testes fora do CAD**.
+  Falta: ver no ZWCAD (3D, mãos-francesas no banzo inclinado, colisão), ver as pranchas (nota da solda nos nós, medidas dos segmentos), passos no roteiro, LEIA-ME, manual e versão.
+- Continuam abertas: T-11, T-13 a T-16, T-18 a T-20, T-22 a T-24 e os passos não feitos listados no `ROTEIRO_TESTE_ZWCAD.md`.

@@ -1456,6 +1456,24 @@ namespace HnMetal.Cad
             PartFactory.Create(db, tr, pd, PartFactory.Box(0, 0, 0, lenAlong, lenSlope, h), frame);
         }
 
+        /// <summary>Telha em arco: uma peça só, com o contorno dos segmentos do banzo (face de baixo = "under"), ao longo de "along".</summary>
+        public static void ArcRoofPanel(Database db, Transaction tr, RoofSheet sheet, List<P2> under, Func<double, double, Point3d> at, Vector3d along, double lenAlong, RoofArc arc, string connId)
+        {
+            double h = Math.Max(sheet.Height, 1), dev = 0;
+            for (int i = 0; i + 1 < under.Count; i++) dev += at(under[i].X, under[i].Y).DistanceTo(at(under[i + 1].X, under[i + 1].Y));
+            var outline = new List<P2>(under); outline.AddRange(under.Offset(h).AsEnumerable().Reverse());
+            // plano do contorno: X = direção do vão, Y = vertical; a espessura da "chapa" é o comprimento do telhado
+            Vector3d span = (at(1, 0) - at(0, 0)).GetNormal();
+            var frame = PartFactory.FrameOf(at(0, 0), span, Vector3d.ZAxis);
+            double z0 = Vector3d.ZAxis.TransformBy(frame).DotProduct(along) > 0 ? 0 : -lenAlong;
+            var pd = Part(PartKind.Telha, connId, "TELHA", $"Telha {sheet.Name}", $"Telha {sheet.Name} em arco R {arc.R / 1000:0.0} m", sheet.Type);
+            pd.AreaMm2 = lenAlong * dev;
+            pd.WeightKg = pd.AreaMm2 * 1e-6 * sheet.KgM2;
+            pd.Thickness = sheet.Thickness;
+            pd.Params = new ConnParams().Serialize();
+            PartFactory.Create(db, tr, pd, PartFactory.Plate(outline, lenAlong, null, z0), frame);
+        }
+
         // ================================================================ GESTÃO
 
         /// <summary>Peças de todas as ligações numa passada só. Para comandos que tratam muitas ligações: PartsOf varre o desenho inteiro a cada chamada.</summary>

@@ -49,8 +49,9 @@ namespace HnMetal.Core
                 FieldDef.Num("Geometria", "balD", "Balanço no fim", "mm", "").When(bal),
                 FieldDef.Num("Geometria", "ntrel", "Número de treliças", "", "1 = uma treliça só."),
                 FieldDef.Num("Geometria", "esp", "Distância entre treliças", "mm", "Usual: 4000 a 6000 mm.").When(p => p.Int("ntrel") > 1),
-                FieldDef.Pick("Geometria", "forma", "Forma", () => new[] { "1 água", "2 águas", "Banzos paralelos (plana)" }, ""),
-                FieldDef.Num("Geometria", "incl", "Inclinação da cobertura", "%", "").When(p => !p["forma"].StartsWith("Banzos")),
+                FieldDef.Pick("Geometria", "forma", "Forma", () => new[] { "1 água", "2 águas", "Banzos paralelos (plana)", RoofArc.StraightBottom, RoofArc.ParallelBottom }, "Arco: o banzo é feito de segmentos retos de nó a nó, soldados no nó (sem calandra)."),
+                FieldDef.Num("Geometria", "incl", "Inclinação da cobertura", "%", "").When(p => !p["forma"].StartsWith("Banzos") && !RoofArc.Is(p["forma"])),
+                FieldDef.Num("Geometria", "flecha", "Flecha do arco (0 = vão/8)", "mm", "Altura do meio do banzo superior acima das pontas dele. O raio sai da flecha e do vão.").When(p => RoofArc.Is(p["forma"])),
                 FieldDef.Num("Geometria", "zApoio", "Cota do topo do apoio", "mm", "Topo do pilar/console/viga, a partir do piso."),
                 FieldDef.Check("Geometria", "eixos", "Criar eixos e níveis", "Eixos nos apoios (letras) e nas treliças (números)."),
                 FieldDef.Check("Geometria", "agrupar", "Agrupar peças iguais", "Treliças iguais ficam em grupo: ao alterar um banzo, o programa pergunta se altera todos."),
@@ -137,7 +138,7 @@ namespace HnMetal.Core
             var p = new ConnParams();
             p["escopo"] = Scopes[0]; p.Set("apGerar", true); p["vigaMet"] = "W310x28,3"; p["chTipo"] = ConnectionDefs.AnchorShapes[1]; p["insTipo"] = InsertTypes[0];
             p["sistema"] = Systems[0]; p["vaos"] = "15000"; p.Set("balE", 0); p.Set("balD", 0);
-            p.Set("ntrel", 6); p.Set("esp", 5000); p["forma"] = "2 águas"; p.Set("incl", 10); p.Set("zApoio", 5000);
+            p.Set("ntrel", 6); p.Set("esp", 5000); p["forma"] = "2 águas"; p.Set("incl", 10); p.Set("flecha", 0); p.Set("zApoio", 5000);
             p.Set("eixos", true); p.Set("agrupar", true);
             p["apoio"] = Supports[1]; p["apoioPor"] = "Banzo inferior (sobre o apoio)"; p["pilar"] = "W200x35,9";
             p.Set("concB", 200); p.Set("concH", 400); p.Set("consProj", 250); p.Set("consAlt", 400); p.Set("vigaB", 200); p.Set("vigaH", 500);
@@ -227,6 +228,13 @@ namespace HnMetal.Core
             if (p.Int("ntrel") == 1 && fullScope) r.Add(new CheckItem(CheckLevel.Atencao, "Uma treliça só: terças, correntes, contraventos e telha precisam de 2 ou mais. Saem só a treliça e os apoios."));
             var lay = new CoverLayout(p);
             foreach (var w in lay.Warnings) r.Add(new CheckItem(CheckLevel.Atencao, w));
+            if (RoofArc.Is(p["forma"]))
+            {
+                if (p["sistema"].StartsWith("Engastada")) r.Add(new CheckItem(CheckLevel.Erro, "Marquise não sai em arco: escolha 1 água ou banzos paralelos.") { Block = true });
+                else if (RoofArc.IsParallel(p["forma"]) && !p["sistema"].Equals(Systems[0])) r.Add(new CheckItem(CheckLevel.Erro, "Arco com banzos paralelos só em treliça biapoiada: com balanço ou vários vãos, use o arco com banzo inferior reto.") { Block = true });
+                else if (p.Num("flecha") < 0 || spans.Count > 0 && p.Num("flecha") > spans.Sum() / 2) r.Add(new CheckItem(CheckLevel.Erro, "Flecha do arco fora do possível: use de 0 até metade do vão.") { Block = true });
+                else if (lay.Arc != null) RoofArc.Check(r, lay.Arc, lay.ArcBottom, fullScope && p["telha"] != "Não desenhar", p["fixo"].StartsWith("Um fixo"));
+            }
             if (p.Num("h0") < 300) r.Add(new CheckItem(CheckLevel.Atencao, "Treliça baixa no apoio (< 30 cm)."));
             double L = spans.Sum();
             if (!p["sistema"].StartsWith("Engastada") && spans.Count > 0 && p.Num("h0") < spans.Max() / 25)

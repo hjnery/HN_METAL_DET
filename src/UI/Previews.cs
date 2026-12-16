@@ -307,17 +307,14 @@ namespace HnMetal.UI
                 using (var web = new Pen(Theme.Navy2, 1))
                 {
                     var nodes = L.TrussNodes();
-                    double zb = L.BottomChordZ;
-                    g.DrawLine(ch, m.P(0, zb), m.P(L.W, zb));
-                    g.DrawLine(ch, m.P(0, L.TopChordZ(0)), m.P(L.RidgeY, L.TopChordZ(L.RidgeY)));
-                    if (L.TwoWaters) g.DrawLine(ch, m.P(L.W, L.TopChordZ(L.W)), m.P(L.RidgeY, L.TopChordZ(L.RidgeY)));
-                    for (int k = 0; k < nodes.Count; k++) g.DrawLine(web, m.P(nodes[k], zb), m.P(nodes[k], L.TopChordZ(nodes[k])));
+                    foreach (var path in new[] { L.BotPath(), L.TopPath(0, L.W) }) g.DrawLines(ch, path.Select(q => m.P(q.X, q.Y)).ToArray());
+                    for (int k = 0; k < nodes.Count; k++) g.DrawLine(web, m.P(nodes[k], L.BotZ(nodes[k])), m.P(nodes[k], L.TopChordZ(nodes[k])));
                     string tp = p["trel"];
                     for (int k = 0; k + 1 < nodes.Count; k++)
                     {
                         bool left = !L.TwoWaters || nodes[k + 1] <= L.W / 2 + 1;
                         double ya = nodes[k], yb = nodes[k + 1];
-                        PointF bA = m.P(ya, zb), bB = m.P(yb, zb), tA = m.P(ya, L.TopChordZ(ya)), tB = m.P(yb, L.TopChordZ(yb));
+                        PointF bA = m.P(ya, L.BotZ(ya)), bB = m.P(yb, L.BotZ(yb)), tA = m.P(ya, L.TopChordZ(ya)), tB = m.P(yb, L.TopChordZ(yb));
                         if (tp.StartsWith("Pratt")) g.DrawLine(web, left ? tA : bA, left ? bB : tB);
                         else if (tp.StartsWith("Howe")) g.DrawLine(web, left ? bA : tA, left ? tB : bB);
                         else g.DrawLine(web, k % 2 == 0 ? bA : tA, k % 2 == 0 ? tB : bB);
@@ -329,7 +326,7 @@ namespace HnMetal.UI
             g.DrawLine(DimPen, m.P(-800, 0), m.P(L.W + 800, 0));
             DimH(g, m, 0, L.W, -350, "vão " + N(L.W / 1000) + " m");
             DimV(g, m, 0, L.H, -500, N(L.H / 1000) + " m");
-            Label(g, $"cumeeira {N(zr / 1000)} m · {L.PurlinLinesTotal} terças por vão", new PointF(top.X + 4, top.Y + 8), false, TextBrush);
+            Label(g, $"{(L.Arc != null ? $"arco: flecha {N(L.Arc.Rise)}, raio {N(L.Arc.R / 1000)} m · topo" : "cumeeira")} {N(zr / 1000)} m · {L.PurlinLinesTotal} terças por vão", new PointF(top.X + 4, top.Y + 8), false, TextBrush);
 
             // ---- planta da cobertura
             double len = L.N * L.Lb;

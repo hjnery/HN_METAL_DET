@@ -24,6 +24,23 @@ namespace HnMetal.Cad
         public static double Flange(Profile p) => p.Shape == ShapeKind.U ? p.Tf : p.T;
     }
 
+    /// <summary>Banzo de uma treliça: uma ou mais barras retas em sequência (2 águas = 2; arco = uma por painel).</summary>
+    public class ChordRun
+    {
+        readonly List<Tuple<double, double, ChordInfo>> segs = new List<Tuple<double, double, ChordInfo>>();
+        public void Add(double ya, double yb, ChordInfo c) { if (c != null) segs.Add(Tuple.Create(ya, yb, c)); }
+        public bool Ok => segs.Count > 0;
+        public IEnumerable<ChordInfo> All => segs.Select(s => s.Item3);
+        /// <summary>Barra do banzo em y. Num nó de quina, "toward" escolhe o lado; sem ele, a barra da esquerda.</summary>
+        public ChordInfo At(double y, double toward = double.NaN)
+        {
+            if (segs.Count == 0) return null;
+            double q = double.IsNaN(toward) ? y : y + Math.Sign(toward - y) * 1.5;
+            foreach (var s in segs) if (q <= s.Item2 + 1) return s.Item3;
+            return segs[segs.Count - 1].Item3;
+        }
+    }
+
     /// <summary>
     /// Monta treliças planas e pilares treliçados no padrão HN:
     /// banzos U/Ue com a alma por fora e as abas para dentro (a terça apoia na alma, as diagonais entram entre as abas);
@@ -87,6 +104,24 @@ namespace HnMetal.Cad
             var g = add(md, a, b);
             if (g == null) return null;
             return new ChordInfo { Geo = g, Prof = p, Out = -inw, OpenInward = IsChannel(p) };
+        }
+
+        /// <summary>
+        /// Banzo inteiro pelos vértices (posição no vão, cota). As barras vão sempre do apoio para o meio (yMid), para as
+        /// duas metades saírem com peças iguais. top = banzo superior (o miolo da treliça fica embaixo dele).
+        /// </summary>
+        public ChordRun ChordPath(string prof, IList<P2> path, double yMid, Func<double, double, Point3d> at, bool top, string role, string note)
+        {
+            var run = new ChordRun();
+            for (int i = 0; i + 1 < path.Count; i++)
+            {
+                Point3d a = at(path[i].X, path[i].Y), b = at(path[i + 1].X, path[i + 1].Y);
+                Vector3d up = N.CrossProduct((b - a).GetNormal()).GetNormal();
+                if (up.Z < 0) up = -up;
+                bool rev = path.Count > 2 && (path[i].X + path[i + 1].X) / 2 > yMid + 1;
+                run.Add(path[i].X, path[i + 1].X, Chord(prof, rev ? b : a, rev ? a : b, top ? -up : up, role, note));
+            }
+            return run;
         }
 
         /// <summary>
