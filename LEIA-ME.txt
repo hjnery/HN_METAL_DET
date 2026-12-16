@@ -2,6 +2,20 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.10 — COBERTURA EM ARCO E CORREÇÕES DO TESTE COMPLETO NO ZWCAD (16/12/2026)
+  A-01  Cobertura treliçada em arco nos dois assistentes (HN_GALPAO, com pórtico em treliça, e HN_COBERTURA):
+        em "Águas"/"Forma" escolha o arco com banzo inferior reto ou com banzos paralelos e informe a flecha
+        (0 = vão/8). O banzo é feito de segmentos retos de nó a nó, soldados no nó, sem calandra.
+        Conferido só fora do CAD: ainda não rodou no ZWCAD.
+  A-02  Correntes desencontradas: cada corrente tem o seu furo na terça, a 60 mm da vizinha (antes duas chegavam
+        no mesmo furo e as porcas se sobrepunham). Vale nos dois assistentes e no HN_CORRENTES.
+  A-03  Corrigidos no teste do roteiro no ZWCAD 2025: HN_TUBOCHAPA com tubo inclinado; HN_TERCAS recusa texto
+        errado; contravento em X propõe cantoneira que comporta o parafuso; HN_COLISAO sem falso alarme na cumeeira
+        e nos tirantes; HN_INVERTER mantém a alma no lugar; HN_SOLDAMONTAGEM e HN_PARAFUSOSMONTAGEM de 50 s para 2 s;
+        perguntas da linha de comando sem opção repetida; mensagem do NC1 (os furos do HN_FURO vão no arquivo).
+  Ainda abertos (T-11 a T-24 em docs/PROXIMOS_PASSOS.md): menu do botão direito não aparece; notas das pranchas A1
+  passam da borda; L/r dos banzos entre travamentos; HN_EMENDA em U dobrado com tala soldada.
+
 NOVO NA 2.9.1 — CORREÇÕES DO PRIMEIRO TESTE NO ZWCAD (16/12/2026)
   T-01  Galpão do assistente: os 16 contraventos de cobertura saíam com 480 m (a chapa de contravento esticava a
         barra quando a ponta caía dentro da seção da viga). Agora saem com 6,85 m. O defeito já existia na 1.8.

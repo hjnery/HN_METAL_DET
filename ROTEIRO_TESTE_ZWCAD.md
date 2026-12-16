@@ -226,3 +226,13 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 124 a 128 certos; 129 fal
 - **Falham e ainda não foram corrigidos:** 47, 48 (menu do botão direito não aparece), 62 no U dobrado (a emenda recusa), 82 no que sobra (160 porcas sobrepostas nas correntes: ver T-12).
 - **Não feitos:** 38, 50, 52 (o Ctrl+Z do teste não representou o uso real), 57 a 59, 69 (pranchas das ligações novas), 78 (faixa e paleta), 83, 106 a 109, 114 a 123, parte do 130.
 - No 103, o NC1 traz os furos do `HN_FURO` (bloco BO); a mensagem dizia o contrário e foi corrigida.
+
+## Versão 2.10.0 — cobertura em arco e correntes desencontradas (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 133 | `HN_GALPAO`: tipo de pórtico Treliça, Águas = arco com banzo inferior reto, flecha 0 | A pré-visualização mostra o arco; o galpão sai com o banzo superior em segmentos retos de nó a nó e as terças acompanhando o arco. Mandar print em elevação. |
+| 134 | Repetir com o arco de banzos paralelos e flecha 3000 | O banzo inferior acompanha o superior. Com pórtico de alma cheia, o assistente recusa o arco com mensagem. |
+| 135 | `HN_COBERTURA`: Forma = arco, 6 treliças | Treliças em arco com terças, correntes e contraventos. Marquise em arco é recusada com mensagem. |
+| 136 | No galpão padrão, olhar de perto uma terça onde chegam duas correntes | Cada corrente no seu furo, a 60 mm uma da outra; `HN_COLISAO` não acusa porcas sobrepostas. |
+
