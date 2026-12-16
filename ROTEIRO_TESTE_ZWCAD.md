@@ -266,3 +266,9 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 137 e 138 certos. 139 fal
 | 143 | `HN_EMENDA`, clicar um banzo U dobrado e depois um ponto no meio de um painel | Mensagem de emenda soldada; aparece a tala por dentro da alma, centrada no ponto; a peça continua uma só. Ponto a menos de 600 mm da ponta é recusado. Em perfil W continua a emenda parafusada de antes. |
 | 144 | `HN_VISTAPECA` › Ponta numa diagonal de treliça | A seção da peça ocupa boa parte da tela (antes aparecia pequena). `HN_VERIFICAR_ESTRUTURA` › mostrar um item continua enquadrando com folga. |
 | 145 | (2.10.3) `HN_GALPAO` com pórtico em Treliça, sem mudar nada | O campo "Altura da treliça no apoio" vem com 600. O relatório não traz aviso de mão-francesa; `HN_VERIFICAR_ESTRUTURA` sem erro; `HN_COLISAO` sem colisão. O passo 141 passa a exigir digitar 1000 nesse campo. |
+
+Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
+- 141 (com 1000) certo: aviso das 32 mãos-francesas, 96 peças no total, 0 colisões. Também 0 colisões nos dois arcos, com 1000 e com 600.
+- 142 e 145 certos: sem aviso, 0 erros na auditoria, 0 colisões. Peso das peças: 15.979,5 kg com 600 e 16.793,3 kg com 1000.
+- 143 certo: tala do lado de dentro da alma no banzo superior, no inferior, em U e Ue soltos e em U inclinado; ponto a 200 mm da ponta recusado; W abre a emenda parafusada. Acrescentado aviso quando a emenda fica a menos de 225 mm de um nó.
+- 144 certo no enquadramento (viga inclinada solta). Numa diagonal de treliça montada, as peças vizinhas ainda cobrem a seção na vista de ponta (T-31).

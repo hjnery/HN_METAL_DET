@@ -92,6 +92,22 @@ namespace HnMetal.Core
             return null;
         }
 
+        /// <summary>
+        /// Distância, ao longo da peça a → b, do ponto de emenda z até a ponta de diagonal/montante mais próxima que chega nela.
+        /// Infinito se nenhuma chega. Abaixo de <see cref="NodeClear"/> a tala fica na zona do nó.
+        /// </summary>
+        public static double NodeDistance(V3 a, V3 b, double z, IEnumerable<V3> webEnds)
+        {
+            var d = (b - a).Unit; double len = a.Dist(b), best = double.PositiveInfinity;
+            foreach (var e in webEnds)
+            {
+                double s = (e - a).Dot(d);
+                if (s < -150 || s > len + 150 || Audit.DistPointLine(e, a, d) > 150) continue;   // não chega nesta peça
+                best = Math.Min(best, Math.Abs(s - z));
+            }
+            return best;
+        }
+
         public const string ConnType = "EMENDA_BANZO";
         /// <summary>Distância mínima do centro da emenda a um nó: meia tala (125) + zona da ponta da diagonal (~100).</summary>
         public const double NodeClear = 225;

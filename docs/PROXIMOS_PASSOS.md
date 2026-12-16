@@ -240,3 +240,9 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 
 ### Versão 2.10.3 (16/12/2026)
 - **Decisão do dono:** altura padrão da treliça no apoio do `HN_GALPAO` = 600 mm (era 1000). Feito em `ShedDef.Defaults`. O `HN_COBERTURA` continua com 800 mm (não foi perguntado). Galpão treliçado padrão: nenhuma mão-francesa fora de L/r 200 e nenhum erro na auditoria (teste fora do CAD). Falta ver no ZWCAD: passo 145.
+
+### Teste da 2.10.2 e da 2.10.3 no ZWCAD (16/12/2026, sessão do PC)
+- Passos 141 a 145 feitos; resultados no `ROTEIRO_TESTE_ZWCAD.md`. `KneeSlender` e `KneeReach` convivem: 0 colisões nos galpões de duas águas e nos dois arcos, com 600 e com 1000 no apoio.
+- **T-21 completado:** o `HN_EMENDA` mede a distância da tala ao nó mais próximo e avisa abaixo de 225 mm (`ChordSplice.NodeDistance`). Só avisa, não recusa.
+- **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
+- **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).

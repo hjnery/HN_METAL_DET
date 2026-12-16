@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HnMetal.Cad;
 using HnMetal.Core;
 using ZwSoft.ZwCAD.ApplicationServices;
@@ -105,8 +106,13 @@ namespace HnMetal
                 pd = TrussKit.SplicePlate(db, tr, g, g.Profile, -g.X, g.Y, g.Z, g.At(0, g.YMid, z));
                 tr.Commit();
             }
-            Msg(ed, $"Emenda soldada criada a {z:0} mm da ponta 1: {pd.Spec}. A peça continua uma só no modelo; " +
-                    $"mantenha a tala a pelo menos {ChordSplice.NodeClear:0} mm dos nós (diagonais e montantes).");
+            Msg(ed, $"Emenda soldada criada a {z:0} mm da ponta 1: {pd.Spec}. A peça continua uma só no modelo.");
+            var webs = ModelReader.Snapshot(db).Members.Where(m => { string f = Roles.Of(m.Data); return f == Roles.Diagonal || f == Roles.Montante; })
+                .SelectMany(m => new[] { new V3(m.X1, m.Y1, m.Z1), new V3(m.X2, m.Y2, m.Z2) });
+            V3 V(Point3d q) => new V3(q.X, q.Y, q.Z);
+            double no = ChordSplice.NodeDistance(V(a.At(0, a.YMid, 0)), V(a.At(0, a.YMid, a.Length)), z, webs);
+            if (no < ChordSplice.NodeClear)
+                Msg(ed, $"ATENÇÃO: a emenda ficou a {no:0} mm do nó mais próximo (mínimo {ChordSplice.NodeClear:0} mm). Desfaça com Ctrl+Z e escolha um ponto no meio do painel.");
         }
 
         // ------------------------------------------------------------------ consolo

@@ -42,5 +42,15 @@ namespace HnMetal.Tests
         {
             Assert.Equal(aceita, ChordSplice.CheckAt(comprimento, z) == null);
         }
+
+        [Fact]
+        public void Emenda_perto_do_no_e_medida()
+        {
+            V3 a = new V3(0, 0, 0), b = new V3(6000, 0, 0);
+            var pontas = new[] { new V3(1500, 0, 45), new V3(1500, 0, 1000), new V3(3000, 0, 60) };   // a 2ª é a outra ponta do montante: não chega no banzo
+            Assert.Equal(100, ChordSplice.NodeDistance(a, b, 1600, pontas), 3);
+            Assert.Equal(750, ChordSplice.NodeDistance(a, b, 2250, pontas), 3);
+            Assert.True(double.IsPositiveInfinity(ChordSplice.NodeDistance(a, b, 1600, new[] { new V3(1600, 0, 900) })));
+        }
     }
 }
