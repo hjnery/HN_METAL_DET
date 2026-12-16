@@ -41,6 +41,7 @@ namespace HnMetal.Core
     {
         public string Handle, ConnType, Spec = "";
         public string[] Hosts = new string[0];
+        public V3? Pos;              // ponto de inserção (chapa: um canto)
     }
 
     public enum FixKind { None, SnapNodes, ExtendToMember, DeleteMember, AddBasePlate, AddCleat, AddEndPlate, RotateMember90, LiftPurlins, AddSagRods, AddRodPlates }
@@ -113,7 +114,8 @@ namespace HnMetal.Core
                 }
             // emenda de cumeeira: a ligação grava só a primeira viga; as duas pontas que se encontram nela estão resolvidas
             var naCumeeira = new HashSet<string>(parts.Where(p => p.ConnType == ConnectionDefs.Ridge).SelectMany(p => p.Hosts));
-            Geometry(ms, r, zMin, ligadas, naCumeeira);
+            Geometry(ms, r, zMin, ligadas, naCumeeira,
+                parts.Where(p => (p.ConnType ?? "").StartsWith("APOIO_") && p.Pos != null).Select(p => p.Pos.Value).ToList());
             Duplicates(ms, r);
             Orientation(ms, r);
             Connections(ms, r, zMin, HasConn);
@@ -127,8 +129,9 @@ namespace HnMetal.Core
 
         // ------------------------------------------------ geometria: nós desencontrados e pontas soltas
 
-        static void Geometry(List<AuditMember> ms, List<AuditIssue> r, double zMin, Dictionary<string, HashSet<string>> ligadas = null, HashSet<string> naCumeeira = null)
+        static void Geometry(List<AuditMember> ms, List<AuditIssue> r, double zMin, Dictionary<string, HashSet<string>> ligadas = null, HashSet<string> naCumeeira = null, List<V3> apoios = null)
         {
+            apoios = apoios ?? new List<V3>();
             naCumeeira = naCumeeira ?? new HashSet<string>();
             ligadas = ligadas ?? new Dictionary<string, HashSet<string>>();
             bool Ligadas(AuditMember a, AuditMember b) => ligadas.TryGetValue(a.Handle, out var set) && set.Contains(b.Handle);
@@ -201,6 +204,8 @@ namespace HnMetal.Core
             {
                 bool base0 = e.Item1.Vertical && Math.Abs(e.Item3.Z - zMin) < 1;
                 if (base0) continue;
+                // chapa de apoio da treliça sobre concreto: o apoio não é uma peça do modelo (T-30). A chapa não grava o banzo; vale a posição
+                if (TrussBar(e.Item1) && apoios.Any(q => q.Dist(e.Item3) < 400)) continue;
                 bool touches = ms.Any(o => o != e.Item1 && DistPointSeg(e.Item3, o.P1, o.P2) < Math.Max(o.R, e.Item1.R) + TolNear);
                 // presa por ligação detalhada a uma peça próxima (terça sobre a viga, mão-francesa na terça, longarina no pilar)
                 if (!touches) touches = ms.Any(o => o != e.Item1 && Ligadas(e.Item1, o) && DistPointSeg(e.Item3, o.P1, o.P2) < o.R + e.Item1.R + 400);
@@ -210,6 +215,8 @@ namespace HnMetal.Core
             {
                 var m = g.First();
                 bool both = g.Count() == 2;
+                // banzo com diagonal ou montante chegando nele nunca é "sobra do modelo": pode faltar o apoio, mas não se oferece apagar
+                if (both && TrussBar(m) && ends.Any(e => e.Item1 != m && TrussBar(e.Item1) && DistPointSeg(e.Item3, m.P1, m.P2) < m.R + TolNear)) both = false;
                 r.Add(new AuditIssue
                 {
                     Category = "Geometria", Severity = both ? Severity.Erro : Severity.Atencao,
@@ -284,7 +291,7 @@ namespace HnMetal.Core
 
         static void Connections(List<AuditMember> ms, List<AuditIssue> r, double zMin, Func<string, string, bool> has)
         {
-            var noBase = ms.Where(m => m.Vertical && Math.Abs(Math.Min(m.P1.Z, m.P2.Z) - zMin) < 1 && !has(ConnectionDefs.BasePlate, m.Handle)).ToList();
+            var noBase = ms.Where(m => m.Vertical && !TrussBar(m) && Math.Abs(Math.Min(m.P1.Z, m.P2.Z) - zMin) < 1 && !has(ConnectionDefs.BasePlate, m.Handle)).ToList();
             if (noBase.Count > 0)
                 r.Add(new AuditIssue
                 {
@@ -347,10 +354,10 @@ namespace HnMetal.Core
                 });
 
             // terças cruzando vigas sem suporte
-            var purl = ms.Where(m => m.IsColdFormed && m.Horizontal).ToList();
+            var purl = ms.Where(m => m.IsColdFormed && m.Horizontal).ToList();   // inclui o banzo horizontal, que também não é apoio aqui
             var sups = ms.Where(m => !m.Vertical && (m.IsI || m.Shape == ShapeKind.U || m.Shape == ShapeKind.UD || m.Shape == ShapeKind.TR) && !purl.Contains(m)).ToList();
             var cleats = new List<string>();
-            foreach (var p in purl)
+            foreach (var p in purl.Where(m => !TrussBar(m)))                     // o toco horizontal do banzo no pilar não é terça (T-28)
                 foreach (var s in sups)
                 {
                     if (Math.Abs(p.Dir.Dot(s.Dir)) > 0.9) continue;
@@ -474,7 +481,7 @@ namespace HnMetal.Core
             var paired = new HashSet<string>(parts.Where(p => p.ConnType == "PRESILHA").SelectMany(p => p.Hosts));
             var comp = new List<string>(); var tens = new List<string>(); var other = new List<string>();
             var worst = new List<string>();
-            var entre = ChordSpans(ms);
+            var entre = ChordBracing(ms);
             foreach (var m in ms)
             {
                 if (m.IsRod) continue;
@@ -483,9 +490,20 @@ namespace HnMetal.Core
                 var sp = SectionGeometry.Props(p);
                 double rr = paired.Contains(m.Handle) ? Math.Max(sp.rx, sp.ry) : sp.rmin;   // L dupla com presilhas: r do conjunto ≈ r da L no eixo paralelo
                 if (rr <= 0) continue;
-                // banzo: comprimento entre travamentos (o pior entre o plano da treliça e fora dele); as outras peças, o comprimento todo
-                double len = entre.TryGetValue(m.Handle, out var le) ? le : m.Len;
-                double lr = len / rr;
+                // banzo: o pior L/r entre o plano da treliça e fora dele, cada um com o seu trecho e o seu raio; as outras peças, o comprimento todo
+                double len = m.Len, lr = len / rr;
+                if (entre.TryGetValue(m.Handle, out var cb))
+                {
+                    double ri = rr, ro = rr;
+                    if (!paired.Contains(m.Handle) && TwoAxes(p))
+                    {
+                        // SecY = direção da altura da seção. Se ela sai do plano da treliça (U deitado), fora do plano vale rx e no plano, ry
+                        bool deitado = Math.Abs(m.SecY.Dot(cb.Normal)) > 0.7;
+                        ro = deitado ? sp.rx : sp.ry; ri = deitado ? sp.ry : sp.rx;
+                    }
+                    bool fora = cb.Out / ro > cb.In / ri;
+                    len = fora ? cb.Out : cb.In; lr = fora ? cb.Out / ro : cb.In / ri;
+                }
                 string role = string.IsNullOrEmpty(m.Role) ? "" : m.Role;
                 if (Compressed.Contains(role) && lr > 200) { comp.Add(m.Handle); if (worst.Count < 3) worst.Add($"{role} {m.Profile} L={len:0} mm, L/r={lr:0}"); }
                 else if (TensionOnly.Contains(role) && lr > 300) tens.Add(m.Handle);
@@ -501,15 +519,24 @@ namespace HnMetal.Core
                 Detail = "Confira os travamentos adotados no cálculo.", Ref = "NBR 8800 5.2.8 / 5.3.4", Handles = other });
         }
 
+        /// <summary>Trechos destravados de um banzo: no plano da treliça e fora dele (mm), e a direção perpendicular a esse plano.</summary>
+        public struct ChordBrace { public double In, Out; public V3 Normal; }
+
+        /// <summary>Seção simétrica a um dos eixos x/y: cada plano tem o seu raio. Cantoneira fica com o raio mínimo.</summary>
+        static bool TwoAxes(Profile p) => p.Shape == ShapeKind.U || p.Shape == ShapeKind.UD || p.Shape == ShapeKind.UE || p.Shape == ShapeKind.I || p.Shape == ShapeKind.TR;
+
+        /// <summary>Maior trecho destravado de cada banzo, no plano ou fora dele (handle → mm).</summary>
+        public static Dictionary<string, double> ChordSpans(List<AuditMember> ms) => ChordBracing(ms).ToDictionary(k => k.Key, k => Math.Max(k.Value.In, k.Value.Out));
+
         /// <summary>
         /// Comprimento destravado de cada banzo (handle → mm). Os banzos são encadeados ponta a ponta (banzo em segmentos, emendas);
         /// no plano da treliça o trecho vai de nó a nó (pontas de diagonais e montantes); fora do plano, de terça a terça/frechal
         /// (banzo superior) ou de mão-francesa a mão-francesa (banzo inferior). As pontas da cadeia contam como travadas (apoios).
         /// Vale o maior trecho que passa pela peça.
         /// </summary>
-        public static Dictionary<string, double> ChordSpans(List<AuditMember> ms)
+        public static Dictionary<string, ChordBrace> ChordBracing(List<AuditMember> ms)
         {
-            var r = new Dictionary<string, double>();
+            var r = new Dictionary<string, ChordBrace>();
             var webs = ms.Where(m => m.Role == Roles.Diagonal || m.Role == Roles.Montante).ToList();
             foreach (var role in new[] { Roles.BanzoSup, Roles.BanzoInf })
             {
@@ -544,13 +571,17 @@ namespace HnMetal.Core
                     }
                     var ini = new double[chain.Count]; double tot = 0;
                     for (int i = 0; i < chain.Count; i++) { ini[i] = tot; tot += chain[i].Item1.Len; }
-                    var nos = new List<double>(); var trav = new List<double>();
+                    var nos = new List<double>(); var trav = new List<double>(); V3 normal = new V3(0, 0, 0);
                     for (int i = 0; i < chain.Count; i++)
                     {
                         var c = chain[i].Item1; V3 o = Ini(chain[i]), d = (Fim(chain[i]) - o).Unit;
                         foreach (var w in webs)
                             foreach (var e in new[] { w.P1, w.P2 })
-                                if (DistPointSeg(e, c.P1, c.P2) < c.R + w.R + 60) nos.Add(ini[i] + (e - o).Dot(d));
+                                if (DistPointSeg(e, c.P1, c.P2) < c.R + w.R + 60)
+                                {
+                                    nos.Add(ini[i] + (e - o).Dot(d));
+                                    var nv = d.Cross(w.Dir); if (nv.Len > normal.Len) normal = nv;   // a barra menos alinhada com o banzo define o plano
+                                }
                         foreach (var b in braces)
                         {
                             if (role == Roles.BanzoSup)
@@ -567,7 +598,8 @@ namespace HnMetal.Core
                     for (int i = 0; i < chain.Count; i++)
                     {
                         double a = ini[i], b = ini[i] + chain[i].Item1.Len;
-                        r[chain[i].Item1.Handle] = Math.Max(MaxSpan(nos, a, b), MaxSpan(trav, a, b));
+                        var c = chain[i].Item1; var n = normal.Len > 0.1 ? normal : c.Dir.Cross(new V3(0, 0, 1));
+                        r[c.Handle] = new ChordBrace { In = MaxSpan(nos, a, b), Out = MaxSpan(trav, a, b), Normal = n.Unit };
                     }
                 }
             }
@@ -696,7 +728,7 @@ namespace HnMetal.Core
             var g = proj.Grid;
             double a = g.AngleDeg * Math.PI / 180, ca = Math.Cos(a), sa = Math.Sin(a);
             var off = new List<string>();
-            foreach (var c in ms.Where(m => m.Vertical))
+            foreach (var c in ms.Where(m => m.Vertical && !TrussBar(m)))
             {
                 double dx = c.P1.X - g.OriginX, dy = c.P1.Y - g.OriginY;
                 double gx = dx * ca + dy * sa, gy = -dx * sa + dy * ca;

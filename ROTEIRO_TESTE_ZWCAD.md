@@ -252,4 +252,7 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (versão 2.10.0 em 1773731
 |---|---|---|
 | 137 | `HN_GALPAO` com pórtico em Treliça (duas águas), depois `HN_VERIFICAR_ESTRUTURA` | Nenhuma linha "Nó desencontrado", nenhuma "presilhas a menos", nenhuma "Fila de pilares sem contraventamento vertical". |
 | 138 | Na mesma janela, abrir a linha de esbeltez (L/r > 200) | Não lista banzo nenhum; o texto explica que o banzo é medido entre travamentos. Só aparecem as mãos-francesas `L 2" x 3/16"` (64 peças). |
-| 139 | Repetir o 137 com Águas = arco (as duas formas) | Mesmo resultado, sem "Nó desencontrado". No arco de banzos paralelos ainda aparece "cruzamento terça × viga sem suporte" (T-28, em aberto). |
+| 139 | Repetir o 137 com Águas = arco (as duas formas) | Sem "Nó desencontrado" e sem banzo na esbeltez. No arco de banzo reto aparecem montantes, diagonais e mãos-francesas com L/r > 200 (são reais). No de banzos paralelos, flecha 3000, aparecem 32 "cruzamento terça × viga sem suporte": é o frechal, que não tem ligação (T-29). |
+| 140 | `HN_COBERTURA` com os valores padrão, depois `HN_VERIFICAR_ESTRUTURA` | Nenhum erro: só a linha de informação das barras sem detalhe de nó. Nunca "Barra solta no espaço" para o banzo. |
+
+Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 137 e 138 certos. 139 falhou no arco de banzos paralelos com flecha de 3 m (36 banzos reprovados por engano), foi corrigido e passou. 140 falhou (6 banzos inferiores como "Barra solta", com a opção de apagar), foi corrigido e passou.

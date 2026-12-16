@@ -14,25 +14,30 @@ namespace HnMetal.Tests
     /// </summary>
     public class AuditoriaTrelicaTests
     {
-        static List<AuditIssue> Galpao(string aguas, out List<AuditMember> ms)
+        static List<AuditIssue> Galpao(string aguas, out List<AuditMember> ms, int flecha = 0)
         {
             Apoio.Catalogo(); Database d = null;
             Apoio.Rodar((db, tr) =>
             {
                 d = db; var p = ShedDef.Defaults(); p["tipo"] = "Treliça (tesoura)";
-                if (aguas != null) p["aguas"] = aguas;
+                if (aguas != null) p["aguas"] = aguas; p.Set("flecha", flecha);
                 new ShedBuilder(db, tr, p).Build();
             });
             return AuditRunner.Run(d, out ms, out _);
         }
 
         [Theory]
-        [InlineData(null)]
-        [InlineData(RoofArc.StraightBottom)]
-        [InlineData(RoofArc.ParallelBottom)]
-        public void Trelica_do_assistente_nao_gera_aviso_falso(string aguas)
+        [InlineData(null, 0)]
+        [InlineData(RoofArc.StraightBottom, 0)]
+        [InlineData(RoofArc.ParallelBottom, 0)]
+        [InlineData(RoofArc.ParallelBottom, 3000)]
+        public void Trelica_do_assistente_nao_gera_aviso_falso(string aguas, int flecha)
         {
-            var iss = Galpao(aguas, out var ms);
+            var iss = Galpao(aguas, out var ms, flecha);
+            Assert.DoesNotContain(iss, i => i.Title.Contains("fora dos eixos"));                       // montante não é pilar
+            // o toco do banzo no pilar não é terça (T-28)
+            Assert.DoesNotContain(iss.Where(i => i.Title.Contains("terça × viga")).SelectMany(i => i.Handles).SelectMany(h => h.Split(',')),
+                h => ms.Any(m => m.Handle == h && m.Role == Roles.BanzoInf && m.Horizontal));
             Assert.DoesNotContain(iss, i => i.Title.StartsWith("Nó desencontrado"));
             Assert.DoesNotContain(iss, i => i.Title.Contains("presilhas a menos"));
             Assert.DoesNotContain(iss, i => i.Title.Contains("sem contraventamento vertical"));
@@ -60,6 +65,48 @@ namespace HnMetal.Tests
             // cada segmento tem ~1,5 m, mas o trecho destravado fora do plano passa por mais de um segmento
             Assert.Contains(inf, m => sp[m.Handle] > m.Len + 1000);
             Assert.All(inf, m => Assert.InRange(sp[m.Handle], m.Len - 1, 3600));
+        }
+
+        /// <summary>T-16: cobertura sem pilares de aço (só treliças sobre apoios): montante não é pilar sem placa de base.</summary>
+        [Theory]
+        [InlineData("2 águas")] [InlineData(RoofArc.StraightBottom)] [InlineData(RoofArc.ParallelBottom)]
+        public void Cobertura_sem_pilares_nao_pede_placa_de_base(string forma)
+        {
+            Apoio.Catalogo(); Database d = null;
+            Apoio.Rodar((db, tr) => { d = db; var p = CoverDef.Defaults(); if (forma != "2 águas") p["forma"] = forma; new CoverBuilder(db, tr, p).Build(); });
+            var iss = AuditRunner.Run(d, out _, out _);
+            Assert.DoesNotContain(iss, i => i.Title.ToLowerInvariant().Contains("placa de base"));
+            Assert.DoesNotContain(iss, i => i.Title.Contains("pilar"));
+            // banzo sobre chapa de apoio não está solto, e nunca se oferece apagar (T-30)
+            Assert.DoesNotContain(iss, i => i.Title.StartsWith("Barra solta") || i.Title.StartsWith("Ponta solta") || i.Fix == FixKind.DeleteMember);
+            Assert.DoesNotContain(iss, i => i.Severity == Severity.Erro && i.Category == "Geometria");
+        }
+
+        [Fact]
+        public void Banzo_sem_apoio_avisa_mas_nao_oferece_apagar()
+        {
+            var ms = new List<AuditMember> { Barra("B", Roles.BanzoInf, "U 150x60x3", new V3(0, 0, 3000), new V3(6000, 0, 3000)) };
+            for (int i = 1; i < 4; i++) ms.Add(Barra("M" + i, Roles.Montante, "U 150x60x3", new V3(1500 * i, 0, 3020), new V3(1500 * i, 0, 4000)));
+            var iss = Audit.Run(ms, new List<AuditPart>(), new ProjectData());
+            Assert.Contains(iss, i => i.Title.StartsWith("Ponta solta") && i.Handles.Contains("B"));
+            Assert.DoesNotContain(iss, i => i.Fix == FixKind.DeleteMember && i.Handles.Contains("B"));
+            // sozinha no espaço, sem nada chegando nela, continua sendo sobra do modelo
+            Assert.Contains(Audit.Run(ms.Take(1).ToList(), new List<AuditPart>(), new ProjectData()), i => i.Title.StartsWith("Barra solta") && i.Fix == FixKind.DeleteMember);
+        }
+
+        /// <summary>Cada plano com o seu raio: U deitado tem rx fora do plano e ry no plano da treliça.</summary>
+        [Theory]
+        [InlineData(1500, 5800, false)]   // fora: 5800/58 = 100; no plano: 1500/18 = 82
+        [InlineData(1500, 12000, true)]   // fora: 12000/58 = 206
+        [InlineData(4000, 4000, true)]    // no plano: 4000/18 = 217
+        public void Banzo_usa_o_raio_de_cada_plano(double nos, double terças, bool reprova)
+        {
+            const double L = 12000; var y = new V3(0, 1, 0);      // treliça no plano XZ; altura do U na direção Y (deitado)
+            var ms = new List<AuditMember> { new AuditMember { Handle = "B", Role = Roles.BanzoSup, Profile = "U 150x60x3", P1 = new V3(0, 0, 0), P2 = new V3(L, 0, 0), D = 150, Bf = 60, Shape = ShapeKind.U, SecY = y } };
+            for (double x = nos; x < L - 1; x += nos) ms.Add(Barra("M" + x, Roles.Montante, "U 150x60x3", new V3(x, 0, -20), new V3(x, 0, -1000)));
+            for (double x = terças; x < L - 1; x += terças) ms.Add(Barra("T" + x, Roles.Terca, "U 150x60x3", new V3(x, -2500, 150), new V3(x, 2500, 150)));
+            var esb = Audit.Run(ms, new List<AuditPart>(), new ProjectData()).Where(i => i.Category == "Esbeltez").SelectMany(i => i.Handles);
+            Assert.Equal(reprova, esb.Contains("B"));
         }
 
         static AuditMember Barra(string h, string role, string perfil, V3 a, V3 b) =>
