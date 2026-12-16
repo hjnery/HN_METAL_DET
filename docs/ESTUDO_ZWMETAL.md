@@ -1,4 +1,4 @@
-# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.9.0, 16/12/2026)
+# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.10.4, 16/12/2026)
 
 Instaladores estudados: r408 (11/12/2026) e r410 (16/12/2026), mais um vídeo e duas fotos enviados em 16/12/2026.
 
@@ -13,7 +13,8 @@ organização e de lista de funções; desenho, texto e código são nossos. Os 
 
 ## 0 · Placar (onde estamos)
 Legenda: ✔ igual ou melhor · ◐ parcial · ✘ não temos. "Verificado" quer dizer testes automáticos e compilação contra a
-API do ZWCAD 2025, **fora do CAD**: nada das versões 1.4 a 2.9 rodou ainda dentro do ZWCAD.
+API do ZWCAD 2025, **fora do CAD**. A partir de 16/12/2026 parte do programa foi testada dentro do ZWCAD 2025 do
+escritório (ver a seção 7); o que ainda não foi visto lá está dito em cada item.
 
 | Grupo | Na 1.9 (início do estudo) | Agora (2.9) | O que entrou | O que falta |
 |---|---|---|---|---|
@@ -26,7 +27,7 @@ API do ZWCAD 2025, **fora do CAD**: nada das versões 1.4 a 2.9 rodou ainda dent
 | Soldagem | ◐ | ◐ | solda de fábrica × obra por ligação e relatório de soldas (2.8); ver o que é de obra (2.9) | soldar/dessoldar peça a peça, preparação de solda, comprimento de solda |
 | Ligações | ◐ (16 famílias) | ◐ (26 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7); refazer ligações (2.9) | consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento |
 | Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4); fábrica × obra por ligação e lista de parafusos separada (2.8); trocar parafuso em várias ligações (2.9) | parafuso avulso, inverter, obra × fábrica |
-| Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6); vigas secundárias (2.9) | telhas calandradas, beiral, frechal, contravento em tirante/compressão, vigas secundárias, escada, guarda-corpo, tubos, caldeiraria |
+| Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6); vigas secundárias (2.9); cobertura treliçada em arco, de banzo reto ou de banzos paralelos (2.10) | telhas calandradas, beiral, contravento em tirante/compressão, escada, guarda-corpo, tubos, caldeiraria; frechal sem ligação na treliça |
 | Vistas | ◐ | ◐ | vista alinhada com a peça (2.9) | vistas que se regeneram, detalhe ampliado, interromper vista |
 | Marcação | ◐ | ◐ | comparar conjuntos (2.6); tabela de marcação (2.9) | rótulo avulso, tabela de marcação editável |
 | Detalhamento | ◐ | ◐ | detalhe das ligações novas nas pranchas | símbolo de solda AWS, corte de detalhe |
@@ -139,3 +140,44 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
   "ponto no nó", folga do apoio e reabrir a janela clicando numa terça (hoje: `HN_INVERTER`, `HN_UNIR`, mover do CAD,
   ou apagar e lançar de novo).
 - Fotos: viga × pilar com talas de mesa (`HN_LIGTALASMESA`) e contravento em X de cantoneira (`HN_CONTRAVENTOX`).
+
+## 7 · Comparação na 2.10.4 (16/12/2026)
+
+### Placar resumido
+Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
+Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 134 comandos nossos contra cerca de
+370 do ZwMetal.
+
+### O que mudou da 2.9 para a 2.10.4
+| Assunto | ZwMetal | HN METAL DET 2.10.4 |
+|---|---|---|
+| Treliça em arco | macro de arco | ✔ nos dois assistentes (galpão e cobertura), banzo em segmentos retos, banzo inferior reto ou paralelo. Testado no ZWCAD: sem colisão |
+| Emenda de banzo dobrado | emenda de U | ✔ `HN_EMENDA` em U/Ue dobrado faz tala soldada por dentro da alma e avisa se ficar perto de um nó. Testado no ZWCAD |
+| Auditoria de treliça | auditoria do projeto | ✔ nó soldado não é "nó desencontrado"; banzo medido entre travamentos, no plano e fora dele; presilhas pela regra do gerador; aviso de mão-francesa esbelta já no assistente. Testado no ZWCAD. O ZwMetal não faz verificação de norma |
+| Correntes | macro de correntes | ✔ desencontradas, cada uma no seu furo, também na correção automática |
+| Pranchas | gerenciador com revisões e carimbo por bloco | ◐ texto com a largura real da fonte, vistas dentro da área útil, chamadas e nomes sem sobrepor, conferência que enxerga as cotas (2.10.4, **falta ver no ZWCAD**). Continua sem gerenciador de revisões nem carimbo por bloco com tokens |
+| Importar cálculo | IFC | ◐ CYPE (HTML, STP, DXF 3D) mantendo o aço do cálculo e sem eixo em nó de treliça (2.10.4, falta ver no ZWCAD). Sem importar IFC |
+| Paleta | uma por família | ✔ uma só por etapas; na 2.10.4 os textos cabem na largura mínima (falta ver no ZWCAD) |
+
+### O que já foi visto dentro do ZWCAD 2025
+Roteiro completo do dono em 16/12/2026 e as conferências da sessão do PC: assistentes de galpão (duas águas e arco),
+cobertura, auditoria, colisão, emenda soldada, vista da peça, listas e relatórios, exportação IFC (arquivo gerado).
+Ainda não vistos lá: passos 38, 50, 52, 57 a 59, 69, 78, 83, parte do 130 e os 146 a 156 (2.10.4); pranchas do arco;
+IFC aberto em outro programa.
+
+### Onde o ZwMetal ainda está na frente (por peso no dia a dia)
+1. **Usinagem avulsa:** recorte, entalhe, corte por plano, boca de lobo, meia-esquadria, furo oblongo.
+2. **Ligações:** consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado;
+   frechal sem ligação na treliça (nosso, aberto).
+3. **Macros:** escada, guarda-corpo, telhas calandradas, beiral, contravento em tirante/compressão, tubos e caldeiraria.
+4. **Pranchas:** gerenciador com revisões, carimbo por bloco com tokens, vistas que se regeneram, símbolo de solda AWS.
+5. **Chapas:** várias dobras, bandeja, transição, chapa por m².
+6. **Parafuso e solda avulsos**, colisão de chave, chapas e parafusos no IFC, importar IFC, concreto avulso.
+7. **Catálogos:** tabelas de fabricante para Z, cartola e cantoneira desigual; WF americano.
+8. **Configuração única** com salvar como padrão e exportar.
+
+### Onde o nosso está na frente
+Verificações da NBR 8800 com o item da norma na janela da ligação e na auditoria; desenho ao vivo cotado ao editar a
+ligação; assistentes completos de galpão, cobertura e mezanino; importação do CYPE; avisos do modelo sempre à vista;
+testes automáticos (290) que travam o comportamento a cada versão.
