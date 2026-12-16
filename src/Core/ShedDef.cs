@@ -157,7 +157,7 @@ namespace HnMetal.Core
             p.Set("vao", 20000); p.Set("npor", 8); p.Set("esp", 5000); p.Set("altura", 6000); p.Set("incl", 10); p.Set("flecha", 0);
             p["aguas"] = "2 águas"; p.Set("eixos", true);
             p["tipo"] = "Alma cheia (viga I)"; p["pilar"] = "W310x38,7"; p["viga"] = "W310x32,7";
-            p["trel"] = "Pratt"; p.Set("h0", 1000); p.Set("paineis", 0);
+            p["trel"] = "Pratt"; p.Set("h0", 600); p.Set("paineis", 0);   // 600 mm no apoio: decisão do Henrique (16/12/2026); com 1000 os banzos ficavam afastados demais
             p["bs"] = "U 150x60x3"; p["bi"] = "U 150x60x3"; p["diag"] = "L 2\" x 3/16\""; p["mont"] = "L 2\" x 3/16\"";
             p["terca"] = "Ue 150x60x20x2,65"; p.Set("smax", 1700);
             p["telha"] = Catalog.RoofSheets.FirstOrDefault(r => r.Name.StartsWith("TP 40/980 #0,50"))?.Name ?? "Não desenhar";

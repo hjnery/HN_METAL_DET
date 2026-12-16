@@ -2,6 +2,13 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.10.3 — TRELIÇA DO GALPÃO COM 600 mm NO APOIO (16/12/2026)
+  D-01  HN_GALPAO: a altura padrão da treliça no apoio passou de 1000 para 600 mm (decisão do dono: com 1000 os
+        banzos ficavam afastados demais). Com vão de 20 m e 10 %, a treliça fica com 1,6 m na cumeeira.
+        O galpão treliçado padrão sai sem aviso de mão-francesa e sem erro na auditoria. Só fora do CAD.
+        Só muda o valor proposto na janela; galpões já lançados e valores digitados não mudam.
+        O HN_COBERTURA continua propondo 800 mm.
+
 NOVO NA 2.10.2 — MÃO-FRANCESA NA TRELIÇA ALTA, EMENDA SOLDADA E AUDITORIA TESTADA NO ZWCAD (16/12/2026)
   C-01  Mão-francesa de treliça (HN_GALPAO e HN_COBERTURA): quando a 45° ela passaria de L/r 200, o assistente
         a põe mais em pé, só o necessário, até 2 na vertical para 1 na horizontal. Se nem assim couber, ela fica

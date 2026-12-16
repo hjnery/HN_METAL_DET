@@ -56,5 +56,15 @@ namespace HnMetal.Tests
             Assert.Equal(32, fora);                                             // só as vizinhas da cumeeira (treliça com mais de 2 m)
             Assert.True(b.Problems.Any(x => x.StartsWith("32 mão(s)-francesa(s)") && x.Contains("L 3\" x 3/16\"")), string.Join(" | ", b.Problems));
         }
+
+        [Fact]
+        public void Galpao_trelicado_padrao_sai_sem_aviso_e_sem_erro_na_auditoria()
+        {
+            Apoio.Catalogo(); Database d = null; ShedBuilder sb = null;
+            Apoio.Rodar((db, tr) => { d = db; var p = ShedDef.Defaults(); p["tipo"] = "Treliça (tesoura)"; Assert.Equal(600, p.Num("h0")); sb = new ShedBuilder(db, tr, p); sb.Build(); });
+            Assert.DoesNotContain(sb.Problems, x => x.Contains("L/r >"));
+            var erros = AuditRunner.Run(d, out _, out _).Where(i => i.Severity == Severity.Erro).ToList();
+            Assert.True(erros.Count == 0, string.Join(" | ", erros.Select(e => e.Title + " :: " + e.Detail)));
+        }
     }
 }

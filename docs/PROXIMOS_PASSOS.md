@@ -237,3 +237,6 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-16, T-17, T-28 (parte) e T-30:** corrigidos e conferidos no ZWCAD pela sessão do PC (commit e35a7f9).
 - **Falta ver no ZWCAD:** passos 141 a 144 do roteiro.
 - Continuam abertas: T-11, T-13 a T-15, T-18 a T-20, T-22 a T-24, T-28 (frechal × banzo, 32 avisos), T-29 e os passos sem teste.
+
+### Versão 2.10.3 (16/12/2026)
+- **Decisão do dono:** altura padrão da treliça no apoio do `HN_GALPAO` = 600 mm (era 1000). Feito em `ShedDef.Defaults`. O `HN_COBERTURA` continua com 800 mm (não foi perguntado). Galpão treliçado padrão: nenhuma mão-francesa fora de L/r 200 e nenhum erro na auditoria (teste fora do CAD). Falta ver no ZWCAD: passo 145.
