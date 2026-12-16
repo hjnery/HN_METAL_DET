@@ -173,11 +173,11 @@ namespace HnMetal.UI
             Hover(cMat, "Material aplicado às próximas peças lançadas. Para mudar peças existentes: selecione e use Propriedades.");
             body.Controls.Add(Row(lMat, cMat));
             Sec("LANÇAR");
-            Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes");
+            Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes", "HN_CHAPA");
             Sec("TRAVAMENTOS");
             Tiles("HN_TERCAS", "HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_CONTRAVENTOX", "HN_MAOFRANCESA", "HN_ESTICADOR");
             Sec("EDITAR");
-            Tiles("HN_PROPRIEDADES", "HN_COPIARPROP", "HN_ATUALIZAR", "HN_ATUALIZARCAMADAS", "HN_GRUPOS", "HN_AGRUPAR", "HN_DESAGRUPAR", "HN_EIXOS");
+            Tiles("HN_PROPRIEDADES", "HN_INVERTER", "HN_UNIR", "HN_QUEBRAR", "HN_COPIARVAOS", "HN_COPIARPROP", "HN_ATUALIZAR", "HN_ATUALIZARCAMADAS", "HN_GRUPOS", "HN_AGRUPAR", "HN_DESAGRUPAR", "HN_EIXOS");
 
             // ===== 3 LIGAÇÕES
             body = flows[2];
@@ -197,7 +197,7 @@ namespace HnMetal.UI
             Sec("ROTEIRO");
             body.Controls.Add(steps[6]);
             Sec("CONFERIR");
-            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_CADERNOLIGACOES", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
+            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_COMPARAR", "HN_AUDITARCHAPAS", "HN_TABELAFUROS", "HN_CADERNOLIGACOES", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
             Sec("AVISOS DO MODELO");
             lWarnHead.Margin = new Padding(0, 2, 0, 4);
             body.Controls.Add(lWarnHead); body.Controls.Add(warnList);

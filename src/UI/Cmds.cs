@@ -58,6 +58,11 @@ namespace HnMetal.UI
             A("viga", "HN_VIGA", "Viga", "Clique as pontas. Continua da última ponta até Enter.", true);
             A("barra", "HN_BARRA", "Barra", "Peça linear qualquer, com a linha no centro da seção.");
             A("cruzamentos", "HN_PILAR Intersecoes", "Pilares nos eixos", "Janela em planta: um pilar em cada cruzamento de eixos.");
+            A("inverter", "HN_INVERTER", "Inverter peça", "Troca as pontas: a abertura do U, Ue ou cantoneira passa para o outro lado.");
+            A("unir", "HN_UNIR", "Unir peças", "Junta peças alinhadas do mesmo perfil que estão ponta com ponta.");
+            A("quebrar", "HN_QUEBRAR", "Quebrar peça", "Corta a peça em duas no ponto clicado, com folga opcional.");
+            A("copiarvaos", "HN_COPIARVAOS", "Copiar por vãos", "Repete as peças selecionadas numa direção, com os vãos que você digitar (3x6000 4500).");
+            A("chapa", "HN_CHAPA", "Chapa avulsa", "Chapa retangular com malha de furos opcional, no ponto clicado.");
             A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
 
             P(TabModelo, "Travamentos", Fam.Travar);
@@ -107,6 +112,9 @@ namespace HnMetal.UI
             A("avisos", "HN_AVISOS", "Avisos", "Lista dos avisos do modelo, com zoom em cada um.");
             A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
             A("colisao", "HN_COLISAO", "Colisão", "Peças que entram uma na outra e parafusos sobrepostos.");
+            A("tabelafuros", "HN_TABELAFUROS", "Tabela de furação", "Furo padrão, borda mínima e passo mínimo de cada parafuso do catálogo; grava em Excel.");
+            A("auditarchapas", "HN_AUDITARCHAPAS", "Auditar chapas", "Chapas por espessura; aponta as espessuras fora da tabela comercial.");
+            A("comparar", "HN_COMPARAR", "Comparar conjuntos", "Diz se dois conjuntos de peças são iguais e lista as diferenças.");
             A("caderno", "HN_CADERNOLIGACOES", "Caderno de ligações", "As ligações do modelo por tipo e parâmetros iguais, com as verificações; grava em Excel.");
             A("planocorte", "HN_PLANOCORTE", "Plano de corte", "Encaixa as peças em barras de 6 ou 12 m, com a perda da serra; grava em Excel.");
             A("compras", "HN_LISTACOMPRAS", "Lista de compras", "Barras por perfil, chapas por espessura e fixadores; grava em Excel.");

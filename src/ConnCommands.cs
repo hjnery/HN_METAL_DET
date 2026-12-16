@@ -744,6 +744,12 @@ namespace HnMetal
             {
                 var g0 = hosts.Length > 0 ? GeoByHandle(db, tr, hosts[0]) : null;
                 var g1 = hosts.Length > 1 ? GeoByHandle(db, tr, hosts[1]) : null;
+                if (pd.ConnType == ConnectionDefs.LoosePlate)      // chapa avulsa: não tem peça hospedeira, a posição fica nos parâmetros
+                {
+                    var ckp = Connections.RebuildLoosePlate(db, tr, connId, p, Connections.NewId());
+                    if (ckp == null) { if (ed != null) Msg(ed, "A posição da chapa não está gravada. Apague e lance de novo."); return null; }
+                    tr.Commit(); return ckp;
+                }
                 if (g0 == null) { if (ed != null) Msg(ed, "A peça onde a ligação estava não existe mais. Apague a ligação."); return null; }
                 string nid = Connections.NewId();
                 switch (pd.ConnType)

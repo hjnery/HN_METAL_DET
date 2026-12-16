@@ -35,6 +35,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
                 case ConnectionDefs.Studs: StudsSk(d); break;
+                case ConnectionDefs.LoosePlate: d.Rect(50, 20, 120, 110, "plate"); d.Bolt(80, 45); d.Bolt(140, 45); d.Bolt(80, 105); d.Bolt(140, 105); d.Line("sec", 50, 140, 170, 140); d.Line("sec", 36, 20, 36, 130); break;
             }
         }
 

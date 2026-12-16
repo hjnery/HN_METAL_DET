@@ -116,6 +116,15 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 87. `HN_CONECTORES` numa viga W: pinos em cima da mesa, no eixo, com o passo pedido e a mesma sobra nas duas pontas. Edite (`HN_EDITARLIGACAO`) para 2 filas. **Print de lado.**
 88. `HN_CADERNOLIGACOES` num galpão do assistente: a linha de comando lista L1, L2… com a quantidade; grave o CSV. **Mande o arquivo.**
 
+## Editar peças, chapa avulsa e comparar (2.6)
+89. `HN_INVERTER` numa terça Ue: as abas passam para o outro lado; a alma e o comprimento ficam iguais. **Print antes e depois.**
+90. `HN_UNIR` em três terças alinhadas de vãos vizinhos (lançadas pelo `HN_TERCAS`): viram uma peça só. Com uma terça de outra linha na seleção, ela fica como estava.
+91. `HN_QUEBRAR` numa viga: clique a viga, o ponto e folga 10. Ficam duas peças com 10 mm entre elas.
+92. `HN_COPIARVAOS`: selecione um pórtico, dois pontos na direção do galpão e digite `3x6000`. Três cópias, a 6, 12 e 18 m. **Print em planta.**
+93. `HN_CHAPA`: 200 × 300, com furos 2 × 2. Clique um ponto em planta e outro numa elevação (UCS girado). **Print**; depois `HN_EDITARLIGACAO` na chapa, mudando a largura.
+94. `HN_COMPARAR`: dois pórticos iguais (resposta: IGUAIS); apague uma peça de um deles e repita (lista a diferença). **Print da linha de comando.**
+95. `HN_TABELAFUROS` e `HN_AUDITARCHAPAS`: grave a tabela e **mande o arquivo**; a auditoria lista as espessuras do modelo.
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

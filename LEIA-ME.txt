@@ -2,6 +2,25 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.6 — EDITAR PEÇAS, CHAPA AVULSA, COMPARAR CONJUNTOS E TABELAS
+---------------------------------------------------------------------
+H-01  HN_INVERTER: troca as pontas das peças selecionadas. A alma fica onde está e a abertura do U, Ue ou
+      cantoneira passa para o outro lado (serve para virar uma terça). Ligações já lançadas não acompanham.
+H-02  HN_UNIR: junta peças alinhadas, do mesmo perfil, aço e posição de seção, que estão ponta com ponta
+      (folga até 20 mm, ou a que você digitar). A primeira é esticada e as outras são apagadas.
+H-03  HN_QUEBRAR: corta a peça em duas no ponto clicado, com folga opcional (a mais de 100 mm de cada ponta).
+H-04  HN_COPIARVAOS: repete as peças selecionadas numa direção (dois pontos), com os vãos digitados
+      (ex.: 3x6000 4500). As ligações não são copiadas: lance uma e use HN_PROPAGARLIGACAO.
+H-05  HN_CHAPA: chapa retangular avulsa com malha de furos opcional, no plano de trabalho atual, com o canto no
+      ponto clicado. Confere borda e passo dos furos. Edita com HN_EDITARLIGACAO, entra na lista e no DXF.
+H-06  HN_COMPARAR: selecione dois conjuntos; o programa diz se são iguais (perfil, aço, comprimento e peças de
+      ligação, por quantidade) e lista as diferenças. A posição das peças dentro do conjunto não é conferida.
+H-07  HN_TABELAFUROS: furo padrão, borda mínima e passo mínimo de cada parafuso do catálogo, em Excel
+      (os mesmos valores da NBR 8800 que o programa já usa nas verificações).
+H-08  HN_AUDITARCHAPAS: chapas do modelo por espessura; aponta e seleciona as de espessura fora da tabela comercial.
+O comparativo com o ZwMetal está atualizado em docs/ESTUDO_ZWMETAL.md (placar na seção 0).
+Verificado fora do CAD (208 testes, compilação contra a API do ZWCAD 2025); falta o ZWCAD.
+
 NOVO NA 2.5 — PLACA DE BASE DUPLA, CONECTORES E CADERNO DE LIGAÇÕES
 ------------------------------------------------------------------
 G-01  HN_PLACABASEDUPLA: selecione DOIS pilares verticais paralelos (até 3 m um do outro, bases no mesmo nível).
