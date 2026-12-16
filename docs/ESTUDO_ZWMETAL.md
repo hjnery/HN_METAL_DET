@@ -57,7 +57,7 @@ cobertura e mezanino.
 |---|---|---|
 | Faixa de opções (ribbon) | Abas próprias: Iniciar · Modelagem 3D · Documentação 2D · Ferramentas, com painéis por família | ✔ faixa "HN METAL" montada a partir da mesma lista de comandos da paleta (2.0); se o ZWCAD não tiver a biblioteca da faixa, a paleta cobre tudo |
 | Paletas | Uma paleta por família, com engrenagem de configuração no topo | ✔ uma paleta em 5 etapas (Projeto, Modelo, Ligações, Conferir, Pranchas) com o próximo passo marcado e avisos à vista |
-| Ícones | ~370 comandos com ícone e cor por família | ✔ ícones próprios, cor por família, iguais na faixa, na paleta e no navegador (~110 comandos) |
+| Ícones | ~370 comandos com ícone e cor por família | ✔ ícones próprios, cor por família, iguais na faixa, na paleta e no navegador (96 comandos) |
 | Navegador | Árvore do projeto com abas | ✔ `HN_NAVEGADOR`: peças por função, ligações, marcas, com busca e seleção |
 | Janelas de ligação | Abas por assunto, figura com medidas numeradas, miniatura por variante | ✔ seções na lateral, desenho ao vivo cotado e verificações NBR 8800 na própria janela (o ZwMetal não mostra verificação) |
 | Modelos com nome | Um arquivo de modelos por tipo de ligação | ✔ Modelo › Salvar como, em todas as janelas de ligação e assistentes |
