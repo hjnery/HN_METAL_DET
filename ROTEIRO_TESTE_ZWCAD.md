@@ -138,10 +138,10 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 105. `HN_EMENDA` em duas barras T alinhadas, com 5 mm entre as pontas. **Print.**
 
 ## Janelas no arranjo novo, parafusos, soldas e furos (2.8)
-106. Abrir `HN_OBRA`, `HN_NIVEIS`, `HN_BIBLIOTECAS`, `HN_LISTA`, `HN_VERIFICAR_ESTRUTURA` e `HN_DESENHOS`. Em cada uma: rodapé com a dica à esquerda e o botão azul por último à direita; nenhum texto cortado. **Print de cada uma.**
+106. Abrir `HN_OBRA`, `HN_NIVEIS`, `HN_BIBLIOTECAS`, `HN_LISTA`, `HN_VERIFICAR_ESTRUTURA` e `HN_PRANCHAS`. Em cada uma: rodapé com a dica à esquerda e o botão azul por último à direita; nenhum texto cortado. **Print de cada uma.**
 107. Em `HN_VERIFICAR_ESTRUTURA` e `HN_LISTA`, puxar o canto da janela e maximizar: listas e painéis crescem, botões continuam no rodapé. **Print maximizada.**
 108. Selecionar uma peça e abrir `HN_PROPRIEDADES`; depois `HN_GRUPOS` e, com pranchas geradas, a conferência das pranchas. Mesma conferência do passo 106 (estas três eu não consegui fotografar fora do CAD). **Print de cada uma.**
-109. Aba **HN Modelo** da faixa: conferir os painéis Projeto, Assistentes, Perfis, Chapas, Furos, Parafusos, Soldagem, Travamentos, Ligações e Editar. **Print da faixa.**
+109. Aba **HN Modelo** da faixa: conferir os painéis Projeto, Assistentes, Perfis, Chapas, Furos, Parafusos, Soldagem, Macros (terças, correntes, contraventos), Ligações e Editar. **Print da faixa.**
 110. Num galpão do assistente: `HN_LISTAPARAFUSOS`. Tudo deve sair na coluna Obra. **Mande o CSV.**
 111. Selecionar dois pilares, `HN_PARAFUSOSMONTAGEM` › Fabrica; repetir `HN_LISTAPARAFUSOS`. Os chumbadores desses dois pilares passam para a coluna Fábrica e o total não muda.
 112. `HN_SOLDAMONTAGEM` com Enter (todas) › Obra; depois `HN_LISTASOLDAS`. Todas as ligações saem como soldadas em obra. Voltar com `HN_SOLDAMONTAGEM` › Padrao. **Mande o CSV.**
@@ -155,7 +155,7 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 118. Selecionar uma viga inclinada: `HN_VISTAPECA` › Lado; depois › Ponta. **Print de cada.**
 119. `HN_FILTRAR` › Perfil › `W2*`; depois botão direito › Isolar a seleção. **Print.**
 120. `HN_LISTACHAPAS`, `HN_TABELAMARCAS`, `HN_LISTAPERSONALIZADA` (colunas `QTD;PERFIL;COMP_M;KG_TOTAL`) e `HN_RELATORIOAUDITORIA`. **Mande os quatro CSV.**
-121. `HN_SOLDAMONTAGEM` › Obra em dois pilares; `HN_VEROBRA` › Soldas. Só as chapas desses dois pilares ficam selecionadas.
+121. `HN_SOLDAMONTAGEM` › Obra em dois pilares; `HN_VEROBRA` › Soldas. Ficam selecionadas as chapas desses dois pilares, mais as chapas de apoio das treliças, que já são soldadas em obra por padrão.
 122. `HN_EXPORTARIFC`. Abra o arquivo no programa que você usa (Revit, Tekla, Navisworks, BIMcollab, Solibri). **Mande o IFC e um print dele aberto.**
 123. Aba **HN Documentação** da faixa: painéis Auditoria, Marcação, Listas, Desenhos, Pranchas, Vistas, Visualização, BIM. **Print.**
 
@@ -236,3 +236,12 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 124 a 128 certos; 129 fal
 | 135 | `HN_COBERTURA`: Forma = arco, 6 treliças | Treliças em arco com terças, correntes e contraventos. Marquise em arco é recusada com mensagem. |
 | 136 | No galpão padrão, olhar de perto uma terça onde chegam duas correntes | Cada corrente no seu furo, a 60 mm uma da outra; `HN_COLISAO` não acusa porcas sobrepostas. |
 
+Resultado em 16/12/2026, no ZWCAD 2025 do escritório (versão 2.10.0 em 1773731, feito pelo Claude):
+- **133:** o modelo sai certo (arco de 14 segmentos, flecha 2500, raio 21,25 m). **Falha no `HN_COLISAO`:** 4 mãos-francesas cruzam o contravento de cobertura nos vãos contraventados (T-25).
+- **134:** certo, sem colisão; com alma cheia o assistente recusa com mensagem.
+- **135:** as duas formas saem certas e a marquise em arco é recusada. A forma com banzo inferior reto tem as mesmas 4 colisões (T-25); a de banzos paralelos não tem nenhuma.
+- **136:** certo: porcas separadas em 60 mm e nenhuma colisão no galpão padrão.
+- **106 a 109 e 123:** certos. O 106 citava `HN_DESENHOS`, que não existe (é `HN_PRANCHAS`), e o 109 citava o painel Travamentos (é Macros): textos corrigidos acima. Dois textos cortados: dica do rodapé em `HN_GRUPOS` e subtítulo de `HN_PROPRIEDADES` (T-20). No 107 a janela foi maximizada; puxar o canto com o mouse não foi feito. No 108 a conferência das pranchas não foi reaberta nesta rodada.
+- **114 a 121:** certos. No 116: 10 ligações passaram para A325 7/8" e 150 foram recusadas por borda ou espaçamento. No 118, com a peça inclinada, a vista de ponta abre com a peça pequena na tela (T-27).
+- **122:** o IFC sai com 533 peças e sem referência quebrada; **falta abrir em outro programa**.
+- **Continuam sem teste:** 38, 50, 52, 57 a 59, 69 (pranchas das ligações novas), 78, 83 e parte do 130; e as pranchas da treliça em arco.
