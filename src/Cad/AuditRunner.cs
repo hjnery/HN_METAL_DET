@@ -33,7 +33,7 @@ namespace HnMetal.Cad
                     if (PartData.IsPartDict(dict))
                     {
                         var pd = PartData.FromDict(dict);
-                        parts.Add(new AuditPart { Handle = br.Handle.ToString(), ConnType = pd.ConnType, Spec = pd.Spec ?? "", Hosts = pd.Hosts.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries) });
+                        parts.Add(new AuditPart { Handle = br.Handle.ToString(), Pos = V(Point3d.Origin.TransformBy(br.BlockTransform)), ConnType = pd.ConnType, Spec = pd.Spec ?? "", Hosts = pd.Hosts.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries) });
                         if (pd.Checks.Length > 0 && !pd.Checks.StartsWith("0 erro")) checksBad.Add(br.Handle.ToString());
                         continue;
                     }
