@@ -152,4 +152,34 @@ namespace HnMetal.Core
             return r;
         }
     }
+
+    /// <summary>
+    /// Mão-francesa que cruza o contravento de cobertura no arco: o contravento vai reto de uma terça a outra, por baixo do arco,
+    /// e a mão-francesa comprida passa por ele. Decisão do Henrique (16/12/2026): só ela fica mais em pé, até livrar o contravento.
+    /// </summary>
+    public static class KneeClear
+    {
+        /// <summary>Folga entre as faces da mão-francesa e do contravento (mm).</summary>
+        public const double Play = 10;
+        /// <summary>Distância mínima entre eixos: cantoneira por qualquer lado (meia diagonal) + meio contravento + folga.</summary>
+        public static double AxisGap(double leg, double brace) => leg * Math.Sqrt(2) / 2 + brace / 2 + Play;
+
+        /// <summary>
+        /// Afastamento horizontal do topo da mão-francesa. Devolve <paramref name="reach"/> quando nada encosta; senão o maior valor que livra
+        /// os contraventos, sem passar de <paramref name="min"/>. <paramref name="ok"/> = false: não coube, fica o valor original.
+        /// </summary>
+        public static double Reach(double reach, double min, Func<double, Tuple<V3, V3>> axis, IList<Tuple<V3, V3>> braces, double gap, out bool ok)
+        {
+            bool Free(double a, double gp)
+            {
+                var k = axis(a);
+                foreach (var b in braces) if (Audit.SegSegDist(k.Item1, k.Item2, b.Item1, b.Item2, out _, out _) < gp) return false;
+                return true;
+            }
+            ok = true;
+            if (Free(reach, gap - Play)) return reach;                    // só passa perto: não mexe
+            for (double a = reach - 25; a >= min; a -= 25) if (Free(a, gap)) return a;
+            ok = false; return reach;
+        }
+    }
 }

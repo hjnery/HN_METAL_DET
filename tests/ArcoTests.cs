@@ -113,6 +113,55 @@ namespace HnMetal.Tests
             Conferir(s, ms, b.Problems, 3, new ShedLayout(p).Panels, RoofArc.IsParallel(forma), 2500);
         }
 
+        /// <summary>T-25: no arco, a mão-francesa que cruza o contravento fica mais em pé; as outras não mudam.</summary>
+        [Theory]
+        [InlineData("galpao", RoofArc.StraightBottom, 20000, 0)] [InlineData("galpao", RoofArc.ParallelBottom, 20000, 3000)]
+        [InlineData("galpao", RoofArc.StraightBottom, 15000, 0)] [InlineData("galpao", RoofArc.StraightBottom, 25000, 0)]
+        [InlineData("cobertura", RoofArc.StraightBottom, 15000, 0)] [InlineData("cobertura", RoofArc.ParallelBottom, 15000, 0)]
+        public void Mao_francesa_nao_cruza_contravento(string motor, string forma, int vao, int flecha)
+        {
+            List<MemberGeo> ms = null; List<string> avisos = null;
+            Apoio.Rodar((db, tr) =>
+            {
+                if (motor == "galpao")
+                {
+                    var p = ShedDef.Defaults(); p["tipo"] = "Treliça (tesoura)"; p["aguas"] = forma; p.Set("vao", vao); p.Set("flecha", flecha);
+                    var b = new ShedBuilder(db, tr, p); b.Build(); avisos = b.Problems;
+                }
+                else
+                {
+                    var p = CoverDef.Defaults(); p["forma"] = forma; p.Set("flecha", flecha);
+                    var b = new CoverBuilder(db, tr, p); b.Build(); avisos = b.Problems;
+                }
+                ms = Geos(db, tr);
+            });
+            var mf = ms.Where(m => m.Data.Role == Roles.MaoFrancesa).ToList();
+            var cv = ms.Where(m => m.Data.Role == Roles.Contravento && Math.Abs(m.P2.Y - m.P1.Y) > 500).ToList();
+            Assert.NotEmpty(mf); Assert.NotEmpty(cv);
+            double menor = mf.Min(a => cv.Min(b => Audit.SegSegDist(A(a), B(a), A(b), B(b), out _, out _)));
+            var alcance = mf.GroupBy(m => Math.Round(Math.Abs(m.P2.X - m.P1.X))).OrderByDescending(g => g.Key).Select(g => $"{g.Key}x{g.Count()}");
+            _out.WriteLine($"{motor} {forma} {vao}: menor distância {menor:0.0}; alcances {string.Join(" ", alcance)}; {string.Join(" | ", avisos)}");
+            Assert.DoesNotContain(avisos, x => x.Contains("não coube mais em pé"));
+            Assert.True(menor >= 44, $"menor distância {menor:0.0} mm");
+        }
+
+        [Fact]
+        public void Mao_francesa_so_muda_quando_encosta()
+        {
+            // mão-francesa no plano XZ, subindo para +X; contravento paralelo a Y cruzando por cima, a uma distância conhecida
+            Tuple<V3, V3> Eixo(double a) => Tuple.Create(new V3(0, 0, 0), new V3(a, 0, 1000));
+            Tuple<V3, V3> Barra(double x, double z) => Tuple.Create(new V3(x, -500, z), new V3(x, 500, z));
+            double gap = KneeClear.AxisGap(50, 16);
+            Assert.Equal(1000, KneeClear.Reach(1000, 500, Eixo, new List<Tuple<V3, V3>>(), gap, out bool ok)); Assert.True(ok);
+            Assert.Equal(1000, KneeClear.Reach(1000, 500, Eixo, new[] { Barra(500 + 48 * Math.Sqrt(2), 500) }, gap, out ok)); Assert.True(ok);   // 48 mm: perto, sem encostar
+            double r = KneeClear.Reach(1000, 500, Eixo, new[] { Barra(500, 500) }, gap, out ok);
+            Assert.True(ok); Assert.InRange(r, 500, 975); var e = Eixo(r); Assert.True(Audit.DistPointSeg(new V3(500, 0, 500), e.Item1, e.Item2) >= gap);
+            Assert.Equal(1000, KneeClear.Reach(1000, 950, Eixo, new[] { Barra(500, 500) }, gap, out ok)); Assert.False(ok);                  // não cabe: avisa e mantém
+        }
+
+        readonly Xunit.Abstractions.ITestOutputHelper _out;
+        public ArcoTests(Xunit.Abstractions.ITestOutputHelper o) { _out = o; }
+
         [Fact]
         public void Arco_impossivel_nao_deixa_gerar()
         {

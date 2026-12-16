@@ -339,6 +339,7 @@ namespace HnMetal.Cad
             {
                 int step = p["maof"].StartsWith("Todas") ? 1 : 2;
                 var tp = Catalog.Find(p["terca"]);
+                var roofBraces = RoofBraces();
                 foreach (var water in new[] { "E", "D" })
                 {
                     var ys = water == "E" ? L.PurlinYLeft : L.PurlinYRight;
@@ -354,10 +355,16 @@ namespace HnMetal.Cad
                                 if (!purl.TryGetValue($"{water}|{j}|{bay}", out var pg) || pg == null) continue;
                                 double zbBottom = L.BotZ(ys[j]) - L.DBI / 2, rise = L.RoofZ(ys[j]) - zbBottom;
                                 double a = Math.Max(300, Math.Min(rise, L.Lb / 2 - 200));
-                                double xTop = i * L.Lb + sg * a;
-                                double zp = pg.Param(P(xTop, ys[j], L.RoofZ(ys[j])));
-                                Point3d top = pg.At(-(tp?.Bf ?? 60) / 2 - 15, pg.YMid, zp);
-                                Point3d bot = P(i * L.Lb, top.Y, zbBottom - 45);
+                                int ii = i, jj = j;
+                                Tuple<Point3d, Point3d> Axis(double reach)
+                                {
+                                    double zp = pg.Param(P(ii * L.Lb + sg * reach, ys[jj], L.RoofZ(ys[jj])));
+                                    Point3d t = pg.At(-(tp?.Bf ?? 60) / 2 - 15, pg.YMid, zp);
+                                    return Tuple.Create(P(ii * L.Lb, t.Y, zbBottom - 45), t);
+                                }
+                                if (L.Arc != null) a = TrussKit.KneeReach(a, rise, Axis, roofBraces, p["perfilMaof"], p["barraCv"], Problems,
+                                        chord, pg, p.Bool("lKneeB") ? KneeParams(Catalog.Find(p["perfilMaof"])) : null);
+                                Point3d bot = Axis(a).Item1, top = Axis(a).Item2;
                                 var mf = Add(MemberKind.Barra, p["perfilMaof"], bot, top, 0, Justify.Centro, "Mãos-francesas");
                                 if (mf != null) pairs.Add(Tuple.Create(mf, pg));
                             }
@@ -472,27 +479,7 @@ namespace HnMetal.Cad
 
             // ------------------------------------------------ contraventamentos
             var bays = ShedDef.BracedBays(p["cvVaos"], p["cvLista"], p.Int("cvN", 3), L.N);
-            if (p.Bool("cvCob"))
-            {
-                double drop = L.Truss ? L.DBS / 2 : Math.Min(L.DR / 2, 100);
-                foreach (var ysAll in new[] { L.PurlinYLeft, L.PurlinYRight })
-                {
-                    var ys = ysAll.Where(L.OverFrame).ToList();          // o contravento fica entre os pórticos, não no balanço
-                    if (ys.Count < 2) continue;
-                    double slopeSpacing = (L.Arc != null ? L.Arc.Length(Math.Min(ys[0], ys[1]), Math.Max(ys[0], ys[1])) : Math.Abs(ys[1] - ys[0]) / Math.Cos(L.Alpha));
-                    int k = Math.Max(1, (int)Math.Round(L.Lb / Math.Max(slopeSpacing, 1)));
-                    var idx = new List<int>();
-                    for (int j = 0; j < ys.Count; j += k) idx.Add(j);
-                    if (idx.Last() != ys.Count - 1) idx.Add(ys.Count - 1);
-                    foreach (int i in bays)
-                        for (int q = 0; q + 1 < idx.Count; q++)
-                        {
-                            double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * L.Lb, x1 = (i + 1) * L.Lb;
-                            Brace(P(x0, ya, L.RoofZ(ya) - drop), P(x1, yb, L.RoofZ(yb) - drop), "Contraventos de cobertura", Rafter);
-                            Brace(P(x1, ya, L.RoofZ(ya) - drop), P(x0, yb, L.RoofZ(yb) - drop), "Contraventos de cobertura", Rafter);
-                        }
-                }
-            }
+            foreach (var b in RoofBraces()) Brace(b.Item1, b.Item2, "Contraventos de cobertura", Rafter);
             if (p.Bool("cvLat"))
                 foreach (var side in new[] { 0, 1 })
                 {
@@ -557,6 +544,33 @@ namespace HnMetal.Cad
             kp.Set("encurtar", false);
             Track(Connections.EndPlate(db, tr, rafter, end, kp, Connections.NewId(), column));
             Inc("Ligações viga × pilar");
+        }
+
+        /// <summary>Eixos dos contraventos de cobertura, nos vãos contraventados (vazio se não há contravento).</summary>
+        List<Tuple<Point3d, Point3d>> RoofBraces()
+        {
+            var r = new List<Tuple<Point3d, Point3d>>();
+            if (!p.Bool("cvCob")) return r;
+            var bays = ShedDef.BracedBays(p["cvVaos"], p["cvLista"], p.Int("cvN", 3), L.N);
+            double drop = L.Truss ? L.DBS / 2 : Math.Min(L.DR / 2, 100);
+            foreach (var ysAll in new[] { L.PurlinYLeft, L.PurlinYRight })
+            {
+                var ys = ysAll.Where(L.OverFrame).ToList();          // o contravento fica entre os pórticos, não no balanço
+                if (ys.Count < 2) continue;
+                double slopeSpacing = (L.Arc != null ? L.Arc.Length(Math.Min(ys[0], ys[1]), Math.Max(ys[0], ys[1])) : Math.Abs(ys[1] - ys[0]) / Math.Cos(L.Alpha));
+                int k = Math.Max(1, (int)Math.Round(L.Lb / Math.Max(slopeSpacing, 1)));
+                var idx = new List<int>();
+                for (int j = 0; j < ys.Count; j += k) idx.Add(j);
+                if (idx.Last() != ys.Count - 1) idx.Add(ys.Count - 1);
+                foreach (int i in bays)
+                    for (int q = 0; q + 1 < idx.Count; q++)
+                    {
+                        double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * L.Lb, x1 = (i + 1) * L.Lb;
+                        r.Add(Tuple.Create(P(x0, ya, L.RoofZ(ya) - drop), P(x1, yb, L.RoofZ(yb) - drop)));
+                        r.Add(Tuple.Create(P(x1, ya, L.RoofZ(ya) - drop), P(x0, yb, L.RoofZ(yb) - drop)));
+                    }
+            }
+            return r;
         }
 
         void Brace(Point3d a, Point3d b, string label, Func<MemberGeo, bool> support = null)

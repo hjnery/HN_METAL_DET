@@ -1075,6 +1075,63 @@ namespace HnMetal.Cad
 
         // ================================================================ MÃO-FRANCESA (banzo inferior × terça)
 
+        /// <summary>Plano e medidas da ligação da mão-francesa; usado ao montar a ligação e, antes disso, para saber por onde a barra vai passar.</summary>
+        internal class KneeFrame
+        {
+            public bool Ok;
+            public Point3d C, O, Wb; public double zCB, chordW, vScale, den; public Vector3d nW, uDir, vDir;
+            readonly MemberGeo chord; readonly double e, u0, vb, sb; readonly int nb;
+
+            public KneeFrame(MemberGeo chord, MemberGeo pu0, ConnParams p, double boltD)
+            {
+                this.chord = chord; e = p.Num("e"); u0 = p.Num("u0"); vb = p.Num("vb");
+                nb = Math.Max(1, Math.Min(2, p.Int("nparaf", 2))); sb = Math.Max(40, Math.Ceiling(3 * boltD / 5) * 5);   // espaçamento entre os 2 parafusos (≥ 3d)
+                bool chordChan = TrussKit.IsChannel(chord.Profile);
+                // estação do banzo sob a terça e face de baixo do banzo
+                double zr = Math.Max(0, Math.Min(chord.Length, ClosestParam(chord.P1, chord.Z, pu0.P1, pu0.Z)));
+                C = chord.At(0, chord.YMid, zr);
+                zCB = chordChan ? C.Z - TrussKit.ChordDepthInPlane(chord.Profile) / 2 : chord.At(0, chord.YBottom, zr).Z;
+                chordW = chordChan ? chord.Profile.D : chord.Profile.Bf;   // largura do banzo na direção da terça
+                // plano da face de trás da alma da terça
+                nW = (-pu0.X).GetNormal();
+                Wb = pu0.At(WebX(pu0), pu0.YMid, pu0.Param(C));
+                den = chord.Z.DotProduct(nW);
+                if (Math.Abs(den) < 0.3) return;
+                uDir = new Vector3d(pu0.Z.X, pu0.Z.Y, 0);
+                uDir = (uDir - nW * uDir.DotProduct(nW)).GetNormal();
+                vDir = uDir.CrossProduct(nW).GetNormal();
+                if (vDir.Z < 0) vDir = -vDir;
+                O = OnPlane(new Point3d(C.X, C.Y, zCB));                // centro da borda de cima da chapa (sob o banzo)
+                vScale = Math.Max(0.3, vDir.Z);                         // queda vertical → distância no plano
+                Ok = true;
+            }
+
+            static double WebX(MemberGeo pu)
+            {
+                double tw = pu.Profile.Shape == ShapeKind.I || pu.Profile.Shape == ShapeKind.U ? pu.Profile.Tw : pu.Profile.T;
+                return TrussKit.IsChannel(pu.Profile) ? -pu.Bf / 2 : -tw / 2;
+            }
+
+            public Point3d OnPlane(Point3d q) => q + chord.Z * (-(q - Wb).DotProduct(nW) / den);
+            public int Side(Point3d top) => (top - O).DotProduct(uDir) >= 0 ? 1 : -1;
+
+            /// <summary>Furos de baixo e de cima, direção e pontas finais da cantoneira. Devolve false se ela ficaria curta demais.</summary>
+            public bool Rod(MemberGeo pu, double bfB, Point3d top, int sg, out Point3d Hb, out Point3d Ht, out Vector3d d, out Point3d A, out Point3d B)
+            {
+                Ht = pu.At(WebX(pu), pu.YMid, Math.Max(40, Math.Min(pu.Length - 40, pu.Param(top))));
+                // a cantoneira sobe ao lado do banzo: o 1º furo fica além da borda do banzo (meia aba + 10 mm de folga),
+                // senão a barra atravessaria o banzo no caminho até a terça
+                double u0e = Math.Max(u0, chordW / 2 + bfB / 2 + 10);
+                Hb = O + uDir * (sg * u0e) - vDir * (vb / vScale);      // furo de cima na chapa (mais perto do banzo)
+                d = Ht - Hb; A = Hb; B = Ht;
+                if (d.Length < 150 + (nb - 1) * 2 * sb) return false;
+                d = d.GetNormal();
+                // com 2 parafusos, o segundo fica abaixo, ao longo da barra (a chapa desce para recebê-lo)
+                A = Hb - d * ((nb - 1) * sb + e) + nW * (bfB / 2); B = Ht + d * e + nW * (bfB / 2);
+                return true;
+            }
+        }
+
         /// <summary>
         /// Mão-francesa (banzo inferior/viga × terça), padrão HN v0.6:
         /// as cantoneiras ficam com a aba encostada na face de trás da alma da terça e, embaixo, numa chapa
@@ -1096,26 +1153,11 @@ namespace HnMetal.Cad
             double t = p.Num("t"), e = p.Num("e"), u0 = p.Num("u0"), vb = p.Num("vb"), ep = p.Num("ep");
             string tipo = p["tipo"];
 
-            // estação do banzo sob a terça e face de baixo do banzo
-            double zr = Math.Max(0, Math.Min(chord.Length, ClosestParam(chord.P1, chord.Z, pu0.P1, pu0.Z)));
-            Point3d C = chord.At(0, chord.YMid, zr);
-            double zCB = chordChan ? C.Z - TrussKit.ChordDepthInPlane(chord.Profile) / 2 : chord.At(0, chord.YBottom, zr).Z;
-            double chordW = chordChan ? chord.Profile.D : chord.Profile.Bf;   // largura do banzo na direção da terça
-
-            // plano da face de trás da alma da terça
-            double twp = pu0.Profile.Shape == ShapeKind.I || pu0.Profile.Shape == ShapeKind.U ? pu0.Profile.Tw : pu0.Profile.T;
-            double xw = TrussKit.IsChannel(pu0.Profile) ? -pu0.Bf / 2 : -twp / 2;
-            Vector3d nW = (-pu0.X).GetNormal();
-            Point3d Wb = pu0.At(xw, pu0.YMid, pu0.Param(C));
-            double den = chord.Z.DotProduct(nW);
-            if (Math.Abs(den) < 0.3) { checks.Add(new CheckItem(CheckLevel.Erro, "A terça não cruza o banzo (paralelos?): mão-francesa não montada.")); return checks; }
-            Point3d OnPlane(Point3d q) => q + chord.Z * (-(q - Wb).DotProduct(nW) / den);
-            Vector3d uDir = new Vector3d(pu0.Z.X, pu0.Z.Y, 0);
-            uDir = (uDir - nW * uDir.DotProduct(nW)).GetNormal();
-            Vector3d vDir = uDir.CrossProduct(nW).GetNormal();
-            if (vDir.Z < 0) vDir = -vDir;
-            Point3d O = OnPlane(new Point3d(C.X, C.Y, zCB));          // centro da borda de cima da chapa (sob o banzo)
-            double vScale = Math.Max(0.3, vDir.Z);                      // queda vertical → distância no plano
+            var fr = new KneeFrame(chord, pu0, p, b.D);
+            if (!fr.Ok) { checks.Add(new CheckItem(CheckLevel.Erro, "A terça não cruza o banzo (paralelos?): mão-francesa não montada.")); return checks; }
+            Point3d C = fr.C, O = fr.O, Wb = fr.Wb; double zCB = fr.zCB, chordW = fr.chordW, vScale = fr.vScale, den = fr.den;
+            Vector3d nW = fr.nW, uDir = fr.uDir, vDir = fr.vDir;
+            Point3d OnPlane(Point3d q) => fr.OnPlane(q);
 
             double tA = 4; int nSides = 0; var sidesUsed = new List<int>();
             int nb = Math.Max(1, Math.Min(2, p.Int("nparaf", 2)));
@@ -1129,25 +1171,15 @@ namespace HnMetal.Cad
                 double bfB = br.Profile.Bf;
                 // ponta de cima = a mais alta; lado = para onde ela vai ao longo da terça
                 Point3d top0 = br.P1.Z >= br.P2.Z ? br.P1 : br.P2;
-                int sg = (top0 - O).DotProduct(uDir) >= 0 ? 1 : -1;
+                int sg = fr.Side(top0);
                 if (sidesUsed.Contains(sg)) sg = -sg;
                 sidesUsed.Add(sg);
                 double twq = pu.Profile.Shape == ShapeKind.I || pu.Profile.Shape == ShapeKind.U ? pu.Profile.Tw : pu.Profile.T;
-                double xq = TrussKit.IsChannel(pu.Profile) ? -pu.Bf / 2 : -twq / 2;
-                Point3d Ht = pu.At(xq, pu.YMid, Math.Max(40, Math.Min(pu.Length - 40, pu.Param(top0))));
-                // a cantoneira sobe ao lado do banzo: o 1º furo fica além da borda do banzo (meia aba + 10 mm de folga),
-                // senão a barra atravessaria o banzo no caminho até a terça
-                double u0e = Math.Max(u0, chordW / 2 + bfB / 2 + 10);
-                Point3d Hb = O + uDir * (sg * u0e) - vDir * (vb / vScale);      // furo de cima na chapa (mais perto do banzo)
-                Vector3d d = (Ht - Hb);
-                if (d.Length < 150 + (nb - 1) * 2 * sb) { checks.Add(new CheckItem(CheckLevel.Erro, "Mão-francesa curta demais (terça muito perto do banzo): use agulha/escora ou 1 parafuso por ponta.")); continue; }
-                d = d.GetNormal();
+                if (!fr.Rod(pu, bfB, top0, sg, out Point3d Hb, out Point3d Ht, out Vector3d d, out Point3d A, out Point3d B))
+                { checks.Add(new CheckItem(CheckLevel.Erro, "Mão-francesa curta demais (terça muito perto do banzo): use agulha/escora ou 1 parafuso por ponta.")); continue; }
                 double ang = Math.Asin(Math.Min(1, Math.Abs(d.DotProduct(vDir)))) * 180 / Math.PI;
                 if (ang < 30) checks.Add(new CheckItem(CheckLevel.Atencao, $"Mão-francesa deitada ({ang:0}°): pouca rigidez. Use a terça mais próxima ou aproxime da treliça (ideal 35° a 55°)."));
                 else if (ang > 65) checks.Add(new CheckItem(CheckLevel.Atencao, $"Mão-francesa em pé ({ang:0}°): trava pouco o banzo. Afaste o ponto na terça (ideal 35° a 55°)."));
-                // com 2 parafusos, o segundo fica abaixo, ao longo da barra (a chapa desce para recebê-lo)
-                Point3d HbLow = Hb - d * ((nb - 1) * sb), HtLow = Ht - d * ((nb - 1) * sb);
-                Point3d A = HbLow - d * e + nW * (bfB / 2), B = Ht + d * e + nW * (bfB / 2);
                 // aba plana encostada no plano da alma: X da seção = nW (a outra aba sai para fora da terça)
                 var brRef = (BlockReference)tr.GetObject(br.Id, OpenMode.ForWrite);
                 br.Data.RotationDeg = TrussKit.RotationFor(A, B, nW);

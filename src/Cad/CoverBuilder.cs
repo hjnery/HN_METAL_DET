@@ -266,7 +266,34 @@ namespace HnMetal.Cad
                             }
                     }
 
+            // eixos dos contraventos da cobertura: lançados no fim, mas as mãos-francesas do arco desviam deles
+            var roofBraces = new List<Tuple<Point3d, Point3d>>();
+            if (p.Bool("cvCob"))
+                for (int w = 0; w < waters.Count; w++)
+                {
+                    var ys = lines[w];
+                    if (ys.Count < 2) continue;
+                    double sp = Math.Abs(ys[1] - ys[0]);
+                    int k = Math.Max(1, (int)Math.Round(esp / Math.Max(sp, 1)));
+                    var idx = new List<int>();
+                    for (int j = 0; j < ys.Count; j += k) idx.Add(j);
+                    if (idx.Last() != ys.Count - 1) idx.Add(ys.Count - 1);
+                    foreach (int i in ShedDef.BracedBays(p["cvVaos"], p["cvLista"], p.Int("cvN", 3), n - 1))
+                        for (int q = 0; q + 1 < idx.Count; q++)
+                        {
+                            double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * esp, x1 = (i + 1) * esp;
+                            roofBraces.Add(Tuple.Create(P(x0, ya, TopZ(ya)), P(x1, yb, TopZ(yb))));
+                            roofBraces.Add(Tuple.Create(P(x1, ya, TopZ(ya)), P(x0, yb, TopZ(yb))));
+                        }
+                }
+
             // ---- mãos-francesas (banzo inferior × terça)
+            ConnParams KneeParams(Profile knee)
+            {
+                var kp = ConnectionDefs.DefaultsKneeBrace(knee);
+                if (!string.IsNullOrEmpty(p["tipoMaof"])) kp["tipo"] = p["tipoMaof"];
+                return kp;
+            }
             if (p["maof"] != "Nenhuma")
             {
                 int step = p["maof"].StartsWith("Todas") ? 1 : 2;
@@ -283,49 +310,34 @@ namespace HnMetal.Cad
                                 if (!purl.TryGetValue($"{w}|{j}|{bay}", out var pg) || pg == null) continue;
                                 double zbBottom = BotZ(lines[w][j]) - dbi / 2, rise = TopZ(lines[w][j]) - zbBottom;
                                 double a = Math.Max(300, Math.Min(rise, esp / 2 - 200));
-                                double zp = pg.Param(P(i * esp + sg * a, lines[w][j], 0));
-                                Point3d top = pg.At(-pg.Bf / 2 - 15, pg.YMid, zp);
-                                Point3d bot = P(i * esp, LY(top), zbBottom - 45);
+                                int ii = i, ww = w, jj = j;
+                                Tuple<Point3d, Point3d> Axis(double reach)
+                                {
+                                    double zp = pg.Param(P(ii * esp + sg * reach, lines[ww][jj], 0));
+                                    Point3d t = pg.At(-pg.Bf / 2 - 15, pg.YMid, zp);
+                                    return Tuple.Create(P(ii * esp, LY(t), zbBottom - 45), t);
+                                }
+                                if (lay.Arc != null) a = TrussKit.KneeReach(a, rise, Axis, roofBraces, p["perfilMaof"], p["barraCv"], Problems, chord, pg, KneeParams(Catalog.Find(p["perfilMaof"])));
+                                Point3d bot = Axis(a).Item1, top = Axis(a).Item2;
                                 var mf = Add(p["perfilMaof"], bot, top, Roles.MaoFrancesa, "Mãos-francesas");
                                 if (mf != null) pairs.Add(Tuple.Create(mf, pg));
                             }
                             if (pairs.Count > 0)
                             {
-                                var kp = ConnectionDefs.DefaultsKneeBrace(pairs[0].Item1.Profile);
-                                if (!string.IsNullOrEmpty(p["tipoMaof"])) kp["tipo"] = p["tipoMaof"];
-                                Connections.KneeBrace(db, tr, chord, pairs, kp, Connections.NewId());
+                                Connections.KneeBrace(db, tr, chord, pairs, KneeParams(pairs[0].Item1.Profile), Connections.NewId());
                                 Inc("Ligações das mãos-francesas");
                             }
                         }
             }
 
             // ---- contraventos da cobertura
-            if (p.Bool("cvCob"))
+            bool rod = Catalog.Find(p["barraCv"])?.Shape == ShapeKind.BR;
+            foreach (var pr in roofBraces)
             {
-                var bays = ShedDef.BracedBays(p["cvVaos"], p["cvLista"], p.Int("cvN", 3), n - 1);
-                bool rod = Catalog.Find(p["barraCv"])?.Shape == ShapeKind.BR;
-                for (int w = 0; w < waters.Count; w++)
-                {
-                    var ys = lines[w];
-                    if (ys.Count < 2) continue;
-                    double sp = Math.Abs(ys[1] - ys[0]);
-                    int k = Math.Max(1, (int)Math.Round(esp / Math.Max(sp, 1)));
-                    var idx = new List<int>();
-                    for (int j = 0; j < ys.Count; j += k) idx.Add(j);
-                    if (idx.Last() != ys.Count - 1) idx.Add(ys.Count - 1);
-                    foreach (int i in bays)
-                        for (int q = 0; q + 1 < idx.Count; q++)
-                        {
-                            double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * esp, x1 = (i + 1) * esp;
-                            foreach (var pr in new[] { Tuple.Create(P(x0, ya, TopZ(ya)), P(x1, yb, TopZ(yb))), Tuple.Create(P(x1, ya, TopZ(ya)), P(x0, yb, TopZ(yb))) })
-                            {
-                                var g = Add(p["barraCv"], pr.Item1, pr.Item2, Roles.Contravento, "Contraventos de cobertura", 0, Justify.Centro, "Contraventos de cobertura");
-                                if (g == null || !rod) continue;
-                                Connections.RodPlatesAuto(db, tr, g, null, x => Math.Abs(x.Z.DotProduct(EX)) < 0.3 && !x.IsVertical);
-                                Connections.Turnbuckle(db, tr, g, Connections.NewId());
-                            }
-                        }
-                }
+                var g = Add(p["barraCv"], pr.Item1, pr.Item2, Roles.Contravento, "Contraventos de cobertura", 0, Justify.Centro, "Contraventos de cobertura");
+                if (g == null || !rod) continue;
+                Connections.RodPlatesAuto(db, tr, g, null, x => Math.Abs(x.Z.DotProduct(EX)) < 0.3 && !x.IsVertical);
+                Connections.Turnbuckle(db, tr, g, Connections.NewId());
             }
 
             // ---- telhas

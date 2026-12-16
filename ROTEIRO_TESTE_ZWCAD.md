@@ -237,9 +237,9 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 124 a 128 certos; 129 fal
 | 136 | No galpão padrão, olhar de perto uma terça onde chegam duas correntes | Cada corrente no seu furo, a 60 mm uma da outra; `HN_COLISAO` não acusa porcas sobrepostas. |
 
 Resultado em 16/12/2026, no ZWCAD 2025 do escritório (versão 2.10.0 em 1773731, feito pelo Claude):
-- **133:** o modelo sai certo (arco de 14 segmentos, flecha 2500, raio 21,25 m). **Falha no `HN_COLISAO`:** 4 mãos-francesas cruzam o contravento de cobertura nos vãos contraventados (T-25).
+- **133:** o modelo sai certo (arco de 14 segmentos, flecha 2500, raio 21,25 m). **Falha no `HN_COLISAO`:** 4 mãos-francesas cruzavam o contravento de cobertura nos vãos contraventados (T-25). **Corrigido e testado de novo no ZWCAD: nenhuma colisão.**
 - **134:** certo, sem colisão; com alma cheia o assistente recusa com mensagem.
-- **135:** as duas formas saem certas e a marquise em arco é recusada. A forma com banzo inferior reto tem as mesmas 4 colisões (T-25); a de banzos paralelos não tem nenhuma.
+- **135:** as duas formas saem certas e a marquise em arco é recusada. A forma com banzo inferior reto tinha as mesmas 4 colisões (T-25), **também corrigidas e testadas de novo**; a de banzos paralelos não tinha nenhuma.
 - **136:** certo: porcas separadas em 60 mm e nenhuma colisão no galpão padrão.
 - **106 a 109 e 123:** certos. O 106 citava `HN_DESENHOS`, que não existe (é `HN_PRANCHAS`), e o 109 citava o painel Travamentos (é Macros): textos corrigidos acima. Dois textos cortados: dica do rodapé em `HN_GRUPOS` e subtítulo de `HN_PROPRIEDADES` (T-20). No 107 a janela foi maximizada; puxar o canto com o mouse não foi feito. No 108 a conferência das pranchas não foi reaberta nesta rodada.
 - **114 a 121:** certos. No 116: 10 ligações passaram para A325 7/8" e 150 foram recusadas por borda ou espaçamento. No 118, com a peça inclinada, a vista de ponta abre com a peça pequena na tela (T-27).

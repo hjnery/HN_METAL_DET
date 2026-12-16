@@ -106,6 +106,28 @@ namespace HnMetal.Cad
             return new ChordInfo { Geo = g, Prof = p, Out = -inw, OpenInward = IsChannel(p) };
         }
 
+        /// <summary>Afastamento do topo da mão-francesa no arco: diminui (peça mais em pé) só quando ela cruza um contravento de cobertura. Ver <see cref="KneeClear"/>.</summary>
+        public static double KneeReach(double reach, double rise, Func<double, Tuple<Point3d, Point3d>> axis, List<Tuple<Point3d, Point3d>> braces, string knee, string brace, List<string> problems,
+            MemberGeo chord, MemberGeo purlin, ConnParams conn)
+        {
+            V3 V(Point3d q) => new V3(q.X, q.Y, q.Z);
+            var pk = Catalog.Find(knee); var pb = Catalog.Find(brace);
+            // com a ligação lançada, a cantoneira encosta na chapa e na alma da terça: vale a posição final dela
+            var bolt = conn == null ? null : Catalog.FindBolt(conn["paraf"]);
+            var fr = bolt == null || pk == null ? null : new Connections.KneeFrame(chord, purlin, conn, bolt.D);
+            Tuple<Point3d, Point3d> Final(double r)
+            {
+                var k = axis(r);
+                return fr != null && fr.Ok && fr.Rod(purlin, pk.Bf, k.Item2, fr.Side(k.Item2), out _, out _, out _, out var A, out var B) ? Tuple.Create(A, B) : k;
+            }
+            double gap = KneeClear.AxisGap(Math.Max(pk?.D ?? 50, pk?.Bf ?? 50), Math.Max(pb?.D ?? 16, pb?.Bf ?? 16));
+            double a = KneeClear.Reach(reach, Math.Max(300, rise / 2), r => { var k = Final(r); return Tuple.Create(V(k.Item1), V(k.Item2)); },
+                braces.Select(b => Tuple.Create(V(b.Item1), V(b.Item2))).ToList(), gap, out bool ok);
+            string msg = "Mão-francesa cruza o contravento de cobertura e não coube mais em pé: confira com HN_COLISAO e ajuste à mão.";
+            if (!ok && !problems.Contains(msg)) problems.Add(msg);
+            return a;
+        }
+
         /// <summary>
         /// Banzo inteiro pelos vértices (posição no vão, cota). As barras vão sempre do apoio para o meio (yMid), para as
         /// duas metades saírem com peças iguais. top = banzo superior (o miolo da treliça fica embaixo dele).
