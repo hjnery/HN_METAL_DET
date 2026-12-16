@@ -347,14 +347,7 @@ namespace HnMetal.Cad
         /// </summary>
         public static int TieCountFor(Profile p, double L, int forced = -1)
         {
-            if (forced >= 0) return forced;
-            if (L < 450) return 0;
-            if (L < 900) return 1;
-            var sp = HnMetal.Core.SectionGeometry.Props(p);
-            double r = Math.Max(Math.Min(sp.rx, sp.ry), 1), rmin = Math.Max(sp.rmin, 1);
-            double amax = 0.5 * (L / r) * rmin * 1.05;          // 5% de tolerância: abas iguais ficam nos terços
-            int n = (int)Math.Ceiling(L / amax) - 1;
-            return Math.Max(2, Math.Min(n, 6));
+            return forced >= 0 ? forced : TieRule.Count(p, L);   // regra única, a mesma da auditoria (Core/Audit.cs)
         }
 
         /// <summary>-1 = automático (TieCountFor); 0, 1, 2... = quantidade fixa por barra.</summary>

@@ -9,6 +9,8 @@ textos da interface), configuração padrão, modelos de ligação, figuras das 
 **Nada do ZwMetal entra neste repositório** (ícones, figuras, textos, catálogos): o estudo serve de referência de
 organização e de lista de funções; desenho, texto e código são nossos. Os arquivos ficaram só na pasta temporária.
 
+> **Atualização 2.10.1 (16/12/2026):** cobertura treliçada em arco nos dois assistentes (banzo em segmentos retos, sem calandra), correntes desencontradas, e auditoria ajustada à treliça gerada (nó soldado, banzo entre travamentos, presilhas pela regra do gerador). Itens 2.9.1 a 2.10.1 detalhados no `LEIA-ME.txt`.
+
 ## 0 · Placar (onde estamos)
 Legenda: ✔ igual ou melhor · ◐ parcial · ✘ não temos. "Verificado" quer dizer testes automáticos e compilação contra a
 API do ZWCAD 2025, **fora do CAD**: nada das versões 1.4 a 2.9 rodou ainda dentro do ZWCAD.

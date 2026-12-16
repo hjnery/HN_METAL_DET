@@ -245,3 +245,11 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (versão 2.10.0 em 1773731
 - **114 a 121:** certos. No 116: 10 ligações passaram para A325 7/8" e 150 foram recusadas por borda ou espaçamento. No 118, com a peça inclinada, a vista de ponta abre com a peça pequena na tela (T-27).
 - **122:** o IFC sai com 533 peças e sem referência quebrada; **falta abrir em outro programa**.
 - **Continuam sem teste:** 38, 50, 52, 57 a 59, 69 (pranchas das ligações novas), 78, 83 e parte do 130; e as pranchas da treliça em arco.
+
+## Versão 2.10.1 — auditoria da treliça (só conferida fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 137 | `HN_GALPAO` com pórtico em Treliça (duas águas), depois `HN_VERIFICAR_ESTRUTURA` | Nenhuma linha "Nó desencontrado", nenhuma "presilhas a menos", nenhuma "Fila de pilares sem contraventamento vertical". |
+| 138 | Na mesma janela, abrir a linha de esbeltez (L/r > 200) | Não lista banzo nenhum; o texto explica que o banzo é medido entre travamentos. Só aparecem as mãos-francesas `L 2" x 3/16"` (64 peças). |
+| 139 | Repetir o 137 com Águas = arco (as duas formas) | Mesmo resultado, sem "Nó desencontrado". No arco de banzos paralelos ainda aparece "cruzamento terça × viga sem suporte" (T-28, em aberto). |

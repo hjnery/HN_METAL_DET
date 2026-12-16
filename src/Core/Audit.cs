@@ -61,6 +61,26 @@ namespace HnMetal.Core
     /// Revisão do modelo como um engenheiro detalhista faria: geometria, ligações, travamentos,
     /// esbeltez e interferências. Vale para modelo importado do Cype3D, do assistente ou feito à mão.
     /// </summary>
+    /// <summary>
+    /// Quantidade de presilhas de um par de cantoneiras (NBR 8800 5.3.4): a esbeltez de cada L entre presilhas (a/rmin)
+    /// não passa de metade da esbeltez do conjunto (L/r). Usada pelo gerador de treliças e pela auditoria, para as duas baterem.
+    /// Para cantoneira de abas iguais isso dá 2 presilhas (nos terços) em praticamente todos os casos.
+    /// Barra curta (as pontas já estão soldadas nas abas dos banzos): 1 presilha no meio até 900 mm, nenhuma até 450 mm.
+    /// </summary>
+    public static class TieRule
+    {
+        public static int Count(Profile p, double L)
+        {
+            if (L < 450) return 0;
+            if (L < 900) return 1;
+            var sp = SectionGeometry.Props(p);
+            double r = Math.Max(Math.Min(sp.rx, sp.ry), 1), rmin = Math.Max(sp.rmin, 1);
+            double amax = 0.5 * (L / r) * rmin * 1.05;          // 5% de tolerância: abas iguais ficam nos terços
+            int n = (int)Math.Ceiling(L / amax) - 1;
+            return Math.Max(2, Math.Min(n, 6));
+        }
+    }
+
     public static class Audit
     {
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -116,10 +136,13 @@ namespace HnMetal.Core
             foreach (var m in ms) { ends.Add(Tuple.Create(m, 1, m.P1)); ends.Add(Tuple.Create(m, 2, m.P2)); }
 
             // pares de pontas quase coincidentes (mas não iguais)
+            // Barras de treliça ficam de fora: no nó soldado as diagonais e os montantes param afastados entre si e do eixo do banzo
+            // (folga de solda), e o banzo assenta sobre a chapa do pilar. Unir essas pontas estragaria o nó.
+            var soltas = ends.Where(e => !TrussBar(e.Item1)).ToList();
             var used = new HashSet<string>();
-            foreach (var a in ends)
+            foreach (var a in soltas)
             {
-                var near = ends.Where(b => b.Item1 != a.Item1 && b.Item3.Dist(a.Item3) > TolJoin && b.Item3.Dist(a.Item3) < TolNear).ToList();
+                var near = soltas.Where(b => b.Item1 != a.Item1 && b.Item3.Dist(a.Item3) > TolJoin && b.Item3.Dist(a.Item3) < TolNear).ToList();
                 if (near.Count == 0) continue;
                 string key = a.Item1.Handle + a.Item2;
                 if (used.Contains(key)) continue;
@@ -202,6 +225,7 @@ namespace HnMetal.Core
         }
 
         static bool SagRod(AuditMember m) => m.Role == Roles.Corrente || m.Role == Roles.Tirante;
+        static bool TrussBar(AuditMember m) => m.Role == Roles.BanzoSup || m.Role == Roles.BanzoInf || m.Role == Roles.Diagonal || m.Role == Roles.Montante;
 
         static void Duplicates(List<AuditMember> ms, List<AuditIssue> r)
         {
@@ -389,7 +413,7 @@ namespace HnMetal.Core
             }
 
             // contraventamento vertical: por fila de pilares
-            var cols = ms.Where(m => m.Vertical).ToList();
+            var cols = ms.Where(m => m.Vertical && !TrussBar(m)).ToList();
             foreach (var axis in new[] { 0, 1 })
             {
                 var rows = cols.GroupBy(c => Math.Round((axis == 0 ? c.P1.Y : c.P1.X) / 10.0) * 10).Where(g => g.Count() >= 3);
@@ -450,6 +474,7 @@ namespace HnMetal.Core
             var paired = new HashSet<string>(parts.Where(p => p.ConnType == "PRESILHA").SelectMany(p => p.Hosts));
             var comp = new List<string>(); var tens = new List<string>(); var other = new List<string>();
             var worst = new List<string>();
+            var entre = ChordSpans(ms);
             foreach (var m in ms)
             {
                 if (m.IsRod) continue;
@@ -458,19 +483,119 @@ namespace HnMetal.Core
                 var sp = SectionGeometry.Props(p);
                 double rr = paired.Contains(m.Handle) ? Math.Max(sp.rx, sp.ry) : sp.rmin;   // L dupla com presilhas: r do conjunto ≈ r da L no eixo paralelo
                 if (rr <= 0) continue;
-                double lr = m.Len / rr;
+                // banzo: comprimento entre travamentos (o pior entre o plano da treliça e fora dele); as outras peças, o comprimento todo
+                double len = entre.TryGetValue(m.Handle, out var le) ? le : m.Len;
+                double lr = len / rr;
                 string role = string.IsNullOrEmpty(m.Role) ? "" : m.Role;
-                if (Compressed.Contains(role) && lr > 200) { comp.Add(m.Handle); if (worst.Count < 3) worst.Add($"{role} {m.Profile} L/r={lr:0}"); }
+                if (Compressed.Contains(role) && lr > 200) { comp.Add(m.Handle); if (worst.Count < 3) worst.Add($"{role} {m.Profile} L={len:0} mm, L/r={lr:0}"); }
                 else if (TensionOnly.Contains(role) && lr > 300) tens.Add(m.Handle);
                 else if (!Compressed.Contains(role) && !TensionOnly.Contains(role) && lr > 300) other.Add(m.Handle);
             }
             if (comp.Count > 0) r.Add(new AuditIssue { Category = "Esbeltez", Severity = Severity.Erro, Title = $"{comp.Count} peça(s) comprimida(s) com L/r > 200",
-                Detail = "Agulhas, mãos-francesas, diagonais, montantes, banzos e pilares trabalham à compressão: L/r ≤ 200. Ex.: " + string.Join("; ", worst) +
+                Detail = "Agulhas, mãos-francesas, diagonais, montantes, banzos e pilares trabalham à compressão: L/r ≤ 200. Nos banzos, L é o maior trecho entre travamentos: " +
+                         "entre nós no plano da treliça; entre terças (banzo superior) ou mãos-francesas (banzo inferior) fora do plano. Ex.: " + string.Join("; ", worst) +
                          ". Sugestão: perfil com raio de giração maior, cantoneira dupla com presilhas ou mais travamentos.", Ref = "NBR 8800 5.3.4", Handles = comp });
             if (tens.Count > 0) r.Add(new AuditIssue { Category = "Esbeltez", Severity = Severity.Erro, Title = $"{tens.Count} peça(s) tracionada(s) com L/r > 300",
                 Detail = "Correntes, tirantes e contraventos em perfil (não redondos): L/r ≤ 300. Sugestão: perfil maior ou barra redonda.", Ref = "NBR 8800 5.2.8", Handles = tens });
             if (other.Count > 0) r.Add(new AuditIssue { Category = "Esbeltez", Severity = Severity.Atencao, Title = $"{other.Count} peça(s) com L/r > 300",
                 Detail = "Confira os travamentos adotados no cálculo.", Ref = "NBR 8800 5.2.8 / 5.3.4", Handles = other });
+        }
+
+        /// <summary>
+        /// Comprimento destravado de cada banzo (handle → mm). Os banzos são encadeados ponta a ponta (banzo em segmentos, emendas);
+        /// no plano da treliça o trecho vai de nó a nó (pontas de diagonais e montantes); fora do plano, de terça a terça/frechal
+        /// (banzo superior) ou de mão-francesa a mão-francesa (banzo inferior). As pontas da cadeia contam como travadas (apoios).
+        /// Vale o maior trecho que passa pela peça.
+        /// </summary>
+        public static Dictionary<string, double> ChordSpans(List<AuditMember> ms)
+        {
+            var r = new Dictionary<string, double>();
+            var webs = ms.Where(m => m.Role == Roles.Diagonal || m.Role == Roles.Montante).ToList();
+            foreach (var role in new[] { Roles.BanzoSup, Roles.BanzoInf })
+            {
+                var chords = ms.Where(m => m.Role == role && m.Len > 1).ToList();
+                var braces = ms.Where(m => role == Roles.BanzoSup ? (m.Role == Roles.Terca || m.Role == Roles.Frechal) : m.Role == Roles.MaoFrancesa).ToList();
+                var livres = new HashSet<AuditMember>(chords);
+                V3 Ini(Tuple<AuditMember, bool> c) => c.Item2 ? c.Item1.P2 : c.Item1.P1;
+                V3 Fim(Tuple<AuditMember, bool> c) => c.Item2 ? c.Item1.P1 : c.Item1.P2;
+                Tuple<AuditMember, bool> Vizinho(AuditMember de, V3 ponta)
+                {
+                    foreach (var b in livres)
+                    {
+                        if (b == de || Math.Abs(b.Dir.Dot(de.Dir)) < 0.9) continue;
+                        if (b.P1.Dist(ponta) < 80) return Tuple.Create(b, false);
+                        if (b.P2.Dist(ponta) < 80) return Tuple.Create(b, true);
+                    }
+                    return null;
+                }
+                while (livres.Count > 0)
+                {
+                    // começa por uma peça com ponta livre, para a cadeia sair inteira
+                    var first = livres.FirstOrDefault(c => Vizinho(c, c.P1) == null) ?? livres.FirstOrDefault(c => Vizinho(c, c.P2) == null);
+                    bool flip = first != null && Vizinho(first, first.P1) != null;
+                    first = first ?? livres.First();
+                    var chain = new List<Tuple<AuditMember, bool>> { Tuple.Create(first, flip) };
+                    livres.Remove(first);
+                    for (;;)
+                    {
+                        var prox = Vizinho(chain[chain.Count - 1].Item1, Fim(chain[chain.Count - 1]));
+                        if (prox == null) break;
+                        chain.Add(prox); livres.Remove(prox.Item1);
+                    }
+                    var ini = new double[chain.Count]; double tot = 0;
+                    for (int i = 0; i < chain.Count; i++) { ini[i] = tot; tot += chain[i].Item1.Len; }
+                    var nos = new List<double>(); var trav = new List<double>();
+                    for (int i = 0; i < chain.Count; i++)
+                    {
+                        var c = chain[i].Item1; V3 o = Ini(chain[i]), d = (Fim(chain[i]) - o).Unit;
+                        foreach (var w in webs)
+                            foreach (var e in new[] { w.P1, w.P2 })
+                                if (DistPointSeg(e, c.P1, c.P2) < c.R + w.R + 60) nos.Add(ini[i] + (e - o).Dot(d));
+                        foreach (var b in braces)
+                        {
+                            if (role == Roles.BanzoSup)
+                            {
+                                if (SegSegDist(c.P1, c.P2, b.P1, b.P2, out double sc, out _) < c.R + b.R + 150)
+                                    trav.Add(ini[i] + (chain[i].Item2 ? 1 - sc : sc) * c.Len);
+                            }
+                            else
+                                foreach (var e in new[] { b.P1, b.P2 })
+                                    if (DistPointSeg(e, c.P1, c.P2) < c.R + b.R + 150) trav.Add(ini[i] + (e - o).Dot(d));
+                        }
+                    }
+                    nos = Stations(nos, tot); trav = Stations(trav, tot);
+                    for (int i = 0; i < chain.Count; i++)
+                    {
+                        double a = ini[i], b = ini[i] + chain[i].Item1.Len;
+                        r[chain[i].Item1.Handle] = Math.Max(MaxSpan(nos, a, b), MaxSpan(trav, a, b));
+                    }
+                }
+            }
+            return r;
+        }
+
+        /// <summary>Estações ordenadas de 0 a tot; pontos a menos de 150 mm viram um só (pontas afastadas do mesmo nó).</summary>
+        static List<double> Stations(List<double> pts, double tot)
+        {
+            var r = new List<double> { 0 };
+            var grupo = new List<double>();
+            foreach (double x in pts.Where(x => x > 150 && x < tot - 150).OrderBy(x => x))
+            {
+                if (grupo.Count > 0 && x - grupo[0] > 150) { r.Add(grupo.Average()); grupo.Clear(); }
+                grupo.Add(x);
+            }
+            if (grupo.Count > 0) r.Add(grupo.Average());
+            r.Add(tot);
+            return r;
+        }
+
+        /// <summary>Maior trecho entre estações consecutivas que passa pelo intervalo [a, b].</summary>
+        static double MaxSpan(List<double> st, double a, double b)
+        {
+            double m = 0;
+            for (int k = 0; k + 1 < st.Count; k++)
+                if (Math.Min(b, st[k + 1]) - Math.Max(a, st[k]) > 1) m = Math.Max(m, st[k + 1] - st[k]);
+            return m;
         }
 
         /// <summary>Espaçamentos normativos detalhados × limites: presilhas de L dupla e terças × vão máximo da telha.</summary>
@@ -487,10 +612,8 @@ namespace HnMetal.Core
                 if (!byHandle.TryGetValue(hs[0], out var m)) continue;
                 var p = Catalog.Find(m.Profile);
                 if (p == null) continue;
-                var sp = SectionGeometry.Props(p);
-                double rx = Math.Max(sp.rx, sp.ry), smax = Math.Max(150, 0.5 * (m.Len / Math.Max(rx, 1)) * Math.Max(sp.rmin, 1));
-                int need = (int)Math.Ceiling(m.Len / smax) - 1;
-                if (g.Count() < need) { few.AddRange(hs); if (ex == "") ex = $"{m.Role} {m.Profile} L={m.Len:0}: {g.Count()} presilha(s), precisa de {need} (a ≤ {smax:0} mm)"; }
+                int need = TieRule.Count(p, m.Len);   // a mesma regra com que o assistente cria as presilhas
+                if (g.Count() < need) { few.AddRange(hs); if (ex == "") ex = $"{m.Role} {m.Profile} L={m.Len:0}: {g.Count()} presilha(s), precisa de {need}"; }
             }
             // L iguais e paralelas lado a lado sem presilha nenhuma
             var tied = new HashSet<string>(parts.Where(p => p.ConnType == "PRESILHA").SelectMany(p => p.Hosts));

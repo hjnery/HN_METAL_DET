@@ -2,6 +2,22 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.10.1 — AUDITORIA DA TRELIÇA E MÃO-FRANCESA NO ARCO (16/12/2026)
+  B-01  Arco: a mão-francesa que encostava no contravento de cobertura fica mais em pé (10 mm livres entre as
+        faces); se não couber, o assistente avisa. Só muda no arco. Conferido no ZWCAD 2025 com HN_COLISAO.
+  B-02  HN_VERIFICAR_ESTRUTURA não acusa mais "Nó desencontrado" nos nós soldados da treliça (a folga de solda
+        entre diagonais, montantes e banzo é do detalhe) nem oferece "Unir no mesmo ponto" neles.
+        Atenção: treliça importada ou feita à mão com nó realmente fora de lugar também deixa de ser acusada.
+  B-03  L/r dos banzos entre travamentos (decisão do dono): no plano, de nó a nó; fora do plano, entre terças
+        (banzo superior) ou entre mãos-francesas (banzo inferior); vale o pior. As pontas do banzo contam como
+        travadas. O raio de giração e o limite de 200 não mudaram.
+  B-04  Presilhas de cantoneira dupla: a auditoria usa a mesma regra do assistente (não acusa mais "presilhas a
+        menos" na treliça que ele mesmo gera). O assistente continua criando as mesmas presilhas.
+  B-05  Montante vertical de treliça não é mais contado como pilar ("fila de pilares sem contraventamento").
+  B-02 a B-05 conferidos só nos testes fora do CAD (266 testes); falta rodar no ZWCAD.
+  A ver com o dono: no galpão padrão com treliça de duas águas, 64 mãos-francesas L 2" x 3/16" ficam com
+  L/r > 200 (até 2,8 m de comprimento). É o critério que já existia; o perfil padrão não foi mudado.
+
 NOVO NA 2.10 — COBERTURA EM ARCO E CORREÇÕES DO TESTE COMPLETO NO ZWCAD (16/12/2026)
   A-01  Cobertura treliçada em arco nos dois assistentes (HN_GALPAO, com pórtico em treliça, e HN_COBERTURA):
         em "Águas"/"Forma" escolha o arco com banzo inferior reto ou com banzos paralelos e informe a flecha
