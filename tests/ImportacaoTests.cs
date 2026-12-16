@@ -214,12 +214,12 @@ namespace HnMetal.Tests
             Assert.All(s.Members.Where(x => Roles.Of(x.Data).StartsWith("Banzo")), x => Assert.Equal(17700, x.Data.Length, 0));
             // ligações do cálculo
             Assert.Equal(4, r.Plates); Assert.Equal(16, r.Anchors);
-            Assert.Equal(4, s.Parts.Count(p => (p.Data.Spec ?? "").StartsWith("Chapa de ancoragem CH 9.5 x")));
+            Assert.Equal(4, s.Parts.Count(p => (p.Data.Spec ?? "").StartsWith($"Chapa de ancoragem CH {9.5:0.##} x")));
             Assert.Equal(16, s.Parts.Count(p => p.Data.Kind == PartKind.Chumbador));
             // bitola do cálculo mantida (1/2", fora do catálogo de chumbadores) e avisos de engenharia no relatório
             Assert.All(s.Parts.Where(p => p.Data.Kind == PartKind.Chumbador), p => Assert.Contains("1/2\"", p.Data.Spec ?? ""));
             Assert.Contains(r.Log, l => l.Contains("ganchos") && l.Contains("se cruzam"));
-            Assert.Contains(r.Log, l => l.Contains("espessura comercial 9.5"));
+            Assert.Contains(r.Log, l => l.Contains($"espessura comercial {9.5:0.##}"));
             // nó sem interferência e tudo marcado
             double Larg(MemberSnap q) { var c = Catalog.Find(q.Data.Profile); return c.Shape == ShapeKind.L ? Math.Max(c.Bf, c.D) : c.Bf; }
             var diag = s.Members.Where(x => Roles.Of(x.Data) == Roles.Diagonal).ToList(); var mont = s.Members.Where(x => Roles.Of(x.Data) == Roles.Montante).ToList();

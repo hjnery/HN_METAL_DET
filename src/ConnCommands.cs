@@ -721,7 +721,6 @@ namespace HnMetal
             Msg(ed, $"{ok} ligação(ões) iguais atualizada(s).");
         }
 
-        /// <summary>Apaga e refaz uma ligação com novos parâmetros. Retorna as verificações (null se não deu).</summary>
         /// <summary>
         /// Pilar da placa de base / chapa de topo. Em pilar treliçado a ligação pertence aos DOIS banzos: refaz o mesmo
         /// "pilar envolvente" usado na criação, para a placa continuar centrada e na mesma orientação ao editar.
@@ -736,8 +735,14 @@ namespace HnMetal
             return TrussKit.Envelope(c0, c1);
         }
 
-        internal static List<CheckItem> RebuildConn(Database db, Editor ed, PartData pd, string connId, ConnParams p)
+        /// <summary>
+        /// Apaga e refaz uma ligação com novos parâmetros. Retorna as verificações (null se não deu).
+        /// A ligação refeita ganha número (ConnId) novo. Se <paramref name="aceitar"/> devolver false, nada é gravado:
+        /// a transação é descartada e a ligação original fica intacta.
+        /// </summary>
+        internal static List<CheckItem> RebuildConn(Database db, Editor ed, PartData pd, string connId, ConnParams p, Func<List<CheckItem>, bool> aceitar = null)
         {
+            bool Aceita(List<CheckItem> c) => c == null || aceitar == null || aceitar(c);
             var hosts = pd.Hosts.Split(',');
             List<CheckItem> checks = null;
             using (var tr = db.TransactionManager.StartTransaction())
@@ -748,13 +753,15 @@ namespace HnMetal
                 {
                     var ckp = Connections.RebuildLoosePlate(db, tr, connId, p, Connections.NewId());
                     if (ckp == null) { if (ed != null) Msg(ed, "A posição da chapa não está gravada. Apague e lance de novo."); return null; }
-                    tr.Commit(); return ckp;
+                    if (Aceita(ckp)) tr.Commit();
+                    return ckp;
                 }
                 if (pd.ConnType == ConnectionDefs.ContourPlate || pd.ConnType == ConnectionDefs.TaperBeam)   // também sem hospedeira
                 {
                     var ckf = Connections.RebuildFree27(db, tr, pd.ConnType, connId, p, Connections.NewId());
                     if (ckf == null) { if (ed != null) Msg(ed, "A posição não está gravada. Apague e lance de novo."); return null; }
-                    tr.Commit(); return ckf;
+                    if (Aceita(ckf)) tr.Commit();
+                    return ckf;
                 }
                 if (g0 == null) { if (ed != null) Msg(ed, "A peça onde a ligação estava não existe mais. Apague a ligação."); return null; }
                 string nid = Connections.NewId();
@@ -817,7 +824,7 @@ namespace HnMetal
                         if (checks == null) return null;
                         break;
                 }
-                tr.Commit();
+                if (Aceita(checks)) tr.Commit();
             }
             return checks;
         }

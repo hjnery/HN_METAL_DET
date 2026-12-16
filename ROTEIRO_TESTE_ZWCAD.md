@@ -213,5 +213,9 @@ Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se a
 | 126 | `HN_VERIFICAR_ESTRUTURA` | 0 erro no galpão padrão; só itens de atenção. Maximizar: a coluna "Problema" ocupa a largura da lista. |
 | 127 | `HN_PROPRIEDADES` numa peça | O campo Observação aparece inteiro, sem rolar. |
 | 128 | `HN_SECUNDARIAS` | A pergunta mostra o valor padrão uma vez só (`<3>`). |
-| 129 | `HN_TROCARPARAFUSO`, parafuso `A325 1"`, Enter (todas); depois `HN_VERIFICAR_ESTRUTURA` | A linha de comando diz quantas ligações NÃO foram trocadas porque o parafuso não cabe; a auditoria continua sem erro novo de ligação. |
+| 129 | `HN_TROCARPARAFUSO`, parafuso `A325 1"`, Enter (todas); depois `HN_VERIFICAR_ESTRUTURA` | A linha de comando diz quantas ligações NÃO foram trocadas porque o parafuso não cabe; a auditoria continua sem erro novo de ligação. O peso na paleta não muda (17.807 kg no galpão padrão). |
 | 130 | No galpão padrão, `HN_VERIFICAR_ESTRUTURA` | 0 erro e só 4 linhas: esbeltez (L/r > 300), cruzamentos terça × viga sem suporte, terças acima de 4,5 m sem correntes (são as longarinas e os frechais) e barras sem detalhe de nó. Apagar o suporte de uma terça de ponta e verificar de novo: a "ponta solta" dela volta a aparecer. |
+| 131 | `HN_TROCARPARAFUSO`, parafuso `A325 5/8"`, Enter (todas), no galpão padrão; depois `HN_LISTA` | 117 ligações trocadas e 180 recusadas. Na lista, A307 1/2" x 1 1/4" cai de 1.012 para 832 e aparecem 180 A325 5/8" x 1 1/2": a soma não muda. |
+| 132 | Rodar o `build.bat` com o ZWCAD aberto | Aparece "[ERRO] Compilou, mas NAO instalou", e não "Pronto". |
+
+Resultado em 16/12/2026, no ZWCAD 2025 do escritório: 124 a 128 certos; 129 falhou, foi corrigido (T-08) e passou; 130 com as 4 linhas certas (falta a parte de apagar o suporte); 131 e 132 certos.

@@ -53,6 +53,7 @@ namespace HnMetal.UI
 
             var card = new Panel { Location = new Point(588, 104), Size = new Size(376, 300), BackColor = Theme.Paper, Padding = new Padding(2, 4, 2, 2) };
             card.Paint += (s, e) => Theme.PaintFrame(card, e.Graphics);
+            card.Resize += (s, e) => card.Invalidate();        // sem isto a moldura antiga fica no meio do cartão ao maximizar
             lTitle.Location = new Point(10, 8); lTitle.Width = 354;
             lDetail.Location = new Point(10, 36); lDetail.Size = new Size(354, 170);
             lFix.Location = new Point(10, 210); lFix.Width = 354;

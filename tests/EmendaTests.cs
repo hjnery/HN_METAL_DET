@@ -45,7 +45,7 @@ namespace HnMetal.Tests
             var s = Apoio.Gerar(Apoio.Trelica130(), out var b);
             var talas = s.Parts.Where(p => p.Data.ConnType == ChordSplice.ConnType).ToList();
             Assert.Equal(4, talas.Count);
-            Assert.All(talas, t => Assert.Contains("CH 4.75 x 125 x 250", t.Data.Spec));
+            Assert.All(talas, t => Assert.Contains($"CH {4.75:0.##} x 125 x 250", t.Data.Spec));
             // a tala fica DENTRO do banzo: entre a alma e a borda das abas
             var bi = s.Members.Single(m => Roles.Of(m.Data) == Roles.BanzoInf); var bs = s.Members.Single(m => Roles.Of(m.Data) == Roles.BanzoSup);
             foreach (var t in talas)

@@ -34,6 +34,13 @@ if errorlevel 1 (
 echo.
 echo Instalando em C:\HN_METAL ... (o ZWCAD precisa estar fechado)
 xcopy /E /I /Y "%~dp0saida\*" "C:\HN_METAL\" >nul
+if errorlevel 1 (
+  echo.
+  echo [ERRO] Compilou, mas NAO instalou: o ZWCAD esta aberto e segura a versao antiga.
+  echo        Feche o ZWCAD e rode o build.bat de novo.
+  pause
+  exit /b 1
+)
 echo.
 echo Pronto. No ZWCAD 2025: digite NETLOAD e escolha C:\HN_METAL\bin\HN_METAL.dll
 echo (so na primeira vez; depois ele carrega sozinho).

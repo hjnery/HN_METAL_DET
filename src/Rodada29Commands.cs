@@ -108,15 +108,16 @@ namespace HnMetal
                 {
                     var p = ConnParams.Parse(main.Params);
                     if (muda != null && !muda(p)) { puladas++; continue; }
-                    var checks = ConnCommands.RebuildConn(db, null, main, main.ConnId, p);
-                    if (checks == null) { puladas++; continue; }
-                    bool erro = checks.Any(c => c.Level == CheckLevel.Erro);
-                    // troca que deixaria a ligação com erro (e ela não tinha): desfaz, refazendo com as medidas de antes
-                    if (erro && voltarSeErro && (main.Checks ?? "").StartsWith("0 erro"))
+                    bool erro = false, recusada = false;
+                    // troca que deixaria a ligação com erro (e ela não tinha): não grava, e a ligação original fica intacta
+                    var checks = ConnCommands.RebuildConn(db, null, main, main.ConnId, p, c =>
                     {
-                        ConnCommands.RebuildConn(db, null, main, main.ConnId, ConnParams.Parse(main.Params));
-                        comErro++; continue;
-                    }
+                        erro = c.Any(x => x.Level == CheckLevel.Erro);
+                        recusada = erro && voltarSeErro && (main.Checks ?? "").StartsWith("0 erro");
+                        return !recusada;
+                    });
+                    if (checks == null) { puladas++; continue; }
+                    if (recusada) { comErro++; continue; }
                     feitas++;
                     if (erro) comErro++;
                 }

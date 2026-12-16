@@ -22,7 +22,8 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 
 ## Achados do teste de 16/12/2026 ainda abertos (perguntar a ele)
 - Auditoria do galpão padrão: atenções falsas tiradas na 2.9.1 com o sim dele (16/12/2026): peças unidas por ligação lançada não contam como ponta solta / nó desencontrado. Sobram 4 linhas (esbeltez, 64 cruzamentos sem suporte, 96 "terças" sem correntes que são longarinas e frechais, 96 barras sem detalhe de nó): perguntar se são reais para ele.
-- HN_TROCARPARAFUSO: feito na 2.9.1 (não troca a ligação que ficaria com erro); só compilado, sem teste.
+- HN_TROCARPARAFUSO: testado no ZWCAD em 16/12/2026 (passos 129 e 131). A 1ª correção duplicava as ligações recusadas; agora `RebuildConn` recebe `aceitar` e descarta a transação.
+- Passos 124 a 129 feitos no ZWCAD 2025 dele pelo Claude Code local em 16/12/2026. Vistos e não mexidos: (a) o cabeçalho da paleta soma as telhas (21,6 t) e o cartão "Conferir e listar" não (17.807 kg), sem dizer; (b) às vezes aparece uma barra de rolagem horizontal na paleta; (c) HN_TROCARPARAFUSO em todas as ligações leva cerca de 1 min sem mostrar andamento.
 - HN_MOVEREIXO: correntes e mãos-francesas ficam na posição antiga do vão.
 - Lista de parafusos 2 dele saiu com tudo em Fábrica: confirmar se ele teclou Enter (todas) em vez de selecionar dois pilares.
 - Relatório de soldas: todas as ligações saem "(não definida na ligação)".

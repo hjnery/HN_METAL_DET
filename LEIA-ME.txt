@@ -19,6 +19,11 @@ NOVO NA 2.9.1 — CORREÇÕES DO PRIMEIRO TESTE NO ZWCAD (16/12/2026)
         ligação já lançada não contam mais como "ponta solta", "nó desencontrado" nem "barra não chega no eixo";
         o mesmo para as pontas roscadas das correntes e para as duas vigas da emenda de cumeeira.
         Peça sem ligação continua sendo acusada como antes.
+  T-08  HN_TROCARPARAFUSO (T-06) deixava as ligações recusadas em dobro: a de 1" ficava por cima da original
+        (galpão padrão: 17.807 -> 18.920 kg e 297 ligações com erro). Agora a recusada não é gravada e a original
+        nem é tocada. Se você usou o comando com a versão anterior, desfaça (Ctrl+Z) ou gere de novo.
+  T-09  Verificar estrutura: ao maximizar, sobrava um pedaço da moldura antiga no cartão da direita.
+  T-10  build.bat avisa quando NÃO instalou porque o ZWCAD estava aberto (antes dizia "Pronto" mesmo assim).
 
 NOVO NA 2.9 — UM COMANDO NOVO EM CADA GRUPO E EXPORTAÇÃO IFC
 -----------------------------------------------------------
