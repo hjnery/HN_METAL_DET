@@ -197,7 +197,7 @@ namespace HnMetal.UI
             Sec("ROTEIRO");
             body.Controls.Add(steps[6]);
             Sec("CONFERIR");
-            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_NAVEGADOR");
+            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
             Sec("AVISOS DO MODELO");
             lWarnHead.Margin = new Padding(0, 2, 0, 4);
             body.Controls.Add(lWarnHead); body.Controls.Add(warnList);

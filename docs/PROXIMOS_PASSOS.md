@@ -4,12 +4,12 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.3.0** (terças, viga × pilar com talas de mesa, contravento em X; antes a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.4.0** (plano de corte, lista de compras, NC1/DXF e colisão; antes a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
-  183 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
-- **Nada das versões 1.4 a 2.3 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (78 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3).
+  194 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+- **Nada das versões 1.4 a 2.4 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (83 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3, 79–83 da 2.4).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -18,6 +18,21 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
   - v1.7: importação do CYPE refeita (treliças reconstruídas para fabricação).
   - v1.8: importação **STP + DXF 3D** juntos, com chapas e chumbadores do cálculo (ver
     `docs/imagens/importacao/imp130_antes_depois.png`).
+
+## Igualar ao ZwMetal: o que falta (pedido dele de 16/12/2026: "implemente logo tudo que não temos")
+Feito até a 2.4: interface, propagar/copiar ligação, catálogos Gerdau, 6 ligações, terças, viga × pilar rígida,
+contravento em X, plano de corte, lista de compras, NC1 (cabeçalho) + DXF de chapa, colisão.
+Falta, na ordem sugerida (cada bloco é uma rodada; ver `docs/ESTUDO_ZWMETAL.md`, seção 2):
+1. Ligações: placa de base dupla, viga em concreto, conectores, consolo em toco, emenda de T; propagar/copiar
+   para as ligações da 2.2 e 2.3; caderno de ligações.
+2. Macros: unir terças, deslocar/inverter/editar terça, telhas calandradas, beiral, frechal, copiar por vãos,
+   contravento em tirante e de compressão, vigas secundárias; escada e guarda-corpo.
+3. Chapas avulsas (rápida, por contorno, dobrada, planificar) e furos avulsos (série, tabela de furação) —
+   é o que permite pôr furos e recortes no NC1.
+4. Usinagem avulsa (recorte, entalhe, corte por plano, boca de lobo, meia-esquadria, quebrar perfil).
+5. Marcação e listas: comparar conjuntos, rótulos avulsos, listas personalizadas, estoque de retalhos.
+6. Perfis: composto livre, seção variável, castelada, perfil de usuário por pontos; catálogos T, Z, cartola, L desigual.
+7. Solda oficina × campo, vistas vivas, IFC de saída, concreto (viga, laje, estaca), editar eixo levando as peças.
 
 ## Rodada 2.3 (pedido dele de 16/12/2026: instalador r410, vídeo e 2 fotos do ZwMetal)
 - Feito: N-01 `HN_TERCAS`, N-02 `HN_LIGTALASMESA`, N-03 `HN_CONTRAVENTOX` (ver LEIA-ME "NOVO NA 2.3").

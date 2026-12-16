@@ -102,6 +102,13 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 77. `HN_EDITARLIGACAO` na chapa central e na viga × pilar rígida: mude a espessura e o número de parafusos; a ligação é refeita. `HN_APAGARLIGACAO` remove tudo.
 78. Faixa, paleta (etapas 2 e 3) e `HN_LIGACAO`: aparecem Terças, Contravento X (cantoneira) e Viga × pilar rígida, com ícone.
 
+## Fabricação e conferência (2.4)
+79. Com um modelo pronto (galpão do assistente serve), rode `HN_MARCAS` e depois `HN_PLANOCORTE` (Enter, Enter). A linha de comando mostra barras e perda por perfil; grave o CSV e abra no Excel. **Mande o arquivo.**
+80. `HN_LISTACOMPRAS`: grave o CSV. Compare o peso total com o da `HN_LISTA` (o de compras é maior: conta a barra inteira). **Mande o arquivo.**
+81. `HN_NC1`: escolha uma pasta vazia. Devem aparecer as subpastas `NC1` e `DXF chapas`. Abra um DXF de chapa no ZWCAD: contorno e furos em tamanho real. **Mande um NC1 e um DXF**; se tiver a máquina ou o programa dela, diga se o NC1 abriu.
+82. `HN_COLISAO` (Enter, Enter): num modelo limpo, "Nenhuma colisão". Desenhe uma viga atravessando outra no mesmo nível e repita: o par aparece com quantos mm entra, e as duas ficam selecionadas. Com a opção Tudo, aparecem também os encontros de ponta. **Print da linha de comando.**
+83. Etapa 4 da paleta e aba HN Documentação: aparecem Colisão, Plano de corte, Lista de compras e NC1 e DXF, com ícone.
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

@@ -45,7 +45,7 @@ namespace HnMetal
         }
 
         /// <summary>Seleciona as peças e enquadra a vista nelas.</summary>
-        static void ShowHandles(Document doc, IEnumerable<string> handles)
+        internal static void ShowHandles(Document doc, IEnumerable<string> handles)
         {
             var db = doc.Database; var ed = doc.Editor;
             var ids = handles.Select(h => AuditRunner.IdOf(db, h)).Where(id => !id.IsNull).ToList();
