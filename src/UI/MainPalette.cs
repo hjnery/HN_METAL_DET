@@ -406,7 +406,7 @@ namespace HnMetal.UI
             void Txt(string t, Font f, Color c, int tx, int ty, int tw) =>
                 TextRenderer.DrawText(g, t, f, new Rectangle(tx, ty, tw, f.Height + 2), c, TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
             Txt("HN METAL DET", Theme.Big, Theme.OnDark, x, 5, maxW);
-            Txt(_obra == "" ? "Estruturas metálicas · v" + Shell.Version : _obra, Theme.Small, Theme.OnDarkM, x + 1, 25, maxW);
+            Txt(_obra == "" ? "v" + Shell.Version + " · Estruturas metálicas" : _obra, Theme.Small, Theme.OnDarkM, x + 1, 25, maxW);
             Txt((_summary == "" ? "" : _summary + "  ·  ") + "Vista: " + _viewLabel, Theme.Small, Theme.AccentOnDark, 12, 41, header.Width - 20);
             using (var pen = new Pen(Theme.AccentOnDark, 2)) g.DrawLine(pen, 0, header.Height - 1, header.Width, header.Height - 1);
         }
@@ -567,7 +567,7 @@ namespace HnMetal.UI
                 Icons.Tile(g, Ic[i], Fm[i], new RectangleF(cx - 14, 11, 28, 28), on || _done[i] || i == _cur);
                 if (_done[i]) { using (var b = new SolidBrush(Theme.Ok)) g.FillEllipse(b, cx + 6, 5, 14, 14); Icons.Glyph(g, "verificar", new RectangleF(cx + 5, 4, 16, 16), Color.White); }
                 else if (i == _cur) using (var b = new SolidBrush(Theme.Accent)) using (var w = new Pen(Theme.Paper, 2)) { g.FillEllipse(b, cx + 8, 7, 10, 10); g.DrawEllipse(w, cx + 8, 7, 10, 10); }
-                TextRenderer.DrawText(g, (i + 1) + " " + Names[i], on ? SmallBold : Theme.Small, new Rectangle((int)(cw * i) - 8, 44, (int)cw + 16, 20), on ? Theme.Accent : Theme.Ink2,
+                TextRenderer.DrawText(g, cw >= 66 ? (i + 1) + " " + Names[i] : Names[i], on ? SmallBold : Theme.Small, new Rectangle((int)(cw * i) - 8, 44, (int)cw + 16, 20), on ? Theme.Accent : Theme.Ink2,
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
             using (var p = new Pen(Theme.Line)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);

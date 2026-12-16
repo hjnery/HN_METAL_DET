@@ -42,7 +42,7 @@ namespace HnMetal
             var geos = ConnCommands.SelectGeos(doc, "\nSelecione as peças alinhadas a unir (ex.: terças de vários vãos): ");
             if (geos.Count < 2) { Msg(ed, "Selecione pelo menos duas peças."); return; }
             double gap = 20;
-            var dr = ed.GetDouble(new PromptDoubleOptions("\nUnir peças com folga entre as pontas de até (mm) <20>: ") { AllowNone = true, AllowNegative = false, DefaultValue = 20 });
+            var dr = ed.GetDouble(new PromptDoubleOptions("\nUnir peças com folga entre as pontas de até (mm): ") { AllowNone = true, AllowNegative = false, DefaultValue = 20 });
             if (dr.Status == PromptStatus.Cancel) return;
             if (dr.Status == PromptStatus.OK) gap = dr.Value;
             var msgs = new List<string>(); int n;
@@ -64,7 +64,7 @@ namespace HnMetal
             var pr = ed.GetPoint(new PromptPointOptions("\nPonto do corte (sobre a peça): "));
             if (pr.Status != PromptStatus.OK) return;
             double gap = 0;
-            var dr = ed.GetDouble(new PromptDoubleOptions("\nFolga entre as duas partes (mm) <0>: ") { AllowNone = true, AllowNegative = false, DefaultValue = 0 });
+            var dr = ed.GetDouble(new PromptDoubleOptions("\nFolga entre as duas partes (mm): ") { AllowNone = true, AllowNegative = false, DefaultValue = 0 });
             if (dr.Status == PromptStatus.Cancel) return;
             if (dr.Status == PromptStatus.OK) gap = dr.Value;
             ObjectId nova;

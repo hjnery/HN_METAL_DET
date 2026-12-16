@@ -157,7 +157,7 @@ namespace HnMetal
             if (a == null) return;
             var b = ConnCommands.PickGeo(doc, "\nClique a segunda viga de apoio (paralela à primeira): ", out _);
             if (b == null || b.Handle == a.Handle) return;
-            var ir = ed.GetInteger(new PromptIntegerOptions("\nQuantas vigas secundárias entre os apoios <3>: ") { AllowNone = true, LowerLimit = 1, UpperLimit = 200, DefaultValue = 3 });
+            var ir = ed.GetInteger(new PromptIntegerOptions("\nQuantas vigas secundárias entre os apoios: ") { AllowNone = true, LowerLimit = 1, UpperLimit = 200, DefaultValue = 3 });
             if (ir.Status == PromptStatus.Cancel) return;
             int n = ir.Status == PromptStatus.OK ? ir.Value : 3;
             List<ObjectId> ids;

@@ -4,7 +4,8 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.9.0** (um comando novo em cada grupo: mover eixo, lista de chapas, ver obra, refazer ligações, trocar parafuso, vigas secundárias, vista da peça, tabela de marcação, lista personalizada, filtrar, exportar IFC, relatório da auditoria; antes a 2.8.0 com as 12 janelas antigas no arranjo novo; faixa e paleta nos grupos Projeto, Perfis, Chapas, Furos, Parafusos, Soldagem, Ligações; montagem fábrica × obra; listas de parafusos, soldas e furos; antes a 2.7.0 com formas T, Z e cartola, perfil dobrado sob medida, composto, viga de alma variável, espelhar, chapa por contorno, furos avulsos, planificação, emenda de T; antes a 2.6.0 com inverter, unir, quebrar, copiar por vãos, chapa avulsa, comparar conjuntos, tabela de furação, auditoria de chapas; antes a 2.5.0 com placa de base dupla, conectores e caderno de ligações, a 2.4.0 com plano de corte, lista de compras, NC1/DXF e colisão, a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.9.1** (correções do 1º teste dele no ZWCAD em 16/12/2026: contraventos de 480 m, 82 erros falsos da auditoria, janelas). Ele compilou e rodou a 2.9.0 no ZWCAD 2025: faixa, paleta, janelas, mover eixo, secundárias, filtrar, ver obra, listas e IFC funcionaram.
+- Versão 2.9.0 (um comando novo em cada grupo: mover eixo, lista de chapas, ver obra, refazer ligações, trocar parafuso, vigas secundárias, vista da peça, tabela de marcação, lista personalizada, filtrar, exportar IFC, relatório da auditoria; antes a 2.8.0 com as 12 janelas antigas no arranjo novo; faixa e paleta nos grupos Projeto, Perfis, Chapas, Furos, Parafusos, Soldagem, Ligações; montagem fábrica × obra; listas de parafusos, soldas e furos; antes a 2.7.0 com formas T, Z e cartola, perfil dobrado sob medida, composto, viga de alma variável, espelhar, chapa por contorno, furos avulsos, planificação, emenda de T; antes a 2.6.0 com inverter, unir, quebrar, copiar por vãos, chapa avulsa, comparar conjuntos, tabela de furação, auditoria de chapas; antes a 2.5.0 com placa de base dupla, conectores e caderno de ligações, a 2.4.0 com plano de corte, lista de compras, NC1/DXF e colisão, a 2.3.0 com terças, viga × pilar com talas de mesa e contravento em X, a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
   233 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
@@ -18,6 +19,14 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
   - v1.7: importação do CYPE refeita (treliças reconstruídas para fabricação).
   - v1.8: importação **STP + DXF 3D** juntos, com chapas e chumbadores do cálculo (ver
     `docs/imagens/importacao/imp130_antes_depois.png`).
+
+## Achados do teste de 16/12/2026 ainda abertos (perguntar a ele)
+- Auditoria do galpão padrão ainda dá ~260 atenções de ruído: "ponta solta" em mão-francesa (96), terça (28) e longarina (20); "nó desencontrado" (17); "96 terças sem correntes" (são longarinas e frechais); "64 cruzamentos terça × viga sem suporte". Não mexi: são critérios da auditoria.
+- HN_TROCARPARAFUSO aplicou A325 1" em 297 ligações e todas ficaram com erro: propor que as que ficariam com erro não sejam trocadas (ou perguntar antes).
+- HN_MOVEREIXO: correntes e mãos-francesas ficam na posição antiga do vão.
+- Lista de parafusos 2 dele saiu com tudo em Fábrica: confirmar se ele teclou Enter (todas) em vez de selecionar dois pilares.
+- Relatório de soldas: todas as ligações saem "(não definida na ligação)".
+- O computador dele (PC-01) não pode ser usado desta sessão na nuvem (Windows não disponível para a conta).
 
 ## Igualar ao ZwMetal: o que falta (pedido dele de 16/12/2026: "implemente logo tudo que não temos")
 Feito até a 2.4: interface, propagar/copiar ligação, catálogos Gerdau, 6 ligações, terças, viga × pilar rígida,

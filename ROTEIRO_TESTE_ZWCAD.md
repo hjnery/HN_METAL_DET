@@ -204,3 +204,13 @@ Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se a
 | 49 | `HN_PLACABASE` num pilar: mudar a largura B, **Salvar como…** "teste 1", Cancelar; abrir de novo e escolher "teste 1" na lista Modelo | Os campos voltam com os valores gravados e as verificações são refeitas. "(valores propostos)" volta ao que o programa propôs. Excluir apaga o modelo. |
 | 50 | Trocar o espaço de trabalho do ZWCAD (clássico ↔ faixa) e voltar | As abas HN voltam sozinhas em poucos segundos (ou com `HN_FAIXA`). No clássico, a paleta continua completa. |
 
+## Versão 2.9.1 — correções do primeiro teste
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 124 | Desenho novo, `HN_GALPAO` com os valores padrão; olhar em planta e em 3D | Nenhuma linha saindo do galpão: os contraventos de cobertura ficam entre os pórticos. O cabeçalho da paleta mostra perto de 21 t (antes 33,4 t). |
+| 125 | `HN_LISTA` | BR 5/8": 24 barras, cerca de 167 m no total (antes 7.751 m). |
+| 126 | `HN_VERIFICAR_ESTRUTURA` | 0 erro no galpão padrão; só itens de atenção. Maximizar: a coluna "Problema" ocupa a largura da lista. |
+| 127 | `HN_PROPRIEDADES` numa peça | O campo Observação aparece inteiro, sem rolar. |
+| 128 | `HN_SECUNDARIAS` | A pergunta mostra o valor padrão uma vez só (`<3>`). |
+

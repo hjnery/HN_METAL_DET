@@ -783,6 +783,13 @@ namespace HnMetal.Cad
             if (u.Length < 1) { Vector3d back = -dirOut; u = back - sup.Z * back.DotProduct(sup.Z); }
             if (u.Length < 1e-6) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra paralela ao apoio: não há onde soldar a chapa.")); return checks; }
             u = u.GetNormal();
+            // a ponta pode cair dentro da seção do apoio (contravento de cobertura no plano da viga): a direção "centro → ponta"
+            // fica quase perpendicular à barra e a ponta nova ia parar a centenas de metros. Nesse caso vale a face por onde a barra chega.
+            if (Math.Abs(dirOut.DotProduct(u)) < 0.15)
+            {
+                Vector3d back = -dirOut, ub = back - sup.Z * back.DotProduct(sup.Z);
+                if (ub.Length > 0.15) u = ub.GetNormal();
+            }
             double hx = sup.Bf / 2 * Math.Abs(u.DotProduct(sup.X)) + sup.D / 2 * Math.Abs(u.DotProduct(sup.Y));
             Point3d F = C + u * hx;                                   // ponto na face do apoio
 
@@ -793,7 +800,7 @@ namespace HnMetal.Cad
             Vector3d e2 = dirOut.CrossProduct(e1).GetNormal();
             double bh = b / 2;
             double den = dirOut.DotProduct(u);
-            if (Math.Abs(den) < 1e-6) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra paralela à face do apoio.")); return checks; }
+            if (Math.Abs(den) < 0.05) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra paralela à face do apoio.")); return checks; }
             double sPar = (F - E - e1 * bh).DotProduct(u) / den;
             Point3d H = E + dirOut * sPar;                            // centro do furo (meio da espessura)
 

@@ -29,7 +29,7 @@ namespace HnMetal
             var kr = ed.GetKeywords(ko);
             if (kr.Status == PromptStatus.Cancel) return false;
             if (kr.Status == PromptStatus.OK) stock = kr.StringResult;
-            var dr = ed.GetDouble(new PromptDoubleOptions("\nPerda da serra por corte (mm) <5>: ") { AllowNone = true, AllowNegative = false, DefaultValue = 5 });
+            var dr = ed.GetDouble(new PromptDoubleOptions("\nPerda da serra por corte (mm): ") { AllowNone = true, AllowNegative = false, DefaultValue = 5 });
             if (dr.Status == PromptStatus.Cancel) return false;
             if (dr.Status == PromptStatus.OK) kerf = dr.Value;
             return true;
@@ -103,7 +103,7 @@ namespace HnMetal
             var snap = ModelReader.Snapshot(doc.Database);
             if (snap.Members.Count < 2) { Msg(ed, "Lance pelo menos duas peças."); return; }
             double tol = 10;
-            var dr = ed.GetDouble(new PromptDoubleOptions("\nAvisar quando uma peça entrar na outra mais que (mm) <10>: ") { AllowNone = true, AllowNegative = false, DefaultValue = 10 });
+            var dr = ed.GetDouble(new PromptDoubleOptions("\nAvisar quando uma peça entrar na outra mais que (mm): ") { AllowNone = true, AllowNegative = false, DefaultValue = 10 });
             if (dr.Status == PromptStatus.Cancel) return;
             if (dr.Status == PromptStatus.OK) tol = dr.Value;
             var ko = new PromptKeywordOptions("\nListar [Cruzamentos/Tudo] <Cruzamentos = sem os encontros de ponta>: ", "Cruzamentos Tudo") { AllowNone = true };

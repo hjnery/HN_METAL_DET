@@ -183,6 +183,8 @@ namespace HnMetal.Core
                 r.Add(new AuditIssue { Category = "Geometria", Severity = Severity.Atencao, Title = $"Barra com {m.Len:0} mm", Detail = "Provável clique duplo ou resto de modelo.", Handles = { m.Handle }, Fix = FixKind.DeleteMember, FixLabel = "Apagar a barra" });
         }
 
+        static bool SagRod(AuditMember m) => m.Role == Roles.Corrente || m.Role == Roles.Tirante;
+
         static void Duplicates(List<AuditMember> ms, List<AuditIssue> r)
         {
             for (int i = 0; i < ms.Count; i++)
@@ -194,6 +196,8 @@ namespace HnMetal.Core
                     double t1 = (b.P1 - a.P1).Dot(a.Dir), t2 = (b.P2 - a.P1).Dot(a.Dir);
                     double lo = Math.Max(0, Math.Min(t1, t2)), hi = Math.Min(a.Len, Math.Max(t1, t2));
                     if (hi - lo < 50) continue;   // só encostam
+                    // correntes e tirantes em sequência: as pontas roscadas se cruzam dentro da terça (porca de cada lado), não é barra repetida
+                    if (a.IsRod && b.IsRod && SagRod(a) && SagRod(b) && hi - lo < 250) continue;
                     bool same = (a.P1.Dist(b.P1) < 5 && a.P2.Dist(b.P2) < 5) || (a.P1.Dist(b.P2) < 5 && a.P2.Dist(b.P1) < 5);
                     r.Add(new AuditIssue
                     {
@@ -279,6 +283,7 @@ namespace HnMetal.Core
             foreach (var rd in ms.Where(m => m.IsRod))
             {
                 if (has(ConnectionDefs.RodPlate, rd.Handle)) continue;
+                if (SagRod(rd)) continue;                              // corrente/tirante de terça: passa pela alma com porcas, sem chapa
                 bool near = false;
                 foreach (var end in new[] { rd.P1, rd.P2 })
                     foreach (var sp in ms.Where(m => !m.IsRod && m.Shape != ShapeKind.FB))

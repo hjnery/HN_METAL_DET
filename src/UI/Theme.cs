@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -264,8 +265,13 @@ namespace HnMetal.UI
             float h = f.GetHeight(g), cy = y + h / 2;
             float q = S(3.5f);
             using (var b = new SolidBrush(c)) g.FillPolygon(b, new[] { new PointF(x + q, cy - q), new PointF(x + 2 * q, cy), new PointF(x + q, cy + q), new PointF(x, cy) });
-            TextRenderer.DrawText(g, (text ?? "").ToUpperInvariant(), f, new Rectangle((int)x + S(12), (int)y, maxW, (int)h + 2), c,
-                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            // GDI+ com suavização: o texto pequeno em fundo escuro saía com as diagonais comidas (o N parecia outra letra)
+            var hint = g.TextRenderingHint;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+            using (var b = new SolidBrush(c))
+            using (var sf = new StringFormat(StringFormatFlags.NoWrap) { Trimming = StringTrimming.EllipsisCharacter, LineAlignment = StringAlignment.Center })
+                g.DrawString((text ?? "").ToUpperInvariant(), f, b, new RectangleF(x + S(12), y - 1, Math.Max(10, maxW), h + 3), sf);
+            g.TextRenderingHint = hint;
         }
 
         public static Control SectionLabel(string text, Color? c = null)
@@ -384,6 +390,28 @@ namespace HnMetal.UI
 
         sealed class Slot { public Control C; public Rectangle R; public bool StretchW, StretchH; }
 
+        static IEnumerable<T> AllOf<T>(Control root) where T : Control
+        {
+            foreach (Control c in root.Controls) { if (c is T t) yield return t; foreach (var k in AllOf<T>(c)) yield return k; }
+        }
+
+        /// <summary>Lista em colunas: a coluna mais larga acompanha a largura da lista (sem faixa vazia à direita ao maximizar).</summary>
+        public static void FillColumn(ListView lv)
+        {
+            if (lv.View != View.Details || lv.Columns.Count == 0) return;
+            int idx = 0; for (int i = 1; i < lv.Columns.Count; i++) if (lv.Columns[i].Width > lv.Columns[idx].Width) idx = i;
+            int w0 = lv.Columns[idx].Width;
+            void Fit()
+            {
+                int others = 0; for (int i = 0; i < lv.Columns.Count; i++) if (i != idx) others += lv.Columns[i].Width;
+                int w = lv.ClientSize.Width - others - SystemInformation.VerticalScrollBarWidth - 4;
+                if (w > w0 && lv.Columns[idx].Width != w) lv.Columns[idx].Width = w;
+                else if (w <= w0 && lv.Columns[idx].Width != w0) lv.Columns[idx].Width = w0;
+            }
+            lv.Resize += (s, e) => Fit();
+            Fit();
+        }
+
         static bool Stretchy(Control c) =>
             c is DataGridView || c is ListView || c is ListBox || c is TreeView || c is TabControl || c is PictureBox || c is RichTextBox
             || c is Panel || (c is TextBox t && t.Multiline);
@@ -465,6 +493,7 @@ namespace HnMetal.UI
             }
             f.FormBorderStyle = FormBorderStyle.Sizable; f.MaximizeBox = true;
             f.MinimumSize = f.Size;
+            foreach (var lv in AllOf<ListView>(f)) FillColumn(lv);
             f.Resize += (s, e) => Place();
         }
 

@@ -173,7 +173,7 @@ namespace HnMetal
             double d0 = Catalog.FindBolt(Settings.LastBolt)?.Hole ?? 18;
             var d = AskNum(ed, $"\nDiâmetro do furo (mm) <{d0.ToString("0.#", Br)}>: ", d0);
             if (d == null) return;
-            var nr = ed.GetInteger(new PromptIntegerOptions("\nQuantos furos em série ao longo da peça <1>: ") { AllowNone = true, DefaultValue = 1, LowerLimit = 1, UpperLimit = 500 });
+            var nr = ed.GetInteger(new PromptIntegerOptions("\nQuantos furos em série ao longo da peça: ") { AllowNone = true, DefaultValue = 1, LowerLimit = 1, UpperLimit = 500 });
             if (nr.Status == PromptStatus.Cancel) return;
             int n = nr.Status == PromptStatus.OK ? nr.Value : 1;
             double passo = 0;

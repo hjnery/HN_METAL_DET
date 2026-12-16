@@ -43,7 +43,7 @@ namespace HnMetal.UI
             Controls.Add(Theme.HeaderBand("Verificar estrutura", "Auditoria do modelo antes das pranchas — interferências, ligações, travamentos e erros"));
 
             list.Location = new Point(16, 104); list.Size = new Size(560, 440);
-            list.Columns.Add("", 26); list.Columns.Add("Problema", 330); list.Columns.Add("Peças", 60); list.Columns.Add("Correção", 120);
+            list.Columns.Add("", 36); list.Columns.Add("Problema", 320); list.Columns.Add("Peças", 60); list.Columns.Add("Correção", 120);
             list.Font = Theme.Base;
             list.SelectedIndexChanged += (s, e) => ShowSel();
             list.DoubleClick += (s, e) => DoShow();
