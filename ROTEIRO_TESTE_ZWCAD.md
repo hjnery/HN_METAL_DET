@@ -147,6 +147,18 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 112. `HN_SOLDAMONTAGEM` com Enter (todas) › Obra; depois `HN_LISTASOLDAS`. Todas as ligações saem como soldadas em obra. Voltar com `HN_SOLDAMONTAGEM` › Padrao. **Mande o CSV.**
 113. Furar uma viga com `HN_FURO`, rodar `HN_MARCAS` e `HN_LISTAFUROS`. **Mande o CSV.**
 
+## Um comando novo por grupo e IFC (2.9)
+114. Num galpão do assistente: `HN_MOVEREIXO`, eixo `2`, distância `500`. O eixo 2, os pilares e a treliça dele andam 500 mm; terças e longarinas esticam. Tentar de novo com a distância de um vão inteiro: o programa recusa. **Print em planta.**
+115. Selecionar os pilares do eixo movido e rodar `HN_REFAZERLIGACOES`. As placas de base voltam para baixo dos pilares. **Print.**
+116. `HN_TROCARPARAFUSO`, digitar parte do nome de um parafuso maior, Enter (todas). Mande o texto da linha de comando (quantas trocaram e quantas ficaram com erro).
+117. Duas vigas paralelas a 5 m: `HN_SECUNDARIAS`, 3 vigas. **Print em planta.**
+118. Selecionar uma viga inclinada: `HN_VISTAPECA` › Lado; depois › Ponta. **Print de cada.**
+119. `HN_FILTRAR` › Perfil › `W2*`; depois botão direito › Isolar a seleção. **Print.**
+120. `HN_LISTACHAPAS`, `HN_TABELAMARCAS`, `HN_LISTAPERSONALIZADA` (colunas `QTD;PERFIL;COMP_M;KG_TOTAL`) e `HN_RELATORIOAUDITORIA`. **Mande os quatro CSV.**
+121. `HN_SOLDAMONTAGEM` › Obra em dois pilares; `HN_VEROBRA` › Soldas. Só as chapas desses dois pilares ficam selecionadas.
+122. `HN_EXPORTARIFC`. Abra o arquivo no programa que você usa (Revit, Tekla, Navisworks, BIMcollab, Solibri). **Mande o IFC e um print dele aberto.**
+123. Aba **HN Documentação** da faixa: painéis Auditoria, Marcação, Listas, Desenhos, Pranchas, Vistas, Visualização, BIM. **Print.**
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

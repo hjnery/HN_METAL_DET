@@ -27,7 +27,7 @@ namespace HnMetal
 
         // ------------------------------------------------------------------ vistas
 
-        static void SetView(Vector3d dir, string label)
+        internal static void SetView(Vector3d dir, string label)
         {
             var doc = Doc; var ed = doc.Editor;
             try

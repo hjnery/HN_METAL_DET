@@ -44,7 +44,7 @@ namespace HnMetal
             return true;
         }
 
-        static ProjectData LoadProject(Database db)
+        internal static ProjectData LoadProject(Database db)
         {
             using (var tr = db.TransactionManager.StartTransaction())
             {
@@ -54,7 +54,7 @@ namespace HnMetal
             }
         }
 
-        static void SaveProject(Database db, ProjectData p, bool redrawGrid)
+        internal static void SaveProject(Database db, ProjectData p, bool redrawGrid)
         {
             using (var tr = db.TransactionManager.StartTransaction())
             {

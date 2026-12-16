@@ -155,7 +155,7 @@ namespace HnMetal.UI
             Sec("COMEÇAR A OBRA");
             for (int i = 0; i < 3; i++) body.Controls.Add(steps[i]);
             Sec("CATÁLOGO E IMPORTAÇÃO");
-            Tiles("HN_BIBLIOTECAS", "HN_IMPORTAR_CYPE");
+            Tiles("HN_BIBLIOTECAS", "HN_IMPORTAR_CYPE", "HN_MOVEREIXO", "HN_EXPORTARIFC");
             Sec("ASSISTENTES");
             Tiles("HN_GALPAO", "HN_COBERTURA", "HN_MEZANINO");
             Note("Os assistentes criam a estrutura inteira de uma vez; tudo vira peça comum, que você edita depois.");
@@ -175,11 +175,11 @@ namespace HnMetal.UI
             Sec("LANÇAR");
             Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes", "HN_VIGAVARIAVEL", "HN_PERFILDOBRADO", "HN_COMPOSTO");
             Sec("CHAPAS");
-            Tiles("HN_CHAPA", "HN_CHAPACONTORNO", "HN_PLANIFICAR", "HN_AUDITARCHAPAS");
+            Tiles("HN_CHAPA", "HN_CHAPACONTORNO", "HN_PLANIFICAR", "HN_AUDITARCHAPAS", "HN_LISTACHAPAS");
             Sec("FUROS");
             Tiles("HN_FURO", "HN_COPIARFUROS", "HN_APAGARFUROS", "HN_LISTAFUROS", "HN_TABELAFUROS");
-            Sec("TRAVAMENTOS");
-            Tiles("HN_TERCAS", "HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_CONTRAVENTOX", "HN_MAOFRANCESA", "HN_ESTICADOR");
+            Sec("MACROS");
+            Tiles("HN_TERCAS", "HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_CONTRAVENTOX", "HN_MAOFRANCESA", "HN_ESTICADOR", "HN_SECUNDARIAS");
             Sec("EDITAR");
             Tiles("HN_PROPRIEDADES", "HN_INVERTER", "HN_ESPELHAR", "HN_UNIR", "HN_QUEBRAR", "HN_COPIARVAOS", "HN_COPIARPROP", "HN_ATUALIZAR", "HN_ATUALIZARCAMADAS", "HN_GRUPOS", "HN_AGRUPAR", "HN_DESAGRUPAR", "HN_EIXOS");
 
@@ -193,17 +193,21 @@ namespace HnMetal.UI
             Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR",
                   "HN_LIGTALASMESA", "HN_PLACABASEDUPLA", "HN_CONECTORES", "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
             Sec("PARAFUSOS E SOLDAGEM");
-            Tiles("HN_PARAFUSOSMONTAGEM", "HN_LISTAPARAFUSOS", "HN_SOLDAMONTAGEM", "HN_LISTASOLDAS");
+            Tiles("HN_PARAFUSOSMONTAGEM", "HN_LISTAPARAFUSOS", "HN_TROCARPARAFUSO", "HN_SOLDAMONTAGEM", "HN_LISTASOLDAS", "HN_VEROBRA");
             Sec("REPETIR E ALTERAR");
-            Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
+            Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_REFAZERLIGACOES", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
             Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");
 
             // ===== 4 CONFERIR
             body = flows[3];
             Sec("ROTEIRO");
             body.Controls.Add(steps[6]);
-            Sec("CONFERIR");
-            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_MARCAS", "HN_LISTA", "HN_COMPARAR", "HN_AUDITARCHAPAS", "HN_TABELAFUROS", "HN_PLANIFICAR", "HN_CADERNOLIGACOES", "HN_PLANOCORTE", "HN_LISTACOMPRAS", "HN_NC1", "HN_NAVEGADOR");
+            Sec("AUDITORIA");
+            Tiles("HN_VERIFICAR", "HN_VERIFICAR_ESTRUTURA", "HN_COLISAO", "HN_AVISOS", "HN_RELATORIOAUDITORIA", "HN_FILTRAR", "HN_VISTAPECA", "HN_NAVEGADOR");
+            Sec("MARCAÇÃO");
+            Tiles("HN_MARCAS", "HN_TABELAMARCAS", "HN_COMPARAR");
+            Sec("LISTAS");
+            Tiles("HN_LISTA", "HN_LISTAPERSONALIZADA", "HN_LISTACOMPRAS", "HN_PLANOCORTE", "HN_NC1", "HN_CADERNOLIGACOES", "HN_TABELAFUROS");
             Sec("AVISOS DO MODELO");
             lWarnHead.Margin = new Padding(0, 2, 0, 4);
             body.Controls.Add(lWarnHead); body.Controls.Add(warnList);

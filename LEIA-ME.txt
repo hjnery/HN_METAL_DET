@@ -2,6 +2,32 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.9 — UM COMANDO NOVO EM CADA GRUPO E EXPORTAÇÃO IFC
+-----------------------------------------------------------
+K-01  Projeto · HN_MOVEREIXO: desloca um eixo da malha. Peça com as duas pontas no eixo anda inteira; peça com uma
+      ponta estica ou encurta. Não deixa o eixo passar do vizinho. As ligações não acompanham (use K-04).
+K-02  Chapas · HN_LISTACHAPAS: chapas iguais juntas, com quantidade, área líquida e peso, em Excel.
+K-03  Soldagem · HN_VEROBRA: seleciona e enquadra as chapas soldadas em obra, ou os parafusos de obra.
+K-04  Ligações · HN_REFAZERLIGACOES: refaz as ligações das peças selecionadas (Enter = todas) com as mesmas
+      medidas, depois de mover a peça ou trocar o perfil. A marcação de fábrica/obra volta ao padrão.
+K-05  Parafusos · HN_TROCARPARAFUSO: troca o parafuso das ligações selecionadas e refaz cada uma; avisa as que
+      ficaram com erro de borda ou espaçamento. Não confere resistência.
+K-06  Macros · HN_SECUNDARIAS: vigas igualmente espaçadas entre duas vigas paralelas, com o perfil ativo de
+      viga, de eixo a eixo dos apoios. O painel "Travamentos" passou a se chamar "Macros".
+K-07  Vistas · HN_VISTAPECA: alinha a vista com a peça selecionada (lado, cima ou ponta).
+K-08  Marcação · HN_TABELAMARCAS: uma linha por marca (função, perfil, material, quantidade, comprimento, peso,
+      pintura), em Excel.
+K-09  Listas · HN_LISTAPERSONALIZADA: lista de peças com as colunas que você escrever, na ordem que quiser:
+      MARCA, PERFIL, MATERIAL, FUNCAO, QTD, COMP, COMP_M, COMP_TOTAL_M, KG_UN, KG_TOTAL, PINTURA.
+K-10  Visualização · HN_FILTRAR: seleciona as peças por perfil, material, marca ou função (W2* = começa com W2).
+K-11  BIM · HN_EXPORTARIFC: grava pilares, vigas e barras em IFC 2x3, com seção, marca e material. Chapas,
+      parafusos e furos não vão. O arquivo de teste abriu sem erro num leitor de IFC (ifcopenshell), com as peças
+      no lugar certo; não foi aberto em Revit, Tekla nem Navisworks.
+K-12  Auditoria · HN_RELATORIOAUDITORIA: todos os itens da auditoria do modelo em Excel.
+K-13  Faixa "HN Documentação" com os painéis Auditoria, Marcação, Listas, Desenhos, Pranchas, Vistas,
+      Visualização e BIM. Etapa 4 da paleta nos mesmos grupos.
+      Nada disso rodou dentro do ZWCAD ainda; nenhum cálculo, critério ou valor padrão existente mudou.
+
 NOVO NA 2.8 — JANELAS ANTIGAS NO ARRANJO NOVO; GRUPOS CHAPAS, FUROS, PARAFUSOS E SOLDAGEM
 --------------------------------------------------------------------------------
 J-01  As 12 janelas que ainda estavam no arranjo antigo (dados da obra, níveis, bibliotecas e editor de perfis,

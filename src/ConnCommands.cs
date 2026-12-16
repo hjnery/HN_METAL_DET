@@ -736,7 +736,7 @@ namespace HnMetal
             return TrussKit.Envelope(c0, c1);
         }
 
-        static List<CheckItem> RebuildConn(Database db, Editor ed, PartData pd, string connId, ConnParams p)
+        internal static List<CheckItem> RebuildConn(Database db, Editor ed, PartData pd, string connId, ConnParams p)
         {
             var hosts = pd.Hosts.Split(',');
             List<CheckItem> checks = null;

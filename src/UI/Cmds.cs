@@ -45,6 +45,7 @@ namespace HnMetal.UI
             A("obra", "HN_OBRA", "Dados da obra", "Cliente, obra, responsável e revisão: vão para o carimbo de todas as pranchas.", true);
             A("eixos", "HN_EIXOS", "Eixos", "Malha de eixos em planta. As peças já lançadas não se movem.", true);
             A("niveis", "HN_NIVEIS", "Níveis", "Níveis de trabalho (base, piso, topo) usados pelos pilares e pelas vistas.");
+            A("movereixo", "HN_MOVEREIXO", "Mover eixo", "Desloca um eixo da malha; as peças que estão nele vão junto ou esticam.");
             A("bibliotecas", "HN_BIBLIOTECAS", "Bibliotecas", "Perfis, materiais e fixações do catálogo. Marque o que a obra usa.");
             A("importar", "HN_IMPORTAR_CYPE", "Importar CYPE", "Traz as barras do CYPE 3D e casa os perfis com o catálogo.");
 
@@ -67,6 +68,7 @@ namespace HnMetal.UI
             A("chapacontorno", "HN_CHAPACONTORNO", "Chapa por contorno", "Chapa com o contorno de uma polilinha fechada do desenho.");
             A("planificar", "HN_PLANIFICAR", "Planificar dobrados", "Largura da tira de cada perfil de chapa dobrada do modelo, em Excel.");
             A("auditarchapas", "HN_AUDITARCHAPAS", "Auditar chapas", "Chapas por espessura; aponta as espessuras fora da tabela comercial.");
+            A("listachapas", "HN_LISTACHAPAS", "Lista de chapas", "Chapas iguais juntas, com quantidade, área e peso; grava em Excel.");
 
             P(TabModelo, "Furos", Fam.Modelar);
             A("furo", "HN_FURO", "Furo na peça", "Furo ou série de furos na alma ou nas mesas; sai no sólido, na marca e no NC1.", true);
@@ -78,12 +80,14 @@ namespace HnMetal.UI
             P(TabModelo, "Parafusos", Fam.Ligar);
             A("parafmontagem", "HN_PARAFUSOSMONTAGEM", "Parafusos: fábrica ou obra", "Marca se os parafusos das ligações selecionadas são apertados na fábrica ou em obra.", true);
             A("listaparafusos", "HN_LISTAPARAFUSOS", "Lista de parafusos", "Parafusos, chumbadores e esticadores por especificação, separados em fábrica e obra; grava em Excel.");
+            A("trocarparafuso", "HN_TROCARPARAFUSO", "Trocar parafuso", "Troca o parafuso das ligações selecionadas e refaz cada uma, conferindo bordas e espaçamentos.");
 
             P(TabModelo, "Soldagem", Fam.Ligar);
             A("soldamontagem", "HN_SOLDAMONTAGEM", "Solda: fábrica ou obra", "Marca se as chapas das ligações selecionadas são soldadas na fábrica ou em obra (solda de campo).", true);
             A("listasoldas", "HN_LISTASOLDAS", "Relatório de soldas", "Ligações soldadas, onde se solda e o que cada ligação define de solda; grava em Excel.");
+            A("verobra", "HN_VEROBRA", "Ver o que é de obra", "Seleciona e enquadra as chapas soldadas em obra, ou os parafusos de obra.");
 
-            P(TabModelo, "Travamentos", Fam.Travar);
+            P(TabModelo, "Macros", Fam.Travar);
             A("tercas", "HN_TERCAS", "Terças", "Selecione os apoios: uma terça por vão, nas posições que você escrever ao longo da água.", true);
             A("longarina", "HN_LONGARINA", "Longarina", "Ue por fora do pilar, com suporte soldado e 2 parafusos.");
             A("agulha", "HN_AGULHA", "Agulha / escora", "Corrente rígida ou escora; confere L/r ≤ 200.");
@@ -92,6 +96,7 @@ namespace HnMetal.UI
             A("contraventox", "HN_CONTRAVENTOX", "Contravento X (cantoneira)", "Cantoneira: uma diagonal inteira, a outra cortada na chapa central, gusset nas 4 pontas.");
             A("maofrancesa", "HN_MAOFRANCESA", "Mão-francesa", "Cantoneiras travando o banzo inferior nas terças.");
             A("esticador", "HN_ESTICADOR", "Esticador", "Esticador no meio das barras redondas selecionadas.");
+            A("secundarias", "HN_SECUNDARIAS", "Vigas secundárias", "Vigas igualmente espaçadas entre dois apoios paralelos, com o perfil ativo de viga.");
 
             P(TabModelo, "Ligações", Fam.Ligar);
             A("ligacoes", "HN_LIGACAO", "Todas as ligações", "Galeria com todas as ligações, cada uma com figura.", true);
@@ -115,6 +120,7 @@ namespace HnMetal.UI
             A("apagarligacao", "HN_APAGARLIGACAO", "Apagar ligação", "Apaga todas as peças da ligação clicada.");
             A("propagar", "HN_PROPAGARLIGACAO", "Propagar ligação", "Clique uma ligação pronta: o programa acha os nós iguais (mesmas peças, mesmos perfis, mesma posição) e repete em todos.");
             A("copiarligacao", "HN_COPIARLIGACAO", "Copiar ligação", "Clique a ligação modelo e indique os nós que recebem, mesmo que não sejam iguais.");
+            A("refazerligacoes", "HN_REFAZERLIGACOES", "Refazer ligações", "Refaz as ligações das peças selecionadas depois de mover a peça ou trocar o perfil, com as mesmas medidas.");
 
             P(TabModelo, "Editar", Fam.Editar);
             A("inverter", "HN_INVERTER", "Inverter peça", "Troca as pontas: a abertura do U, Ue ou cantoneira passa para o outro lado.");
@@ -130,18 +136,25 @@ namespace HnMetal.UI
             A("agrupar", "HN_AGRUPAR", "Agrupar", "Cria um grupo com as peças selecionadas.");
             A("desagrupar", "HN_DESAGRUPAR", "Desagrupar", "Tira as peças selecionadas do grupo.");
 
-            P(TabDoc, "Conferir", Fam.Conferir);
+            P(TabDoc, "Auditoria", Fam.Conferir);
             A("verificar", "HN_VERIFICAR", "Verificar NBR 8800", "Confere as ligações (bordas, espaçamentos, folgas) e a esbeltez das barras.", true);
             A("verificarestrutura", "HN_VERIFICAR_ESTRUTURA", "Verificar estrutura", "Peças soltas, sobrepostas ou sem ligação.");
             A("avisos", "HN_AVISOS", "Avisos", "Lista dos avisos do modelo, com zoom em cada um.");
-            A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
             A("colisao", "HN_COLISAO", "Colisão", "Peças que entram uma na outra e parafusos sobrepostos.");
+            A("relatorioauditoria", "HN_RELATORIOAUDITORIA", "Relatório da auditoria", "Todos os itens da auditoria do modelo, com gravidade e situação; grava em Excel.");
+
+            P(TabDoc, "Marcação", Fam.Conferir);
+            A("marcas", "HN_MARCAS", "Marcar peças", "Grava a marca em cada peça: iguais com a mesma marca.", true);
             A("comparar", "HN_COMPARAR", "Comparar conjuntos", "Diz se dois conjuntos de peças são iguais e lista as diferenças.");
-            A("caderno", "HN_CADERNOLIGACOES", "Caderno de ligações", "As ligações do modelo por tipo e parâmetros iguais, com as verificações; grava em Excel.");
-            A("planocorte", "HN_PLANOCORTE", "Plano de corte", "Encaixa as peças em barras de 6 ou 12 m, com a perda da serra; grava em Excel.");
-            A("compras", "HN_LISTACOMPRAS", "Lista de compras", "Barras por perfil, chapas por espessura e fixadores; grava em Excel.");
-            A("nc1", "HN_NC1", "NC1 e DXF", "Um NC1 (DSTV) por marca, para a serra, e um DXF por chapa, para o corte.");
+            A("tabelamarcas", "HN_TABELAMARCAS", "Tabela de marcação", "Uma linha por marca: função, perfil, material, quantidade, comprimento, peso e pintura; grava em Excel.");
+
+            P(TabDoc, "Listas", Fam.Conferir);
             A("lista", "HN_LISTA", "Lista de material", "Perfis, chapas, parafusos, chumbadores, graute e telhas, com Excel.", true);
+            A("compras", "HN_LISTACOMPRAS", "Lista de compras", "Barras por perfil, chapas por espessura e fixadores; grava em Excel.");
+            A("planocorte", "HN_PLANOCORTE", "Plano de corte", "Encaixa as peças em barras de 6 ou 12 m, com a perda da serra; grava em Excel.");
+            A("caderno", "HN_CADERNOLIGACOES", "Caderno de ligações", "As ligações do modelo por tipo e parâmetros iguais, com as verificações; grava em Excel.");
+            A("nc1", "HN_NC1", "NC1 e DXF", "Um NC1 (DSTV) por marca, para a serra, e um DXF por chapa, para o corte.");
+            A("listapersonalizada", "HN_LISTAPERSONALIZADA", "Lista personalizada", "Lista de peças com as colunas que você escolher, na ordem que escrever (MARCA;PERFIL;QTD…).");
 
             P(TabDoc, "Desenhos", Fam.Desenhar);
             A("desenho", "HN_DESENHO", "Gerar desenhos", "Escolha o que desenhar; cada desenho sai na escala própria.", true);
@@ -162,10 +175,17 @@ namespace HnMetal.UI
             P(TabDoc, "Vistas", Fam.Vista);
             A("planta", "HN_PLANTA", "Planta", "Vista de trabalho em planta no nível escolhido.");
             A("elevacao", "HN_ELEVACAO", "Elevação", "Vista de trabalho na elevação de um eixo.");
+            A("vistapeca", "HN_VISTAPECA", "Vista da peça", "Alinha a vista com a peça selecionada: de lado, de cima ou de ponta.");
             A("3d", "HN_3D", "Vista 3D", "Volta para a isométrica e o UCS do mundo.");
+            A("janelas", "V2", "Janelas", "Uma, duas ou três janelas de trabalho (V1, V2, V3).");
+
+            P(TabDoc, "Visualização", Fam.Vista);
             A("visib", "HN_VISIB", "Mostrar / esconder", "Liga e desliga as peças por função.");
             A("estilo", "HN_ESTILO", "Estilo visual", "Arame, unifilar, conceitual ou realista.");
-            A("janelas", "V2", "Janelas", "Uma, duas ou três janelas de trabalho (V1, V2, V3).");
+            A("filtrar", "HN_FILTRAR", "Filtrar peças", "Seleciona as peças por perfil, material, marca ou função.");
+
+            P(TabDoc, "BIM", Fam.Projeto);
+            A("exportarifc", "HN_EXPORTARIFC", "Exportar IFC", "Grava as barras do modelo em IFC 2x3, com seção, marca e material, para Revit, Tekla, Navisworks e visualizadores.", true);
 
             P(TabDoc, "HN METAL", Fam.Projeto);
             A("paleta", "HN_METAL", "Paleta", "Mostra a paleta lateral do HN METAL DET.");
