@@ -21,7 +21,7 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
     `docs/imagens/importacao/imp130_antes_depois.png`).
 
 ## Achados do teste de 16/12/2026 ainda abertos (perguntar a ele)
-- Auditoria do galpão padrão ainda dá ~260 atenções de ruído: "ponta solta" em mão-francesa (96), terça (28) e longarina (20); "nó desencontrado" (17); "96 terças sem correntes" (são longarinas e frechais); "64 cruzamentos terça × viga sem suporte". Não mexi: são critérios da auditoria.
+- Auditoria do galpão padrão: atenções falsas tiradas na 2.9.1 com o sim dele (16/12/2026): peças unidas por ligação lançada não contam como ponta solta / nó desencontrado. Sobram 4 linhas (esbeltez, 64 cruzamentos sem suporte, 96 "terças" sem correntes que são longarinas e frechais, 96 barras sem detalhe de nó): perguntar se são reais para ele.
 - HN_TROCARPARAFUSO: feito na 2.9.1 (não troca a ligação que ficaria com erro); só compilado, sem teste.
 - HN_MOVEREIXO: correntes e mãos-francesas ficam na posição antiga do vão.
 - Lista de parafusos 2 dele saiu com tudo em Fábrica: confirmar se ele teclou Enter (todas) em vez de selecionar dois pilares.

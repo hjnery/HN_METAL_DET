@@ -214,3 +214,4 @@ Compile com `build.bat`. Na saída da compilação não pode aparecer erro; se a
 | 127 | `HN_PROPRIEDADES` numa peça | O campo Observação aparece inteiro, sem rolar. |
 | 128 | `HN_SECUNDARIAS` | A pergunta mostra o valor padrão uma vez só (`<3>`). |
 | 129 | `HN_TROCARPARAFUSO`, parafuso `A325 1"`, Enter (todas); depois `HN_VERIFICAR_ESTRUTURA` | A linha de comando diz quantas ligações NÃO foram trocadas porque o parafuso não cabe; a auditoria continua sem erro novo de ligação. |
+| 130 | No galpão padrão, `HN_VERIFICAR_ESTRUTURA` | 0 erro e só 4 linhas: esbeltez (L/r > 300), cruzamentos terça × viga sem suporte, terças acima de 4,5 m sem correntes (são as longarinas e os frechais) e barras sem detalhe de nó. Apagar o suporte de uma terça de ponta e verificar de novo: a "ponta solta" dela volta a aparecer. |

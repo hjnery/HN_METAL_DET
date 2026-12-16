@@ -15,6 +15,10 @@ NOVO NA 2.9.1 — CORREÇÕES DO PRIMEIRO TESTE NO ZWCAD (16/12/2026)
   T-05  Perguntas com valor padrão não repetem mais o valor ("<3> <3>").
   T-06  HN_TROCARPARAFUSO não troca mais a ligação em que o parafuso novo não cabe (borda ou espaçamento):
         ela continua como estava e a linha de comando diz quantas ficaram de fora.
+  T-07  Verificar estrutura sem atenções falsas no galpão padrão (eram cerca de 260): peças unidas por uma
+        ligação já lançada não contam mais como "ponta solta", "nó desencontrado" nem "barra não chega no eixo";
+        o mesmo para as pontas roscadas das correntes e para as duas vigas da emenda de cumeeira.
+        Peça sem ligação continua sendo acusada como antes.
 
 NOVO NA 2.9 — UM COMANDO NOVO EM CADA GRUPO E EXPORTAÇÃO IFC
 -----------------------------------------------------------

@@ -83,7 +83,17 @@ namespace HnMetal.Core
             }
             bool HasConn(string type, string h) => hostsOf.TryGetValue(type, out var l) && l.Contains(h);
 
-            Geometry(ms, r, zMin);
+            // peças unidas por uma ligação já detalhada: o encontro delas foi resolvido pela ligação (chapa, folga, recuo)
+            var ligadas = new Dictionary<string, HashSet<string>>();
+            foreach (var p in parts.Where(p => p.Hosts.Length > 1))
+                foreach (var h in p.Hosts)
+                {
+                    if (!ligadas.TryGetValue(h, out var set)) ligadas[h] = set = new HashSet<string>();
+                    foreach (var o in p.Hosts) if (o != h) set.Add(o);
+                }
+            // emenda de cumeeira: a ligação grava só a primeira viga; as duas pontas que se encontram nela estão resolvidas
+            var naCumeeira = new HashSet<string>(parts.Where(p => p.ConnType == ConnectionDefs.Ridge).SelectMany(p => p.Hosts));
+            Geometry(ms, r, zMin, ligadas, naCumeeira);
             Duplicates(ms, r);
             Orientation(ms, r);
             Connections(ms, r, zMin, HasConn);
@@ -97,8 +107,11 @@ namespace HnMetal.Core
 
         // ------------------------------------------------ geometria: nós desencontrados e pontas soltas
 
-        static void Geometry(List<AuditMember> ms, List<AuditIssue> r, double zMin)
+        static void Geometry(List<AuditMember> ms, List<AuditIssue> r, double zMin, Dictionary<string, HashSet<string>> ligadas = null, HashSet<string> naCumeeira = null)
         {
+            naCumeeira = naCumeeira ?? new HashSet<string>();
+            ligadas = ligadas ?? new Dictionary<string, HashSet<string>>();
+            bool Ligadas(AuditMember a, AuditMember b) => ligadas.TryGetValue(a.Handle, out var set) && set.Contains(b.Handle);
             var ends = new List<Tuple<AuditMember, int, V3>>();
             foreach (var m in ms) { ends.Add(Tuple.Create(m, 1, m.P1)); ends.Add(Tuple.Create(m, 2, m.P2)); }
 
@@ -113,6 +126,8 @@ namespace HnMetal.Core
                 var cluster = new List<Tuple<AuditMember, int, V3>> { a };
                 cluster.AddRange(near);
                 foreach (var c in cluster) used.Add(c.Item1.Handle + c.Item2);
+                // pontas recuadas pela própria ligação (chapa de topo, cumeeira) ou pontas roscadas de corrente/tirante: não é nó torto
+                if (near.All(c => Ligadas(a.Item1, c.Item1) || (SagRod(a.Item1) && SagRod(c.Item1)) || naCumeeira.Contains(a.Item1.Handle) || naCumeeira.Contains(c.Item1.Handle))) continue;
                 // alvo: a ponta de pilar, se houver (o pilar manda); senão o centro do grupo
                 var col = cluster.FirstOrDefault(c => c.Item1.Vertical);
                 V3 target = col != null ? col.Item3 : new V3(cluster.Average(c => c.Item3.X), cluster.Average(c => c.Item3.Y), cluster.Average(c => c.Item3.Z));
@@ -134,6 +149,7 @@ namespace HnMetal.Core
                 foreach (var o in ms)
                 {
                     if (o == e.Item1) continue;
+                    if (SagRod(e.Item1) || Ligadas(e.Item1, o)) continue;   // corrente atravessa a alma da terça; ligação detalhada define o recuo
                     double t = (e.Item3 - o.P1).Dot(o.Dir);
                     if (t < 1 || t > o.Len - 1) continue;
                     V3 foot = o.P1 + o.Dir * t;
@@ -163,6 +179,8 @@ namespace HnMetal.Core
                 bool base0 = e.Item1.Vertical && Math.Abs(e.Item3.Z - zMin) < 1;
                 if (base0) continue;
                 bool touches = ms.Any(o => o != e.Item1 && DistPointSeg(e.Item3, o.P1, o.P2) < Math.Max(o.R, e.Item1.R) + TolNear);
+                // presa por ligação detalhada a uma peça próxima (terça sobre a viga, mão-francesa na terça, longarina no pilar)
+                if (!touches) touches = ms.Any(o => o != e.Item1 && Ligadas(e.Item1, o) && DistPointSeg(e.Item3, o.P1, o.P2) < o.R + e.Item1.R + 400);
                 if (!touches) loose.Add(e.Item1);
             }
             foreach (var g in loose.GroupBy(m => m.Handle))

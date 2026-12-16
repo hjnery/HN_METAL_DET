@@ -48,6 +48,17 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Auditoria_do_galpao_padrao_lista_o_que_sobrou()
+        {
+            Galpao(out var db);
+            var iss = AuditRunner.Run(db, out var ms, out _);
+            var linhas = iss.GroupBy(i => i.Severity + " | " + System.Text.RegularExpressions.Regex.Replace(i.Title, @"\d+", "#")).Select(g => g.Count() + " x " + g.Key).ToList();
+            // atenções de geometria que a própria ligação resolve não podem voltar
+            Assert.DoesNotContain(iss, i => i.Title.StartsWith("Ponta solta") || i.Title.StartsWith("Nó desencontrado") || i.Title.StartsWith("Barra não chega"));
+            Assert.True(iss.Count <= 6, string.Join(" || ", linhas));
+        }
+
+        [Fact]
         public void Chapa_de_contravento_recusa_barra_paralela_a_face()
         {
             // barra deitada ao longo de uma viga, 100 mm abaixo do eixo: não há face para a chapa e a barra não pode ser esticada
