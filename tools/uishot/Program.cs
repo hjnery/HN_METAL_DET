@@ -59,6 +59,10 @@ static class P {
         J("lig22_inserto", ConnectionDefs.Insert, ConnectionDefs.DefaultsInsert(w));
         var ic = ConnectionDefs.DefaultsInsert(w); ic["apoio"] = ConnectionDefs.InsertSupports[1];
         J("lig22_inserto_consolo", ConnectionDefs.Insert, ic);
+        J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
+        J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
+        Shot("v23_tercas", () => new SchemaForm("Terças", "Uma terça por vão entre os apoios selecionados", "Escreva os espaços ao longo da água, a partir do beiral.",
+            PurlinDef.Fields(), PurlinDef.Defaults(7620, "6000;6000;6000;6000", 10), PurlinDef.Check, Previews.Purlins, "Lançar terças", 1180, 720));
         Shot("lig22_variantes_cantoneira", () => new VariantForm("Emenda de cantoneira", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.SpliceL), null));
         Shot("lig22_variantes_tubo_chapa", () => new VariantForm("Tubo com chapa", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.TubePlate), null));
     }

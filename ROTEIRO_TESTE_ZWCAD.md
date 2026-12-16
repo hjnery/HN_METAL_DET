@@ -91,6 +91,17 @@ Desenho novo. `HN_IMPORTAR_CYPE`, escolher o relatório HTML do GALPÃO, deixar 
 68. `HN_EDITARLIGACAO` num consolo: mude o comprimento e o número de nervuras; a ligação é refeita e a viga não recua de novo. `HN_APAGARLIGACAO` remove tudo.
 69. Galeria `HN_LIGACAO`, etapa 3 da paleta e faixa: aparecem Emenda, Consolo, Tubo com chapa e Inserto, com ícone. Gere as pranchas: cada ligação nova sai em "Detalhes de ligações" (elevação + corte). **Print** de um detalhe.
 
+## Terças, viga × pilar rígida e contravento em X (2.3)
+70. Desenhe 4 ou 5 vigas paralelas inclinadas (ou use os banzos superiores de uma cobertura), selecione todas e rode `HN_TERCAS`. A janela mostra o comprimento da água, os vãos e a inclinação. Com `150; 6*; 150`: 7 linhas de terça, uma peça por vão. **Print em 3D e em planta.**
+71. Na mesma janela, teste `300; 4*1500; 800` e `0; 5*; 0`: a prévia e a linha verde das verificações mudam na hora; um texto errado (ex.: `abc`) dá linha vermelha e não deixa lançar.
+72. Troque "Abertura do perfil" e "Alma": no 3D, as abas do Ue apontam para a cumeeira ou para o beiral, e a alma fica perpendicular ao telhado ou no prumo. **Print de perto de uma terça sobre o apoio**; diga se a terça ficou assentada na face de cima.
+73. `HN_TERCAS` com "Criar suporte de terça em cada apoio" marcado: um suporte por terça em cada apoio. **Print.**
+74. `HN_LIGTALASMESA`: viga W chegando de nível na mesa de um pilar W. Tala em cima e embaixo das mesas, chapa na alma, 4 enrijecedores no pilar, viga recuada 10 mm. Na linha de comando, o aviso de que a resistência não é calculada. **Print.**
+75. `HN_LIGTALASMESA` com a viga chegando na alma do pilar e com uma viga inclinada: no primeiro, sem enrijecedores; no segundo, só a mensagem explicando.
+76. `HN_CONTRAVENTOX`: clique os 4 cantos de um painel entre dois pilares (em volta, em sequência). Uma cantoneira inteira, a outra em duas metades, chapa central com parafusos e gusset nas 4 pontas. **Print de frente e de perto da chapa central**; diga se a chapa e as gussets encostam na aba.
+77. `HN_EDITARLIGACAO` na chapa central e na viga × pilar rígida: mude a espessura e o número de parafusos; a ligação é refeita. `HN_APAGARLIGACAO` remove tudo.
+78. Faixa, paleta (etapas 2 e 3) e `HN_LIGACAO`: aparecem Terças, Contravento X (cantoneira) e Viga × pilar rígida, com ícone.
+
 ## O que me mandar
 Print de qualquer passo que não bata com o esperado, com o texto da linha de comando (F2).
 

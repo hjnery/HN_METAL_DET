@@ -175,7 +175,7 @@ namespace HnMetal.UI
             Sec("LANÇAR");
             Tiles("HN_PILAR", "HN_VIGA", "HN_BARRA", "HN_PILAR Intersecoes");
             Sec("TRAVAMENTOS");
-            Tiles("HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_MAOFRANCESA", "HN_ESTICADOR");
+            Tiles("HN_TERCAS", "HN_LONGARINA", "HN_AGULHA", "HN_CORRENTES", "HN_CONTRAVENTO", "HN_CONTRAVENTOX", "HN_MAOFRANCESA", "HN_ESTICADOR");
             Sec("EDITAR");
             Tiles("HN_PROPRIEDADES", "HN_COPIARPROP", "HN_ATUALIZAR", "HN_ATUALIZARCAMADAS", "HN_GRUPOS", "HN_AGRUPAR", "HN_DESAGRUPAR", "HN_EIXOS");
 
@@ -187,7 +187,7 @@ namespace HnMetal.UI
             Tiles("HN_LIGACAO");
             Sec("LIGAÇÕES");
             Tiles("HN_LIGVIGAVIGA", "HN_LIGVIGAPILAR", "HN_PLACABASE", "HN_CHAPATOPO", "HN_CUMEEIRA", "HN_GUSSET", "HN_SUPORTETERCA", "HN_ENRIJECEDOR", "HN_CHAPACONTRAVENTO", "HN_ESTICADOR",
-                  "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
+                  "HN_LIGTALASMESA", "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO");
             Sec("REPETIR E ALTERAR");
             Tiles("HN_PROPAGARLIGACAO", "HN_COPIARLIGACAO", "HN_EDITARLIGACAO", "HN_APAGARLIGACAO");
             Note("Nas janelas de ligação, guarde as medidas que você repete em Modelo › Salvar: elas voltam com um clique na próxima obra.");

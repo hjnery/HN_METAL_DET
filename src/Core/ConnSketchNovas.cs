@@ -32,6 +32,8 @@ namespace HnMetal.Core
                 case ConnectionDefs.Bracket: BracketSk(d); break;
                 case ConnectionDefs.TubePlate: TubePlateSk(d, v); break;
                 case ConnectionDefs.Insert: InsertSk(d, v); break;
+                case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
+                case ConnectionDefs.XPlate: XPlateSk(d); break;
             }
         }
 
@@ -104,6 +106,29 @@ namespace HnMetal.Core
             d.Beam(86, 208, 44, 62, "main");
             if (v.StartsWith("Consolo")) { d.Rect(75, 106, 60, 5, "plate"); d.Poly("plate", 75, 111, 126, 111, 75, 136); d.BoltV(100, 100, 113); d.BoltV(118, 100, 113); d.Weld(75, 106, 1, -1); }
             else { d.Rect(75, 56, 34, 38, "plate"); d.Bolt(98, 64); d.Bolt(98, 75); d.Bolt(98, 86); d.Weld(75, 56, 1, -1); d.Weld(75, 94, 1, 1); }
+        }
+
+        /// <summary>Pilar à esquerda com enrijecedores; viga com talas nas duas mesas e chapa simples na alma.</summary>
+        static void FlangePlatesSk(D d)
+        {
+            d.Rect(20, 8, 6, 134, "main"); d.Rect(54, 8, 6, 134, "main"); d.Line("main", 26, 8, 54, 8);
+            d.Beam(66, 208, 44, 62, "main");
+            d.Rect(60, 39, 78, 5, "plate"); d.Rect(60, 106, 78, 5, "plate");            // talas de mesa
+            d.Rect(60, 58, 34, 34, "plate");                                              // chapa de alma
+            d.Rect(26, 44, 28, 4, "plate"); d.Rect(26, 102, 28, 4, "plate");            // enrijecedores do pilar
+            foreach (double x in new[] { 86.0, 104, 122 }) { d.BoltV(x, 39, 50); d.BoltV(x, 100, 111); }
+            foreach (double y in new[] { 65.0, 75, 85 }) d.Bolt(82, y);
+            d.Weld(60, 39, 1, -1); d.Weld(60, 111, 1, 1); d.Weld(60, 58, 1, -1);
+        }
+
+        /// <summary>X de cantoneiras: uma passa inteira, a outra é cortada e parafusa na chapa central.</summary>
+        static void XPlateSk(D d)
+        {
+            d.Poly("plate", 78, 60, 110, 44, 142, 60, 148, 90, 110, 106, 72, 90);
+            d.Poly("sec", 14, 128, 22, 138, 206, 22, 198, 12);                             // diagonal inteira
+            d.Poly("sec", 14, 22, 22, 12, 96, 59, 88, 69);                                 // metade de cima
+            d.Poly("sec", 124, 91, 132, 81, 206, 128, 198, 138);                           // metade de baixo
+            d.Bolt(102, 80); d.Bolt(118, 70); d.Bolt(80, 59); d.Bolt(92, 66); d.Bolt(128, 84); d.Bolt(140, 91);
         }
     }
 }

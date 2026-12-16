@@ -61,10 +61,12 @@ namespace HnMetal.UI
             A("propriedades", "HN_PROPRIEDADES", "Propriedades", "Troque perfil, material, giro e alinhamento de uma ou várias peças.");
 
             P(TabModelo, "Travamentos", Fam.Travar);
+            A("tercas", "HN_TERCAS", "Terças", "Selecione os apoios: uma terça por vão, nas posições que você escrever ao longo da água.", true);
             A("longarina", "HN_LONGARINA", "Longarina", "Ue por fora do pilar, com suporte soldado e 2 parafusos.");
             A("agulha", "HN_AGULHA", "Agulha / escora", "Corrente rígida ou escora; confere L/r ≤ 200.");
             A("correntes", "HN_CORRENTES", "Correntes", "Barras redondas entre as terças de uma água.");
             A("contravento", "HN_CONTRAVENTO", "Contravento X", "Clique os 4 cantos do painel: X com esticadores.");
+            A("contraventox", "HN_CONTRAVENTOX", "Contravento X (cantoneira)", "Cantoneira: uma diagonal inteira, a outra cortada na chapa central, gusset nas 4 pontas.");
             A("maofrancesa", "HN_MAOFRANCESA", "Mão-francesa", "Cantoneiras travando o banzo inferior nas terças.");
             A("esticador", "HN_ESTICADOR", "Esticador", "Esticador no meio das barras redondas selecionadas.");
 
@@ -72,6 +74,7 @@ namespace HnMetal.UI
             A("ligacoes", "HN_LIGACAO", "Todas as ligações", "Galeria com todas as ligações, cada uma com figura.", true);
             A("vigaviga", "HN_LIGVIGAVIGA", "Viga × viga", "Secundária na alma da principal: aleta, cantoneira dupla, chapa de topo ou assento.");
             A("vigapilar", "HN_LIGVIGAPILAR", "Viga × pilar", "Chapa de extremidade, com enrijecedores opcionais.");
+            A("talasmesa", "HN_LIGTALASMESA", "Viga × pilar rígida", "Talas soldadas no pilar e parafusadas nas mesas da viga, chapa na alma e enrijecedores no pilar.");
             A("placabase", "HN_PLACABASE", "Placa de base", "Pilar × placa × chumbadores × graute × bloco.");
             A("chapatopo", "HN_CHAPATOPO", "Chapa de topo", "Apoio de treliça ou viga sobre o pilar.");
             A("cumeeira", "HN_CUMEEIRA", "Cumeeira", "Emenda de topo com duas chapas parafusadas.");

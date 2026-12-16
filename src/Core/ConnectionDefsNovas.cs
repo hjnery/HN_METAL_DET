@@ -34,13 +34,16 @@ namespace HnMetal.Core
                 case Bracket: return BracketDef();
                 case TubePlate: return TubePlateDef();
                 case Insert: return InsertDef();
+                case FlangePlates: return FlangePlatesDef();
+                case XPlate: return XPlateDef();
                 default: return null;
             }
         }
 
         static string TitleNew(string type) =>
             type == Splice ? "Emenda com talas" : type == SpliceL ? "Emenda de cantoneira" : type == SpliceTube ? "Emenda de tubo com flanges"
-            : type == Bracket ? "Consolo" : type == TubePlate ? "Tubo com chapa de ponta" : type == Insert ? "Inserto em concreto" : null;
+            : type == Bracket ? "Consolo" : type == TubePlate ? "Tubo com chapa de ponta" : type == Insert ? "Inserto em concreto"
+            : type == FlangePlates ? "Viga × pilar com talas de mesa" : type == XPlate ? "Chapa central do contravento em X" : null;
 
         static BoltSpec BoltBySize(double largura)
         {

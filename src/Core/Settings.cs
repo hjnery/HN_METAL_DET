@@ -21,6 +21,7 @@ namespace HnMetal.Core
         public static string ActiveLibraries = "";   // chaves separadas por | ("" = todas)
         public static string LastAnchor = "3/4\"";
         public static string LastBolt = "A325 3/4\"";
+        public static string LastXBrace = "";
         /// <summary>Pranchas com vistas 2D próprias (projeção com preenchimento e hachura) em vez de janelas no 3D.</summary>
         public static bool Views2D = true;
         /// <summary>Mostrar arestas ocultas (tracejadas) nas vistas 2D.</summary>
@@ -66,6 +67,7 @@ namespace HnMetal.Core
                 ActiveLibraries = g("bibliotecas", "");
                 LastAnchor = g("chumbador", LastAnchor);
                 LastBolt = g("parafuso", LastBolt);
+                LastXBrace = g("contravento_x", LastXBrace);
             }
             catch { /* preferências são só conveniência */ }
         }
@@ -89,7 +91,8 @@ namespace HnMetal.Core
                     "dica=" + TipIndex,
                     "bibliotecas=" + ActiveLibraries,
                     "chumbador=" + LastAnchor,
-                    "parafuso=" + LastBolt
+                    "parafuso=" + LastBolt,
+                    "contravento_x=" + LastXBrace
                 }, Encoding.UTF8);
             }
             catch { }

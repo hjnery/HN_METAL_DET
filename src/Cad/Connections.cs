@@ -896,6 +896,14 @@ namespace HnMetal.Cad
             if (e1.Length < 0.05) { e1 = sup.Z - dirOut * sup.Z.DotProduct(dirOut); }
             e1 = e1.GetNormal();
             Vector3d e2 = dirOut.CrossProduct(e1).GetNormal();         // normal da chapa
+            // 2.3: quando a ligação traz o lado da aba (contravento em X), a chapa encosta na face de fora da aba
+            double plateOff = tb / 2;
+            if (!string.IsNullOrEmpty(p["_abaN"]))
+            {
+                var c3 = p["_abaN"].Split(';').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                var nAba = new Vector3d(c3[0], c3[1], c3[2]); nAba = nAba - dirOut * nAba.DotProduct(dirOut);
+                if (nAba.Length > 0.5) { e2 = nAba.GetNormal(); e1 = e2.CrossProduct(dirOut).GetNormal(); plateOff = p.Num("_abaOff", tb / 2); }
+            }
 
             // ponta da barra: recuada "folga" da face, medida ao longo da barra
             double sHit = (F - E).DotProduct(nf) / den;                // distância de E até a face, ao longo da barra
@@ -919,12 +927,12 @@ namespace HnMetal.Cad
             pd.Spec = "Chapa gusset " + pd.Spec;
             if (main) Main(pd, p, bar.Handle + "," + sup.Handle, checks);
             // a chapa encosta na aba da barra: meio-plano deslocado de tb/2 + t/2 do eixo
-            Point3d origin = A1 + e2 * (tb / 2);
+            Point3d origin = A1 + e2 * plateOff;
             PartFactory.Create(db, tr, pd, PartFactory.Plate(outline, t, holes.Count > 0 ? holes : null), PartFactory.FrameOf(origin, dirOut, e1));   // Z = dirOut × e1 = e2
             for (int i = 0; i < n; i++)
             {
                 Point3d h = A1 + dirOut * (e + i * s) + e1 * (larg / 2);
-                AddBolt(db, tr, connId, T, b, t + tb, h - e2 * (tb / 2), e2, dirOut);
+                AddBolt(db, tr, connId, T, b, t + tb, h + e2 * (plateOff - tb), e2, dirOut);
             }
             double weld = Math.Sqrt((l2 - l1) * (l2 - l1) + larg * larg);
             checks.Add(new CheckItem(CheckLevel.Ok, $"Solda gusset × apoio: {N(weld)} mm de cada lado, filete mínimo {Nbr8800.MinFillet(t):0} mm", "NBR 8800 Tab. 10"));

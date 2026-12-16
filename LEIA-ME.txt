@@ -2,6 +2,34 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.3 — TERÇAS, VIGA × PILAR RÍGIDA E CONTRAVENTO EM X (do vídeo, das fotos e do ZwMetal r410)
+-----------------------------------------------------------------------------------------------------
+N-01  HN_TERCAS: selecione os apoios de UMA água (banzos ou vigas paralelas). A janela pede o perfil e os
+      espaços ao longo da água, a partir do beiral (ou da cumeeira). Exemplos:
+        300; 6*1500; 800     um espaço de 300, seis de 1500; 800 é a distância da última terça até a outra ponta
+        150; 6*; 150         6* divide o que sobra em 6 partes iguais
+        0; 5*; 0             terça nas duas pontas
+        -200; 4*; 150        primeira terça 200 mm antes do beiral
+      Sai uma terça por vão entre apoios, com balanço nas pontas e folga sobre os apoios do meio. Escolha a
+      abertura do perfil (para a cumeeira ou para o beiral) e a alma (perpendicular ao telhado ou no prumo).
+      Opção de criar o suporte de terça em cada apoio. A prévia mostra a planta e a vista de lado.
+N-02  HN_LIGTALASMESA: viga × pilar rígida. Talas soldadas no pilar e parafusadas nas duas mesas da viga, chapa
+      simples na alma e, quando a viga chega na mesa de um pilar I/H, enrijecedores no pilar na altura das mesas.
+      A viga recua até a folga. Só para viga I/H chegando de nível. A resistência ao momento NÃO é calculada:
+      sai sempre um ponto de atenção.
+N-03  HN_CONTRAVENTOX: contravento em X de cantoneira. Clique os 4 cantos do painel: uma diagonal passa inteira,
+      a outra é cortada no cruzamento e as duas metades parafusam numa chapa central; nas 4 pontas entra a
+      gusset, encostada na aba da cantoneira. Para barra redonda com esticador continua o HN_CONTRAVENTO.
+N-04  Os três aparecem na faixa, na paleta (etapas 2 e 3), na galeria HN_LIGACAO, no navegador e em
+      HN_EDITARLIGACAO / HN_APAGARLIGACAO. A viga × pilar rígida entra nas pranchas de detalhe de ligação.
+Nenhuma ligação antiga, critério ou valor padrão mudou. Verificações só construtivas.
+Do vídeo do ZwMetal ainda NÃO entrou: deslocar ou inverter uma terça só, "ponto no nó", folga do apoio, editar
+terças já lançadas clicando numa delas (apague e lance de novo), e as outras macros (unir terças, telhas
+calandradas, beiral, frechal, copiar por vãos, escadas, guarda-corpos, tubos, caldeiraria).
+Do instalador r410: nos arquivos abertos só mudaram carimbos de cliente e 3 perfis de usuário; o resto das
+novidades está no código protegido, que não abro. Ficou anotado "perfil desenhado pelo usuário" para outra rodada.
+Verificado fora do CAD (183 testes, compilação contra a API do ZWCAD 2025, fotos das janelas); falta o ZWCAD.
+
 NOVO NA 2.2 — SEIS LIGAÇÕES NOVAS (2ª rodada para igualar ao ZwMetal)
 ----------------------------------------------------------------------
 M-01  HN_EMENDA: emenda de duas peças do mesmo perfil, alinhadas e de topo. O tipo sai do perfil:

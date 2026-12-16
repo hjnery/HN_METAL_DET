@@ -159,6 +159,7 @@ namespace HnMetal.Core
             : type == ConnectionDefs.KneeBrace ? "maofrancesa" : type == ConnectionDefs.BeamBeam ? "vigaviga" : type == ConnectionDefs.Gusset ? "gusset"
             : type == ConnectionDefs.RodWeb ? "correntes" : type == ConnectionDefs.Strut ? "agulha"
             : type == ConnectionDefs.Splice || type == ConnectionDefs.SpliceL || type == ConnectionDefs.SpliceTube ? "emenda"
+            : type == ConnectionDefs.FlangePlates ? "talasmesa" : type == ConnectionDefs.XPlate ? "contraventox"
             : type == ConnectionDefs.Bracket ? "consolo" : type == ConnectionDefs.TubePlate ? "tubochapa" : type == ConnectionDefs.Insert ? "inserto" : "ligacoes";
 
         /// <summary>Procura no texto do item e dos filhos (busca do navegador).</summary>

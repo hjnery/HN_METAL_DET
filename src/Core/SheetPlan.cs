@@ -1122,7 +1122,7 @@ namespace HnMetal.Core
             // ---------------- 5. detalhes de ligações
             var det = new List<SheetView>();
             foreach (var t in new[] { ConnectionDefs.EndPlate, ConnectionDefs.BeamBeam, ConnectionDefs.Ridge, ConnectionDefs.CapPlate, ConnectionDefs.PurlinCleat, ConnectionDefs.KneeBrace, ConnectionDefs.GirtCleat, ConnectionDefs.Gusset,
-                                     ConnectionDefs.Splice, ConnectionDefs.SpliceL, ConnectionDefs.SpliceTube, ConnectionDefs.Bracket, ConnectionDefs.TubePlate, ConnectionDefs.Insert })
+                                     ConnectionDefs.Splice, ConnectionDefs.SpliceL, ConnectionDefs.SpliceTube, ConnectionDefs.Bracket, ConnectionDefs.TubePlate, ConnectionDefs.Insert, ConnectionDefs.FlangePlates })
                 det.AddRange(Details(snap, segs, t, common, uw, uh));
             if (det.Count > 0) pages.AddRange(Pack("DETALHES DE LIGAÇÕES", det, usable));
 
@@ -1266,7 +1266,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.Ridge:
                 case ConnectionDefs.CapPlate:
                 case ConnectionDefs.Splice: case ConnectionDefs.SpliceL: case ConnectionDefs.SpliceTube:      // 2.2: elevação + corte pela peça
-                case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate: case ConnectionDefs.Insert:
+                case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate: case ConnectionDefs.Insert: case ConnectionDefs.FlangePlates:
                 {
                     var beam = hosts.FirstOrDefault(m => !Vert(m)) ?? hosts.FirstOrDefault();
                     if (beam == null) return list;

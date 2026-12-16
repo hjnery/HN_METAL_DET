@@ -800,7 +800,7 @@ namespace HnMetal
                         Connections.Erase(db, tr, connId);
                         checks = Connections.StrutEnds(db, tr, g0, p, nid); break;
                     default:
-                        checks = Connections.RebuildNew(db, tr, pd.ConnType, connId, g0, g1, p, nid);      // ligações da 2.2
+                        checks = Connections.RebuildNew(db, tr, pd.ConnType, connId, g0, g1, p, nid, hosts.Length > 2 ? GeoByHandle(db, tr, hosts[2]) : null);      // ligações da 2.2 e 2.3
                         if (checks == null) return null;
                         break;
                 }

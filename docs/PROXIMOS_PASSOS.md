@@ -4,12 +4,12 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
 `CLAUDE.md` (regras e padrões HN), `LEIA-ME.txt` (o que entrou em cada versão) e `PENDENTES_PRANCHAS.md`.
 
 ## Onde estamos
-- Versão **2.2.0** (seis ligações novas; antes a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
+- Versão **2.3.0** (terças, viga × pilar com talas de mesa, contravento em X; antes a 2.2.0 com seis ligações novas, a 2.1.0 com propagar/copiar ligação e a 2.0.0, branch `claude/interface-padrao-zwmetal`, feito sobre a 1.9.0 do `claude/redesenho-ui-entrega1`):
   interface no padrão dos programas de detalhamento (faixa de opções, paleta por etapas, navegador, botão direito,
   modelos com nome), a partir do estudo do ZwMetal r408 (`docs/ESTUDO_ZWMETAL.md`).
-  160 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
-- **Nada das versões 1.4 a 2.2 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
-  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (69 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2).
+  183 testes passando fora do CAD; plugin inteiro compila contra a API do ZWCAD 2025 (`tools/typecheck`), com e sem a faixa.
+- **Nada das versões 1.4 a 2.3 rodou ainda dentro do ZWCAD.** O Henrique compila no PC dele (`build.bat` +
+  `NETLOAD`) e manda prints; o roteiro está em `ROTEIRO_TESTE_ZWCAD.md` (78 passos; 31–38 da 1.9, 39–50 da 2.0, 51–59 da 2.1, 60–69 da 2.2, 70–78 da 2.3).
 - Histórico da rodada "treliça até a prancha" (pedido dele de 19/11/2026):
   - Etapa 1 · auditoria (aprovada "como está") — 10 P0, 12 P1, 2 P2.
   - Etapa 2 · P0 corrigidos (v1.5): L-01 folga no nó, L-02 solda no nó, L-03 emenda de banzo, D-01..D-06, I-01.
@@ -18,6 +18,20 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
   - v1.7: importação do CYPE refeita (treliças reconstruídas para fabricação).
   - v1.8: importação **STP + DXF 3D** juntos, com chapas e chumbadores do cálculo (ver
     `docs/imagens/importacao/imp130_antes_depois.png`).
+
+## Rodada 2.3 (pedido dele de 16/12/2026: instalador r410, vídeo e 2 fotos do ZwMetal)
+- Feito: N-01 `HN_TERCAS`, N-02 `HN_LIGTALASMESA`, N-03 `HN_CONTRAVENTOX` (ver LEIA-ME "NOVO NA 2.3").
+- r410 × r408, arquivos abertos: só 3 carimbos de cliente, 3 perfis de usuário por pontos e um arquivo de estilos
+  regravado. As mudanças reais estão no código protegido, que não é aberto.
+- Do vídeo, falta: deslocar/inverter uma terça só, "ponto no nó", folga do apoio, editar terças lançadas, e as
+  macros unir terças, telhas calandradas, beiral, frechal, copiar por vãos, escadas, guarda-corpos, tubos, caldeiraria.
+- Ideia anotada do r410: perfil desenhado pelo usuário (seção por pontos).
+- Contravento em X: só cantoneira; a diagonal cortada é recriada invertida quando a aba cairia do outro lado.
+
+### Suspeita para ele decidir (não corrigida)
+- `HN_GUSSET` em **cantoneira** com alinhamento no centro: a chapa é posta no eixo da peça, e não encostada na aba; fica 20 a 30 mm afastada da aba e o lado varia. No contravento em X novo a
+  chapa já vai na aba (parâmetros internos `_abaN`/`_abaOff`); o `HN_GUSSET` em si ficou como estava. Perguntar
+  se corrige o comando antigo do mesmo jeito.
 
 ## Ordem das próximas rodadas (decisão dele, 02/12/2026)
 1. **Redesenho da interface** — entrega 1 agora (abaixo).

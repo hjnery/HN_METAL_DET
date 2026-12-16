@@ -563,7 +563,7 @@ namespace HnMetal.Cad
         }
 
         /// <summary>Refaz (na edição) uma ligação da 2.2. Devolve null quando o tipo não é dela ou falta peça hospedeira.</summary>
-        public static List<CheckItem> RebuildNew(Database db, Transaction tr, string type, string oldId, MemberGeo g0, MemberGeo g1, ConnParams p, string newId)
+        public static List<CheckItem> RebuildNew(Database db, Transaction tr, string type, string oldId, MemberGeo g0, MemberGeo g1, ConnParams p, string newId, MemberGeo g2 = null)
         {
             switch (type)
             {
@@ -582,6 +582,14 @@ namespace HnMetal.Cad
                 case ConnectionDefs.Insert:
                     Erase(db, tr, oldId);
                     return Insert(db, tr, g0, p.Int("_ponta", 1), p, newId);
+                case ConnectionDefs.XPlate:
+                    if (g1 == null || g2 == null) return null;
+                    Erase(db, tr, oldId);
+                    return XPlate(db, tr, g0, g1, g2, p, newId);
+                case ConnectionDefs.FlangePlates:
+                    if (g1 == null) return null;
+                    Erase(db, tr, oldId);
+                    return FlangePlates(db, tr, g0, p.Int("_ponta", 1), g1, p, newId);
                 default: return null;
             }
         }
