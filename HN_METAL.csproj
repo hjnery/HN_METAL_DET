@@ -50,9 +50,11 @@
     <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
 
-  <!-- os testes (pasta tests) rodam fora do CAD e não entram no plugin -->
+  <!-- os testes (pasta tests) e as ferramentas (pasta tools) rodam fora do CAD e não entram no plugin -->
   <ItemGroup>
     <Compile Remove="tests\**" />
+    <Compile Remove="tools\**" />
+    <Compile Remove="docs\**" />
     <Compile Remove="saida\**" />
   </ItemGroup>
 
