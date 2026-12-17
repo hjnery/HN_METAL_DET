@@ -44,6 +44,8 @@ namespace HnMetal.Core
                 case ConnectionDefs.Batten: BattenSk(d, v); break;
                 case ConnectionDefs.Stair: StairSk(d, v); break;
                 case ConnectionDefs.Rail: RailSk(d); break;
+                case ConnectionDefs.Eave: EaveSk(d, v); break;
+                case ConnectionDefs.CurvedSheets: CurvedSk(d); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
                 case ConnectionDefs.Studs: StudsSk(d); break;
@@ -190,6 +192,32 @@ namespace HnMetal.Core
         }
 
         /// <summary>Guarda-corpo em vista: montantes, corrimão, travessa e rodapé.</summary>
+        static void EaveSk(D d, string v)
+        {
+            d.Rect(128, 60, 12, 86, "main");                                                   // pilar
+            d.Poly("main", 20, 36, 140, 60, 140, 70, 20, 46);                                  // viga existente... e o balanço
+            d.Poly(v.StartsWith("Toco") ? "plate" : "main", 140, 60, 200, 72, 200, 82, 140, 70);
+            if (v.EndsWith("mão-francesa")) d.Line("rod", 140, 112, 184, 78);
+            d.Rect(188, 60, 8, 10, "thin");                                                    // terça do balanço
+            d.Line("thin", 140, 96, 140, 104); d.Line("thin", 200, 96, 200, 104); d.Line("thin", 140, 100, 200, 100);
+            d.Text(150, 112, "balanço"); d.Text(24, 30, "viga da borda"); d.Text(176, 54, "terça");
+        }
+
+        static void CurvedSk(D d)
+        {
+            double cx = 110, cy = 300, R = 240;
+            var p = new List<double>();
+            for (int i = 0; i <= 12; i++) { double a = (-112 + 44.0 * i / 12) * Math.PI / 180; p.Add(cx + R * Math.Cos(a)); p.Add(cy + R * Math.Sin(a)); }
+            d.Line("main", p.ToArray());
+            for (int i = 1; i <= 11; i += 2)
+            {
+                double a = (-112 + 44.0 * i / 12) * Math.PI / 180;
+                d.Rect(cx + (R - 7) * Math.Cos(a) - 3, cy + (R - 7) * Math.Sin(a) - 3, 6, 6, "plate");   // terças
+            }
+            d.Line("thin", cx, 130, cx - 40, 78); d.Text(cx - 8, 112, "R");
+            d.Text(70, 52, "telha calandrada"); d.Text(84, 96, "terças");
+        }
+
         static void RailSk(D d)
         {
             d.Rect(14, 124, 192, 12, "thin");                                                  // piso ou viga

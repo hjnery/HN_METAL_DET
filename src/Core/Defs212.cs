@@ -25,8 +25,8 @@ namespace HnMetal.Core
         public const double NrCorrMin = 1100, NrCorrMax = 1200, NrTravessa = 700, NrRodape = 200,
                             NrAngMin = 20, NrAngMax = 45, NrLargMin = 600, NrEspelhoMax = 250, NrPisoMin = 150, NrPatamar = 3000;
 
-        static ConnDef Get212(string type) => type == Stair ? StairDef() : type == Rail ? RailDef() : null;
-        static string Title212(string type) => type == Stair ? "Escada" : type == Rail ? "Guarda-corpo" : null;
+        static ConnDef Get212(string type) => type == Stair ? StairDef() : type == Rail ? RailDef() : Get213(type);
+        static string Title212(string type) => type == Stair ? "Escada" : type == Rail ? "Guarda-corpo" : Title213(type);
 
         // ================================================================ GUARDA-CORPO
 

@@ -54,6 +54,8 @@ namespace HnMetal.UI
             A("cobertura", "HN_COBERTURA", "Cobertura", "Treliças, terças, travamentos e telhas sobre os apoios que você indicar.", true);
             A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso, ligações, guarda-corpo e escada.", true);
             A("escada", "HN_ESCADA", "Escada", "Escada reta, em L ou em U: longarinas, degraus de chapa dobrada, patamar e guarda-corpo.");
+            A("beiral", "HN_BEIRAL", "Beiral", "Prolonga as vigas da borda além do apoio, com terças no balanço, mão-francesa e testeira.");
+            A("telhascurvas", "HN_TELHASCURVAS", "Telhas calandradas", "Telha curva sobre as terças de um arco, com o raio de calandragem na lista.");
             A("guardacorpo", "HN_GUARDACORPO", "Guarda-corpo", "Montantes, corrimão, travessa intermediária e rodapé ao longo de um caminho ou de uma viga.");
 
             P(TabModelo, "Perfis", Fam.Modelar);
@@ -94,7 +96,7 @@ namespace HnMetal.UI
             A("longarina", "HN_LONGARINA", "Longarina", "Ue por fora do pilar, com suporte soldado e 2 parafusos.");
             A("agulha", "HN_AGULHA", "Agulha / escora", "Corrente rígida ou escora; confere L/r ≤ 200.");
             A("correntes", "HN_CORRENTES", "Correntes", "Barras redondas entre as terças de uma água.");
-            A("contravento", "HN_CONTRAVENTO", "Contravento X", "Clique os 4 cantos do painel: X com esticadores.");
+            A("contravento", "HN_CONTRAVENTO", "Contravento", "X de barras (4 cantos do painel), tirante de uma barra ou escora de compressão (2 nós).");
             A("contraventox", "HN_CONTRAVENTOX", "Contravento X (cantoneira)", "Cantoneira: uma diagonal inteira, a outra cortada na chapa central, gusset nas 4 pontas.");
             A("maofrancesa", "HN_MAOFRANCESA", "Mão-francesa", "Cantoneiras travando o banzo inferior nas terças.");
             A("esticador", "HN_ESTICADOR", "Esticador", "Esticador no meio das barras redondas selecionadas.");

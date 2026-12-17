@@ -1,8 +1,9 @@
 # Telhas de aço comerciais. Modelo = altura do trapézio (mm) / largura útil (mm). # = espessura da chapa (mm).
 # Peso das simples = peso linear de mercado (0,43: 3,87 kg/m; 0,50: 4,50 kg/m; 0,65: 5,85 kg/m) / largura útil.
+# raio_min (opcional): raio mínimo de calandragem em mm, informado pelo fabricante; vazio = não informado.
 # Vão máximo entre terças: CONFERIR no catálogo do fabricante para a carga do projeto (NBR 14514).
 # vao_max = vão máximo entre terças ESTIMADO (mm) para sobrecarga usual de cobertura (~0,25 kN/m²), 2 ou mais apoios. CONFIRA o catálogo do fabricante.
-nome;tipo;altura;largura_util;espessura;peso_kgm2;nucleo;obs;vao_max
+nome;tipo;altura;largura_util;espessura;peso_kgm2;nucleo;obs;vao_max;raio_min
 TP 25/1020 #0,43;Trapezoidal simples;25;1020;0,43;3,79;;Peso = peso linear / largura útil;1600
 TP 25/1020 #0,50;Trapezoidal simples;25;1020;0,50;4,41;;Peso = peso linear / largura útil;1800
 TP 25/1020 #0,65;Trapezoidal simples;25;1020;0,65;5,74;;Peso = peso linear / largura útil;2100

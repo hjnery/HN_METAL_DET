@@ -74,6 +74,10 @@ static class P {
         var esU = ConnectionDefs.DefaultsStair(3060); esU["tipo"] = "Em U";
         J("mac212_escada_u", ConnectionDefs.Stair, esU);
         J("mac212_guardacorpo", ConnectionDefs.Rail, ConnectionDefs.DefaultsRail());
+        var bei = ConnectionDefs.DefaultsEave(); bei["estrutura"] = ConnectionDefs.EaveTypes[2]; bei.Set("nTer", 2); bei.Set("testeira", true); bei.Set("_n", 6); bei.Set("_incl", 10);
+        J("mac213_beiral", ConnectionDefs.Eave, bei);
+        var tc = ConnectionDefs.DefaultsCurvedSheets(); tc.Set("_R", 18250); tc.Set("_arco", 21480); tc.Set("_n", 15); tc.Set("_desvio", 1);
+        J("mac213_telhascurvas", ConnectionDefs.CurvedSheets, tc);
         J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
         J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));
