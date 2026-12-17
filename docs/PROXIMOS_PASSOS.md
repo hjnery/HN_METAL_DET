@@ -258,6 +258,11 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.14.1 (17/12/2026, sessão da nuvem; acertos ainda não vistos no ZWCAD)
+- Depois do teste da 2.14.0 no ZWCAD (passos 57 e 157 a 190, commit `bdfd56b` do PC-01), a nuvem resolveu o que ficou "visto e não mexido": cota de recorte/entalhe na vista frontal da peça (`Prim2D.Usin` → cadeias em `SheetPieces`), diagonais do travejamento em camadas alternadas e sem passar da borda (`Connections.Batten`), folha de locação só com pilar ou placa de base (`SheetPlanner`), rótulo do botão de parafusos. 361 testes.
+- **Decisão dele pendente:** a ponta amassada do `HN_TUBOCHAPA` abre com 2 linhas de parafusos e ela mesma avisa para usar 1 (trocar o valor inicial da variante para 1?).
+- **Falta ver no ZWCAD:** passos 191 a 194; botão direito (57 e 152) depende do mouse dele.
+
 ### Versão 2.14.0 (17/12/2026, sessão da nuvem; conferida no ZWCAD em 17/12/2026)
 - **Usinagem avulsa, parte 1 (proposta aprovada por ele em 17/12/2026, imagens 1, 2 e 6):** furo oblongo no `HN_FURO`, `HN_RECORTE`, `HN_ENTALHE`, `HN_APAGARRECORTES`. Código: `src/Core/Usinagem214.cs` (`MemberCut`, `MemberCuts`, janelas `RECORTE` e `ENTALHE`, `DefaultsCope`), `src/Core/Perfis27.cs` (`MemberHole.L/T`), `src/Usinagem214Commands.cs`, `Connections.Cope/Notch/SetCuts` em `src/Cad/Connections27.cs`, `tests/Usinagem214Tests.cs` (8 testes).
 - **Decisões dele:** medidas iniciais do recorte tiradas da viga de apoio com folga de 10 mm, arredondadas de 5 em 5; só verificações construtivas; NC1 com oblongo, recorte e entalhe (cortes inclinados da 2.15 só no desenho, com aviso no NC1).

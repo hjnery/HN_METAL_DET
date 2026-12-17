@@ -85,7 +85,7 @@ namespace HnMetal.UI
             A("listafuros", "HN_LISTAFUROS", "Lista de furos", "Furos avulsos de cada marca (face, posição, diâmetro) e o resumo por diâmetro; grava em Excel.");
 
             P(TabModelo, "Parafusos", Fam.Ligar);
-            A("parafmontagem", "HN_PARAFUSOSMONTAGEM", "Parafusos: fábrica ou obra", "Marca se os parafusos das ligações selecionadas são apertados na fábrica ou em obra.", true);
+            A("parafmontagem", "HN_PARAFUSOSMONTAGEM", "Parafusos fábrica/obra", "Marca se os parafusos das ligações selecionadas são apertados na fábrica ou em obra.", true);
             A("listaparafusos", "HN_LISTAPARAFUSOS", "Lista de parafusos", "Parafusos, chumbadores e esticadores por especificação, separados em fábrica e obra; grava em Excel.");
             A("trocarparafuso", "HN_TROCARPARAFUSO", "Trocar parafuso", "Troca o parafuso das ligações selecionadas e refaz cada uma, conferindo bordas e espaçamentos.");
 

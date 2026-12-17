@@ -376,3 +376,12 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (2.14.0 com as correções
 | 190 | NC1 com AK e BO. Corrigido na prancha: em peça longa (vista interrompida) a cota de altura media a linha de ruptura, e a viga de 310 saía com 384 e a mesa de 165 com 205. O recorte aparece, mas sem cota. |
 
 O NC1 foi conferido só no texto do arquivo, não numa máquina.
+
+## Versão 2.14.1 — acertos depois do teste no ZWCAD (só conferidos fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 191 | Prancha da peça de uma viga com recorte numa ponta e entalhe perto da outra (`HN_PRANCHAS`) | Na vista frontal, cota do comprimento do recorte e do entalhe (com a posição a partir das pontas) do lado em que estão, e cota da altura/profundidade na ponta mais próxima. A cota total e a da altura da peça continuam. |
+| 192 | `HN_TRAVEJAMENTO` treliçado simples e em X entre dois U 150x60 | Diagonais seguidas uma por cima da outra no nó (camadas alternadas), sem ocupar o mesmo lugar; nenhuma ponta passa da aba do U. |
+| 193 | `HN_PRANCHAS` num modelo só com vigas (ou só uma escada) | Não sai a folha "Locação dos pilares e detalhes de base". Num galpão com pilares ela continua sendo a primeira. |
+| 194 | Paleta estreita, aba Ligações | Botão "Parafusos fábrica/obra" inteiro, sem linha cortada. |

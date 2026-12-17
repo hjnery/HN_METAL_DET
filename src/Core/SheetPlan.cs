@@ -1041,7 +1041,8 @@ namespace HnMetal.Core
             var p1 = new SheetPage { Title = "LOCAÇÃO DOS PILARES E DETALHES DE BASE" };
             p1.Views.Add(loc);
             p1.Views.AddRange(Details(snap, segs, ConnectionDefs.BasePlate, common, uw, uh));
-            pages.Add(p1);
+            // modelo sem pilar nem placa de base (só vigas, uma escada, uma treliça solta): não há o que locar
+            if (snap.Members.Any(m => m.Data.Kind == MemberKind.Pilar) || p1.Views.Count > 1) pages.Add(p1);
 
             // ---------------- 2. cobertura
             var cob = MakeView("PLANTA DE COBERTURA", ViewKind.Cobertura, new V3(cx, cy, z1), new V3(0, 0, 1), x1 - x0 + 2 * gm, y1 - y0 + 2 * gm);

@@ -215,5 +215,33 @@ namespace HnMetal.Tests
             Assert.Equal(prof.D, Alt("VISTA FRONTAL"), 1);          // saía com 0,12 da altura a mais de cada lado (384 numa viga de 310)
             Assert.Equal(prof.Bf, Alt("VISTA SUPERIOR"), 1);
         }
+
+        [Fact]
+        public void Recorte_e_entalhe_saem_cotados_na_vista_frontal_da_peca()
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var id = Peca(db, tr, prof.Name, new Point3d(0, 0, 3000), new Point3d(6000, 0, 3000));
+                Connections.SetCuts(db, tr, MemberGeo.Read(tr, id), MemberCuts.Parse("C:0:90:40:0|B:5700:150:50:0"), true);
+                tr.Commit();
+            }
+            var vf = SheetPlanner.Plan(ModelReader.Snapshot(db), "A1").Pages.SelectMany(pg => pg.Views).Single(v => v.Title.EndsWith("VISTA FRONTAL"));
+            var hor = vf.Dims.Where(d => d[5] < 0.5).Select(d => Math.Abs(d[2] - d[0])).ToList();
+            var ver = vf.Dims.Where(d => d[5] > 0.5).Select(d => Math.Abs(d[3] - d[1])).ToList();
+            Assert.Contains(hor, x => Math.Abs(x - 90) < 1);        // comprimento do recorte
+            Assert.Contains(hor, x => Math.Abs(x - 150) < 1);       // comprimento do entalhe
+            Assert.Contains(ver, y => Math.Abs(y - 40) < 1);        // altura do recorte
+            Assert.Contains(ver, y => Math.Abs(y - 50) < 1);        // profundidade do entalhe
+            Assert.Contains(ver, y => Math.Abs(y - prof.D) < 1);    // a altura da peça continua cotada
+        }
+
+        [Fact]
+        public void Modelo_sem_pilar_nao_gera_a_folha_de_locacao()
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction()) { Peca(db, tr, prof.Name, new Point3d(0, 0, 3000), new Point3d(6000, 0, 3000)); tr.Commit(); }
+            Assert.DoesNotContain(SheetPlanner.Plan(ModelReader.Snapshot(db), "A1").Pages, pg => pg.Title.StartsWith("LOCAÇÃO"));
+        }
     }
 }

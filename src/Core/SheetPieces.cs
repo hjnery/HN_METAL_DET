@@ -289,6 +289,25 @@ namespace HnMetal.Core
                     }
                     // a medida é a da peça: a linha de ruptura da vista interrompida passa dela dos dois lados
                     var bp = Draw2D.Bounds(v.Prims.Where(p => p.Elem != ViewBreak.RupturaElem));
+                    // recortes e entalhes (2.14): posição e comprimento do lado em que estão, profundidade na ponta mais próxima
+                    if (panels && !isTruss)
+                    {
+                        var us = v.Prims.Where(p => p.Usin && p.Pts.Length >= 4).Select(p => Draw2D.Bounds(new[] { p })).ToList();
+                        foreach (bool cima in new[] { true, false })
+                        {
+                            var xs = new List<double> { bp[0], bp[2] };
+                            foreach (var q in us.Where(q => ((q[1] + q[3]) / 2 > (bp[1] + bp[3]) / 2) == cima)) { xs.Add(q[0]); xs.Add(q[2]); }
+                            xs = xs.OrderBy(x => x).Aggregate(new List<double>(), (l, x) => { if (l.Count == 0 || x - l[l.Count - 1] > 1) l.Add(x); return l; });
+                            if (xs.Count > 2) ch.Add(new Annot2D.Chain(cima ? 2 : 0, xs, cima ? bb[3] : bb[1], false));
+                        }
+                        foreach (bool esq in new[] { true, false })
+                        {
+                            var ys = new List<double> { bp[1], bp[3] };
+                            foreach (var q in us.Where(q => ((q[0] + q[2]) / 2 < (bp[0] + bp[2]) / 2) == esq)) { ys.Add(q[1]); ys.Add(q[3]); }
+                            ys = ys.OrderBy(y => y).Aggregate(new List<double>(), (l, y) => { if (l.Count == 0 || y - l[l.Count - 1] > 1) l.Add(y); return l; });
+                            if (ys.Count > 2) ch.Add(new Annot2D.Chain(esq ? 1 : 3, ys, esq ? bb[0] : bb[2], false));
+                        }
+                    }
                     ch.Add(new Annot2D.Chain(0, new List<double> { bp[0], bp[2] }, bb[1], true));
                     if (bp[3] - bp[1] > 40) ch.Add(new Annot2D.Chain(1, new List<double> { bp[1], bp[3] }, bb[0], true));
                     return ch;

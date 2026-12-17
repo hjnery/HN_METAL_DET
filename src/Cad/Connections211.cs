@@ -314,15 +314,21 @@ namespace HnMetal.Cad
                 {
                     var pares = new List<Tuple<double, double, double>>();     // (u inicial, u final, afastamento da face)
                     bool ida = i % 2 == 0;
-                    pares.Add(Tuple.Create(ida ? 0.0 : dist, ida ? dist : 0.0, 0.0));
-                    if (emX) pares.Add(Tuple.Create(ida ? dist : 0.0, ida ? 0.0 : dist, td));
+                    // barras seguidas se encontram no mesmo nó: uma passa por cima da outra (alternam a camada), como no X
+                    double cam = i % 2 == 0 ? 0.0 : td;
+                    pares.Add(Tuple.Create(ida ? 0.0 : dist, ida ? dist : 0.0, cam));
+                    if (emX) pares.Add(Tuple.Create(ida ? dist : 0.0, ida ? 0.0 : dist, td - cam));
                     foreach (var par in pares)
                     {
                         Point3d pa = of + Z * (ini + pp * i) + u * par.Item1, pb = of + Z * (ini + pp * (i + 1)) + u * par.Item2;
                         Vector3d d = (pb - pa).GetNormal(), q = nz.CrossProduct(d).GetNormal();
                         double len = pa.DistanceTo(pb);
                         var pl = new Pl(pa, d, q, nz);
-                        var cs = RectPts(pa, d, -bd / 2, len + bd / 2, q, -bd / 2, bd / 2);
+                        // a ponta não passa da borda do perfil em que apoia (2 mm para dentro)
+                        double du = Math.Abs(d.DotProduct(u)), qu = Math.Abs(q.DotProduct(u));
+                        double Sobra(double meia) => du < 1e-6 ? bd / 2 : Math.Min(bd / 2, (meia - 2 - bd / 2 * qu) / du);
+                        double mIni = par.Item1 < dist / 2 ? MeiaSecao(a, u) : MeiaSecao(b, u), mFim = par.Item2 < dist / 2 ? MeiaSecao(a, u) : MeiaSecao(b, u);
+                        var cs = RectPts(pa, d, -Sobra(mIni), len + Sobra(mFim), q, -bd / 2, bd / 2);
                         var pd = PolyPart(connId, T, td, pl, cs, 0, 0, "Diagonal do travejamento (barra chata)");
                         if (first) { Main(pd, p, hosts, checks); first = false; }
                         PutPlate(db, tr, pd, pl, cs, td, null, 0, par.Item3);

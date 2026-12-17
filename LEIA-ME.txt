@@ -15,6 +15,18 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.14.1 — ACERTOS DEPOIS DO TESTE NO ZWCAD (17/12/2026)
+  Os passos 57 e 157 a 190 foram executados no ZWCAD 2025 em 17/12/2026 (resultado no fim do roteiro). Estes
+  quatro acertos vieram do que foi visto lá e ainda não foram vistos no ZWCAD (passos 191 a 194).
+  A-01  Prancha da peça: recorte e entalhe saem cotados na vista frontal (posição e comprimento do lado em que
+        estão; altura/profundidade na ponta mais próxima).
+  A-02  HN_TRAVEJAMENTO treliçado: as diagonais seguidas não ocupam mais o mesmo lugar no nó (alternam a camada,
+        uma passa por cima da outra, como já era no X) e a ponta não passa da borda do perfil.
+  A-03  Modelo sem pilar e sem placa de base não gera mais a folha "Locação dos pilares".
+  A-04  Paleta: o botão "Parafusos: fábrica ou obra" passou a "Parafusos fábrica/obra" (o texto era cortado).
+  Ficou para você decidir: a ponta amassada do HN_TUBOCHAPA abre com 2 linhas de parafusos e avisa para usar 1.
+  Não testado: botão direito sobre a peça (passos 57 e 152), que depende do seu mouse.
+
 NOVO NA 2.14.0 — USINAGEM AVULSA: FURO OBLONGO, RECORTE DE PONTA E ENTALHE (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 1, 2 e 6). Conferido só fora do CAD (357 testes + compilação contra o
   ZWCAD 2025). Conferido no ZWCAD em 17/12/2026: passos 183 a 190. Só verificações construtivas: a seção que sobra depois do
