@@ -12,6 +12,9 @@ namespace HnMetal.Core
     /// </summary>
     public static class ViewBreak
     {
+        /// <summary>Elem das linhas de ruptura: elas passam da peça e não entram na medida dela.</summary>
+        public const int RupturaElem = int.MaxValue;
+
         /// <param name="minLen">só interrompe peça com mais que isso (mm)</param>
         /// <param name="keep">trecho liso mantido de cada lado do corte (mm)</param>
         public static bool Apply(SheetView v, double minLen = 3000, double keep = 300)
@@ -65,7 +68,7 @@ namespace HnMetal.Core
                 var seq = new[] { new[] { at, c0 - ov }, new[] { at, m - z }, new[] { at - z, m - z * 0.4 }, new[] { at + z, m + z * 0.4 }, new[] { at, m + z }, new[] { at, c1 + ov } };
                 var pts = new double[seq.Length * 2];
                 for (int i = 0; i < seq.Length; i++) { pts[2 * i + ax] = seq[i][0]; pts[2 * i + 1 - ax] = seq[i][1]; }
-                res.Add(new Prim2D { Kind = 1, Pts = pts, Rgb = new byte[] { 20, 20, 20 }, Elem = int.MaxValue });
+                res.Add(new Prim2D { Kind = 1, Pts = pts, Rgb = new byte[] { 20, 20, 20 }, Elem = RupturaElem });
             }
             v.Prims = res;
             foreach (var lb in v.Labels.ToList())

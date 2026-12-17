@@ -302,7 +302,7 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 - 156 falhou e foi corrigido: um zoom geral desfazia o enquadramento. Voltar: `UNISOLATEOBJECTS` (funciona no ZWCAD 2025).
 - 58, 59 e 69 certos (★ Favorito e "Usados por último"; perfis VS e CS; emenda, consolo e inserto com elevação e corte nas pranchas; tubo com chapa criado sem erro, mas não conferido na prancha).
 
-## Versão 2.11.0 — cinco ligações novas (só conferidas fora do CAD)
+## Versão 2.11.0 — cinco ligações novas (conferida no ZWCAD em 17/12/2026, resultado no fim)
 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
@@ -315,7 +315,7 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 | 163 | `HN_TUBOCHAPA` em tubo redondo, solução "Ponta amassada", 1 linha de parafusos | Sem chapa de ponta nem tampa: ponta achatada com os furos, parafusada na gusset. Aviso do comprimento a somar no corte. Em tubo quadrado: erro "só para tubo redondo". |
 | 164 | `HN_TRAVEJAMENTO` em dois U paralelos: Presilhas, depois Treliçado simples e em X (editar) | Chapas de extremidade e presilhas nas duas faces; no treliçado, diagonais de barra chata entre as chapas de ponta. Lista de material com as chapas. Perfis não paralelos: recusa. |
 
-## Versão 2.12.0 — escada, guarda-corpo e acessos do mezanino (só conferidas fora do CAD)
+## Versão 2.12.0 — escada, guarda-corpo e acessos do mezanino (conferida no ZWCAD em 17/12/2026, resultado no fim)
 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
@@ -328,9 +328,9 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 | 171 | `HN_GUARDACORPO` › Viga: clique uma viga de borda; pé "Chapa de pé parafusada" | Guarda-corpo no topo da viga; chapa 100 × 100 com 2 furos sob cada montante. |
 | 172 | `HN_EDITARLIGACAO` no rodapé do guarda-corpo › 2 travessas e vão de 1000 | Guarda-corpo refeito no mesmo caminho. |
 | 173 | `HN_MEZANINO` › Acessos: guarda-corpo em todas as faces e escada na frente, posição 2500 | Escada reta de fora para dentro, chegando na borda do piso; guarda-corpo em volta com a abertura na chegada. Com Acessos desmarcado: igual ao de antes. |
-| 174 | `HN_AUDITORIA` e `HN_LISTAMATERIAL` no modelo do passo 173 | A auditoria não acusa nó desencontrado, ponta solta nem esbeltez nas peças da escada e do guarda-corpo. A lista traz longarinas, tubos, degraus, piso, rodapé e chapas. |
+| 174 | `HN_VERIFICAR_ESTRUTURA` e `HN_LISTA` no modelo do passo 173 | A auditoria não acusa nó desencontrado, ponta solta nem esbeltez nas peças da escada e do guarda-corpo. A lista traz longarinas, tubos, degraus, piso, rodapé e chapas. |
 
-## Versão 2.13.0 — contravento tirante e escora, beiral e telhas calandradas (só conferidas fora do CAD)
+## Versão 2.13.0 — contravento tirante e escora, beiral e telhas calandradas (conferida no ZWCAD em 17/12/2026, resultado no fim)
 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
@@ -340,10 +340,10 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 | 178 | `HN_BEIRAL`: selecione as vigas de cobertura de uma fachada, clique fora do galpão desse lado; Aplicar com os valores propostos | Todas as vigas crescem 1000 mm na horizontal (seguindo a inclinação) do lado clicado; uma linha de terças a 100 mm da ponta. A outra ponta das vigas não se mexe. |
 | 179 | `HN_BEIRAL` com **Toco** e depois com **Prolongar + mão-francesa**, 2 terças e testeira | Toco: peça separada do mesmo perfil, com a seção alinhada à da viga. Mão-francesa: barra a 45° da viga até o prumo da ponta antiga. Testeira ligando as pontas. Avisos de que saem sem ligação. |
 | 180 | `HN_TELHASCURVAS` nas terças de uma cobertura em arco (`HN_COBERTURA`, forma em arco, sem telhas) | A janela mostra o raio do arco e quantas peças saem. Aplicar: telha curva encostada no topo das terças, na largura das terças mais o avanço lateral. |
-| 181 | `HN_TELHASCURVAS` com comprimento máximo 6000 | Mais de uma peça no sentido do arco, com 200 mm de transpasse. `HN_LISTAMATERIAL`: telha "calandrada R x,xx m · L xxxx mm", com área e peso. |
+| 181 | `HN_TELHASCURVAS` com comprimento máximo 6000 | Mais de uma peça no sentido do arco, com 200 mm de transpasse. `HN_LISTA`: telha "calandrada R x,xx m · L xxxx mm", com área e peso. |
 | 182 | `HN_TELHASCURVAS` em terças de uma água reta | Mensagem de que as terças estão num plano; nada é criado. |
 
-## Versão 2.14.0 — usinagem avulsa: furo oblongo, recorte de ponta e entalhe (só conferidos fora do CAD)
+## Versão 2.14.0 — usinagem avulsa: furo oblongo, recorte de ponta e entalhe (conferida no ZWCAD em 17/12/2026, resultado no fim)
 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
@@ -352,6 +352,27 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 | 185 | `HN_RECORTE`: clique uma viga secundária perto da ponta e depois a viga principal em que ela chega; Aplicar com os valores propostos | A janela abre com comprimento e altura tirados da viga principal (aviso sobre o raio de laminação). A ponta perde a mesa de cima e um pedaço da alma, com canto arredondado; a viga entra sob a mesa da principal sem bater. |
 | 186 | `HN_RECORTE` › **Os dois**, sem clicar viga de apoio (Enter) | Abre com 100 × 40, raio 10. Recorte em cima e embaixo na mesma ponta. Altura maior que metade da viga nos dois lados: erro, nada muda. |
 | 187 | `HN_ENTALHE`: clique a viga a 1,5 m de uma ponta; Em cima, 150 × 50 | Rasgo na mesa de cima e na alma, na largura inteira, começando na posição mostrada. Um segundo entalhe em cima do primeiro, ou em cima de um furo da alma, é recusado com mensagem. |
-| 188 | `HN_NUMERAR` com duas vigas iguais, uma recortada | Marcas diferentes. `HN_APAGARRECORTES` na recortada e numerar de novo: voltam à mesma marca. |
+| 188 | `HN_MARCAS` com duas vigas iguais, uma recortada | Marcas diferentes. `HN_APAGARRECORTES` na recortada e numerar de novo: voltam à mesma marca. |
 | 189 | `HN_QUEBRAR`, `HN_INVERTER` e `HN_ESPELHAR` numa viga com recorte numa ponta e entalhe no meio | O recorte continua na mesma ponta física e o entalhe no mesmo lugar; ao quebrar, cada pedaço fica com o que é dele. |
 | 190 | `HN_NC1` e prancha da peça (`HN_PRANCHAS`) da viga recortada | NC1 com bloco AK do contorno recortado e o rasgo oblongo no bloco BO. Na vista de frente da peça aparece a linha do recorte. |
+
+Resultado em 17/12/2026, no ZWCAD 2025 do escritório (2.14.0 com as correções deste teste):
+
+| Passo | Resultado |
+|---|---|
+| 57 | Certo na faixa (HN Modelo › Ligações) e na paleta ("Repetir e alterar"). Falta o botão direito, que precisa do mouse dele (junto com o 152). |
+| 157 a 160 | Certos. |
+| 161, 162 | Certos (Cego › Vazado › Cego). Corrigido: ao editar, a ligação refeita se contava como "outra igual". |
+| 163 | Certo com 1 linha de parafusos. A variante abre com 2 linhas e ela mesma avisa para usar 1. |
+| 164 | Certo. Corrigido: a janela mostrava o erro falso "Clique dois perfis paralelos". Visto: diagonais seguidas se sobrepõem no nó e, em X, passam cerca de 4 mm da aba de 60. |
+| 165, 168, 169 | Certos, inclusive com o UCS girado. |
+| 166, 167 | Corrigido: havia um vão aberto de 235 mm entre o patamar e o primeiro degrau do segundo lance. Agora sai uma chapa no nível do patamar. |
+| 170, 172 | Certos. |
+| 171 | Corrigido: a chapa de pé das pontas ficava metade fora da viga; agora os montantes das pontas entram 50 mm. |
+| 173, 174 | Certos. `HN_VERIFICAR_ESTRUTURA` aprovou; nenhuma colisão. |
+| 175 a 179 | Certos. Tirante conferido também com o UCS girado; a escora de 6 m avisou L/r 232. |
+| 180 a 182 | Certos: 2 telhas de 7.904 mm; com máximo de 6000, 3 de 5.336 mm. |
+| 183 a 189 | Certos. Recorte e entalhe seguem a peça ao inverter, espelhar e quebrar. |
+| 190 | NC1 com AK e BO. Corrigido na prancha: em peça longa (vista interrompida) a cota de altura media a linha de ruptura, e a viga de 310 saía com 384 e a mesa de 165 com 205. O recorte aparece, mas sem cota. |
+
+O NC1 foi conferido só no texto do arquivo, não numa máquina.

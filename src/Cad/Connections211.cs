@@ -235,22 +235,33 @@ namespace HnMetal.Cad
 
         // ================================================================ TRAVEJAMENTO
 
+        /// <summary>Grava em p as medidas das duas peças que a janela do travejamento precisa para conferir.</summary>
+        public static void BattenHost(MemberGeo a, MemberGeo b, ConnParams p)
+        {
+            ConnectionDefs.PutHost(p, a.Profile);
+            p.Set("_paralelo", Math.Abs(a.Z.DotProduct(b.Z))); p.Set("_dL", a.Length - b.Length);
+            Vector3d v = (b.P1 + b.Y * b.YMid) - (a.P1 + a.Y * a.YMid); v -= a.Z * v.DotProduct(a.Z);
+            double dist = v.Length;
+            if (dist < 1) { p.Set("_dist", 0); return; }
+            Vector3d u = v.GetNormal();
+            double t1 = a.Param(b.P1), t2 = a.Param(b.P2);
+            p.Set("_dist", dist); p.Set("_mA", MeiaSecao(a, u)); p.Set("_mB", MeiaSecao(b, u));
+            p.Set("_trecho", Math.Max(0, Math.Min(a.Length, Math.Max(t1, t2)) - Math.Max(0, Math.Min(t1, t2))));
+        }
+
         public static List<CheckItem> Batten(Database db, Transaction tr, MemberGeo a, MemberGeo b, ConnParams p, string connId)
         {
             const string T = ConnectionDefs.Batten;
-            ConnectionDefs.PutHost(p, a.Profile);
             if (a.Profile == null || b.Profile == null) return Falha("Peça sem perfil.");
+            BattenHost(a, b, p);
             Vector3d Z = a.Z;
-            p.Set("_paralelo", Math.Abs(Z.DotProduct(b.Z)));
             Point3d ca = a.P1 + a.Y * a.YMid, cb0 = b.P1 + b.Y * b.YMid;
             Vector3d v = cb0 - ca; v -= Z * v.DotProduct(Z);
             double dist = v.Length;
-            p.Set("_dist", dist); p.Set("_dL", a.Length - b.Length);
-            if (dist < 1) { p.Set("_dist", 0); return ConnectionDefs.Get(T).Check(p); }
+            if (dist < 1) return ConnectionDefs.Get(T).Check(p);
             Vector3d u = v.GetNormal(), n = Z.CrossProduct(u).GetNormal();
             double sobra = p.Num("sobra"), hch = p.Num("h"), t = p.Num("t");
             double x0 = -MeiaSecao(a, u) + sobra, x1 = dist + MeiaSecao(b, u) - sobra;
-            p.Set("_wchapa", x1 - x0);
             // trecho comum, medido ao longo da peça A
             double tb1 = a.Param(b.P1), tb2 = a.Param(b.P2);
             double s0 = Math.Max(0, Math.Min(tb1, tb2)), s1 = Math.Min(a.Length, Math.Max(tb1, tb2));
@@ -259,20 +270,16 @@ namespace HnMetal.Cad
             double ini = s0 + (ext ? hch / 2 : 0), fim = s1 - (ext ? hch / 2 : 0);
             var centros = new List<double>();
             double pp = 0; int np = 0;
+            ConnectionDefs.BattenCalc(p);
             if (pres)
             {
-                int ni = Math.Max(0, ConnectionDefs.BattenCount(p, a.Profile, fim - ini));
-                double passo = (fim - ini) / (ni + 1);
-                for (int i = 1; i <= ni; i++) centros.Add(ini + passo * i);
-                p.Set("_n", ni); p.Set("_passo", passo);
+                for (int i = 1; i <= p.Int("_n"); i++) centros.Add(ini + p.Num("_passo") * i);
             }
             else
             {
                 ini = s0 + (ext ? hch : 0); fim = s1 - (ext ? hch : 0);
-                double ang = Math.Max(20, Math.Min(80, p.Num("ang", 60))) * Math.PI / 180;
-                np = Math.Max(1, (int)Math.Round((fim - ini) / (dist / Math.Tan(ang))));
+                np = Math.Max(1, p.Int("_n"));
                 pp = (fim - ini) / np;
-                p.Set("_n", np); p.Set("_ang", Math.Atan2(dist, pp) * 180 / Math.PI);
             }
             var checks = ConnectionDefs.Get(T).Check(p);
             if (checks.Any(k => k.Level == CheckLevel.Erro) || s1 - s0 < hch * 2) 

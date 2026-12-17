@@ -60,14 +60,14 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             var kr = ed.GetKeywords(Ask.Options("Caminho do guarda-corpo", "Pontos Viga", "Pontos"));
             if (kr.Status != PromptStatus.OK && kr.Status != PromptStatus.None) return;
-            var pts = new List<Point3d>();
+            var pts = new List<Point3d>(); bool naViga = false;
             if (kr.Status == PromptStatus.OK && kr.StringResult == "Viga")
             {
                 var g = ConnCommands.PickGeo(doc, "\nClique a VIGA de borda (o guarda-corpo nasce no topo dela): ", out _);
                 if (g == null) return;
                 Vector3d cima = g.Y.DotProduct(Vector3d.ZAxis) >= 0 ? g.Y : -g.Y;
                 double topo = g.Y.DotProduct(Vector3d.ZAxis) >= 0 ? g.YTop : -g.YBottom;
-                pts.Add(g.P1 + cima * topo); pts.Add(g.P2 + cima * topo);
+                pts.Add(g.P1 + cima * topo); pts.Add(g.P2 + cima * topo); naViga = true;
                 Msg(ed, "O rodapé fica à esquerda de quem vai do início para o fim da viga.");
             }
             else
@@ -88,6 +88,11 @@ namespace HnMetal
             if (pts.Count < 2) return;
             var p = ConnCommands.AskConn(ConnectionDefs.Rail, ConnectionDefs.DefaultsRail());
             if (p == null) return;
+            if (naViga && (p["gcPe"] ?? "").StartsWith("Chapa") && pts[0].DistanceTo(pts[1]) > 500)
+            {
+                var v = (pts[1] - pts[0]).GetNormal() * 50;      // a chapa de pé (100 x 100) da ponta fica inteira sobre a viga
+                pts[0] += v; pts[1] -= v;
+            }
             List<CheckItem> checks;
             using (var tr = db.TransactionManager.StartTransaction())
             {

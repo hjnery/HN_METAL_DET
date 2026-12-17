@@ -359,6 +359,19 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Janela_do_travejamento_abre_sem_erro_com_dois_perfis_paralelos()
+        {
+            var db = DoisU(400, out var ia, out var ib, 4000);
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var a = MemberGeo.Read(tr, ia); var b = MemberGeo.Read(tr, ib);
+                var p = ConnectionDefs.DefaultsBatten(a.Profile);
+                Connections.BattenHost(a, b, p);
+                SemErro(ConnectionDefs.Get(ConnectionDefs.Batten).Check(p));
+            }
+        }
+
+        [Fact]
         public void Travejamento_recusa_perfis_nao_paralelos_ou_colados()
         {
             Apoio.Catalogo();

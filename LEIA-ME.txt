@@ -2,6 +2,13 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.14.0; passos 57 e 157 a 190)
+  - Pranchas de peças: a cota de altura de viga, pilar e terça longos media a linha de ruptura (384 numa viga de
+    310). Gere de novo as folhas "PEÇAS" feitas antes desta correção.
+  - Escada em L e em U: sem o vão aberto entre o patamar e o primeiro degrau do segundo lance.
+  - Guarda-corpo sobre viga: a chapa de pé das pontas fica inteira sobre a viga.
+  - Travejamento: a janela não mostra mais um erro falso. Editar ligação não conta mais a própria como "outra igual".
+
 CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - Correção automática "sem correntes" refaz a água toda, com arruela e porca, sem duas correntes no mesmo furo.
   - HN_VISTAPECA de ponta mantém o enquadramento na peça.
@@ -10,7 +17,7 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
 
 NOVO NA 2.14.0 — USINAGEM AVULSA: FURO OBLONGO, RECORTE DE PONTA E ENTALHE (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 1, 2 e 6). Conferido só fora do CAD (357 testes + compilação contra o
-  ZWCAD 2025). Falta ver no ZWCAD: passos 183 a 190. Só verificações construtivas: a seção que sobra depois do
+  ZWCAD 2025). Conferido no ZWCAD em 17/12/2026: passos 183 a 190. Só verificações construtivas: a seção que sobra depois do
   recorte (resistência) continua por sua conta.
   U-01  HN_FURO pergunta a forma: Redondo (como antes) ou Oblongo (Ø, comprimento total do rasgo e sentido:
         Longitudinal ou Transversal). Vale para furo avulso e para série. O oblongo sai no sólido, muda a marca,
@@ -36,7 +43,7 @@ NOVO NA 2.14.0 — USINAGEM AVULSA: FURO OBLONGO, RECORTE DE PONTA E ENTALHE (17
 
 NOVO NA 2.13.0 — CONTRAVENTO TIRANTE E ESCORA, BEIRAL E TELHAS CALANDRADAS (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 3 e 4; beiral sem aviso de balanço). Conferido só fora do CAD
-  (347 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 175 a 182. Só verificações
+  (347 testes + compilação contra o ZWCAD 2025). Conferido no ZWCAD em 17/12/2026: passos 175 a 182. Só verificações
   construtivas; resistência continua fora do programa.
   M-05  HN_CONTRAVENTO pergunta o tipo: X (como antes, 4 cantos do painel), Tirante (uma barra redonda entre 2
         nós, com esticador e chapas de contravento opcionais) ou Escora (tubo ou cantoneira entre 2 nós). A escora
@@ -59,7 +66,7 @@ NOVO NA 2.13.0 — CONTRAVENTO TIRANTE E ESCORA, BEIRAL E TELHAS CALANDRADAS (17
 
 NOVO NA 2.12.0 — ESCADA, GUARDA-CORPO E ACESSOS DO MEZANINO (17/12/2026)
   Proposta aprovada em 17/12/2026 (escada reta, em L e em U; NR-12; soldada de fábrica; degrau de chapa xadrez
-  dobrada). Conferido só fora do CAD (335 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos
+  dobrada). Conferido só fora do CAD (335 testes + compilação contra o ZWCAD 2025). Conferido no ZWCAD em 17/12/2026: passos
   165 a 174. Os avisos da NR-12 são de atenção e não impedem de gerar; resistência continua fora do programa.
   M-01  HN_ESCADA: clique o pé e a chegada (o desnível e o ângulo inicial saem dos cliques). Tipos Reta, Em L e
         Em U (giro à esquerda ou à direita). Cria 2 longarinas U por lance, degraus de chapa xadrez dobrada, patamar
@@ -83,7 +90,7 @@ NOVO NA 2.12.0 — ESCADA, GUARDA-CORPO E ACESSOS DO MEZANINO (17/12/2026)
 
 NOVO NA 2.11.0 — CINCO LIGAÇÕES NOVAS (17/12/2026)
   Proposta aprovada em 16/12/2026. Conferido só fora do CAD (313 testes + compilação contra o ZWCAD 2025).
-  Falta ver no ZWCAD: passos 157 a 164. Só verificações construtivas; resistência continua fora do programa.
+  Conferido no ZWCAD em 17/12/2026: passos 157 a 164. Só verificações construtivas; resistência continua fora do programa.
   L-01  Consolo em toco de perfil: HN_CONSOLO pergunta "Tipo de consolo [Chapas/Toco]". Toco = pedaço de perfil I
         soldado no pilar, viga parafusada na mesa do toco, enrijecedor no toco e (opcional) no pilar.
   L-02  HN_VIGACONCRETO: viga I/H apoiada sobre concreto, com chapa de apoio, graute, 2 ou 4 chumbadores pela

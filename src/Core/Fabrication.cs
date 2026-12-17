@@ -171,8 +171,8 @@ namespace HnMetal.Core
     }
 
     /// <summary>
-    /// Arquivo NC1 (DSTV) de uma peça linear: só o cabeçalho (bloco ST), que é o que a serra usa — perfil, comprimento,
-    /// quantidade e aço. Furos e recortes não vão, porque o modelo não grava furos nas peças.
+    /// Arquivo NC1 (DSTV) de uma peça linear: cabeçalho (bloco ST: perfil, comprimento, quantidade e aço), contorno
+    /// com recortes e entalhes (AK) e furos avulsos (BO). Os furos das ligações não vão.
     /// </summary>
     public static class Nc1
     {

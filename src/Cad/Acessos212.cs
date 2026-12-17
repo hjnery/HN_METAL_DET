@@ -237,7 +237,7 @@ namespace HnMetal.Cad
         // ================================================================ ESCADA
 
         /// <summary>Um lance: duas longarinas U, degraus de chapa dobrada, chapas de base e de topo e guarda-corpo.</summary>
-        static void Lance(Acessos a, ConnParams p, ConnectionDefs.StairCalc c, Profile lg, Point3d S, Vector3d d, int n, bool noPiso, bool chapaTopo, double tb)
+        static void Lance(Acessos a, ConnParams p, ConnectionDefs.StairCalc c, Profile lg, Point3d S, Vector3d d, int n, bool noPiso, bool chapaTopo, double tb, bool saiDoPatamar = false)
         {
             Vector3d Z = Vector3d.ZAxis, esq = Z.CrossProduct(d);
             double th = c.Ang * Math.PI / 180, cos = Math.Cos(th), sin = Math.Sin(th), tan = Math.Tan(th);
@@ -272,7 +272,8 @@ namespace HnMetal.Cad
             }
             // degraus: chapa xadrez dobrada, com aba para baixo na frente
             double t = p.Num("tDeg", 4.75), aba = Math.Max(t, p.Num("abaDeg", 30)), prof = c.G + 20, w = larg - 4;
-            for (int i = 1; i < n; i++)
+            // saindo do patamar há uma chapa a mais, no nível dele: sem ela fica um vão aberto do tamanho da pisada até o primeiro degrau
+            for (int i = saiDoPatamar ? 0 : 1; i < n; i++)
             {
                 Point3d f = S + d * (i * c.G) + Z * (i * c.E);
                 var sol = PartFactory.Box(0, -w / 2, -t, prof, w, t);
@@ -396,7 +397,7 @@ namespace HnMetal.Cad
                             new[] { Tuple.Create(3, 0.0, Wt), Tuple.Create(2, 0.0, Wt) });
                     s2 = o + X * (x0 + lp - Wt / 2) + Y * (s * Wt / 2) + Z * z1; d2 = Y * s;
                 }
-                Lance(a, p, c, lg, s2, d2, c.N2, false, !topo && tb > 0, tb);
+                Lance(a, p, c, lg, s2, d2, c.N2, false, !topo && tb > 0, tb, true);
                 if (topo) Topo(s2 + d2 * (c.N2 * c.G) + Z * (c.N2 * c.E), d2);
             }
             a.Fecha(p, checks);

@@ -307,6 +307,32 @@ namespace HnMetal.Core
             return prof == null ? 0 : TieRule.Count(prof, livre);
         }
 
+        /// <summary>
+        /// Contas do travejamento a partir das medidas das duas peças (_dist, _trecho, _mA, _mB) e do que está na janela:
+        /// largura da chapa, quantidade, passo e ângulo. A janela e a criação usam a mesma conta.
+        /// </summary>
+        public static void BattenCalc(ConnParams p)
+        {
+            double dist = p.Num("_dist"), trecho = p.Num("_trecho"), hch = p.Num("h");
+            if (dist <= 0 || trecho <= 0) return;
+            p.Set("_wchapa", dist + p.Num("_mA") + p.Num("_mB") - 2 * p.Num("sobra"));
+            bool ext = p.Bool("extremidade");
+            if ((p["var"] ?? "").StartsWith("Pres"))
+            {
+                double livre = trecho - (ext ? hch : 0);
+                int ni = Math.Max(0, BattenCount(p, Catalog.Find(p["_perfil"]), livre));
+                p.Set("_n", ni); p.Set("_passo", livre / (ni + 1));
+            }
+            else
+            {
+                double livre = trecho - (ext ? 2 * hch : 0);
+                if (livre <= 0) return;
+                double ang = Math.Max(20, Math.Min(80, p.Num("ang", 60))) * Math.PI / 180;
+                int np = Math.Max(1, (int)Math.Round(livre / (dist / Math.Tan(ang))));
+                p.Set("_n", np); p.Set("_ang", Math.Atan2(dist, livre / np) * 180 / Math.PI);
+            }
+        }
+
         static ConnDef BattenDef()
         {
             bool Pres(ConnParams p) => (p["var"] ?? "").StartsWith("Pres");
@@ -331,6 +357,7 @@ namespace HnMetal.Core
             d.Check = p =>
             {
                 var r = new List<CheckItem>();
+                BattenCalc(p);
                 if (p.Num("_dist") <= 0) { r.Add(new CheckItem(CheckLevel.Erro, "Clique dois perfis paralelos.")); return r; }
                 if (p.Num("_paralelo", 1) < 0.999) r.Add(new CheckItem(CheckLevel.Erro, "Os dois perfis não são paralelos."));
                 if (Math.Abs(p.Num("_dL")) > 5) r.Add(new CheckItem(CheckLevel.Atencao, $"Perfis com comprimentos diferentes ({Math.Abs(p.Num("_dL")):0} mm): o travejamento cobre só o trecho comum."));

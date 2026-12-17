@@ -744,11 +744,7 @@ namespace HnMetal
             string key = Groups.PublicKey(orig);
             var p = AskConn(pd.ConnType, orig.Clone());
             if (p == null) return;
-            p.Set("encurtar", false);   // a viga já foi ajustada na primeira vez
-            var checks = RebuildConn(db, ed, pd, connId, p);
-            if (checks != null) Report(ed, ConnectionDefs.TitleOf(pd.ConnType) + " refeita", checks);
-
-            // ligações iguais (mesmo tipo e mesmos parâmetros públicos): editar em lote
+            // ligações iguais (mesmo tipo e mesmos parâmetros públicos): editar em lote. Procuradas antes de refazer, senão a própria ligação se conta
             var same = new List<Tuple<PartData, string>>();
             using (var tr = db.TransactionManager.StartTransaction())
             {
@@ -761,6 +757,10 @@ namespace HnMetal
                 }
                 tr.Commit();
             }
+
+            p.Set("encurtar", false);   // a viga já foi ajustada na primeira vez
+            var checks = RebuildConn(db, ed, pd, connId, p);
+            if (checks != null) Report(ed, ConnectionDefs.TitleOf(pd.ConnType) + " refeita", checks);
             if (same.Count == 0) return;
             if (System.Windows.Forms.MessageBox.Show($"Há outras {same.Count} ligação(ões) \"{ConnectionDefs.TitleOf(pd.ConnType)}\" iguais a esta (mesmos parâmetros).\n\nAplicar a alteração a todas?",
                     "HN METAL DET — ligações iguais", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Question) != System.Windows.Forms.DialogResult.Yes) return;

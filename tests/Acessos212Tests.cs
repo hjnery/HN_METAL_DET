@@ -178,12 +178,19 @@ namespace HnMetal.Tests
             Assert.Equal(4, pil.Count);
             Assert.Equal(4, Chapas(l, "Chapa de base do pilarete").Count);
             var deg = Chapas(l, "Degrau");
-            Assert.Equal(c.N - 2, deg.Count);                         // um degrau a menos por lance: o patamar e o piso de cima fazem o papel
+            Assert.Equal(c.N - 1, deg.Count);                         // o piso de cima faz o papel do último; do patamar sai uma chapa no nível dele
             var piso = Assert.Single(Chapas(l, "Piso"));
             Assert.Equal(c.N1 * c.E, piso.Hi[2], 3);
-            // níveis: todo múltiplo do espelho aparece uma vez, menos o do patamar e o do topo
+            // níveis: todo múltiplo do espelho aparece uma vez, menos o do topo
             var zs = deg.Select(d => Math.Round(d.Hi[2] / c.E)).OrderBy(z => z).ToList();
-            Assert.Equal(Enumerable.Range(1, c.N - 1).Where(i => i != c.N1).Select(i => (double)i), zs);
+            Assert.Equal(Enumerable.Range(1, c.N - 1).Select(i => (double)i), zs);
+            // sem vão aberto entre o patamar e o primeiro degrau do segundo lance (teste no ZWCAD, passo 167: eram 235 mm)
+            var saida = deg.Single(d => Math.Abs(d.Hi[2] - c.N1 * c.E) < 1);
+            double Folga(int e) => Math.Max(saida.Lo[e] - piso.Hi[e], piso.Lo[e] - saida.Hi[e]);
+            Assert.Equal(0, tipo == "Em U" ? Folga(0) : Folga(1), 1);
+            var seguinte = deg.Single(d => Math.Abs(d.Hi[2] - (c.N1 + 1) * c.E) < 1);
+            int eixo = tipo == "Em U" ? 0 : 1;
+            Assert.True(Math.Min(saida.Hi[eixo], seguinte.Hi[eixo]) - Math.Max(saida.Lo[eixo], seguinte.Lo[eixo]) > 0, "a pisada seguinte cobre o fim da chapa de saída");
             // o segundo lance fica do lado do giro
             double sinal = giro == "Esquerda" ? 1 : -1;
             var segundo = deg.Where(d => d.Hi[2] > c.N1 * c.E + 1).ToList();
@@ -381,7 +388,7 @@ namespace HnMetal.Tests
             var s = Mezanino(null, out var b);
             Assert.DoesNotContain(s.Members, m => Roles.Acesso(m.Data.Role));
             Assert.DoesNotContain(s.Parts, q => q.Data.ConnType == ConnectionDefs.Stair || q.Data.ConnType == ConnectionDefs.Rail);
-            Assert.Contains("Guarda-corpo, escada e rodapé não são gerados: acrescente à mão.", b.Problems);
+            Assert.Contains("Guarda-corpo e escada não são gerados: marque em Acessos ou use HN_GUARDACORPO e HN_ESCADA.", b.Problems);
             Assert.False(b.Count.ContainsKey("Escada") || b.Count.ContainsKey("Guarda-corpo"));
         }
 

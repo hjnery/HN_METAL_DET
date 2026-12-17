@@ -204,5 +204,16 @@ namespace HnMetal.Tests
             banzo.Data.Cuts = "C:300:120:20:0";
             Assert.True(Conta(s0) > antes, "o entalhe deveria acrescentar um contorno em pelo menos uma vista");
         }
+
+        [Fact]
+        public void Vista_interrompida_cota_a_altura_da_peca_e_nao_a_da_linha_de_ruptura()
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction()) { Peca(db, tr, prof.Name, new Point3d(0, 0, 3000), new Point3d(6000, 0, 3000)); tr.Commit(); }
+            var vs = SheetPlanner.Plan(ModelReader.Snapshot(db), "A1").Pages.SelectMany(pg => pg.Views).Where(v => v.BreakAxis == 0).ToList();
+            double Alt(string fim) => vs.Single(v => v.Title.EndsWith(fim)).Dims.Where(d => d[5] > 0.5).Max(d => Math.Abs(d[3] - d[1]));
+            Assert.Equal(prof.D, Alt("VISTA FRONTAL"), 1);          // saía com 0,12 da altura a mais de cada lado (384 numa viga de 310)
+            Assert.Equal(prof.Bf, Alt("VISTA SUPERIOR"), 1);
+        }
     }
 }

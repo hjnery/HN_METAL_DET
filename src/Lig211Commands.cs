@@ -77,7 +77,9 @@ namespace HnMetal
             if (b == null) return;
             if (a.Handle == b.Handle) { Msg(ed, "Clique dois perfis diferentes."); return; }
             if (System.Math.Abs(a.Z.DotProduct(b.Z)) < 0.999) { Msg(ed, "Os dois perfis não são paralelos."); return; }
-            var p = ConnCommands.AskConn(ConnectionDefs.Batten, ConnectionDefs.DefaultsBatten(a.Profile));
+            var ini = ConnectionDefs.DefaultsBatten(a.Profile);
+            Connections.BattenHost(a, b, ini);      // a janela confere com a distância e o comprimento reais
+            var p = ConnCommands.AskConn(ConnectionDefs.Batten, ini);
             if (p == null) return;
             List<CheckItem> checks;
             using (var tr = db.TransactionManager.StartTransaction())

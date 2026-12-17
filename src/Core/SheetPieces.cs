@@ -287,8 +287,10 @@ namespace HnMetal.Core
                         ch.Add(new Annot2D.Chain(1, new List<double> { yAt(bb[0] + 1, false), yAt(bb[0] + 1, true) }, bb[0], false));
                         ch.Add(new Annot2D.Chain(3, new List<double> { yAt(bb[2] - 1, false), yAt(bb[2] - 1, true) }, bb[2], false));
                     }
-                    ch.Add(new Annot2D.Chain(0, new List<double> { bb[0], bb[2] }, bb[1], true));
-                    if (bb[3] - bb[1] > 40) ch.Add(new Annot2D.Chain(1, new List<double> { bb[1], bb[3] }, bb[0], true));
+                    // a medida é a da peça: a linha de ruptura da vista interrompida passa dela dos dois lados
+                    var bp = Draw2D.Bounds(v.Prims.Where(p => p.Elem != ViewBreak.RupturaElem));
+                    ch.Add(new Annot2D.Chain(0, new List<double> { bp[0], bp[2] }, bb[1], true));
+                    if (bp[3] - bp[1] > 40) ch.Add(new Annot2D.Chain(1, new List<double> { bp[1], bp[3] }, bb[0], true));
                     return ch;
                 }
                 foreach (var vv in new[] { vt, vf, vs })

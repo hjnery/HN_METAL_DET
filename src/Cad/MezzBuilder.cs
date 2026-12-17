@@ -279,7 +279,7 @@ namespace HnMetal.Cad
                     catch (System.Exception ex) { Problems.Add("Guarda-corpo: " + ex.Message); }
                 }
             }
-            if (!querGc && !querEsc) Problems.Add("Guarda-corpo, escada e rodapé não são gerados: acrescente à mão.");
+            if (!querGc && !querEsc) Problems.Add("Guarda-corpo e escada não são gerados: marque em Acessos ou use HN_GUARDACORPO e HN_ESCADA.");
             else if (!querEsc) Problems.Add("Escada não é gerada: marque em Acessos ou use HN_ESCADA.");
             else if (!querGc) Problems.Add("Guarda-corpo das bordas não é gerado: marque em Acessos ou use HN_GUARDACORPO.");
             if (connErrors > 0 || connWarnings > 0)

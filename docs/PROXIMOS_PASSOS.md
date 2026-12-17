@@ -21,8 +21,14 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
   - v1.8: importação **STP + DXF 3D** juntos, com chapas e chumbadores do cálculo (ver
     `docs/imagens/importacao/imp130_antes_depois.png`).
 
+## Teste da 2.14.0 no ZWCAD (17/12/2026, sessão do PC)
+- Passos 57 e 157 a 190 feitos; resultado por passo no fim do roteiro. Falta só o botão direito (57 e 152), com o mouse dele.
+- **Corrigidos:** cota de altura das peças longas nas pranchas (media a linha de ruptura: 384 numa viga de 310; `ViewBreak.RupturaElem`); vão de 235 mm depois do patamar das escadas em L e em U; chapa de pé da ponta do guarda-corpo fora da viga; erro falso na janela do travejamento; "outra ligação igual" que contava a própria; avisos antigos do NC1 e do mezanino.
+- **Pranchas já emitidas:** as folhas "PEÇAS" com vigas, pilares ou terças de mais de 3 m podem ter a cota de altura errada. Gerar de novo.
+- Vistos e não mexidos: recorte e entalhe sem cota na prancha; ponta amassada abre com 2 linhas de parafusos e avisa para usar 1; diagonais do travejamento se sobrepõem no nó; modelo sem pilar ainda gera a folha de locação dos pilares; botão "Parafusos: fábrica ou obra" com a 3ª linha cortada na paleta.
+
 ## Teste da 2.10.4 no ZWCAD (17/12/2026)
-- Passos 146 a 156, 58, 59 e 69 feitos e corrigidos (resultado no roteiro, depois do passo 156). Faltam o 152 (botão direito) e o 57 (botões na faixa e na paleta). **157 a 182 ainda não rodaram no ZWCAD.**
+- Passos 146 a 156, 58, 59 e 69 feitos e corrigidos (resultado no roteiro, depois do passo 156). Falta o 152 (botão direito).
 - Vistos e não mexidos: textos de cotas muito próximas ainda se cobrem (pior na 14, 35 pares); cota total da planta de cobertura (prancha 03, 1:100) encosta na linha das cotas parciais; frechal de 5 m continua no aviso "sem correntes" (não tem peça vizinha para ligar).
 - Para ele decidir: (a) arco de banzo reto, 154 peças com L/r > 200: trocar o perfil sozinho ou só avisar; (b) T-29, ligação do frechal com a treliça.
 
@@ -252,28 +258,28 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
-### Versão 2.14.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+### Versão 2.14.0 (17/12/2026, sessão da nuvem; conferida no ZWCAD em 17/12/2026)
 - **Usinagem avulsa, parte 1 (proposta aprovada por ele em 17/12/2026, imagens 1, 2 e 6):** furo oblongo no `HN_FURO`, `HN_RECORTE`, `HN_ENTALHE`, `HN_APAGARRECORTES`. Código: `src/Core/Usinagem214.cs` (`MemberCut`, `MemberCuts`, janelas `RECORTE` e `ENTALHE`, `DefaultsCope`), `src/Core/Perfis27.cs` (`MemberHole.L/T`), `src/Usinagem214Commands.cs`, `Connections.Cope/Notch/SetCuts` em `src/Cad/Connections27.cs`, `tests/Usinagem214Tests.cs` (8 testes).
 - **Decisões dele:** medidas iniciais do recorte tiradas da viga de apoio com folga de 10 mm, arredondadas de 5 em 5; só verificações construtivas; NC1 com oblongo, recorte e entalhe (cortes inclinados da 2.15 só no desenho, com aviso no NC1).
 - **Como funciona:** `MemberData.Cuts` ("lado:x:comp:prof:raio", chave `recortes` do dicionário) vai junto de `Holes` para o `MemberFactory.BuildSolid` (`Machining` = furos + "#" + recortes) e entra na chave de marca (`|R`). Furo oblongo = campos 5 e 6 do furo (`:comp:L|T`); furo redondo grava igual a antes. Quebrar/unir/inverter/espelhar levam os recortes (`Clip`, `Shift`, `Reverse`). Trocar o perfil apaga os recortes. `Draw2D.Render` desenha o contorno do recorte nas vistas em que a altura aparece.
 - **Limites conhecidos:** o catálogo não tem raio de laminação (altura inicial = mesa + 10; a janela avisa); entalhe só em cima/embaixo na largura inteira; na prancha o recorte é uma linha sobre a peça (parte retirada não é apagada) e furos avulsos não aparecem; NC1 (AK e rasgo) conferido só na sintaxe; recortes não são editáveis (apagar e refazer).
 - **Próxima (2.15.0, já aprovada nas imagens 3, 4 e 5):** `HN_CORTEPLANO`, `HN_MEIAESQUADRIA`, `HN_BOCADELOBO`.
 
-### Versão 2.13.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+### Versão 2.13.0 (17/12/2026, sessão da nuvem; conferida no ZWCAD em 17/12/2026)
 - **Macros (proposta aprovada por ele em 17/12/2026, imagens 3 e 4):** `HN_CONTRAVENTO` com tipo X / Tirante / Escora, `HN_BEIRAL`, `HN_TELHASCURVAS`. Código: `src/Core/Defs213.cs` (janelas `BEIRAL` e `TELHAS_CURVAS`, `CurvedPieces`, `EaveStep`), `src/Cad/Macros213.cs` (`BraceBar`, `StrutSlenderness`, `Eave`, `FitPurlins`, `CurvedSheets`), `src/Macros213Commands.cs`, `BraceSingleFlow` em `src/ConnCommands.cs`, `tests/Macros213Tests.cs` (12 testes). Passos 175 a 182.
 - **Decisões dele:** beiral sem aviso de balanço; raio mínimo de calandragem informado por ele na tabela (coluna opcional `raio_min` de `catalogo/telhas.csv` → `RoofSheet.MinRadius`; vazia = só lembrete). Escora avisa L/r > 200 (mesmo limite da auditoria, `ConnectionDefs.StrutSlender`).
 - **Como funciona:** a escora leva `Roles.Agulha` (a auditoria já trata como comprimida). O beiral usa `MoveEnd` ou um toco, e as terças do balanço saem pelo `PurlinMacro.Build` com os apoios trocados pelo trecho do balanço. As telhas ajustam um círculo (mínimos quadrados) pelo topo das terças; cada peça é uma `PartData` Telha com `ConnType` "TELHA".
 - **Limites conhecidos:** escora, mão-francesa, toco e testeira sem ligação; tirante/escora por 2 nós; beiral e telhas calandradas não editáveis; telha numa peça só na largura; peças sobrepostas no transpasse; não há seleção de "água" ou de "cobertura" inteira.
 - **Próxima:** usinagem avulsa (recorte, entalhe, corte por plano, boca de lobo, meia-esquadria, furo oblongo) ou tubos e caldeiraria — decisão dele.
 
-### Versão 2.12.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+### Versão 2.12.0 (17/12/2026, sessão da nuvem; conferida no ZWCAD em 17/12/2026)
 - **Macros de acesso (proposta aprovada por ele em 17/12/2026):** `HN_ESCADA` (reta, em L, em U), `HN_GUARDACORPO` (pontos ou viga) e seção "Acessos" do `HN_MEZANINO`. Código: `src/Core/Defs212.cs` (defs, `StairCalc`, limites NR-12), `src/Cad/Acessos212.cs` (`Stair`, `Rail`, `PathsAround`, `RebuildFree212`), `src/Acessos212Commands.cs`, `tests/Acessos212Tests.cs` (22 testes).
 - **Decisões dele:** norma NR-12 (corrimão 1100 a 1200, travessa 700, rodapé 200, escada 20° a 45°, largura mínima 600, espelho até 250, piso mínimo 150, patamar a cada 3,00 m) como valores iniciais e avisos de atenção, sem impedir de gerar; tudo soldado de fábrica; degrau de chapa xadrez dobrada; beiral sem aviso de balanço (fica para a 2.13).
 - **Como funciona:** tipos `ESCADA` e `GUARDA_CORPO` são `ConnDef` sem hospedeiro. Os perfis criados levam as funções novas `Roles.Escada` e `Roles.GuardaCorpo` (camada HN_BARRAS) e ficam fora de `Audit.Run` (`Roles.Acesso`). A primeira chapa guarda `_o`/`_x` (escada) ou `_pts` (guarda-corpo) e `_membros` (handles dos perfis), para o `HN_EDITARLIGACAO` apagar e refazer.
 - **Limites conhecidos:** longarina só U e degrau só de chapa dobrada; pontas das longarinas sem corte em ângulo; corrimão descontínuo entre lance e patamar; mezanino só com escada reta de frente; guarda-corpo sem nenhuma chapa não é editável; apagar à mão as chapas deixa os perfis; sem prancha de detalhe própria (entram como peças comuns); `HN_PROPAGAR` não se aplica.
 - **Próxima (2.13.0, já aprovada nas imagens 3 e 4):** `HN_CONTRAVENTO` com tipo Tirante e Escora de compressão, `HN_BEIRAL`, `HN_TELHASCURVAS`.
 
-### Versão 2.11.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+### Versão 2.11.0 (17/12/2026, sessão da nuvem; conferida no ZWCAD em 17/12/2026)
 - **Cinco ligações novas (proposta aprovada por ele em 16/12/2026):** consolo em toco (`CONSOLO_TOCO`, via `HN_CONSOLO` › Toco), `HN_VIGACONCRETO`, `HN_FLANGE`, ponta amassada (variante `TubeFlat` do `HN_TUBOCHAPA`), `HN_TRAVEJAMENTO`. Código: `src/Core/Defs211.cs`, `src/Cad/Connections211.cs`, `src/Lig211Commands.cs`, testes `tests/Ligacoes211Tests.cs`. Passos 157 a 164.
 - **Decisões dele:** chumbadores da viga em concreto com os mínimos da placa de base; passo das presilhas pela regra `TieRule`. Só verificações construtivas.
 - **Limites conhecidos:** travejamento só soldado; flange vazado só em tubo redondo; ponta amassada não entra no comprimento de corte do tubo (a janela avisa quanto somar); o toco é uma `PartData` do tipo chapa com o peso do perfil; `HN_PROPAGAR` não repete as ligações novas; travejamento sem prancha de detalhe.

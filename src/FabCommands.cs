@@ -92,7 +92,7 @@ namespace HnMetal
                     File.WriteAllText(Path.Combine(kv.Key.EndsWith(".dxf", StringComparison.OrdinalIgnoreCase) ? dirDxf : dirNc, kv.Key), kv.Value, Encoding.ASCII);
                 Msg(ed, $"{nc} arquivo(s) NC1 e {dxf} DXF de chapa gravados em {dlg.SelectedPath}");
             }
-            Msg(ed, "NC1: só o cabeçalho para a serra (perfil, comprimento, quantidade, aço); os furos do HN_FURO vão, os furos das ligações e os recortes não. Confira um arquivo na máquina antes de usar em série.");
+            Msg(ed, "NC1: cabeçalho para a serra (perfil, comprimento, quantidade, aço), furos do HN_FURO, recortes e entalhes; os furos das ligações não vão. Confira um arquivo na máquina antes de usar em série.");
             if (semForma > 0) Msg(ed, $"{semForma} chapa(s) sem contorno plano gravado (dobradas ou compostas) ficaram sem DXF.");
         });
 
