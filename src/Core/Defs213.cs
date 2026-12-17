@@ -19,8 +19,8 @@ namespace HnMetal.Core
         /// <summary>Limite de esbeltez de peça comprimida: o mesmo que a auditoria já usa.</summary>
         public const double StrutSlender = 200;
 
-        static ConnDef Get213(string type) => type == Eave ? EaveDef() : type == CurvedSheets ? CurvedSheetsDef() : null;
-        static string Title213(string type) => type == Eave ? "Beiral" : type == CurvedSheets ? "Telhas calandradas" : null;
+        static ConnDef Get213(string type) => type == Eave ? EaveDef() : type == CurvedSheets ? CurvedSheetsDef() : Get214(type);
+        static string Title213(string type) => type == Eave ? "Beiral" : type == CurvedSheets ? "Telhas calandradas" : Title214(type);
 
         static string Mm(double v) => Math.Round(v).ToString("0", Br);
 

@@ -54,7 +54,7 @@ namespace HnMetal.Cad
             if (prof == null) throw new InvalidOperationException($"Perfil \"{m.Profile}\" não está no catálogo.");
 
             m.Length = Math.Round(len, 1);
-            ObjectId defId = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Holes);
+            ObjectId defId = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Machining);
 
             var ms = DwgStore.ModelSpace(db, tr, OpenMode.ForWrite);
             var br = new BlockReference(Point3d.Origin, defId);
@@ -78,7 +78,7 @@ namespace HnMetal.Cad
 
             m.Length = Math.Round(p1.DistanceTo(p2), 1);
             ObjectId oldDef = br.BlockTableRecord;
-            ObjectId newDef = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Holes);
+            ObjectId newDef = CreateDefinition(db, tr, prof, m.Justify, m.Length, m.Machining);
 
             if (!br.IsWriteEnabled) br.UpgradeOpen();
             br.BlockTableRecord = newDef;
@@ -149,6 +149,41 @@ namespace HnMetal.Cad
                 h.Dispose();
             }
             // furos avulsos da peça (HN_FURO): cilindros subtraídos na alma ou nas mesas
+            // "furos#recortes" (MemberData.Machining): os recortes vêm depois do #
+            string memberCuts = null;
+            if (memberHoles != null && memberHoles.IndexOf('#') >= 0) { memberCuts = memberHoles.Substring(memberHoles.IndexOf('#') + 1); memberHoles = memberHoles.Substring(0, memberHoles.IndexOf('#')); }
+            if (!string.IsNullOrEmpty(memberCuts))
+            {
+                double dy = j == Justify.Topo ? -prof.D / 2.0 : j == Justify.Base ? prof.D / 2.0 : 0;
+                double w = Math.Max(prof.Bf, prof.D) + 10;
+                foreach (var c in MemberCuts.Parse(memberCuts))
+                {
+                    bool e1 = c.AtEnd1, e2 = c.AtEnd2(length);
+                    double r = c.Radius(length), z0 = e1 ? -1 : c.X, z1 = e2 ? length + 1 : c.X + c.Len;
+                    bool cima = c.Side == 'C';
+                    // y da borda de fora (com 1 mm de sobra) e do fundo do recorte
+                    double fora = (cima ? prof.D / 2.0 + 1 : -prof.D / 2.0 - 1) + dy, fundo = (cima ? prof.D / 2.0 - c.Depth : -prof.D / 2.0 + c.Depth) + dy;
+                    double raso = fundo + (cima ? r : -r);                    // fundo sem a faixa dos cantos arredondados
+                    var cut = PartFactory.Box(-w, Math.Min(fora, raso), z0, 2 * w, Math.Abs(fora - raso), z1 - z0);
+                    if (r > 0.05)
+                    {
+                        double za = e1 ? z0 : z0 + r, zb = e2 ? z1 : z1 - r;
+                        if (zb - za > 0.05)
+                        {
+                            var meio = PartFactory.Box(-w, Math.Min(fundo, raso), za, 2 * w, Math.Abs(fundo - raso), zb - za);
+                            cut.BooleanOperation(BooleanOperationType.BoolUnite, meio); meio.Dispose();
+                        }
+                        foreach (double zc in new[] { e1 ? double.NaN : z0 + r, e2 ? double.NaN : z1 - r })
+                        {
+                            if (double.IsNaN(zc)) continue;
+                            var cyl = PartFactory.CylinderBetween(r, new Point3d(-w, raso, zc), new Point3d(w, raso, zc));
+                            cut.BooleanOperation(BooleanOperationType.BoolUnite, cyl); cyl.Dispose();
+                        }
+                    }
+                    result.BooleanOperation(BooleanOperationType.BoolSubtract, cut);
+                    cut.Dispose();
+                }
+            }
             if (!string.IsNullOrEmpty(memberHoles))
             {
                 double dy = j == Justify.Topo ? -prof.D / 2.0 : j == Justify.Base ? prof.D / 2.0 : 0;
@@ -159,6 +194,24 @@ namespace HnMetal.Cad
                     var k = c.Value;
                     Point3d a = k.AlongX ? new Point3d(k.A0, k.U + dy, mh.X) : new Point3d(k.U, k.A0 + dy, mh.X);
                     Point3d b = k.AlongX ? new Point3d(k.A1, k.U + dy, mh.X) : new Point3d(k.U, k.A1 + dy, mh.X);
+                    if (mh.Oblong)
+                    {
+                        // rasgo: dois cilindros nas pontas e uma caixa entre eles; "ao longo" anda em Z, "transversal" na outra coordenada da face
+                        double meio = (mh.L - mh.D) / 2.0, uy = k.U + (k.AlongX ? dy : 0);
+                        foreach (int sg in new[] { -1, 1 })
+                        {
+                            double dz = mh.T ? 0 : sg * meio, du = mh.T ? sg * meio : 0;
+                            Point3d a2 = k.AlongX ? new Point3d(k.A0, uy + du, mh.X + dz) : new Point3d(k.U + du, k.A0 + dy, mh.X + dz);
+                            Point3d b2 = k.AlongX ? new Point3d(k.A1, uy + du, mh.X + dz) : new Point3d(k.U + du, k.A1 + dy, mh.X + dz);
+                            var c2 = PartFactory.CylinderBetween(mh.D / 2.0, a2, b2);
+                            result.BooleanOperation(BooleanOperationType.BoolSubtract, c2); c2.Dispose();
+                        }
+                        double hu = mh.T ? meio : mh.D / 2.0, hz = mh.T ? mh.D / 2.0 : meio;
+                        var cx = k.AlongX ? PartFactory.Box(k.A0, uy - hu, mh.X - hz, k.A1 - k.A0, 2 * hu, 2 * hz)
+                                          : PartFactory.Box(k.U - hu, k.A0 + dy, mh.X - hz, 2 * hu, k.A1 - k.A0, 2 * hz);
+                        result.BooleanOperation(BooleanOperationType.BoolSubtract, cx); cx.Dispose();
+                        continue;
+                    }
                     var cyl = PartFactory.CylinderBetween(mh.D / 2.0, a, b);
                     result.BooleanOperation(BooleanOperationType.BoolSubtract, cyl);
                     cyl.Dispose();

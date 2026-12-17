@@ -75,7 +75,10 @@ namespace HnMetal.UI
             A("listachapas", "HN_LISTACHAPAS", "Lista de chapas", "Chapas iguais juntas, com quantidade, área e peso; grava em Excel.");
 
             P(TabModelo, "Furos", Fam.Modelar);
-            A("furo", "HN_FURO", "Furo na peça", "Furo ou série de furos na alma ou nas mesas; sai no sólido, na marca e no NC1.", true);
+            A("furo", "HN_FURO", "Furo na peça", "Furo redondo ou oblongo, ou série de furos, na alma ou nas mesas; sai no sólido, na marca e no NC1.", true);
+            A("recorte", "HN_RECORTE", "Recorte de ponta", "Tira a mesa e parte da alma na ponta da viga; as medidas podem sair da viga de apoio.");
+            A("entalhe", "HN_ENTALHE", "Entalhe", "Rasgo na largura inteira da seção, em cima ou embaixo, em qualquer ponto do comprimento.");
+            A("apagarrecortes", "HN_APAGARRECORTES", "Apagar recortes", "Tira os recortes e entalhes das peças selecionadas.");
             A("copiarfuros", "HN_COPIARFUROS", "Copiar furação", "Leva os furos de uma peça para outras, nas mesmas distâncias.");
             A("apagarfuros", "HN_APAGARFUROS", "Apagar furos", "Tira os furos avulsos das peças selecionadas.");
             A("tabelafuros", "HN_TABELAFUROS", "Tabela de furação", "Furo padrão, borda mínima e passo mínimo de cada parafuso do catálogo; grava em Excel.");

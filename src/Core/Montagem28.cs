@@ -8,7 +8,7 @@ namespace HnMetal.Core
 {
     public class BoltRow { public string Class, Spec, Material; public int Shop, Field; public int Total => Shop + Field; }
     public class WeldRow { public string ConnId, Title, Site, Details; public int Plates, Count = 1; }
-    public class HoleRow { public string Mark, Profile, Face; public int Pieces; public double X, Y, D; }
+    public class HoleRow { public string Mark, Profile, Face, Size; public int Pieces; public double X, Y, D; }
 
     /// <summary>
     /// Montagem (2.8): onde cada parafuso é apertado e cada chapa é soldada — fábrica ou obra — e as listas que saem disso
@@ -127,7 +127,7 @@ namespace HnMetal.Core
             {
                 var m = g.First();
                 foreach (var h in MemberHoles.Parse(m.Holes).OrderBy(h => h.Face).ThenBy(h => h.X).ThenBy(h => h.Y))
-                    rows.Add(new HoleRow { Mark = string.IsNullOrWhiteSpace(m.Mark) ? "(sem marca)" : m.Mark.Trim(), Profile = m.Profile, Pieces = g.Count(), Face = MemberHoles.FaceName(h.Face, Catalog.Find(m.Profile)?.Shape ?? ShapeKind.I), X = h.X, Y = h.Y, D = h.D });
+                    rows.Add(new HoleRow { Mark = string.IsNullOrWhiteSpace(m.Mark) ? "(sem marca)" : m.Mark.Trim(), Profile = m.Profile, Pieces = g.Count(), Face = MemberHoles.FaceName(h.Face, Catalog.Find(m.Profile)?.Shape ?? ShapeKind.I), X = h.X, Y = h.Y, D = h.D, Size = h.SizeText(Br) });
             }
             return rows;
         }
@@ -138,8 +138,8 @@ namespace HnMetal.Core
             sb.AppendLine("LISTA DE FUROS AVULSOS" + (string.IsNullOrWhiteSpace(obra) ? "" : " — " + obra));
             sb.AppendLine("Furos lançados com HN_FURO. X a partir da ponta 1 da peça; Y a partir do meio da face. Os furos das ligações estão nos desenhos das chapas.");
             sb.AppendLine();
-            sb.AppendLine("Marca;Perfil;Peças iguais;Face;X (mm);Y (mm);Diâmetro (mm)");
-            foreach (var r in rows) sb.AppendLine(string.Join(";", r.Mark, r.Profile, r.Pieces.ToString(Br), r.Face, r.X.ToString("0.#", Br), r.Y.ToString("0.#", Br), r.D.ToString("0.#", Br)));
+            sb.AppendLine("Marca;Perfil;Peças iguais;Face;X (mm);Y (mm);Diâmetro (mm);Furo");
+            foreach (var r in rows) sb.AppendLine(string.Join(";", r.Mark, r.Profile, r.Pieces.ToString(Br), r.Face, r.X.ToString("0.#", Br), r.Y.ToString("0.#", Br), r.D.ToString("0.#", Br), r.Size ?? r.D.ToString("0.#", Br)));
             sb.AppendLine();
             sb.AppendLine("Resumo por diâmetro");
             sb.AppendLine("Diâmetro (mm);Furos (contando as peças iguais)");

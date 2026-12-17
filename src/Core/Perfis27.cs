@@ -219,6 +219,14 @@ namespace HnMetal.Core
         public double X;    // ao longo da peça, a partir da ponta 1 (mm)
         public double Y;    // A: acima (+) ou abaixo (−) do meio da altura; S e I: para o lado +X (+) ou −X (−) do meio da largura
         public double D;    // diâmetro do furo (mm)
+        public double L;    // oblongo: comprimento total do rasgo (mm); 0 = furo redondo
+        public bool T;      // oblongo: true = rasgo transversal à peça; false = ao longo da peça
+        public bool Oblong => L > D + 0.05;
+        /// <summary>Meia medida do furo ao longo da peça e na transversal (o redondo tem as duas iguais).</summary>
+        public double HalfAlong => Oblong && !T ? L / 2 : D / 2;
+        public double HalfAcross => Oblong && T ? L / 2 : D / 2;
+        /// <summary>Texto do tamanho: "18" ou "18 × 40 oblongo ao longo".</summary>
+        public string SizeText(CultureInfo c) => Oblong ? $"{D.ToString("0.#", c)} × {L.ToString("0.#", c)} oblongo {(T ? "transversal" : "ao longo")}" : D.ToString("0.#", c);
     }
 
     /// <summary>Onde cortar o furo, no sistema local da seção (centrada): eixo X ou Y, de A0 a A1; U é a outra coordenada.</summary>
@@ -234,17 +242,20 @@ namespace HnMetal.Core
             foreach (var item in (s ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 var c = item.Split(':');
-                if (c.Length != 4 || c[0].Length != 1) continue;
+                if ((c.Length != 4 && c.Length != 6) || c[0].Length != 1) continue;
                 if (!double.TryParse(c[1], NumberStyles.Float, Inv, out double x) || !double.TryParse(c[2], NumberStyles.Float, Inv, out double y)
                     || !double.TryParse(c[3], NumberStyles.Float, Inv, out double d) || d <= 0) continue;
-                r.Add(new MemberHole { Face = char.ToUpperInvariant(c[0][0]), X = x, Y = y, D = d });
+                var h = new MemberHole { Face = char.ToUpperInvariant(c[0][0]), X = x, Y = y, D = d };
+                if (c.Length == 6 && double.TryParse(c[4], NumberStyles.Float, Inv, out double l) && l > d) { h.L = l; h.T = c[5] == "T"; }
+                r.Add(h);
             }
             return r;
         }
 
         public static string Serialize(IEnumerable<MemberHole> hs) =>
             string.Join("|", hs.OrderBy(h => h.Face).ThenBy(h => h.X).ThenBy(h => h.Y)
-                .Select(h => h.Face + ":" + Math.Round(h.X, 1).ToString("R", Inv) + ":" + Math.Round(h.Y, 1).ToString("R", Inv) + ":" + Math.Round(h.D, 1).ToString("R", Inv)));
+                .Select(h => h.Face + ":" + Math.Round(h.X, 1).ToString("R", Inv) + ":" + Math.Round(h.Y, 1).ToString("R", Inv) + ":" + Math.Round(h.D, 1).ToString("R", Inv)
+                    + (h.Oblong ? ":" + Math.Round(h.L, 1).ToString("R", Inv) + ":" + (h.T ? "T" : "L") : "")));
 
         /// <summary>Chave para a marca: peças com furação diferente são peças de fabricação diferentes.</summary>
         public static string Key(string s) => Serialize(Parse(s));
@@ -302,7 +313,8 @@ namespace HnMetal.Core
             if (h.D <= 0) return "diâmetro inválido";
             if (Faces(p.Shape).Length == 0) return "este tipo de perfil não aceita furo avulso";
             if (Faces(p.Shape).IndexOf(h.Face) < 0) return "este perfil não tem " + FaceName(h.Face, p.Shape);
-            if (h.X - h.D / 2 < 0 || h.X + h.D / 2 > length) return "o furo fica fora do comprimento da peça";
+            if (h.L > 0 && h.L <= h.D) return "o comprimento do furo oblongo tem de ser maior que o diâmetro";
+            if (h.X - h.HalfAlong < 0 || h.X + h.HalfAlong > length) return "o furo fica fora do comprimento da peça";
             double tf = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tf : p.T;
             double meia;
             bool circular = p.Shape == ShapeKind.TC || p.Shape == ShapeKind.BR;
@@ -314,7 +326,7 @@ namespace HnMetal.Core
                 else meia = p.D / 2 - tf;
             }
             else meia = p.Shape == ShapeKind.TR ? p.Bf / 2 - p.T : SectionExtra.Width(p) / 2;
-            if (Math.Abs(h.Y) + h.D / 2 > meia + 1e-6) return "o furo não cabe na " + FaceName(h.Face, p.Shape) + " (fica a " + Math.Abs(h.Y).ToString("0.#", CultureInfo.GetCultureInfo("pt-BR")) + " mm do meio)";
+            if (Math.Abs(h.Y) + h.HalfAcross > meia + 1e-6) return "o furo não cabe na " + FaceName(h.Face, p.Shape) + " (fica a " + Math.Abs(h.Y).ToString("0.#", CultureInfo.GetCultureInfo("pt-BR")) + " mm do meio)";
             return null;
         }
 
@@ -322,14 +334,14 @@ namespace HnMetal.Core
         static string TL(Profile p, MemberHole h, double tf)
         {
             double lo = p.Shape == ShapeKind.T ? -p.D / 2 : -p.D / 2 + tf, hi = p.Shape == ShapeKind.T ? p.D / 2 - tf : p.D / 2;
-            return h.Y - h.D / 2 < lo - 1e-6 || h.Y + h.D / 2 > hi + 1e-6 ? "o furo não cabe na " + FaceName('A', p.Shape) : null;
+            return h.Y - h.HalfAcross < lo - 1e-6 || h.Y + h.HalfAcross > hi + 1e-6 ? "o furo não cabe na " + FaceName('A', p.Shape) : null;
         }
 
         /// <summary>Série de furos iguais ao longo da peça.</summary>
-        public static List<MemberHole> Series(char face, double x, double y, double d, int n, double passo)
+        public static List<MemberHole> Series(char face, double x, double y, double d, int n, double passo, double oblongo = 0, bool transversal = false)
         {
             var r = new List<MemberHole>();
-            for (int i = 0; i < Math.Max(1, n); i++) r.Add(new MemberHole { Face = face, X = x + i * passo, Y = y, D = d });
+            for (int i = 0; i < Math.Max(1, n); i++) r.Add(new MemberHole { Face = face, X = x + i * passo, Y = y, D = d, L = oblongo > d ? oblongo : 0, T = oblongo > d && transversal });
             return r;
         }
 
@@ -344,7 +356,7 @@ namespace HnMetal.Core
 
         /// <summary>Furos depois de inverter a peça (pontas trocadas): a distância passa a ser contada da outra ponta.</summary>
         public static string Reverse(string s, double length) =>
-            Serialize(Parse(s).Select(h => new MemberHole { Face = h.Face, X = length - h.X, Y = h.Y, D = h.D }));
+            Serialize(Parse(s).Select(h => new MemberHole { Face = h.Face, X = length - h.X, Y = h.Y, D = h.D, L = h.L, T = h.T }));
 
         /// <summary>Linhas do bloco BO do NC1 (DSTV): face, x, referência, y e diâmetro.</summary>
         public static string Nc1Block(Profile p, string holes)
@@ -356,7 +368,11 @@ namespace HnMetal.Core
             {
                 string face = h.Face == 'A' ? "v" : h.Face == 'S' ? "o" : "u";
                 double y = h.Face == 'A' ? p.D / 2 + h.Y : SectionExtra.Width(p) / 2 + h.Y;   // contado da borda de baixo (alma) ou da borda −X (mesas)
-                sb.Append("  ").Append(face).Append(h.X.ToString("0.00", Inv).PadLeft(10)).Append('u').Append(y.ToString("0.00", Inv).PadLeft(10)).Append(h.D.ToString("0.00", Inv).PadLeft(8)).Append("\r\n");
+                // oblongo (DSTV): o ponto é o centro do primeiro círculo; depois da profundidade vem "l" e o quanto o rasgo se alonga em x e em y
+                double ex = h.Oblong && !h.T ? h.L - h.D : 0, ey = h.Oblong && h.T ? h.L - h.D : 0;
+                sb.Append("  ").Append(face).Append((h.X - ex / 2).ToString("0.00", Inv).PadLeft(10)).Append('u').Append((y - ey / 2).ToString("0.00", Inv).PadLeft(10)).Append(h.D.ToString("0.00", Inv).PadLeft(8));
+                if (h.Oblong) sb.Append(0.0.ToString("0.00", Inv).PadLeft(8)).Append('l').Append(ex.ToString("0.00", Inv).PadLeft(8)).Append(ey.ToString("0.00", Inv).PadLeft(8)).Append(0.0.ToString("0.00", Inv).PadLeft(8));
+                sb.Append("\r\n");
             }
             return sb.ToString();
         }

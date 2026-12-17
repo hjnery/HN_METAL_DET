@@ -580,7 +580,13 @@ namespace HnMetal.Cad
             {
                 var hs = MemberHoles.Parse(g.Data.Holes);
                 g.Data.Holes = MemberHoles.Serialize(hs.Where(h => h.X + h.D / 2 <= z - gap / 2));
-                nova.Holes = MemberHoles.Serialize(hs.Where(h => h.X - h.D / 2 >= z + gap / 2).Select(h => new MemberHole { Face = h.Face, X = h.X - (z + gap / 2), Y = h.Y, D = h.D }));
+                nova.Holes = MemberHoles.Serialize(hs.Where(h => h.X - h.D / 2 >= z + gap / 2).Select(h => new MemberHole { Face = h.Face, X = h.X - (z + gap / 2), Y = h.Y, D = h.D, L = h.L, T = h.T }));
+            }
+            if (!string.IsNullOrEmpty(g.Data.Cuts))    // os recortes ficam na parte em que caem; o que atravessa o corte é aparado
+            {
+                string todos = g.Data.Cuts;
+                g.Data.Cuts = MemberCuts.Clip(todos, 0, z - gap / 2);
+                nova.Cuts = MemberCuts.Clip(todos, z + gap / 2, g.Length);
             }
             MoveEnd(db, tr, g, 2, c1);
             return MemberFactory.Create(db, tr, nova, c2, fim);

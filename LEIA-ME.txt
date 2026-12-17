@@ -8,6 +8,32 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.14.0 — USINAGEM AVULSA: FURO OBLONGO, RECORTE DE PONTA E ENTALHE (17/12/2026)
+  Proposta aprovada em 17/12/2026 (imagens 1, 2 e 6). Conferido só fora do CAD (357 testes + compilação contra o
+  ZWCAD 2025). Falta ver no ZWCAD: passos 183 a 190. Só verificações construtivas: a seção que sobra depois do
+  recorte (resistência) continua por sua conta.
+  U-01  HN_FURO pergunta a forma: Redondo (como antes) ou Oblongo (Ø, comprimento total do rasgo e sentido:
+        Longitudinal ou Transversal). Vale para furo avulso e para série. O oblongo sai no sólido, muda a marca,
+        aparece na lista de furos (coluna nova "Furo", por exemplo "18 × 45 oblongo transversal") e no NC1.
+  U-02  HN_RECORTE (novo, seção Usinagem da paleta): clique a viga perto da ponta e, se quiser, a viga de apoio.
+        Em cima, embaixo ou os dois; comprimento, altura e raio do canto. Com a viga de apoio clicada as medidas
+        iniciais saem dela com folga de 10 mm: comprimento = meia mesa − meia alma + 10; altura = mesa + 10,
+        arredondados para cima de 5 em 5.
+  U-03  HN_ENTALHE (novo): rasgo retangular em qualquer ponto do comprimento, em cima ou embaixo, na largura
+        inteira da seção; posição contada da ponta mais próxima do clique; cantos com raio.
+  U-04  HN_APAGARRECORTES (novo): tira os recortes e entalhes das peças selecionadas.
+  U-05  Recorte e entalhe saem no sólido, mudam a marca (peça recortada não recebe a marca da inteira), entram no
+        NC1 (contorno AK) e acompanham a peça ao quebrar, unir, inverter e espelhar. Trocar o perfil apaga os
+        recortes da peça (as medidas deixam de valer). Na prancha aparece o contorno do recorte sobre a peça.
+  U-06  Conferências: cabe na peça, não corta a altura inteira, não cai em cima de furo nem de outro recorte.
+        Não vale para barra redonda, tubo redondo e perfil composto.
+  Diferenças para as imagens da proposta: (1) a altura inicial do recorte é mesa + 10 mm SEM o raio de laminação
+  do apoio, porque o catálogo não traz esse raio (a janela avisa para somar em perfil laminado); (2) o entalhe só
+  tem "em cima" e "embaixo", sempre na largura inteira (não há a opção "borda da alma/aba"); (3) na prancha o
+  recorte aparece como uma linha de contorno por cima da peça (a parte retirada não é apagada do desenho) e os
+  furos avulsos continuam sem aparecer na vista; (4) o NC1 dos recortes e do furo oblongo foi conferido só na
+  sintaxe, não numa máquina. Corte por plano, meia-esquadria e boca de lobo ficam para a 2.15.0.
+
 NOVO NA 2.13.0 — CONTRAVENTO TIRANTE E ESCORA, BEIRAL E TELHAS CALANDRADAS (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 3 e 4; beiral sem aviso de balanço). Conferido só fora do CAD
   (347 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 175 a 182. Só verificações

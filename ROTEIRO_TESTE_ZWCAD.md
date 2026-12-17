@@ -342,3 +342,16 @@ Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrã
 | 180 | `HN_TELHASCURVAS` nas terças de uma cobertura em arco (`HN_COBERTURA`, forma em arco, sem telhas) | A janela mostra o raio do arco e quantas peças saem. Aplicar: telha curva encostada no topo das terças, na largura das terças mais o avanço lateral. |
 | 181 | `HN_TELHASCURVAS` com comprimento máximo 6000 | Mais de uma peça no sentido do arco, com 200 mm de transpasse. `HN_LISTAMATERIAL`: telha "calandrada R x,xx m · L xxxx mm", com área e peso. |
 | 182 | `HN_TELHASCURVAS` em terças de uma água reta | Mensagem de que as terças estão num plano; nada é criado. |
+
+## Versão 2.14.0 — usinagem avulsa: furo oblongo, recorte de ponta e entalhe (só conferidos fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 183 | `HN_FURO` numa viga I › Alma › **Oblongo**, Ø 18, comprimento 45, **Transversal**; um furo só | Rasgo de 18 × 45 com o comprimento na altura da alma, de pontas redondas, atravessando a alma. Forma **Redondo** continua igual a antes. |
+| 184 | `HN_FURO` › Mesa de cima › Oblongo Longitudinal, série de 3 a cada 75 | Três rasgos ao longo da viga na mesa. A marca da viga muda. `HN_LISTAFUROS`: coluna "Furo" com "18 × 45 oblongo longitudinal". |
+| 185 | `HN_RECORTE`: clique uma viga secundária perto da ponta e depois a viga principal em que ela chega; Aplicar com os valores propostos | A janela abre com comprimento e altura tirados da viga principal (aviso sobre o raio de laminação). A ponta perde a mesa de cima e um pedaço da alma, com canto arredondado; a viga entra sob a mesa da principal sem bater. |
+| 186 | `HN_RECORTE` › **Os dois**, sem clicar viga de apoio (Enter) | Abre com 100 × 40, raio 10. Recorte em cima e embaixo na mesma ponta. Altura maior que metade da viga nos dois lados: erro, nada muda. |
+| 187 | `HN_ENTALHE`: clique a viga a 1,5 m de uma ponta; Em cima, 150 × 50 | Rasgo na mesa de cima e na alma, na largura inteira, começando na posição mostrada. Um segundo entalhe em cima do primeiro, ou em cima de um furo da alma, é recusado com mensagem. |
+| 188 | `HN_NUMERAR` com duas vigas iguais, uma recortada | Marcas diferentes. `HN_APAGARRECORTES` na recortada e numerar de novo: voltam à mesma marca. |
+| 189 | `HN_QUEBRAR`, `HN_INVERTER` e `HN_ESPELHAR` numa viga com recorte numa ponta e entalhe no meio | O recorte continua na mesma ponta física e o entalhe no mesmo lugar; ao quebrar, cada pedaço fica com o que é dele. |
+| 190 | `HN_NC1` e prancha da peça (`HN_PRANCHAS`) da viga recortada | NC1 com bloco AK do contorno recortado e o rasgo oblongo no bloco BO. Na vista de frente da peça aparece a linha do recorte. |

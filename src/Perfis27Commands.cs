@@ -49,6 +49,7 @@ namespace HnMetal
                     if (novo == null || Catalog.Find(novo) == null) continue;
                     g.Data.Profile = novo;
                     if (!string.IsNullOrEmpty(g.Data.Holes)) { g.Data.Holes = ""; avisos.Add("Os furos avulsos de uma peça foram apagados porque o perfil mudou."); }
+                    if (!string.IsNullOrEmpty(g.Data.Cuts)) { g.Data.Cuts = ""; avisos.Add("Os recortes de uma peça foram apagados porque o perfil mudou."); }
                     MemberFactory.Rebuild(db, tr, (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite), g.Data);
                     n++;
                 }
@@ -173,6 +174,20 @@ namespace HnMetal
             double d0 = Catalog.FindBolt(Settings.LastBolt)?.Hole ?? 18;
             var d = AskNum(ed, $"\nDiâmetro do furo (mm): ", d0);
             if (d == null) return;
+            // 2.14: furo oblongo (rasgo) — comprimento total e sentido
+            double oblongo = 0; bool transversal = false;
+            var kf = ed.GetKeywords(HnMetal.Ask.Options("Forma do furo", "Redondo Oblongo", "Redondo"));
+            if (kf.Status == PromptStatus.Cancel) return;
+            if (kf.Status == PromptStatus.OK && kf.StringResult == "Oblongo")
+            {
+                var lo = AskNum(ed, "\nComprimento total do furo oblongo (mm): ", Math.Round(d.Value * 2.5));
+                if (lo == null) return;
+                if (lo.Value <= d.Value) { Msg(ed, "O comprimento do oblongo tem de ser maior que o diâmetro."); return; }
+                oblongo = lo.Value;
+                var ks = ed.GetKeywords(HnMetal.Ask.Options("Sentido do rasgo", "Longitudinal Transversal", "Longitudinal"));
+                if (ks.Status == PromptStatus.Cancel) return;
+                transversal = ks.Status == PromptStatus.OK && ks.StringResult == "Transversal";
+            }
             var nr = ed.GetInteger(new PromptIntegerOptions("\nQuantos furos em série ao longo da peça: ") { AllowNone = true, DefaultValue = 1, LowerLimit = 1, UpperLimit = 500 });
             if (nr.Status == PromptStatus.Cancel) return;
             int n = nr.Status == PromptStatus.OK ? nr.Value : 1;
@@ -184,7 +199,7 @@ namespace HnMetal
                 passo = ps.Value;
             }
             double x0 = end == 1 ? dist.Value : g.Length - dist.Value;
-            var novos = MemberHoles.Series(face, x0, y.Value, d.Value, n, end == 1 ? passo : -passo);
+            var novos = MemberHoles.Series(face, x0, y.Value, d.Value, n, end == 1 ? passo : -passo, oblongo, transversal);
             List<string> erros;
             using (var tr = db.TransactionManager.StartTransaction())
             {
@@ -192,7 +207,7 @@ namespace HnMetal
                 tr.Commit();
             }
             foreach (var e in erros.Take(10)) Msg(ed, "Furo recusado, " + e);
-            Msg(ed, $"{novos.Count - erros.Count} furo(s) Ø {d.Value.ToString("0.#", Br)} na {MemberHoles.FaceName(face, g.Profile.Shape)}. Peças com furação diferente ganham marca diferente (rode HN_MARCAS de novo). Os furos saem no NC1.");
+            Msg(ed, $"{novos.Count - erros.Count} furo(s) Ø {novos[0].SizeText(Br)} na {MemberHoles.FaceName(face, g.Profile.Shape)}. Peças com furação diferente ganham marca diferente (rode HN_MARCAS de novo). Os furos saem no NC1.");
         });
 
         [CommandMethod("HN_COPIARFUROS")]
@@ -211,7 +226,7 @@ namespace HnMetal
             {
                 foreach (var g in geos)
                 {
-                    int r = Connections.SetHoles(db, tr, g, hs.Select(h => new MemberHole { Face = h.Face, X = h.X, Y = h.Y, D = h.D }), false).Count;
+                    int r = Connections.SetHoles(db, tr, g, hs.Select(h => new MemberHole { Face = h.Face, X = h.X, Y = h.Y, D = h.D, L = h.L, T = h.T }), false).Count;
                     rec += r; if (r < hs.Count) ok++;
                 }
                 tr.Commit();

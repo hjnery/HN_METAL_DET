@@ -78,6 +78,10 @@ static class P {
         J("mac213_beiral", ConnectionDefs.Eave, bei);
         var tc = ConnectionDefs.DefaultsCurvedSheets(); tc.Set("_R", 18250); tc.Set("_arco", 21480); tc.Set("_n", 15); tc.Set("_desvio", 1);
         J("mac213_telhascurvas", ConnectionDefs.CurvedSheets, tc);
+        var rc = ConnectionDefs.DefaultsCope(w); rc.Set("_D", w.D); rc.Set("_L", 6000);
+        J("usin214_recorte", ConnectionDefs.Cope, rc);
+        var en = ConnectionDefs.DefaultsNotch(1500); en.Set("_D", w.D); en.Set("_L", 6000);
+        J("usin214_entalhe", ConnectionDefs.Notch, en);
         J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
         J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));

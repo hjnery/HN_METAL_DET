@@ -417,6 +417,23 @@ namespace HnMetal.Core
                 var rgb = Roles.LayerColors.TryGetValue(ly, out var c) ? c : new byte[] { 70, 150, 180 };
                 var e = Project(pr, v, ly, rgb, Fill2D.Tint, Fill2D.Section, hiddenLines);
                 if (e == null || !InDepth(e)) continue;
+                // recortes e entalhes (2.14): o contorno do recorte é desenhado sobre a peça, na vista em que a altura aparece
+                if (!e.FaceOn && !string.IsNullOrEmpty(m.Data.Cuts))
+                {
+                    double dyj = m.Data.Justify == Justify.Topo ? -prof.D / 2.0 : m.Data.Justify == Justify.Base ? prof.D / 2.0 : 0, len = pr.Z1 - pr.Z0;
+                    double[] Pv(double y, double z) { var w = pr.W(new P2(0, y), z); return new[] { v.X(w), v.Y(w) }; }
+                    foreach (var ct in MemberCuts.Parse(m.Data.Cuts))
+                    {
+                        double borda = (ct.Side == 'C' ? prof.D / 2.0 : -prof.D / 2.0) + dyj, fundo = (ct.Side == 'C' ? prof.D / 2.0 - ct.Depth : -prof.D / 2.0 + ct.Depth) + dyj;
+                        var a0 = Pv(borda, ct.X); var a1 = Pv(fundo, ct.X);
+                        if (Math.Sqrt(Math.Pow(a0[0] - a1[0], 2) + Math.Pow(a0[1] - a1[1], 2)) < 0.25 * ct.Depth) continue;   // vista por cima: o recorte não aparece
+                        var pts = new List<double[]>();
+                        if (!ct.AtEnd1) pts.Add(a0);
+                        pts.Add(a1); pts.Add(Pv(fundo, ct.X + ct.Len));
+                        if (!ct.AtEnd2(len)) pts.Add(Pv(borda, ct.X + ct.Len));
+                        e.Prims.Add(Poly(pts, Fill2D.None, ly, rgb, 1));
+                    }
+                }
                 foreach (var q in e.Prims) { q.Src = m.Handle; q.Mem = m; q.FaceOn = e.FaceOn; }
                 elems.Add(e);
             }

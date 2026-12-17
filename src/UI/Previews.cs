@@ -383,6 +383,8 @@ namespace HnMetal.UI
                 case ConnectionDefs.CurvedSheets:
                 case ConnectionDefs.Rail:
                     return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
+                case ConnectionDefs.Cope: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["lados"]));
+                case ConnectionDefs.Notch: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["lado"]));
                 case ConnectionDefs.Eave: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["estrutura"]));
                 case ConnectionDefs.Stair: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["tipo"]));
                 case ConnectionDefs.SpliceTube: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["nerv"]));

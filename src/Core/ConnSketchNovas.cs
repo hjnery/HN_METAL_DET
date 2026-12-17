@@ -45,6 +45,8 @@ namespace HnMetal.Core
                 case ConnectionDefs.Stair: StairSk(d, v); break;
                 case ConnectionDefs.Rail: RailSk(d); break;
                 case ConnectionDefs.Eave: EaveSk(d, v); break;
+                case ConnectionDefs.Cope: CopeSk(d, v); break;
+                case ConnectionDefs.Notch: NotchSk(d, v); break;
                 case ConnectionDefs.CurvedSheets: CurvedSk(d); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
@@ -192,6 +194,30 @@ namespace HnMetal.Core
         }
 
         /// <summary>Guarda-corpo em vista: montantes, corrimão, travessa e rodapé.</summary>
+        static void CopeSk(D d, string v)
+        {
+            bool cima = v.StartsWith("Em cima"), baixo = v.EndsWith("mbaixo");
+            d.Rect(14, 20, 40, 6, "thin"); d.Rect(31, 26, 6, 98, "thin"); d.Rect(14, 124, 40, 6, "thin");     // viga de apoio em corte
+            double yt = 28, yb = 122, x0 = 42, x1 = 206, c = 30, h = 20;
+            var p = new List<double> { x0, cima ? yt + h : yt };
+            if (cima) { p.AddRange(new[] { x0 + c, yt + h, x0 + c, yt }); }
+            p.AddRange(new[] { x1, yt, x1, yb });
+            if (baixo) { p.AddRange(new[] { x0 + c, yb, x0 + c, yb - h, x0, yb - h }); } else p.AddRange(new[] { x0, yb });
+            d.Poly("main", p.ToArray());
+            d.Line("thin", cima ? x0 + c : x0, yt + 6, x1, yt + 6); d.Line("thin", baixo ? x0 + c : x0, yb - 6, x1, yb - 6);
+            d.Text(84, 60, "comprimento × altura"); d.Text(84, 74, "na ponta clicada");
+        }
+
+        static void NotchSk(D d, string v)
+        {
+            bool baixo = v.StartsWith("Emb");
+            double yt = 34, yb = 116;
+            if (!baixo) d.Poly("main", 14, yt, 84, yt, 84, yt + 24, 136, yt + 24, 136, yt, 206, yt, 206, yb, 14, yb);
+            else d.Poly("main", 14, yt, 206, yt, 206, yb, 136, yb, 136, yb - 24, 84, yb - 24, 84, yb, 14, yb);
+            d.Line("thin", 14, baixo ? yt - 8 : yb + 8, 84, baixo ? yt - 8 : yb + 8);
+            d.Text(30, baixo ? yt - 12 : yb + 22, "posição"); d.Text(88, 78, "entalhe");
+        }
+
         static void EaveSk(D d, string v)
         {
             d.Rect(128, 60, 12, 86, "main");                                                   // pilar

@@ -197,7 +197,7 @@ namespace HnMetal.Core
             }
         }
 
-        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length, string holes = null)
+        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length, string holes = null, string cuts = null)
         {
             double tf = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tf : p.Shape == ShapeKind.FB ? p.D : p.T;
             double tw = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tw : p.Shape == ShapeKind.FB ? p.D : p.T;
@@ -206,7 +206,7 @@ namespace HnMetal.Core
             if (p.Shape == ShapeKind.BR) { tf = 0; tw = 0; }
             var sb = new StringBuilder();
             sb.Append("ST\r\n");
-            sb.Append("** HN METAL DET - cabecalho para serra e furos avulsos; furos das ligacoes e recortes nao incluidos\r\n");
+            sb.Append("** HN METAL DET - cabecalho para serra, furos avulsos, recortes e entalhes; furos das ligacoes nao incluidos\r\n");
             foreach (var s in new[]
             {
                 Ascii(obra), Ascii(desenho), "1", Ascii(mark), Ascii(material), count.ToString(Inv), Ascii(p.Name), Code(p.Shape),
@@ -214,6 +214,7 @@ namespace HnMetal.Core
                 F(0), F(0), F(0), F(0), "", "", "", ""
             })
                 sb.Append("  ").Append(s).Append("\r\n");
+            sb.Append(MemberCuts.Nc1Blocks(p, length, cuts));   // contorno com os recortes e entalhes (HN_RECORTE, HN_ENTALHE)
             sb.Append(MemberHoles.Nc1Block(p, holes));   // furos avulsos (HN_FURO); os das ligações não entram
             sb.Append("EN\r\n");
             return sb.ToString();
@@ -443,8 +444,8 @@ namespace HnMetal.Core
                 var p = Catalog.Find(r.Profile);
                 if (p == null || r.LengthMm <= 0) continue;
                 string name = Unique(files, Nc1.FileName(r.Mark, r.Profile), ".nc1");
-                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm,
-                    snap.Members.FirstOrDefault(m => (m.Data.Mark ?? "").Trim() == r.Mark)?.Data.Holes); nc++;
+                var dono = snap.Members.FirstOrDefault(m => (m.Data.Mark ?? "").Trim() == r.Mark)?.Data;
+                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm, dono?.Holes, dono?.Cuts); nc++;
             }
             string Key(string sh) { var f = (sh ?? "").Split('|'); if (f.Length > 2) f[1] = "0"; return string.Join("|", f); }
             int n = 0;

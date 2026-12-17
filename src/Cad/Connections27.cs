@@ -29,10 +29,47 @@ namespace HnMetal.Cad
             var data = copy ? g.Data.CloneWithNewId() : g.Data;
             data.RotationDeg = Math.Abs(ang) < 1e-7 ? 0 : Math.Round(ang, 6);
             data.Holes = MemberHoles.Reverse(data.Holes, g.Length);
+            data.Cuts = MemberCuts.Reverse(data.Cuts, g.Length);
             if (copy) return MemberFactory.Create(db, tr, data, p1, p2);
             var br = (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite);
             MemberFactory.Rebuild(db, tr, br, data, newP1: p1, newP2: p2);
             return g.Id;
+        }
+
+        /// <summary>Grava recortes e entalhes na peça e refaz o sólido. Devolve os recusados (com o motivo).</summary>
+        public static List<string> SetCuts(Database db, Transaction tr, MemberGeo g, IEnumerable<MemberCut> novos, bool substituir)
+        {
+            var erros = new List<string>();
+            var aceitos = substituir ? new List<MemberCut>() : MemberCuts.Parse(g.Data.Cuts);
+            var furos = MemberHoles.Parse(g.Data.Holes);
+            foreach (var c in novos)
+            {
+                string e = MemberCuts.Validate(g.Profile, g.Length, c, aceitos, furos);
+                if (e == null) aceitos.Add(c); else erros.Add($"{MemberCuts.SideName(c.Side)}, x = {c.X.ToString("0", Br)} mm: {e}");
+            }
+            g.Data.Cuts = MemberCuts.Serialize(aceitos);
+            var br = (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite);
+            MemberFactory.Rebuild(db, tr, br, g.Data);
+            return erros;
+        }
+
+        /// <summary>Recorte de ponta: em cima, embaixo ou nos dois lados da ponta pedida (1 ou 2).</summary>
+        public static List<string> Cope(Database db, Transaction tr, MemberGeo g, int end, ConnParams p)
+        {
+            string lados = p["lados"] ?? "";
+            double comp = p.Num("comp"), alt = p.Num("altura"), raio = Math.Max(0, p.Num("raio"));
+            var novos = new List<MemberCut>();
+            foreach (char side in (lados.StartsWith("Em cima") ? "C" : "") + (lados.EndsWith("mbaixo") ? "B" : ""))
+                novos.Add(new MemberCut { Side = side, X = end == 1 ? 0 : g.Length - comp, Len = comp, Depth = alt, R = raio });
+            return SetCuts(db, tr, g, novos, false);
+        }
+
+        /// <summary>Entalhe: a posição é contada da ponta pedida (1 ou 2) até o começo do entalhe.</summary>
+        public static List<string> Notch(Database db, Transaction tr, MemberGeo g, int end, ConnParams p)
+        {
+            double pos = p.Num("pos"), comp = p.Num("comp");
+            var c = new MemberCut { Side = (p["lado"] ?? "").StartsWith("Emb") ? 'B' : 'C', X = end == 1 ? pos : g.Length - pos - comp, Len = comp, Depth = p.Num("prof"), R = Math.Max(0, p.Num("raio")) };
+            return SetCuts(db, tr, g, new[] { c }, false);
         }
 
         /// <summary>Grava a furação na peça e refaz o sólido. Devolve os furos recusados (com o motivo).</summary>
