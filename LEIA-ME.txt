@@ -15,6 +15,31 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.15.0 — USINAGEM AVULSA: CORTE POR PLANO, MEIA-ESQUADRIA E BOCA DE LOBO (17/12/2026)
+  Proposta aprovada em 17/12/2026 (imagens 3, 4 e 5). Conferido só fora do CAD (370 testes + compilação contra o
+  ZWCAD 2025); o simulador dos testes NÃO calcula sólidos, então a forma do corte no sólido só se confere no ZWCAD.
+  Falta ver no ZWCAD: passos 195 a 203. Nenhuma verificação de resistência.
+  U-07  HN_CORTEPLANO: clique a peça perto da ponta e escolha como definir o plano: Ângulo (visto em planta ou em
+        elevação, em graus a partir do esquadro, até 80°; 0 volta ao esquadro), 3 pontos, ou Face de outra peça
+        (com folga). Vale para qualquer perfil, menos o composto.
+  U-08  HN_MEIAESQUADRIA: clique duas peças que formam um canto (qualquer ângulo). As duas pontas vão até o canto
+        e são cortadas na bissetriz. Folga entre as pontas (0 = encostadas).
+  U-09  HN_BOCADELOBO: clique o tubo que chega e o tubo redondo de apoio. A ponta é cortada na forma do tubo de
+        apoio, em qualquer ângulo, com folga de solda. O tubo que chega pode ser redondo, quadrado ou retangular.
+  U-10  HN_APAGARCORTES: tira o corte de ponta das peças selecionadas; a ponta volta ao esquadro, na posição que
+        tinha antes do corte.
+  U-11  Em todos: a ponta da peça passa a ser o ponto mais comprido do corte, e é esse o comprimento da lista e do
+        plano de corte. O corte sai no sólido e muda a marca; furos e recortes da peça continuam no lugar. O corte
+        acompanha a peça ao inverter, quebrar e espelhar. No NC1 sai só um aviso (decisão sua): o corte inclinado
+        e a boca de lobo não entram no arquivo.
+  Diferenças para as imagens da proposta: (1) os três comandos perguntam na linha de comando, sem janela com
+  desenho; (2) na prancha o corte por plano e a meia-esquadria aparecem como a linha do corte por cima da peça (o
+  bico retirado não é apagado) e sem cota de ângulo; a boca de lobo não aparece na prancha; (3) "pela face de
+  outra peça" usa as quatro faces do retângulo que envolve a seção da outra peça (não a mesa ou a alma por
+  dentro); (4) ao unir peças (HN_UNIR) o corte de ponta das peças absorvidas se perde; ao trocar o perfil o corte
+  fica e o programa avisa para refazer; (5) o corte de ponta não é editável: repita o comando (ele parte da ponta
+  original) ou use HN_APAGARCORTES.
+
 NOVO NA 2.14.1 — ACERTOS DEPOIS DO TESTE NO ZWCAD (17/12/2026)
   Os passos 57 e 157 a 190 foram executados no ZWCAD 2025 em 17/12/2026 (resultado no fim do roteiro). Estes
   quatro acertos vieram do que foi visto lá e ainda não foram vistos no ZWCAD (passos 191 a 194).

@@ -435,6 +435,23 @@ namespace HnMetal.Core
                         { var pc = Poly(pts, Fill2D.None, ly, rgb, 1); pc.Usin = true; e.Prims.Add(pc); }
                     }
                 }
+                // cortes de ponta por plano (2.15): a linha do corte é desenhada sobre a peça (o retângulo que envolve a seção cortado pelo plano)
+                if (!e.FaceOn && !string.IsNullOrEmpty(m.Data.EndCuts))
+                {
+                    double dyj = m.Data.Justify == Justify.Topo ? -prof.D / 2.0 : m.Data.Justify == Justify.Base ? prof.D / 2.0 : 0;
+                    double hx = (prof.Shape == ShapeKind.TC || prof.Shape == ShapeKind.BR ? prof.D : prof.Bf) / 2.0;
+                    foreach (var ec in EndCuts.Parse(m.Data.EndCuts).Where(c => c.Kind == 'P' && Math.Abs(c.Nz) > 1e-6))
+                    {
+                        var pts = new List<double[]>();
+                        foreach (var cq in new[] { new[] { -hx, -prof.D / 2.0 + dyj }, new[] { hx, -prof.D / 2.0 + dyj }, new[] { hx, prof.D / 2.0 + dyj }, new[] { -hx, prof.D / 2.0 + dyj }, new[] { -hx, -prof.D / 2.0 + dyj } })
+                        {
+                            double zc = ec.Z - (ec.Nx * cq[0] + ec.Ny * cq[1]) / ec.Nz;
+                            var w = pr.W(new P2(cq[0], cq[1]), zc);
+                            pts.Add(new[] { v.X(w), v.Y(w) });
+                        }
+                        e.Prims.Add(Poly(pts, Fill2D.None, ly, rgb, 1));
+                    }
+                }
                 foreach (var q in e.Prims) { q.Src = m.Handle; q.Mem = m; q.FaceOn = e.FaceOn; }
                 elems.Add(e);
             }

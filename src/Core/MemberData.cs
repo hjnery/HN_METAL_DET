@@ -25,9 +25,10 @@ namespace HnMetal.Core
         public string Role = "";            // função (Roles): decide camada, grupos e ligação proposta
         public string Group = "";           // grupo de peças iguais: alterar uma pode alterar todas
         public string Holes = "";           // furos avulsos (MemberHoles): "face:x:y:d|..."; vazio = sem furos
+        public string EndCuts = "";         // cortes de ponta (EndCuts, 2.15): plano ou boca de lobo; vazio = pontas no esquadro
         public string Cuts = "";            // recortes e entalhes (MemberCuts): "lado:x:comp:prof:raio|..."; vazio = sem recortes
         /// <summary>Furos e recortes juntos, para o sólido e para a chave do bloco: "furos#recortes".</summary>
-        public string Machining => string.IsNullOrEmpty(Cuts) ? Holes ?? "" : (Holes ?? "") + "#" + Cuts;
+        public string Machining => string.IsNullOrEmpty(Cuts) && string.IsNullOrEmpty(EndCuts) ? Holes ?? "" : (Holes ?? "") + "#" + (Cuts ?? "") + (string.IsNullOrEmpty(EndCuts) ? "" : "#" + EndCuts);
         public double Camber;               // contraflecha da treliça no meio do vão (mm), gravada nos banzos; 0 = sem
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -49,6 +50,7 @@ namespace HnMetal.Core
             ["contraflecha"] = Camber.ToString("R", Inv)
         }.Concat(string.IsNullOrEmpty(Holes) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("furos", Holes) })
          .Concat(string.IsNullOrEmpty(Cuts) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("recortes", Cuts) })
+         .Concat(string.IsNullOrEmpty(EndCuts) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("cortes", EndCuts) })
          .ToDictionary(kv => kv.Key, kv => kv.Value);
 
         public static MemberData FromDict(Dictionary<string, string> d)
@@ -68,6 +70,7 @@ namespace HnMetal.Core
             m.Group = g("grupo");
             m.Holes = g("furos");
             m.Cuts = g("recortes");
+            m.EndCuts = g("cortes");
             double.TryParse(g("contraflecha"), NumberStyles.Float, Inv, out m.Camber);
             return m;
         }

@@ -152,6 +152,33 @@ namespace HnMetal.Cad
             // "furos#recortes" (MemberData.Machining): os recortes vêm depois do #
             string memberCuts = null;
             if (memberHoles != null && memberHoles.IndexOf('#') >= 0) { memberCuts = memberHoles.Substring(memberHoles.IndexOf('#') + 1); memberHoles = memberHoles.Substring(0, memberHoles.IndexOf('#')); }
+            // "furos#recortes#cortes de ponta" (2.15): plano = meio-espaço retirado; boca de lobo = cilindro do tubo de apoio
+            if (memberCuts != null && memberCuts.IndexOf('#') >= 0)
+            {
+                string ends = memberCuts.Substring(memberCuts.IndexOf('#') + 1); memberCuts = memberCuts.Substring(0, memberCuts.IndexOf('#'));
+                double big = 12 * (prof.D + Math.Max(prof.Bf, prof.D)) + 300;
+                foreach (var ec in EndCuts.Parse(ends))
+                {
+                    Solid3d cut;
+                    if (ec.Kind == 'S')
+                    {
+                        var c = new Point3d(ec.Px, ec.Py, ec.Pz); var ax = new Vector3d(ec.Ax, ec.Ay, ec.Az);
+                        if (ax.Length < 1e-6 || ec.R <= 0) continue;
+                        ax = ax.GetNormal();
+                        cut = PartFactory.CylinderBetween(ec.R, c - ax * big, c + ax * big);
+                    }
+                    else
+                    {
+                        var nrm = new Vector3d(ec.Nx, ec.Ny, ec.Nz);
+                        if (nrm.Length < 1e-6) continue;
+                        nrm = nrm.GetNormal();
+                        var q = new Point3d(0, 0, ec.Z);
+                        cut = PartFactory.CylinderBetween(big, q, q - nrm * big);     // disco grosso com a face no plano: tudo o que está do lado de fora sai
+                    }
+                    result.BooleanOperation(BooleanOperationType.BoolSubtract, cut);
+                    cut.Dispose();
+                }
+            }
             if (!string.IsNullOrEmpty(memberCuts))
             {
                 double dy = j == Justify.Topo ? -prof.D / 2.0 : j == Justify.Base ? prof.D / 2.0 : 0;

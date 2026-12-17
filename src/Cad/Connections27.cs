@@ -30,6 +30,7 @@ namespace HnMetal.Cad
             data.RotationDeg = Math.Abs(ang) < 1e-7 ? 0 : Math.Round(ang, 6);
             data.Holes = MemberHoles.Reverse(data.Holes, g.Length);
             data.Cuts = MemberCuts.Reverse(data.Cuts, g.Length);
+            data.EndCuts = EndCuts.Mirror(data.EndCuts, g.Length);
             if (copy) return MemberFactory.Create(db, tr, data, p1, p2);
             var br = (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite);
             MemberFactory.Rebuild(db, tr, br, data, newP1: p1, newP2: p2);

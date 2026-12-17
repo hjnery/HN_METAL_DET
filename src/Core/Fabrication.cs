@@ -197,7 +197,7 @@ namespace HnMetal.Core
             }
         }
 
-        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length, string holes = null, string cuts = null)
+        public static string Build(string obra, string desenho, string mark, Profile p, string material, int count, double length, string holes = null, string cuts = null, string endCuts = null)
         {
             double tf = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tf : p.Shape == ShapeKind.FB ? p.D : p.T;
             double tw = p.Shape == ShapeKind.I || p.Shape == ShapeKind.U || p.Shape == ShapeKind.T ? p.Tw : p.Shape == ShapeKind.FB ? p.D : p.T;
@@ -214,6 +214,7 @@ namespace HnMetal.Core
                 F(0), F(0), F(0), F(0), "", "", "", ""
             })
                 sb.Append("  ").Append(s).Append("\r\n");
+            sb.Append(EndCuts.Nc1Note(endCuts));         // cortes inclinados e boca de lobo: só o aviso (2.15)
             sb.Append(MemberCuts.Nc1Blocks(p, length, cuts));   // contorno com os recortes e entalhes (HN_RECORTE, HN_ENTALHE)
             sb.Append(MemberHoles.Nc1Block(p, holes));   // furos avulsos (HN_FURO); os das ligações não entram
             sb.Append("EN\r\n");
@@ -445,7 +446,7 @@ namespace HnMetal.Core
                 if (p == null || r.LengthMm <= 0) continue;
                 string name = Unique(files, Nc1.FileName(r.Mark, r.Profile), ".nc1");
                 var dono = snap.Members.FirstOrDefault(m => (m.Data.Mark ?? "").Trim() == r.Mark)?.Data;
-                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm, dono?.Holes, dono?.Cuts); nc++;
+                files[name] = Nc1.Build(obra, num, r.Mark, p, r.Material, r.Count, r.LengthMm, dono?.Holes, dono?.Cuts, dono?.EndCuts); nc++;
             }
             string Key(string sh) { var f = (sh ?? "").Split('|'); if (f.Length > 2) f[1] = "0"; return string.Join("|", f); }
             int n = 0;

@@ -42,7 +42,8 @@ namespace HnMetal.Core
         public static string Key(MemberData m) =>
             Prefix(m) + "|" + (m.Profile ?? "").Trim().ToUpperInvariant() + "|" + (m.Material ?? "").Trim().ToUpperInvariant() + "|" + Math.Round(m.Length).ToString("0")
             + (string.IsNullOrEmpty(m.Holes) ? "" : "|F" + MemberHoles.Key(m.Holes))
-            + (string.IsNullOrEmpty(m.Cuts) ? "" : "|R" + MemberCuts.Key(m.Cuts));
+            + (string.IsNullOrEmpty(m.Cuts) ? "" : "|R" + MemberCuts.Key(m.Cuts))
+            + (string.IsNullOrEmpty(m.EndCuts) ? "" : "|K" + EndCuts.Key(m.EndCuts));
 
         /// <summary>Preenche a marca das barras que ainda não têm. Devolve quantas marcas distintas existem no fim.</summary>
         public static int Assign(IList<MemberData> members)

@@ -385,3 +385,17 @@ O NC1 foi conferido só no texto do arquivo, não numa máquina.
 | 192 | `HN_TRAVEJAMENTO` treliçado simples e em X entre dois U 150x60 | Diagonais seguidas uma por cima da outra no nó (camadas alternadas), sem ocupar o mesmo lugar; nenhuma ponta passa da aba do U. |
 | 193 | `HN_PRANCHAS` num modelo só com vigas (ou só uma escada) | Não sai a folha "Locação dos pilares e detalhes de base". Num galpão com pilares ela continua sendo a primeira. |
 | 194 | Paleta estreita, aba Ligações | Botão "Parafusos fábrica/obra" inteiro, sem linha cortada. |
+
+## Versão 2.15.0 — corte por plano, meia-esquadria e boca de lobo (só conferidos fora do CAD; o sólido só se vê no ZWCAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 195 | `HN_CORTEPLANO` na ponta de uma viga W horizontal › Ângulo › Planta › 45 | A ponta fica cortada a 45° vista de cima; o bico some do sólido. O comprimento cresce meia largura da mesa (ponto mais comprido) e a mensagem mostra o novo comprimento. A linha do eixo continua terminando onde terminava. |
+| 196 | Repetir na mesma ponta com Ângulo › Elevação › 30; depois com 0 | Passa a 30° visto de lado (o corte anterior é substituído, sem acumular comprimento). Com 0 a ponta volta ao esquadro e ao comprimento original. |
+| 197 | `HN_CORTEPLANO` › 3pontos, clicando três pontos de uma face inclinada qualquer | A ponta é cortada por esse plano. Plano quase paralelo à peça: mensagem, nada muda. |
+| 198 | `HN_CORTEPLANO` › Face: viga chegando inclinada num pilar; clique o pilar; folga 5 | A ponta fica paralela à face do pilar que olha para a viga, a 5 mm dela, sem entrar no pilar. |
+| 199 | `HN_MEIAESQUADRIA` em dois tubos (ou duas cantoneiras) a 90°, com as pontas afastadas do canto; folga 0 | As duas pontas vão até o canto e fecham a 45°, sem sobra e sem vão. Repetir a 60° e a 120°: fecham na bissetriz. |
+| 200 | `HN_MEIAESQUADRIA` com folga 4; depois em duas peças alinhadas | Vão de 4 mm entre as duas pontas. Peças alinhadas: mensagem, nada muda. |
+| 201 | `HN_BOCADELOBO`: tubo redondo fino chegando a 90° num tubo redondo grosso; folga 0. Repetir a 45° | A ponta do tubo fino fica na forma de sela, encostada na parede do grosso, sem entrar nele. A 45° a sela é inclinada. |
+| 202 | `HN_BOCADELOBO` com tubo quadrado chegando em redondo; com apoio que não é redondo; com tubo mais grosso chegando num mais fino | Quadrado: ponta em sela. Apoio não redondo: mensagem. Mais grosso que o apoio: faz e avisa que parte da seção passa por fora. |
+| 203 | Numa peça com corte de ponta: `HN_MARCAS`, `HN_INVERTER`, `HN_QUEBRAR`, `HN_ESPELHAR`, `HN_NC1`, `HN_APAGARCORTES`, prancha da peça | Marca diferente da peça sem corte; o corte fica na mesma ponta física ao inverter e espelhar; ao quebrar fica só no pedaço daquela ponta; NC1 com a linha de ATENCAO; apagar devolve o esquadro; na prancha aparece a linha do corte por plano. |

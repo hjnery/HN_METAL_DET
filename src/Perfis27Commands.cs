@@ -50,6 +50,7 @@ namespace HnMetal
                     g.Data.Profile = novo;
                     if (!string.IsNullOrEmpty(g.Data.Holes)) { g.Data.Holes = ""; avisos.Add("Os furos avulsos de uma peça foram apagados porque o perfil mudou."); }
                     if (!string.IsNullOrEmpty(g.Data.Cuts)) { g.Data.Cuts = ""; avisos.Add("Os recortes de uma peça foram apagados porque o perfil mudou."); }
+                    if (!string.IsNullOrEmpty(g.Data.EndCuts)) avisos.Add("Uma peça tem corte de ponta feito para o perfil antigo: refaça o corte (HN_CORTEPLANO, HN_MEIAESQUADRIA ou HN_BOCADELOBO).");
                     MemberFactory.Rebuild(db, tr, (BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite), g.Data);
                     n++;
                 }

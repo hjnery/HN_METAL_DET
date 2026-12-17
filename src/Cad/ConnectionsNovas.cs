@@ -588,6 +588,12 @@ namespace HnMetal.Cad
                 g.Data.Cuts = MemberCuts.Clip(todos, 0, z - gap / 2);
                 nova.Cuts = MemberCuts.Clip(todos, z + gap / 2, g.Length);
             }
+            if (!string.IsNullOrEmpty(g.Data.EndCuts))  // corte de ponta: o da ponta 1 fica na peça original, o da ponta 2 vai para a nova
+            {
+                var ecs = EndCuts.Parse(g.Data.EndCuts);
+                g.Data.EndCuts = EndCuts.Serialize(ecs.Where(c => c.End == 1));
+                nova.EndCuts = EndCuts.Serialize(EndCuts.Shift(ecs.Where(c => c.End == 2), -(z + gap / 2)));
+            }
             MoveEnd(db, tr, g, 2, c1);
             return MemberFactory.Create(db, tr, nova, c2, fim);
         }

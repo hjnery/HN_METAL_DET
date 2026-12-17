@@ -78,6 +78,10 @@ namespace HnMetal.UI
             A("furo", "HN_FURO", "Furo na peça", "Furo redondo ou oblongo, ou série de furos, na alma ou nas mesas; sai no sólido, na marca e no NC1.", true);
             A("recorte", "HN_RECORTE", "Recorte de ponta", "Tira a mesa e parte da alma na ponta da viga; as medidas podem sair da viga de apoio.");
             A("entalhe", "HN_ENTALHE", "Entalhe", "Rasgo na largura inteira da seção, em cima ou embaixo, em qualquer ponto do comprimento.");
+            A("corteplano", "HN_CORTEPLANO", "Corte por plano", "Corta a ponta da peça por um plano: por ângulo (em planta ou em elevação), por 3 pontos ou pela face de outra peça.");
+            A("meiaesquadria", "HN_MEIAESQUADRIA", "Meia-esquadria", "Leva as pontas de duas peças até o canto e corta as duas na bissetriz, com folga opcional.");
+            A("bocadelobo", "HN_BOCADELOBO", "Boca de lobo", "Corta a ponta de um tubo na forma do tubo redondo de apoio, em qualquer ângulo, com folga de solda.");
+            A("apagarcortes", "HN_APAGARCORTES", "Apagar cortes", "Tira o corte de ponta (plano, meia-esquadria, boca de lobo) das peças selecionadas: voltam ao esquadro.");
             A("apagarrecortes", "HN_APAGARRECORTES", "Apagar recortes", "Tira os recortes e entalhes das peças selecionadas.");
             A("copiarfuros", "HN_COPIARFUROS", "Copiar furação", "Leva os furos de uma peça para outras, nas mesmas distâncias.");
             A("apagarfuros", "HN_APAGARFUROS", "Apagar furos", "Tira os furos avulsos das peças selecionadas.");

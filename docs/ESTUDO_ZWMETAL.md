@@ -1,4 +1,4 @@
-# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.14.0, 17/12/2026)
+# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.15.0, 17/12/2026)
 
 Instaladores estudados: r408 (11/12/2026) e r410 (16/12/2026), mais um vídeo e duas fotos enviados em 16/12/2026.
 
@@ -23,7 +23,7 @@ escritório (ver a seção 7); o que ainda não foi visto lá está dito em cada
 | Perfis | ◐ | ✔ quase | favoritos e recentes; inverter, unir, quebrar, copiar por vãos (2.6); formas T, Z, Z enrijecido e cartola; dobrado sob medida; composto costas com costas e caixão; viga soldada de alma variável e celular; espelhar (2.7) | perfil por pontos, castelada de abertura hexagonal, composto de perfis diferentes |
 | Chapas | ✘ | ◐ | chapa avulsa retangular com furos, editável (2.6); DXF de chapa (2.4); chapa por contorno de polilinha; planificação dos perfis dobrados (2.7); lista de chapas (2.9) | chapa com várias dobras livres, bandeja, transição, furos na chapa por contorno |
 | Furos | ◐ | ✔ quase | tabela de furação em Excel (2.6); furo avulso e série na alma e nas mesas, copiar e apagar furação; o furo sai no sólido, muda a marca e vai para o NC1 (2.7); lista de furos por marca (2.8); **furo oblongo (2.14, falta ver no ZWCAD)** | furo avulso em chapa já lançada, cota automática da furação nas pranchas |
-| Usinagem | ◐ | ◐ | quebrar, unir e inverter peça (2.6); furos avulsos (2.7); **recorte de ponta e entalhe (2.14, falta ver no ZWCAD)** | corte por plano, boca de lobo, meia-esquadria (aprovados para a 2.15) |
+| Usinagem | ◐ | ◐ | quebrar, unir e inverter peça (2.6); furos avulsos (2.7); **recorte de ponta e entalhe (2.14, conferidos no ZWCAD em 17/12/2026)**; **corte por plano, meia-esquadria e boca de lobo (2.15, falta ver no ZWCAD)** | rosca; afastar do banzo/diagonais; cota de ângulo do corte na prancha |
 | Soldagem | ◐ | ◐ | solda de fábrica × obra por ligação e relatório de soldas (2.8); ver o que é de obra (2.9) | soldar/dessoldar peça a peça, preparação de solda, comprimento de solda |
 | Ligações | ◐ (16 famílias) | ◐ (30 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7); refazer ligações (2.9) | **feito na 2.11 (falta ver no ZWCAD):** consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo de ponta amassada, travejamento soldado. Dupla cantoneira já existia (solução da chapa de extremidade). Falta: travejamento parafusado, flange vazado fora de tubo redondo |
 | Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4); fábrica × obra por ligação e lista de parafusos separada (2.8); trocar parafuso em várias ligações (2.9) | parafuso avulso, inverter, obra × fábrica |
@@ -82,7 +82,7 @@ Legenda: ✔ temos · ◐ parcial · ✘ não temos.
 | Perfis | Viga, pilar, perfil composto, perfil de usuário, eixo mecânico, elemento genérico, biblioteca de peças DWG, perfil por sólido, viga castelada, viga de seção variável (2 e 4 pontos), cadastro de perfis, multipropriedades, espelhar | ✔ quase: pilar, viga, barra, propriedades em lote, favoritos; T, Z, Z enrijecido, cartola; dobrado sob medida; composto 2CC/2CX; viga soldada de alma variável e celular; espelhar, inverter, unir, quebrar. Falta perfil por pontos, castelada hexagonal, biblioteca de peças DWG |
 | Chapas | Rápida, por contorno, paramétrica, por vértices, pelos furos, por m² (grade/xadrez/expandida), dobrada, transição, bandeja, planificar (fator K DIN 6935) | ◐ avulsa retangular com furos, por contorno de polilinha, planificação dos dobrados (linha média, sem fator K). Falta paramétrica, por m², várias dobras, transição, bandeja; **2.9:** lista de chapas |
 | Furos | Série, manual, mover, editar, copiar furação, tabela de furação (bitola → Ø, borda, passo, chave), padronizar, verificar, lista de furos | ✔ quase: série e furo avulso em peça, copiar e apagar furação, tabela de furação; furo no sólido, na marca e no NC1. Falta mover/editar um furo, padronizar; **2.8:** `HN_LISTAFUROS`; **2.14:** furo oblongo |
-| Usinagem | Recorte, entalhe (R01–R07), corte por plano, trim/extend de perfil, boca de lobo, meia-esquadria, quebrar perfil, rosca, afastar do banzo/diagonais/quadro | ◐ quebrar, unir, inverter; folgas de nó automáticas na treliça. **2.14:** `HN_RECORTE` e `HN_ENTALHE` (um formato retangular com raio, contra R01–R07 do ZwMetal). Falta corte por plano, boca de lobo, meia-esquadria (2.15), rosca |
+| Usinagem | Recorte, entalhe (R01–R07), corte por plano, trim/extend de perfil, boca de lobo, meia-esquadria, quebrar perfil, rosca, afastar do banzo/diagonais/quadro | ◐ quebrar, unir, inverter; folgas de nó automáticas na treliça. **2.14:** `HN_RECORTE` e `HN_ENTALHE` (um formato retangular com raio, contra R01–R07 do ZwMetal). **2.15:** `HN_CORTEPLANO`, `HN_MEIAESQUADRIA`, `HN_BOCADELOBO` (linha de comando, sem janela). Falta rosca |
 | Soldagem | Soldar/dessoldar, conjunto, estratégia de montagem (oficina/campo), solda de campo, preparação de solda (bisel) | ◐ grupos e marcas; sem oficina × campo nem preparação de solda; **2.8:** `HN_SOLDAMONTAGEM` (fábrica × obra por ligação) e `HN_LISTASOLDAS`; **2.9:** ver o que é de obra |
 | Ligações | Viga×pilar (mesa/alma), viga×viga (alma/mesa), consolo, tubo com chapa, viga sobre pilar, viga em concreto, emendas (I, U, L, T, tubo), placa de base (simples/dupla), chumbadores, inserto, gusset, presilhas, suporte de terça, enrijecedores, conectores; **caderno de ligações, copiar, propagar, editar várias, agrupar** | ◐ 26 famílias: viga×pilar, viga×viga, talas de mesa, consolo (chapa), tubo com chapa, emendas I/U/L/T/tubo, placa de base simples e dupla, inserto, gusset, presilhas, suporte de terça, enrijecedores, conectores; caderno, copiar, propagar, editar todas as iguais. Falta consolo em toco, viga em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento, agrupar; **2.9:** refazer ligações |
 | Parafusos | Automáticos nas pilhas de furos, no grupo, único, porca/arruela avulsa, alterar, inverter, obra/fábrica, ancoragem de expansão | ◐ parafusos das ligações, sobrepostos na colisão; sem parafuso avulso, inverter, obra × fábrica; **2.8:** `HN_PARAFUSOSMONTAGEM` (fábrica × obra) e `HN_LISTAPARAFUSOS`; **2.9:** trocar parafuso em várias ligações |
@@ -127,7 +127,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ## 5 · O que falta, por rodada
 1. ~~Ligações: consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo amassado, travejamento~~ — feitas na 2.11.0 (falta ver no ZWCAD). Dupla cantoneira já existia.
 2. Macros: ~~escada, guarda-corpo~~ — feitos na 2.12.0 (falta ver no ZWCAD); ~~telhas calandradas, beiral e contravento em tirante e de compressão~~ — feitos na 2.13.0 (falta ver no ZWCAD); frechal, tubos e caldeiraria.
-3. Usinagem avulsa: ~~recorte, entalhe, furo oblongo~~ — feitos na 2.14.0 (falta ver no ZWCAD); corte por plano, boca de lobo, meia-esquadria aprovados para a 2.15.0.
+3. Usinagem avulsa: ~~recorte, entalhe, furo oblongo~~ — feitos na 2.14.0 e conferidos no ZWCAD; ~~corte por plano, boca de lobo, meia-esquadria~~ — feitos na 2.15.0 (falta ver no ZWCAD).
 4. Chapas: várias dobras livres, bandeja, transição; furos na chapa por contorno.
 5. Marcação e listas: rótulo avulso, listas por tokens, estoque de retalhos; NC1 com os furos das ligações.
 6. Perfis: perfil por pontos, castelada hexagonal; tabelas de fabricante para Z, cartola e cantoneira desigual.
@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 144 comandos nossos (2.14.0) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 148 comandos nossos (2.15.0) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -167,7 +167,7 @@ Ainda não vistos lá: passos 38, 50, 52, 57 a 59, 69, 78, 83, parte do 130 e os
 IFC aberto em outro programa.
 
 ### Onde o ZwMetal ainda está na frente (por peso no dia a dia)
-1. **Usinagem avulsa:** recorte de ponta, entalhe e furo oblongo entraram na 2.14.0, ainda sem teste no ZWCAD; faltam corte por plano, boca de lobo e meia-esquadria (2.15.0, já aprovados).
+1. **Usinagem avulsa:** recorte de ponta, entalhe e furo oblongo (2.14.0) foram conferidos no ZWCAD em 17/12/2026; corte por plano, meia-esquadria e boca de lobo entraram na 2.15.0, ainda sem teste no ZWCAD. Falta rosca.
 2. **Ligações:** as cinco que faltavam entraram na 2.11.0 (consolo em toco, viga em concreto, flange, tubo amassado,
    travejamento), **ainda não vistas no ZWCAD**. Restam: travejamento parafusado e frechal sem ligação na treliça (nosso, aberto).
 3. **Macros:** escada (reta, L, U) e guarda-corpo entraram na 2.12.0, ainda sem teste no ZWCAD; telhas calandradas, beiral e contravento em tirante/compressão entraram na 2.13.0, também sem teste no ZWCAD; faltam tubos e caldeiraria.

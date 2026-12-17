@@ -23,6 +23,13 @@ namespace HnMetal.Cad
                 var d = g.X * -(g.Bf - (s == ShapeKind.U ? g.Profile.Tw : g.Profile.T));
                 a += d; b += d;
             }
+            if (!string.IsNullOrEmpty(g.Data.EndCuts))   // cortes de ponta: acompanham a peça (a linha de inserção pode ter recuado em x)
+            {
+                double xs = (a - g.P1).DotProduct(g.X);
+                var ecs = EndCuts.Parse(g.Data.EndCuts);
+                foreach (var c in ecs) { if (c.Kind == 'P' && Math.Abs(c.Nz) > 1e-9) c.Z += c.Nx * xs / c.Nz; c.Px -= xs; }
+                g.Data.EndCuts = EndCuts.Reverse(EndCuts.Serialize(ecs), g.Length);
+            }
             g.Data.RotationDeg = -g.Data.RotationDeg;
             if (!string.IsNullOrEmpty(g.Data.Holes))   // os furos acompanham: a distância passa a contar da outra ponta e o lado das mesas troca
                 g.Data.Holes = MemberHoles.Serialize(MemberHoles.Parse(g.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = g.Length - h.X, Y = h.Face == 'A' ? h.Y : -h.Y, D = h.D, L = h.L, T = h.T }));
@@ -78,6 +85,8 @@ namespace HnMetal.Cad
                     foreach (var g in used) { bool same3 = g.Z.DotProduct(z) > 0; cs.AddRange(MemberCuts.Shift(g.Data.Cuts, (g.P1 - first.P1).DotProduct(z) - lo, same3)); }
                     first.Data.Cuts = MemberCuts.Serialize(cs);
                 }
+                if (!string.IsNullOrEmpty(first.Data.EndCuts))   // cortes de ponta: só ficam os das pontas que continuam sendo pontas
+                    first.Data.EndCuts = EndCuts.Serialize(EndCuts.Shift(EndCuts.Parse(first.Data.EndCuts).Where(c => c.End == 1 ? Math.Abs(lo) < 0.5 : Math.Abs(hi - first.Length) < 0.5), -lo));
                 var br = (BlockReference)tr.GetObject(first.Id, OpenMode.ForWrite);
                 MemberFactory.Rebuild(db, tr, br, first.Data, newP1: p1, newP2: p2);
                 foreach (var g in used) { ((BlockReference)tr.GetObject(g.Id, OpenMode.ForWrite)).Erase(); rest.Remove(g); joined++; }
