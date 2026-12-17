@@ -15,6 +15,11 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.15.1 — PONTA AMASSADA COM 1 LINHA DE PARAFUSOS (17/12/2026)
+  A-05  HN_TUBOCHAPA › Ponta amassada abre com 1 linha de parafusos, no eixo do tubo (antes abria com 2 e a
+        própria janela avisava para usar 1). Decisão sua em 17/12/2026. As outras soluções continuam com 2.
+        Conferido fora do CAD (371 testes); passo 204 do roteiro.
+
 NOVO NA 2.15.0 — USINAGEM AVULSA: CORTE POR PLANO, MEIA-ESQUADRIA E BOCA DE LOBO (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 3, 4 e 5). Conferido só fora do CAD (370 testes + compilação contra o
   ZWCAD 2025); o simulador dos testes NÃO calcula sólidos, então a forma do corte no sólido só se confere no ZWCAD.

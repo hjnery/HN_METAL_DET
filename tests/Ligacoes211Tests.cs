@@ -409,5 +409,20 @@ namespace HnMetal.Tests
             Assert.Equal(d.Title, ConnectionDefs.TitleOf(tipo));
             Assert.NotEmpty(ConnSketch.For(tipo, ""));
         }
+
+        [Fact]
+        public void Ponta_amassada_abre_com_uma_linha_de_parafusos()
+        {
+            Apoio.Catalogo();
+            var tubo = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.TC && x.D > 100);
+            var p = ConnectionDefs.DefaultsTubePlate(tubo);
+            Assert.Equal(2, p.Int("nl"));                                   // chapa no rasgo: como antes
+            ConnectionDefs.VariantDefaults(ConnectionDefs.TubePlate, p);
+            Assert.Equal(2, p.Int("nl"));
+            p["var"] = ConnectionDefs.TubeFlat;
+            ConnectionDefs.VariantDefaults(ConnectionDefs.TubePlate, p);
+            Assert.Equal(1, p.Int("nl"));
+            Assert.DoesNotContain(ConnectionDefs.Get(ConnectionDefs.TubePlate).Check(p), k => k.Text.Contains("uma linha só"));
+        }
     }
 }

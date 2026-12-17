@@ -258,6 +258,9 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.15.1 (17/12/2026, sessão da nuvem)
+- **Decisão dele (17/12/2026): "Abrir com 1 linha".** A ponta amassada do `HN_TUBOCHAPA` abre com `nl = 1` (`ConnectionDefs.VariantDefaults`, chamado no `AskConn` depois do cartão). Falta ver no ZWCAD: passo 204.
+
 ### Versão 2.15.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
 - **Usinagem avulsa, parte 2 (proposta aprovada por ele em 17/12/2026, imagens 3, 4 e 5):** `HN_CORTEPLANO`, `HN_MEIAESQUADRIA`, `HN_BOCADELOBO`, `HN_APAGARCORTES`. Código: `src/Core/Usinagem215.cs` (`EndCut`, `EndCuts`), `src/Cad/Connections215.cs` (`CutEndByPlane/Angle/Face`, `Miter`, `Saddle`, `ClearEndCut`), `src/Usinagem215Commands.cs`, `tests/Usinagem215Tests.cs` (9 testes).
 - **Como funciona:** `MemberData.EndCuts` (chave `cortes`): plano `P:ponta:z:nx:ny:nz:ext` ou boca de lobo `S:ponta:px:py:pz:ax:ay:az:R:ext`, nas coordenadas da peça. A ponta vai até o ponto mais comprido (`ext` guarda quanto andou, para refazer e apagar). `Machining` = furos#recortes#cortes; no `BuildSolid` o plano é um disco grosso subtraído (meio-espaço) e a boca de lobo é o cilindro do apoio. Marca: `|K`. NC1: só `EndCuts.Nc1Note`. Inverter = `EndCuts.Reverse`, espelhar = `EndCuts.Mirror`, quebrar reparte por ponta, unir mantém só os das pontas que continuam.

@@ -43,7 +43,7 @@ namespace HnMetal
                     if (ZwApp.ShowModalDialog(g) != System.Windows.Forms.DialogResult.OK) return null;
                     var v = g.Chosen as ConnVariant;
                     if (v != null && v.Type != type) { otherType = v.Type; start = new ConnParams(); start["var"] = v.Var; return start; }
-                    if (v != null) start[key] = v.Var;
+                    if (v != null) { start[key] = v.Var; ConnectionDefs.VariantDefaults(type, start); }
                 }
             }
             using (var f = new SchemaForm(def.Title, def.Subtitle, def.Tip, def.Fields, start, def.Check, Previews.For(type)))

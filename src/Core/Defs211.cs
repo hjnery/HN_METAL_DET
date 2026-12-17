@@ -20,6 +20,15 @@ namespace HnMetal.Core
         public const string TubeFlat = "Ponta amassada (sem chapa)";
         public static bool IsTubeFlat(ConnParams p) => (p["var"] ?? "").StartsWith("Ponta amassada");
 
+        /// <summary>
+        /// Valores iniciais que dependem da solução escolhida no cartão, antes de a janela abrir.
+        /// Ponta amassada: uma linha só de parafusos, no eixo do tubo (decisão do dono, 17/12/2026).
+        /// </summary>
+        public static void VariantDefaults(string type, ConnParams p)
+        {
+            if (type == TubePlate && IsTubeFlat(p)) p.Set("nl", 1);
+        }
+
         public static readonly string[] FlangeShapes = { "Redondo", "Retangular" };
         public static readonly string[] FlangeOpenings = { "Cego (sem abertura)", "Vazado (tubo redondo)" };
         public static readonly string[] BattenVars = { "Presilhas", "Treliçado simples", "Treliçado em X" };
