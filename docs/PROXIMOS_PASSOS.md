@@ -204,10 +204,10 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 | T-18 | Importar HTML do CYPE com "Reconstruir as treliças" perde o aço do cálculo (A572 vira A36; A36 vira ZAR 345) | corrigir |
 | T-19 | Importação do CYPE cria eixo em todo nó da treliça | corrigir |
 | T-20 | Textos cortados na paleta (Vistas, Modelo) | corrigir |
-| T-21 | `HN_EMENDA` recusa U dobrado, mas a mensagem diz que aceita "U" | **decisão dele** (aceitar ou só mudar a mensagem) |
+| T-21 | `HN_EMENDA` recusa U dobrado, mas a mensagem diz que aceita "U" | feito na 2.10.2 (tala soldada); ele confirmou "aceitar" em 17/12/2026 |
 | T-22 | ZWCAD fechou sozinho uma vez (erro interno em clr.dll) no segundo `HN_CONSOLO`; não repetiu em 4 tentativas; causa desconhecida | observar |
-| T-23 | `D3` às vezes é atendido pelo ZwMetal instalado, que usa o mesmo nome | avaliar |
-| T-24 | Propagar consolo também cria nos nós que já têm outra ligação viga × pilar | avaliar |
+| T-23 | `D3` às vezes é atendido pelo ZwMetal instalado, que usa o mesmo nome | feito na 2.15.2 (`HN_D1` a `HN_D4`; a paleta chama esses) |
+| T-24 | Propagar consolo também cria nos nós que já têm outra ligação viga × pilar | feito na 2.10.4 |
 
 ## Decisões dele em 16/12/2026 e situação (sessão do PC, branch claude/teste-zwcad-pc01)
 - **T-12, correntes:** "desencontrar". Feito nos dois assistentes e no `HN_CORRENTES`: cada corrente com o seu furo, a 60 mm do vizinho (`SagRods.Gap`). Falta na correção automática da auditoria (`AuditRunner.SagRods`).
@@ -257,6 +257,26 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-21 completado:** o `HN_EMENDA` mede a distância da tala ao nó mais próximo e avisa abaixo de 225 mm (`ChordSplice.NodeDistance`). Só avisa, não recusa.
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
+
+### Versão 2.15.2 e decisões dele de 17/12/2026 (sessão da nuvem; nada visto no ZWCAD)
+- **Frechal (T-29):** "Mesmo suporte das terças". **Não codificado**: mandar imagem antes (prometido) e só então fazer no gerador.
+- **Esbeltez L/r > 200:** "Só avisar, como hoje". Nenhum perfil inicial muda. Encerrado.
+- **`HN_COBERTURA`:** `h0` 800 → 600 (`CoverDef.Defaults`). Feito.
+- **T-23:** `HN_D1` a `HN_D4`, paleta aponta para eles; D1 a D4 mantidos (não dá para registrar comando só quando o ZwMetal não está). Feito.
+- **T-21 e T-24:** já estavam feitos (2.10.2 e 2.10.4). Tala parafusada em U dobrado não existe; se ele pedir, é proposta nova.
+- **Detalhe da corrente na alma da terça:** `RodWeb` entrou na lista de detalhes (`SheetPlan`). Feito.
+- **"Sem notas gerais":** a linha "(continua na lista de notas do projeto)" passou a levar a marca "notas". Causa provável da folha 09 (quadro de peças alto), não confirmada no ZWCAD.
+- Passos 205 a 208.
+
+### Sugestões de melhoria dele (17/12/2026) — fila, nada feito; perguntar a ordem e mandar imagem antes de codificar
+Texto dele, resumido sem mudar o sentido:
+- **Terças:** (1) botão "Inverter" (tecla I) no controle individual inverte só a terça escolhida; (2) terças radiais e em caminho: apoios em raio, leque ou sequência, terças à mesma distância da ponta de fora de cada apoio, opção "Contar do outro lado" mede pela ponta de dentro, fileiras parciais aceitas; (3) ponta chanfrada: na emenda a terça é cortada paralela ao apoio com a folga dividida ao meio, na ponta de balanço o corte fica reto.
+- **Suporte de terça:** (4) deslocamento ao longo da terça; com 0, quando a terça termina no apoio, o suporte recua sozinho; (5) terças em ângulo: duas terças radiais no mesmo apoio recebem chapa dobrada no ângulo (padrão) ou duas chapas; furos do E2 medidos a partir da dobra.
+- **Telhas:** (6) vãos de terças radiais lançados separados, cortados em chanfro na divisa do apoio, bordas acompanhando a primeira e a última fileira; (7) correções: divisa também com vão vizinho de outro lançamento, sem buraco nos cantos, sem recusa "Vão com 1 terça"; (8) "Parar nas pontas das terças" na aba Beirais.
+- **Treliças:** (9) "Prolongar pontas" aceita valor negativo (encurta só aquela peça naquela ponta), em viga treliçada e tesoura; (10) peças de treliça abrem na janela de perfil normal, não como coluna.
+- **Ligações:** (11) gusset "Nas peças": chapa encosta nas diagonais e montantes sem ajustar o comprimento; em perfil composto, duas chapas por fora ou uma no centro conforme o vão; sem a 3ª chapa que sobrava; (12) contraventamento: inverter a cantoneira de esticamento.
+- **Pilares:** (13) pilar guarda os níveis de base e topo; ao reabrir mostra o deslocamento (ex.: "N1 −100"); pilares antigos pegam o nível mais próximo.
+- Antes de propor: ver o que de cada item já existe no nosso (vários termos são da interface do ZwMetal).
 
 ### Versão 2.15.1 (17/12/2026, sessão da nuvem)
 - **Decisão dele (17/12/2026): "Abrir com 1 linha".** A ponta amassada do `HN_TUBOCHAPA` abre com `nl = 1` (`ConnectionDefs.VariantDefaults`, chamado no `AskConn` depois do cartão). Falta ver no ZWCAD: passo 204.

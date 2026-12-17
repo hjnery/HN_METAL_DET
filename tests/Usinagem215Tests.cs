@@ -208,5 +208,12 @@ namespace HnMetal.Tests
             Assert.Equal(2, r.Single(c => c.Kind == 'P').End); Assert.Equal(4000 - 25.5, r.Single(c => c.Kind == 'P').Z, 3);
             Assert.Equal(900, r.Single(c => c.Kind == 'S').Pz, 3);
         }
+
+        [Fact]
+        public void Cobertura_avulsa_abre_com_600_no_apoio_como_o_galpao()
+        {
+            Assert.Equal(600, CoverDef.Defaults().Num("h0"));
+            Assert.Equal(600, ShedDef.Defaults().Num("h0"));
+        }
     }
 }

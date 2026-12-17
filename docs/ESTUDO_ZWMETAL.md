@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 148 comandos nossos (2.15.0) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 152 comandos nossos (2.15.2) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4

@@ -487,7 +487,7 @@ namespace HnMetal.Cad
             void T(string s, double x, double yy, double h, string ly = LyTexto, string tag = null) { if (!dry) Text(c, s, x, yy, h, 0, ly, tag); }
             foreach (var raw in notes)
             {
-                if (y < yBottom + lh) { if (!dry) Text(c, "(continua na lista de notas do projeto)", x0, yBottom + 0.5, th); return y - 2 * lh; }
+                if (y < yBottom + lh) { if (!dry) Text(c, "(continua na lista de notas do projeto)", x0, yBottom + 0.5, th, 0, LyTexto, "notas"); return y - 2 * lh; }
                 string n = raw.Trim();
                 if (n.StartsWith("# "))
                 {

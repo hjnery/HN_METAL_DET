@@ -253,10 +253,10 @@ namespace HnMetal.UI
                 Btn("Iso", () => Run("VI"), "Isométrica (atalho VI).")));
             Sec("ESTILO VISUAL");
             body.Controls.Add(Grid4(
-                Btn("Arame", () => Run("D1"), "Estilo arame (D1): o mais leve para editar."),
-                Btn("Unifilar", () => Run("D4"), "Só os eixos das peças (D4): navegação leve em modelos grandes. Clique de novo para voltar."),
-                Btn("Conceitual", () => Run("D2"), "Estilo conceitual (D2): cores por tipo de peça."),
-                Btn("Realista", () => Run("D3"), "Estilo realista (D3).")));
+                Btn("Arame", () => Run("HN_D1"), "Estilo arame (D1): o mais leve para editar."),
+                Btn("Unifilar", () => Run("HN_D4"), "Só os eixos das peças (D4): navegação leve em modelos grandes. Clique de novo para voltar."),
+                Btn("Conceitual", () => Run("HN_D2"), "Estilo conceitual (D2): cores por tipo de peça."),
+                Btn("Realista", () => Run("HN_D3"), "Estilo realista (D3).")));
             Sec("JANELAS");
             body.Controls.Add(Grid4(
                 Btn("1 janela", () => Run("V1"), "Uma janela só (V1)."),

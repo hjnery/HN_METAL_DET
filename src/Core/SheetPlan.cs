@@ -1125,7 +1125,7 @@ namespace HnMetal.Core
             var det = new List<SheetView>();
             foreach (var t in new[] { ConnectionDefs.EndPlate, ConnectionDefs.BeamBeam, ConnectionDefs.Ridge, ConnectionDefs.CapPlate, ConnectionDefs.PurlinCleat, ConnectionDefs.KneeBrace, ConnectionDefs.GirtCleat, ConnectionDefs.Gusset,
                                      ConnectionDefs.Splice, ConnectionDefs.SpliceL, ConnectionDefs.SpliceTube, ConnectionDefs.Bracket, ConnectionDefs.TubePlate, ConnectionDefs.Insert, ConnectionDefs.FlangePlates,
-                                     ConnectionDefs.StubBracket, ConnectionDefs.BeamOnConcrete, ConnectionDefs.Flange })
+                                     ConnectionDefs.StubBracket, ConnectionDefs.BeamOnConcrete, ConnectionDefs.Flange, ConnectionDefs.RodWeb })
                 det.AddRange(Details(snap, segs, t, common, uw, uh));
             if (det.Count > 0) pages.AddRange(Pack("DETALHES DE LIGAÇÕES", det, usable));
 

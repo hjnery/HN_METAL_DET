@@ -105,6 +105,11 @@ namespace HnMetal
             ed.WriteMessage(P + "Estilo: " + label);
         }
 
+        // T-23: o ZwMetal instalado usa os mesmos nomes D1 a D4; a paleta e os menus chamam os nomes HN_, que são só nossos
+        [CommandMethod("HN_D1")] public void WireHn() => Wire();
+        [CommandMethod("HN_D2")] public void ConceptualHn() => Conceptual();
+        [CommandMethod("HN_D3")] public void RealisticHn() => Realistic();
+        [CommandMethod("HN_D4")] public void UnifilarHn() => UnifilarCmd();
         [CommandMethod("D1")] public void Wire() => SetStyle("2", "arame (mais leve para editar)");
         [CommandMethod("D2")] public void Conceptual() => SetStyle("C", "conceitual");
         [CommandMethod("D3")] public void Realistic() => SetStyle("R", "realista");
