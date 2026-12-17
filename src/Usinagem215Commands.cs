@@ -58,16 +58,17 @@ namespace HnMetal
             var km = ed.GetKeywords(Ask.Options("Como definir o plano de corte", "Angulo 3pontos Face", "Angulo"));
             if (km.Status == PromptStatus.Cancel) return;
             string modo = km.Status == PromptStatus.OK ? km.StringResult : "Angulo";
-            string erro;
+            string erro, aviso = Depois;
             if (modo == "Angulo")
             {
                 var kp = ed.GetKeywords(Ask.Options("O ângulo é visto", "Planta Elevacao", "Planta"));
                 if (kp.Status == PromptStatus.Cancel) return;
                 bool planta = kp.Status != PromptStatus.OK || kp.StringResult == "Planta";
-                var a = Num(ed, "\nÂngulo a partir do esquadro, em graus (negativo inclina para o outro lado; 0 = volta ao esquadro) <45>: ", 45, true);
+                var a = Num(ed, "\nÂngulo a partir do esquadro, em graus (negativo inclina para o outro lado; 0 = volta ao esquadro): ", 45, true);
                 if (a == null) return;
                 if (Math.Abs(a.Value) > 80) { Msg(ed, "Ângulo fora do limite: use até 80° a partir do esquadro."); return; }
                 using (var tr = db.TransactionManager.StartTransaction()) { erro = Connections.CutEndByAngle(db, tr, MemberGeo.Read(tr, g.Id), end, a.Value, planta); if (erro == null) tr.Commit(); }
+                if (Math.Abs(a.Value) < 0.05) aviso = " O corte foi tirado; a marca muda (rode HN_MARCAS de novo).";     // mesma folga do CutEndByAngle
             }
             else if (modo == "3pontos")
             {
@@ -83,12 +84,12 @@ namespace HnMetal
                 var outra = ConnCommands.PickGeo(doc, "\nClique a peça cuja face define o corte: ", out Point3d _);
                 if (outra == null) return;
                 if (outra.Id == g.Id) { Msg(ed, "Clique outra peça."); return; }
-                var f = Num(ed, "\nFolga entre a ponta e a face (mm) <0>: ", 0);
+                var f = Num(ed, "\nFolga entre a ponta e a face (mm): ", 0);
                 if (f == null) return;
                 using (var tr = db.TransactionManager.StartTransaction()) { erro = Connections.CutEndByFace(db, tr, MemberGeo.Read(tr, g.Id), end, MemberGeo.Read(tr, outra.Id), Math.Max(0, f.Value)); if (erro == null) tr.Commit(); }
             }
             if (erro != null) { Msg(ed, "Corte não feito: " + erro); return; }
-            Msg(ed, "Corte por plano: " + Resumo(db, g.Id, end) + "." + Depois);
+            Msg(ed, "Corte por plano: " + Resumo(db, g.Id, end) + "." + aviso);
         });
 
         [CommandMethod("HN_MEIAESQUADRIA")]
@@ -99,7 +100,7 @@ namespace HnMetal
             if (a == null || a.Profile == null) return;
             var b = ConnCommands.PickGeo(doc, "\nClique a segunda peça do canto: ", out Point3d pb);
             if (b == null || b.Profile == null) return;
-            var f = Num(ed, "\nFolga entre as duas pontas (mm; 0 = encostadas) <0>: ", 0);
+            var f = Num(ed, "\nFolga entre as duas pontas (mm; 0 = encostadas): ", 0);
             if (f == null) return;
             var avisos = new List<string>(); string erro;
             using (var tr = db.TransactionManager.StartTransaction())
@@ -121,7 +122,7 @@ namespace HnMetal
             var apoio = ConnCommands.PickGeo(doc, "\nClique o tubo redondo de apoio: ", out Point3d _);
             if (apoio == null) return;
             if (apoio.Id == g.Id) { Msg(ed, "Clique outro tubo."); return; }
-            var f = Num(ed, "\nFolga de solda entre a boca e o tubo de apoio (mm) <0>: ", 0);
+            var f = Num(ed, "\nFolga de solda entre a boca e o tubo de apoio (mm): ", 0);
             if (f == null) return;
             int end = Connections.NearEnd(g, pick);
             var avisos = new List<string>(); string erro;

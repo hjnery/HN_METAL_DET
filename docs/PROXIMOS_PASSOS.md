@@ -258,6 +258,16 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.15.2 (17/12/2026, teste no ZWCAD, PC01)
+Teste dos passos 191 a 204 no ZWCAD 2025. Corrigido:
+- prancha de peças: furo, recorte ou corte de ponta diferente gera desenho próprio (saía um só, com a quantidade somada);
+- o título do desenho de peça de um perfil só leva a marca da peça, a mesma do quadro e da lista;
+- altura dos recortes: uma linha de cota por recorte, com espaço para o texto;
+- vista superior e vista frontal mostram a mesma ponta do mesmo lado;
+- linha de comando dos cortes: valor padrão sem repetição; ângulo 0 diz que o corte foi tirado.
+
+Testes: 376 passando. Pendente: cotar ângulo e avanço do corte inclinado na prancha; NC1 conferido na máquina; menu do botão direito (57 e 152), com o usuário.
+
 ### Versão 2.15.1 (17/12/2026, sessão da nuvem)
 - **Decisão dele (17/12/2026): "Abrir com 1 linha".** A ponta amassada do `HN_TUBOCHAPA` abre com `nl = 1` (`ConnectionDefs.VariantDefaults`, chamado no `AskConn` depois do cartão). Falta ver no ZWCAD: passo 204.
 

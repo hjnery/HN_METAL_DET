@@ -64,7 +64,12 @@ namespace HnMetal.Core
         }
 
         static string Signature(List<MemberSnap> ms) =>
-            string.Join("|", ms.Select(m => (m.Data.Profile ?? "") + "@" + Math.Round(A(m).Dist(B(m)) / 5)).OrderBy(x => x));
+            string.Join("|", ms.Select(m => (m.Data.Profile ?? "") + "@" + Math.Round(A(m).Dist(B(m)) / 5) + Machined(m.Data)).OrderBy(x => x));
+
+        /// <summary>Furos, recortes e cortes de ponta: peça com usinagem diferente é outra peça, com desenho próprio.</summary>
+        static string Machined(MemberData m) =>
+            (string.IsNullOrEmpty(m.Holes) ? "" : "#F" + MemberHoles.Key(m.Holes)) + (string.IsNullOrEmpty(m.Cuts) ? "" : "#R" + MemberCuts.Key(m.Cuts))
+            + (string.IsNullOrEmpty(m.EndCuts) ? "" : "#K" + EndCuts.Key(m.EndCuts));
 
         /// <summary>Maior afastamento lateral possível entre o eixo de uma barra de alma e o eixo do banzo: meia largura do maior banzo.</summary>
         public static double TrussTouchOffset(IEnumerable<MemberSnap> truss)
@@ -90,6 +95,13 @@ namespace HnMetal.Core
                 var ex = res.FirstOrDefault(a => a.Sig == sig);
                 if (ex != null) { ex.Count++; return; }
                 int k = res.Count(a => a.Kind == kind) + 1;
+                // peça de um perfil só: o título leva a marca da peça, a mesma do quadro e da lista de material
+                string marca = ms.Count == 1 ? (ms[0].Data.Mark ?? "").Trim() : "";
+                if (forcedName == null && marca.Length > 0)
+                {
+                    int iguais = res.Count(a => a.Members.Count == 1 && (a.Members[0].Data.Mark ?? "").Trim() == marca);
+                    forcedName = iguais == 0 ? marca : $"{marca}-{iguais + 1}";      // marca gravada antes de a peça mudar: não repete o título
+                }
                 res.Add(new Assembly { Kind = kind, Name = forcedName ?? $"{baseName}{k}", Members = ms, Sig = sig });
             }
             // treliças
@@ -203,6 +215,8 @@ namespace HnMetal.Core
                     if (vertical) { top = new V3(0, 0, 1); side = y; rightTop = x.Cross(new V3(0, 0, 1)).Unit; if (rightTop.Len < 0.5) rightTop = new V3(1, 0, 0); }
                     else { top = y.Z >= 0 ? y : y * -1; side = z; rightTop = z; }
                     if (Math.Abs(front.Z) > 0.9) front = new V3(0, -1, 0);
+                    // a mesma ponta da peça do mesmo lado nas duas vistas (o corte de ponta saía à esquerda numa e à direita na outra)
+                    if (!vertical) { SheetView.Basis(front, out V3 dirFrente, out _); if (dirFrente.Dot(rightTop) < 0) rightTop = rightTop * -1; }
                     if (side.X + side.Y < 0) side = side * -1;
                 }
                 string qty = asm.Count > 1 ? $" — {asm.Count} UNID." : "";
@@ -293,6 +307,15 @@ namespace HnMetal.Core
                     if (panels && !isTruss)
                     {
                         var us = v.Prims.Where(p => p.Usin && p.Pts.Length >= 4).Select(p => Draw2D.Bounds(new[] { p })).ToList();
+                        // a vista interrompida divide o contorno em trechos soltos: os que se tocam voltam a ser um recorte só
+                        for (int i = 0; i < us.Count; i++)
+                            for (int j = i + 1; j < us.Count; j++)
+                            {
+                                double[] a = us[i], b = us[j];
+                                if (a[0] > b[2] + 0.5 || b[0] > a[2] + 0.5 || a[1] > b[3] + 0.5 || b[1] > a[3] + 0.5) continue;
+                                us[i] = new[] { Math.Min(a[0], b[0]), Math.Min(a[1], b[1]), Math.Max(a[2], b[2]), Math.Max(a[3], b[3]) };
+                                us.RemoveAt(j); j = i;      // a caixa cresceu: confere de novo com as outras
+                            }
                         foreach (bool cima in new[] { true, false })
                         {
                             var xs = new List<double> { bp[0], bp[2] };
@@ -300,12 +323,20 @@ namespace HnMetal.Core
                             xs = xs.OrderBy(x => x).Aggregate(new List<double>(), (l, x) => { if (l.Count == 0 || x - l[l.Count - 1] > 1) l.Add(x); return l; });
                             if (xs.Count > 2) ch.Add(new Annot2D.Chain(cima ? 2 : 0, xs, cima ? bb[3] : bb[1], false));
                         }
+                        // altura: uma linha por recorte (primeiro os da própria ponta, depois os entalhes), na ponta mais próxima pela medida
+                        // real (a vista pode estar interrompida). Numa linha só, 40 e 50 se juntavam e sumia uma das duas.
+                        double Real(double x) => x + (v.BreakAxis == 0 && x > v.BreakAt ? v.BreakCut : 0);
+                        double meio = (Real(bp[0]) + Real(bp[2])) / 2;
                         foreach (bool esq in new[] { true, false })
                         {
-                            var ys = new List<double> { bp[1], bp[3] };
-                            foreach (var q in us.Where(q => ((q[0] + q[2]) / 2 < (bp[0] + bp[2]) / 2) == esq)) { ys.Add(q[1]); ys.Add(q[3]); }
-                            ys = ys.OrderBy(y => y).Aggregate(new List<double>(), (l, y) => { if (l.Count == 0 || y - l[l.Count - 1] > 1) l.Add(y); return l; });
-                            if (ys.Count > 2) ch.Add(new Annot2D.Chain(esq ? 1 : 3, ys, esq ? bb[0] : bb[2], false));
+                            bool NaPonta(double[] q) => esq ? q[0] - bp[0] < 1 : bp[2] - q[2] < 1;
+                            foreach (var l in us.Where(q => (Real((q[0] + q[2]) / 2) < meio) == esq).OrderBy(q => NaPonta(q) ? 0 : 1).GroupBy(q => Math.Round(q[1]) + ":" + Math.Round(q[3])))
+                            {
+                                var ys = new List<double> { bp[1], bp[3] };
+                                foreach (var q in l) { ys.Add(q[1]); ys.Add(q[3]); }
+                                ys = ys.OrderBy(y => y).Aggregate(new List<double>(), (o, y) => { if (o.Count == 0 || y - o[o.Count - 1] > 1) o.Add(y); return o; });
+                                if (ys.Count > 2) ch.Add(new Annot2D.Chain(esq ? 1 : 3, ys, esq ? bb[0] : bb[2], false) { Espaco = true });
+                            }
                         }
                     }
                     ch.Add(new Annot2D.Chain(0, new List<double> { bp[0], bp[2] }, bb[1], true));

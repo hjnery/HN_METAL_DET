@@ -237,6 +237,51 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Vigas_com_recortes_diferentes_saem_em_desenhos_separados_com_a_marca_e_a_profundidade_certas()
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                int k = 0;
+                // recorte de 40 na ponta 1 e entalhe de 50 perto da outra ponta, no meio da vista interrompida
+                foreach (string c in new[] { "C:0:100:40:10|C:4950:150:50:10", "B:0:100:40:10|B:2400:150:50:10|C:0:100:40:10", "" })
+                {
+                    var id = Peca(db, tr, prof.Name, new Point3d(0, 3000 * k, 3000), new Point3d(6000, 3000 * k++, 3000));
+                    if (c.Length > 0) Connections.SetCuts(db, tr, MemberGeo.Read(tr, id), MemberCuts.Parse(c), true);
+                }
+                tr.Commit();
+            }
+            var s = ModelReader.Snapshot(db);
+            var vs = SheetPlanner.Plan(s, "A1").Pages.SelectMany(pg => pg.Views).Where(v => v.Title.EndsWith("VISTA FRONTAL")).ToList();
+            Assert.Equal(3, vs.Count);                              // saía um desenho só, com "3 UNID."
+            SheetView Da(string cuts) => vs.Single(v => v.Title == $"VIGA {s.Members.Single(m => (m.Data.Cuts ?? "") == cuts).Data.Mark} — VISTA FRONTAL");
+            var vf = Da("C:0:100:40:10|C:4950:150:50:10");
+            // linhas de altura de cada lado do desenho: profundidade = trecho de cima
+            List<double> Prof(bool esq) => vf.Dims.Where(d => d[5] > 0.5 && (d[4] < 0) == esq && Math.Abs(Math.Max(d[1], d[3]) - prof.D / 2) < 1 && Math.Abs(d[3] - d[1]) < prof.D - 1)
+                .Select(d => Math.Round(Math.Abs(d[3] - d[1]))).ToList();
+            Assert.Equal(new[] { 40.0, 50.0 }, Prof(true).Concat(Prof(false)).OrderBy(x => x));       // uma de cada, em pontas opostas
+            Assert.Single(Prof(true)); Assert.Single(Prof(false));
+            // recorte em cima e embaixo + entalhe embaixo, todos na mesma metade: uma linha por recorte
+            var v2 = Da("B:0:100:40:10|B:2400:150:50:10|C:0:100:40:10");
+            Assert.Equal(3, v2.Dims.Where(d => d[5] > 0.5 && Math.Abs(d[3] - d[1]) < prof.D - 1).Select(d => Math.Round(d[4])).Distinct().Count());
+        }
+
+        [Theory]
+        [InlineData(6000, 0)]
+        [InlineData(-6000, 0)]
+        [InlineData(0, 6000)]
+        [InlineData(0, -6000)]
+        public void Vista_superior_e_frontal_mostram_a_mesma_ponta_do_mesmo_lado(double dx, double dy)
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction()) { Peca(db, tr, prof.Name, new Point3d(0, 0, 3000), new Point3d(dx, dy, 3000)); tr.Commit(); }
+            var vs = SheetPlanner.Plan(ModelReader.Snapshot(db), "A1").Pages.SelectMany(pg => pg.Views).ToList();
+            vs.Single(v => v.Title.EndsWith("VISTA FRONTAL")).BasisOf(out V3 f, out _);
+            vs.Single(v => v.Title.EndsWith("VISTA SUPERIOR")).BasisOf(out V3 t, out _);
+            Assert.Equal(1, f.Dot(t), 3);
+        }
+
+        [Fact]
         public void Modelo_sem_pilar_nao_gera_a_folha_de_locacao()
         {
             var prof = Viga(); var db = new Database();

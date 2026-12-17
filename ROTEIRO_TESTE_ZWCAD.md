@@ -400,3 +400,15 @@ O NC1 foi conferido só no texto do arquivo, não numa máquina.
 | 202 | `HN_BOCADELOBO` com tubo quadrado chegando em redondo; com apoio que não é redondo; com tubo mais grosso chegando num mais fino | Quadrado: ponta em sela. Apoio não redondo: mensagem. Mais grosso que o apoio: faz e avisa que parte da seção passa por fora. |
 | 203 | Numa peça com corte de ponta: `HN_MARCAS`, `HN_INVERTER`, `HN_QUEBRAR`, `HN_ESPELHAR`, `HN_NC1`, `HN_APAGARCORTES`, prancha da peça | Marca diferente da peça sem corte; o corte fica na mesma ponta física ao inverter e espelhar; ao quebrar fica só no pedaço daquela ponta; NC1 com a linha de ATENCAO; apagar devolve o esquadro; na prancha aparece a linha do corte por plano. |
 | 204 | (2.15.1) `HN_TUBOCHAPA` em tubo redondo › cartão **Ponta amassada** | A janela abre com 1 linha de parafusos e sem o aviso "use uma linha só". Nos cartões "Chapa no rasgo" e "Sobreposta" continua abrindo com 2. |
+
+**Resultado dos passos 191 a 204 no ZWCAD 2025 (17/12/2026, PC01, 2.15.1 corrigida para 2.15.2)**
+
+| Passo | Resultado |
+|---|---|
+| 191 | **Falhou e foi corrigido**: duas vigas com recortes diferentes saíam num desenho só ("2 UNID."), e a cota de 40 sumia ao lado da de 50 |
+| 192, 193, 194 | OK. Travejamento simples e em X sem passar da aba; sem folha de locação no modelo só com escada (só com vigas: teste automático); botão inteiro |
+| 195 a 202 | OK, conferidos pelo volume dos sólidos: nada invade a peça vizinha, folga 0 encosta (menos de 1 mm), folgas 4 e 5 certas, recusas com mensagem. Tubo mais grosso que o apoio: avisa e corta |
+| 203 | Modelo OK: marcas, inverter, quebrar, espelhar, apagar cortes e aviso ATENCAO no NC1. Prancha **corrigida**: o corte saía à esquerda na vista superior e à direita na frontal. Não conferido: NC1 na máquina |
+| 204 | OK: abre com 1 linha e sem o aviso de 2 linhas. Fica a atenção de acrescentar 150 mm ao comprimento de corte |
+
+Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo nem do avanço.
