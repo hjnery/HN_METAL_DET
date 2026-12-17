@@ -129,17 +129,24 @@ namespace HnMetal
             var col = ConnCommands.PickGeo(doc, "\nClique o PILAR onde o consolo é soldado: ", out _);
             if (col == null) return;
             if (col.Handle == beam.Handle) { Msg(ed, "Clique a viga e depois o pilar."); return; }
-            var p = ConnCommands.AskConn(ConnectionDefs.Bracket, ConnectionDefs.DefaultsBracket(beam.Profile));
+            // 2.11: o consolo pode ser de chapas (assento + nervura) ou um toco de perfil I
+            var kr = ed.GetKeywords(Ask.Options("Tipo de consolo", "Chapas Toco", "Chapas"));
+            if (kr.Status == PromptStatus.Cancel) return;
+            bool toco = kr.Status == PromptStatus.OK && kr.StringResult == "Toco";
+            if (toco && beam.Profile?.Shape != ShapeKind.I) { Msg(ed, "Consolo em toco é para viga I/H."); return; }
+            var p = toco ? ConnCommands.AskConn(ConnectionDefs.StubBracket, ConnectionDefs.DefaultsStubBracket(beam.Profile))
+                         : ConnCommands.AskConn(ConnectionDefs.Bracket, ConnectionDefs.DefaultsBracket(beam.Profile));
             if (p == null) return;
             Lembrar(p);
             List<CheckItem> checks;
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 DwgStore.EnsureStandardLayers(db, tr);
-                checks = Connections.Bracket(db, tr, beam, end, col, p, Connections.NewId());
+                checks = toco ? Connections.StubBracket(db, tr, beam, end, col, p, Connections.NewId())
+                              : Connections.Bracket(db, tr, beam, end, col, p, Connections.NewId());
                 tr.Commit();
             }
-            ConnCommands.Report(ed, "Consolo", checks);
+            ConnCommands.Report(ed, toco ? "Consolo em toco de perfil" : "Consolo", checks);
         }
 
         // ------------------------------------------------------------------ tubo com chapa

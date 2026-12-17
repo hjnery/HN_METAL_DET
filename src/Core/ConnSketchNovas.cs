@@ -18,6 +18,12 @@ namespace HnMetal.Core
                 case ConnectionDefs.TubePlate:
                     A(ConnectionDefs.TubePlateVars[0], "Chapa em rasgo no tubo", "O tubo é rasgado e a chapa entra no rasgo, soldada. Parafusada na gusset do apoio.", null);
                     A(ConnectionDefs.TubePlateVars[1], "Tampa e chapa sobreposta", "Tampa soldada na ponta do tubo e chapa soldada na tampa. Parafusada na gusset do apoio.", null);
+                    A(ConnectionDefs.TubePlateVars[2], "Ponta amassada", "Só tubo redondo: a ponta é achatada e furada; não há chapa de ponta. Parafusada direto na gusset.", null);
+                    break;
+                case ConnectionDefs.Batten:
+                    A(ConnectionDefs.BattenVars[0], "Presilhas", "Chapas soldadas nas faces dos dois perfis, a cada passo.", null);
+                    A(ConnectionDefs.BattenVars[1], "Treliçado simples", "Diagonais de barra chata em ziguezague, com chapas nas pontas.", null);
+                    A(ConnectionDefs.BattenVars[2], "Treliçado em X", "Duas diagonais cruzadas por painel, com chapas nas pontas.", null);
                     break;
             }
         }
@@ -32,6 +38,10 @@ namespace HnMetal.Core
                 case ConnectionDefs.Bracket: BracketSk(d); break;
                 case ConnectionDefs.TubePlate: TubePlateSk(d, v); break;
                 case ConnectionDefs.Insert: InsertSk(d, v); break;
+                case ConnectionDefs.StubBracket: StubBracketSk(d); break;
+                case ConnectionDefs.BeamOnConcrete: BeamOnConcreteSk(d); break;
+                case ConnectionDefs.Flange: FlangeSk(d); break;
+                case ConnectionDefs.Batten: BattenSk(d, v); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
                 case ConnectionDefs.Studs: StudsSk(d); break;
@@ -93,11 +103,68 @@ namespace HnMetal.Core
             d.Rect(20, 10, 6, 130, "main"); d.Rect(52, 10, 6, 130, "main"); d.Line("main", 26, 10, 52, 10);
             d.Poly("plate", 58, 62, 58, 126, 84, 126, 124, 86, 104, 62);                  // gusset
             d.Poly("sec", 118, 96, 134, 112, 212, 34, 196, 18);                            // tubo
+            if (v.StartsWith("Ponta amassada"))
+            {
+                d.Poly("sec", 118, 96, 134, 112, 122, 100, 100, 122, 92, 114, 114, 92);    // transição + ponta achatada (vista de lado)
+                d.Bolt(102, 108); d.Bolt(112, 98);
+                d.Weld(58, 62, 1, -1); d.Weld(58, 126, 1, 1);
+                return;
+            }
             d.Poly("plate", 92, 112, 100, 120, 134, 86, 126, 78);                          // chapa de ponta
             if (v.StartsWith("Chapa sobreposta") || v.StartsWith("Tampa")) d.Poly("plate", 114, 92, 138, 116, 141, 113, 117, 89);
             else d.Line("thin", 126, 104, 146, 84);                                        // rasgo no tubo
             d.Bolt(102, 108); d.Bolt(112, 98);
             d.Weld(58, 62, 1, -1); d.Weld(58, 126, 1, 1);
+        }
+
+        /// <summary>Pilar à esquerda, toco de perfil I soldado e a viga apoiada em cima, parafusada na mesa.</summary>
+        static void StubBracketSk(D d)
+        {
+            d.Rect(20, 8, 6, 134, "main"); d.Rect(54, 8, 6, 134, "main"); d.Line("main", 26, 8, 54, 8);
+            d.Beam(66, 208, 26, 56, "main");
+            d.Beam(60, 132, 82, 44, "plate");                                              // toco
+            d.Rect(112, 86, 3, 36, "plate");                                               // enrijecedor do toco
+            d.BoltV(82, 76, 88); d.BoltV(100, 76, 88);
+            d.Weld(60, 82, 1, -1); d.Weld(60, 126, 1, 1);
+        }
+
+        /// <summary>Viga em vista lateral sobre o concreto: chapa de apoio, graute e chumbadores pela mesa de baixo.</summary>
+        static void BeamOnConcreteSk(D d)
+        {
+            d.Beam(40, 210, 22, 52, "main");
+            d.Rect(34, 74, 76, 5, "plate");                                                // chapa de apoio
+            d.Rect(28, 79, 88, 5, "thin");                                                 // graute
+            d.Rect(14, 84, 116, 58, "thin");
+            for (double x = 22; x < 126; x += 18) d.Line("thin", x, 142, x + 14, 126);     // hachura do concreto
+            foreach (double x in new[] { 56.0, 88 }) { d.Line("rod", x, 62, x, 128); d.Line("rod", x, 128, x + 8, 128); d.Rect(x - 3.2, 64, 6.4, 3, "bolt"); }
+        }
+
+        /// <summary>Tubo em vista lateral com o flange na ponta e, à direita, o flange de frente com a furação.</summary>
+        static void FlangeSk(D d)
+        {
+            d.Rect(10, 58, 80, 34, "main");
+            d.Rect(90, 34, 6, 82, "plate");
+            d.Weld(90, 58, -1, -1); d.Weld(90, 92, -1, 1);
+            d.Circ(160, 75, 44, "plate"); d.Circ(160, 75, 17, "main");
+            for (int i = 0; i < 8; i++) { double a = Math.PI * (i + 0.5) / 4; d.Bolt(160 + 32 * Math.Cos(a), 75 + 32 * Math.Sin(a)); }
+        }
+
+        /// <summary>Dois perfis paralelos em pé, com presilhas ou diagonais entre eles.</summary>
+        static void BattenSk(D d, string v)
+        {
+            d.Rect(70, 6, 12, 138, "main"); d.Rect(138, 6, 12, 138, "main");
+            d.Rect(74, 10, 72, 14, "plate"); d.Rect(74, 126, 72, 14, "plate");             // chapas de extremidade
+            if (v.StartsWith("Treli"))
+            {
+                double[] ys = { 24, 58, 92, 126 };
+                for (int i = 0; i < 3; i++)
+                {
+                    bool ida = i % 2 == 0;
+                    d.Line("plate", ida ? 76 : 144, ys[i], ida ? 144 : 76, ys[i + 1]);
+                    if (v.EndsWith("em X")) d.Line("plate", ida ? 144 : 76, ys[i], ida ? 76 : 144, ys[i + 1]);
+                }
+            }
+            else foreach (double y in new[] { 52.0, 86 }) d.Rect(74, y, 72, 12, "plate");
         }
 
         /// <summary>Peça de concreto à esquerda, inserto com barras e a viga na chapa simples ou no consolo.</summary>

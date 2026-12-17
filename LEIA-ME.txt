@@ -2,6 +2,23 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.11.0 — CINCO LIGAÇÕES NOVAS (17/12/2026)
+  Proposta aprovada em 16/12/2026. Conferido só fora do CAD (313 testes + compilação contra o ZWCAD 2025).
+  Falta ver no ZWCAD: passos 157 a 164. Só verificações construtivas; resistência continua fora do programa.
+  L-01  Consolo em toco de perfil: HN_CONSOLO pergunta "Tipo de consolo [Chapas/Toco]". Toco = pedaço de perfil I
+        soldado no pilar, viga parafusada na mesa do toco, enrijecedor no toco e (opcional) no pilar.
+  L-02  HN_VIGACONCRETO: viga I/H apoiada sobre concreto, com chapa de apoio, graute, 2 ou 4 chumbadores pela
+        mesa de baixo, enrijecedor de apoio e bloco de representação. Chumbadores com os mesmos mínimos da placa
+        de base (embutimento 12 d = erro; menos de 6 d da borda do concreto = atenção).
+  L-03  HN_FLANGE: flange redondo ou retangular na ponta de tubo ou perfil, com furação; opção de contraflange com
+        os parafusos. A face de fora fica na ponta original (a peça recua a espessura). Vazado só em tubo redondo.
+  L-04  Tubo de ponta amassada: nova solução "Ponta amassada (sem chapa)" no HN_TUBOCHAPA, só tubo redondo.
+        ATENÇÃO: o comprimento de corte do tubo na lista NÃO inclui a ponta amassada; a janela diz quanto somar.
+  L-05  HN_TRAVEJAMENTO: dois perfis paralelos unidos por presilhas, treliçado simples ou em X (barra chata),
+        em uma ou duas faces. Passo 0 = mesma regra das presilhas da treliça.
+  Diferenças para as imagens da proposta: o tipo do consolo é perguntado na linha de comando (não é campo da
+  janela); o travejamento é só soldado; o toco entra na lista como chapa "Toco <perfil> x L" com o peso do perfil.
+
 NOVO NA 2.10.4 — PRANCHAS, PALETA ESTREITA E ACERTOS DO TESTE (16/12/2026)
   Tudo conferido só fora do CAD (290 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 146 a 156.
   E-01  Pranchas, largura dos textos (T-13): cada texto grava o fator de largura 0,9 (antes só o estilo tinha, e o

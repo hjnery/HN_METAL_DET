@@ -60,6 +60,16 @@ static class P {
         J("lig22_inserto", ConnectionDefs.Insert, ConnectionDefs.DefaultsInsert(w));
         var ic = ConnectionDefs.DefaultsInsert(w); ic["apoio"] = ConnectionDefs.InsertSupports[1];
         J("lig22_inserto_consolo", ConnectionDefs.Insert, ic);
+        // ligações da 2.11
+        var tcr = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.TC && x.D >= 100);
+        var uu = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.U && x.D >= 150);
+        J("lig211_consolo_toco", ConnectionDefs.StubBracket, ConnectionDefs.DefaultsStubBracket(w));
+        J("lig211_viga_concreto", ConnectionDefs.BeamOnConcrete, ConnectionDefs.DefaultsBeamOnConcrete(w));
+        J("lig211_flange", ConnectionDefs.Flange, ConnectionDefs.DefaultsFlange(tcr));
+        var am = ConnectionDefs.DefaultsTubePlate(tcr); am["var"] = ConnectionDefs.TubeFlat; am.Set("nl", 1); am.Set("wp", 150);
+        J("lig211_tubo_amassado", ConnectionDefs.TubePlate, am);
+        var bt = ConnectionDefs.DefaultsBatten(uu); bt.Set("_dist", 400); bt.Set("_paralelo", 1); bt.Set("_wchapa", 380 + uu.Bf); bt.Set("_n", 3); bt.Set("_passo", 712);
+        J("lig211_travejamento", ConnectionDefs.Batten, bt);
         J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
         J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));

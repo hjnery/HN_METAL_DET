@@ -1,4 +1,4 @@
-# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.10.4, 16/12/2026)
+# Estudo do ZwMetal × HN METAL DET (comparativo atualizado na versão 2.11.0, 17/12/2026)
 
 Instaladores estudados: r408 (11/12/2026) e r410 (16/12/2026), mais um vídeo e duas fotos enviados em 16/12/2026.
 
@@ -25,7 +25,7 @@ escritório (ver a seção 7); o que ainda não foi visto lá está dito em cada
 | Furos | ◐ | ✔ quase | tabela de furação em Excel (2.6); furo avulso e série na alma e nas mesas, copiar e apagar furação; o furo sai no sólido, muda a marca e vai para o NC1 (2.7); lista de furos por marca (2.8) | furo oblongo, furo avulso em chapa já lançada, cota automática da furação nas pranchas |
 | Usinagem | ◐ | ◐ | quebrar, unir e inverter peça (2.6); furos avulsos (2.7) | recorte, entalhe, corte por plano, boca de lobo, meia-esquadria |
 | Soldagem | ◐ | ◐ | solda de fábrica × obra por ligação e relatório de soldas (2.8); ver o que é de obra (2.9) | soldar/dessoldar peça a peça, preparação de solda, comprimento de solda |
-| Ligações | ◐ (16 famílias) | ◐ (26 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7); refazer ligações (2.9) | consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento |
+| Ligações | ◐ (16 famílias) | ◐ (30 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7); refazer ligações (2.9) | **feito na 2.11 (falta ver no ZWCAD):** consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo de ponta amassada, travejamento soldado. Dupla cantoneira já existia (solução da chapa de extremidade). Falta: travejamento parafusado, flange vazado fora de tubo redondo |
 | Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4); fábrica × obra por ligação e lista de parafusos separada (2.8); trocar parafuso em várias ligações (2.9) | parafuso avulso, inverter, obra × fábrica |
 | Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6); vigas secundárias (2.9); cobertura treliçada em arco, de banzo reto ou de banzos paralelos (2.10) | telhas calandradas, beiral, contravento em tirante/compressão, escada, guarda-corpo, tubos, caldeiraria; frechal sem ligação na treliça |
 | Vistas | ◐ | ◐ | vista alinhada com a peça (2.9) | vistas que se regeneram, detalhe ampliado, interromper vista |
@@ -125,7 +125,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 | 12 janelas antigas (dados da obra, bibliotecas, lista de material…) no padrão novo | ✔ feito na 2.8: rodapé único, dica, botão principal à direita, redimensionáveis (5 delas sem foto fora do CAD) |
 
 ## 5 · O que falta, por rodada
-1. Ligações: consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado, travejamento.
+1. ~~Ligações: consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo amassado, travejamento~~ — feitas na 2.11.0 (falta ver no ZWCAD). Dupla cantoneira já existia.
 2. Macros: telhas calandradas, beiral, frechal, contravento em tirante e de compressão, vigas secundárias, escada, guarda-corpo.
 3. Usinagem avulsa: recorte, entalhe, corte por plano, boca de lobo, meia-esquadria; furo oblongo.
 4. Chapas: várias dobras livres, bandeja, transição; furos na chapa por contorno.
@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 134 comandos nossos contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 137 comandos nossos (2.11.0) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -168,8 +168,8 @@ IFC aberto em outro programa.
 
 ### Onde o ZwMetal ainda está na frente (por peso no dia a dia)
 1. **Usinagem avulsa:** recorte, entalhe, corte por plano, boca de lobo, meia-esquadria, furo oblongo.
-2. **Ligações:** consolo em toco de perfil, viga apoiada em concreto, dupla cantoneira, flange avulso, tubo amassado;
-   frechal sem ligação na treliça (nosso, aberto).
+2. **Ligações:** as cinco que faltavam entraram na 2.11.0 (consolo em toco, viga em concreto, flange, tubo amassado,
+   travejamento), **ainda não vistas no ZWCAD**. Restam: travejamento parafusado e frechal sem ligação na treliça (nosso, aberto).
 3. **Macros:** escada, guarda-corpo, telhas calandradas, beiral, contravento em tirante/compressão, tubos e caldeiraria.
 4. **Pranchas:** gerenciador com revisões, carimbo por bloco com tokens, vistas que se regeneram, símbolo de solda AWS.
 5. **Chapas:** várias dobras, bandeja, transição, chapa por m².

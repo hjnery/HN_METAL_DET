@@ -288,3 +288,16 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
 | 154 | Apagar algumas correntes, `HN_VERIFICAR_ESTRUTURA` › corrigir | As correntes recriadas chegam cada uma no seu furo (desencontradas). |
 | 155 | Viga com chapa de topo no pilar; criar um consolo em outro nó e propagar | O consolo não é criado nas pontas que já têm chapa de topo. |
 | 156 | `HN_VISTAPECA` › Ponta numa diagonal de treliça montada | Só a peça aparece, com a seção visível; a mensagem ensina a voltar (botão direito › Isolar › Encerrar isolamento). |
+
+## Versão 2.11.0 — cinco ligações novas (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 157 | `HN_CONSOLO`, viga W chegando na mesa de um pilar W, tipo **Toco** | A viga recua a folga; o toco fica sob a viga, encostado no pilar, com 2 parafusos na mesa e um par de enrijecedores. Com "Enrijecedores no pilar", 2 pares no pilar na altura das mesas do toco. |
+| 158 | `HN_CONSOLO`, Enter no tipo (Chapas) | Consolo de chapas igual ao de antes. |
+| 159 | `HN_VIGACONCRETO` na ponta de uma viga W horizontal, com 4 chumbadores, enrijecedor e "Desenhar o concreto" | Chapa de apoio sob a mesa, graute, 4 chumbadores atravessando a mesa de baixo, bloco. Comprimento 150 no chumbador: erro de embutimento. |
+| 160 | `HN_FLANGE` na ponta de um tubo redondo, depois com contraflange | Flange redondo com a face de fora na ponta original; o tubo recua a espessura. Com contraflange: segundo flange e os parafusos. |
+| 161 | `HN_EDITARLIGACAO` no flange › abertura "Vazado" | O tubo volta a atravessar o flange (ponta na face de fora); flange com furo central. |
+| 162 | `HN_FLANGE` num perfil W e num tubo retangular | Flange retangular cobrindo a seção, 4 furos fora da peça. |
+| 163 | `HN_TUBOCHAPA` em tubo redondo, solução "Ponta amassada", 1 linha de parafusos | Sem chapa de ponta nem tampa: ponta achatada com os furos, parafusada na gusset. Aviso do comprimento a somar no corte. Em tubo quadrado: erro "só para tubo redondo". |
+| 164 | `HN_TRAVEJAMENTO` em dois U paralelos: Presilhas, depois Treliçado simples e em X (editar) | Chapas de extremidade e presilhas nas duas faces; no treliçado, diagonais de barra chata entre as chapas de ponta. Lista de material com as chapas. Perfis não paralelos: recusa. |

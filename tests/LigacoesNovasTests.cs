@@ -418,7 +418,7 @@ namespace HnMetal.Tests
             foreach (var t in new[] { ConnectionDefs.Splice, ConnectionDefs.SpliceL, ConnectionDefs.SpliceTube, ConnectionDefs.Bracket, ConnectionDefs.TubePlate, ConnectionDefs.Insert })
                 Assert.True(ConnSketch.For(t, "").Count > 5, "sem croqui: " + t);
             Assert.Equal(3, ConnSketch.Variants(ConnectionDefs.SpliceL).Count);
-            Assert.Equal(2, ConnSketch.Variants(ConnectionDefs.TubePlate).Count);
+            Assert.Equal(3, ConnSketch.Variants(ConnectionDefs.TubePlate).Count);
             foreach (var c in new[] { "HN_EMENDA", "HN_CONSOLO", "HN_TUBOCHAPA", "HN_INSERTO" }) Assert.Contains(ConnSketch.Families, f => f[3] == c);
             Assert.Equal("emenda", ProjectTree.IconOfConn(ConnectionDefs.SpliceTube));
             Assert.Equal("inserto", ProjectTree.IconOfConn(ConnectionDefs.Insert));

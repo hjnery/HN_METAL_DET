@@ -247,6 +247,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.11.0 (17/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
+- **Cinco ligações novas (proposta aprovada por ele em 16/12/2026):** consolo em toco (`CONSOLO_TOCO`, via `HN_CONSOLO` › Toco), `HN_VIGACONCRETO`, `HN_FLANGE`, ponta amassada (variante `TubeFlat` do `HN_TUBOCHAPA`), `HN_TRAVEJAMENTO`. Código: `src/Core/Defs211.cs`, `src/Cad/Connections211.cs`, `src/Lig211Commands.cs`, testes `tests/Ligacoes211Tests.cs`. Passos 157 a 164.
+- **Decisões dele:** chumbadores da viga em concreto com os mínimos da placa de base; passo das presilhas pela regra `TieRule`. Só verificações construtivas.
+- **Limites conhecidos:** travejamento só soldado; flange vazado só em tubo redondo; ponta amassada não entra no comprimento de corte do tubo (a janela avisa quanto somar); o toco é uma `PartData` do tipo chapa com o peso do perfil; `HN_PROPAGAR` não repete as ligações novas; travejamento sem prancha de detalhe.
+- **Estudo corrigido:** "dupla cantoneira" já existia (solução da chapa de extremidade e da viga × viga).
+
 ### Versão 2.10.4 (16/12/2026, sessão da nuvem; nada conferido no ZWCAD ainda)
 - **T-11, T-12 (correção automática), T-13, T-14, T-15, T-18, T-19, T-20, T-24, T-31 feitos.** Ver LEIA-ME (E-01 a E-09) e passos 146 a 156.
 - **T-13:** causa a mais achada pelo PC: o `DBText` não herda o fator de largura do estilo. Agora cada texto grava 0,9 (`DrawStd.TxFator`) e `DrawStd.TextW` é testado contra 837 larguras medidas no ZWCAD (`tests/dados/pranchas_zwcad_2_10_3`).
