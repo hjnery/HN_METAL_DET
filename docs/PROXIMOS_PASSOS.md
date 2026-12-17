@@ -21,6 +21,11 @@ Documento de passagem do trabalho feito nas sessões do Claude (claude.ai) para 
   - v1.8: importação **STP + DXF 3D** juntos, com chapas e chumbadores do cálculo (ver
     `docs/imagens/importacao/imp130_antes_depois.png`).
 
+## Teste da 2.10.4 no ZWCAD (17/12/2026)
+- Passos 146 a 156, 58, 59 e 69 feitos e corrigidos (resultado no roteiro, depois do passo 156). Faltam o 152 (botão direito) e o 57 (botões na faixa e na paleta). **157 a 182 ainda não rodaram no ZWCAD.**
+- Vistos e não mexidos: textos de cotas muito próximas ainda se cobrem (pior na 14, 35 pares); cota total da planta de cobertura (prancha 03, 1:100) encosta na linha das cotas parciais; frechal de 5 m continua no aviso "sem correntes" (não tem peça vizinha para ligar).
+- Para ele decidir: (a) arco de banzo reto, 154 peças com L/r > 200: trocar o perfil sozinho ou só avisar; (b) T-29, ligação do frechal com a treliça.
+
 ## Achados do teste de 16/12/2026 ainda abertos (perguntar a ele)
 - Auditoria do galpão padrão: atenções falsas tiradas na 2.9.1 com o sim dele (16/12/2026): peças unidas por ligação lançada não contam como ponta solta / nó desencontrado. Sobram 4 linhas (esbeltez, 64 cruzamentos sem suporte, 96 "terças" sem correntes que são longarinas e frechais, 96 barras sem detalhe de nó): perguntar se são reais para ele.
 - HN_TROCARPARAFUSO: testado no ZWCAD em 16/12/2026 (passos 129 e 131). A 1ª correção duplicava as ligações recusadas; agora `RebuildConn` recebe `aceitar` e descarta a transação.

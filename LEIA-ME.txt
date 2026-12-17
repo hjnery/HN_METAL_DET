@@ -2,6 +2,12 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
+  - Correção automática "sem correntes" refaz a água toda, com arruela e porca, sem duas correntes no mesmo furo.
+  - HN_VISTAPECA de ponta mantém o enquadramento na peça.
+  - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
+  - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
+
 NOVO NA 2.13.0 — CONTRAVENTO TIRANTE E ESCORA, BEIRAL E TELHAS CALANDRADAS (17/12/2026)
   Proposta aprovada em 17/12/2026 (imagens 3 e 4; beiral sem aviso de balanço). Conferido só fora do CAD
   (347 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 175 a 182. Só verificações

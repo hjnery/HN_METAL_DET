@@ -1,0 +1,89 @@
+moldura [25.0, 10.0, 831.0, 584.0] [25.0, 10.0, 831.0, 584.0]
+camadas linha [('HN2D_VISIVEL', 556342), ('HN2D_OCULTAS', 5756), ('HN2D_FOLHA_TEXTO', 658), ('HN2D_COTAS', 399), ('HN2D_REF_NP', 252), ('HN2D_FOLHA_EIXOS', 63)]
+== 01 vistas {'n3': '1:200.0'} pares 2 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "5000" x M:COTATXTn3 "40000" sobrep 2.8x1.1 em (182,445)
+  M:COTATXTn3 "5000" x M:COTATXTn3 "40000" sobrep 2.7x1.1 em (168,445)
+== 02 vistas {'n3': '1:10.0', 'n4': '1:10.0', 'n5': '1:10.0', 'n6': '1:10.0'} pares 6 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "50" x M:COTATXTn3 "220" sobrep 6.5x1.9 em (74,479)
+  M:DBTextn5 "E70XX" x M:DBTextn5 "BASE DA PLACA" sobrep 12.0x0.9 em (432,372)
+  M:DBTextn4 "BASE DA PLACA" x M:DBTextn4 "TOPO DO BLOCO" sobrep 14.9x0.6 em (76,369)
+  M:DBTextn5 "BASE DA PLACA" x M:DBTextn5 "TOPO DO BLOCO" sobrep 14.9x0.6 em (410,369)
+  M:DBTextn5 "−0,019" x M:DBTextn5 "TOPO DO BLOCO" sobrep 11.6x0.6 em (413,366)
+  M:DBTextn4 "−0,019" x M:DBTextn4 "TOPO DO BLOCO" sobrep 11.6x0.6 em (79,366)
+== 03 vistas {'n3': '1:100.0'} pares 0 textos fora da moldura 1 max 4.1
+== 04 vistas {'n3': '1:75.0', 'n4': '1:75.0'} pares 0 textos fora da moldura 1 max 4.1
+== 05 vistas {'n3': '1:75.0'} pares 0 textos fora da moldura 1 max 4.1
+== 06 vistas {'n3': '1:100.0', 'n4': '1:100.0'} pares 0 textos fora da moldura 1 max 4.1
+== 07 vistas {'n3': '1:5.0', 'n4': '1:5.0', 'n5': '1:5.0', 'n6': '1:5.0'} pares 2 textos fora da moldura 1 max 4.1
+  M:COTATXTn6 "25" x M:COTATXTn6 "157" sobrep 2.5x1.9 em (137,72)
+  M:COTATXTn4 "40" x M:COTATXTn4 "190" sobrep 0.8x1.9 em (76,294)
+== 08 vistas {'n3': '1:10.0', 'n4': '1:10.0', 'n5': '1:10.0', 'n6': '1:10.0'} pares 5 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "25" x M:COTATXTn3 "24" sobrep 4.1x5.0 em (190,435)
+  M:COTATXTn3 "25" x M:COTATXTn3 "32" sobrep 5.1x3.7 em (40,463)
+  M:COTATXTn3 "24" x M:COTATXTn3 "210" sobrep 6.5x2.0 em (190,438)
+  M:COTATXTn3 "25" x M:COTATXTn3 "210" sobrep 6.6x1.9 em (187,438)
+  M:COTATXTn3 "32" x M:COTATXTn3 "50" sobrep 5.1x2.3 em (40,468)
+== 09 vistas {'n3': '1:50.0', 'n4': '1:50.0', 'n5': '1:50.0'} pares 7 textos fora da moldura 1 max 4.1
+  M:COTATXTn5 "265" x M:COTATXTn5 "59" sobrep 6.5x5.1 em (63,250)
+  M:COTATXTn5 "56" x M:COTATXTn5 "56" sobrep 5.3x5.1 em (264,175)
+  M:COTATXTn4 "1907" x M:DBTextn4 "E70XX" sobrep 5.1x3.5 em (52,345)
+  M:COTATXTn5 "59" x M:COTATXTn5 "265" sobrep 3.2x5.1 em (464,250)
+  M:COTATXTn5 "56" x M:COTATXTn5 "20470" sobrep 4.7x1.9 em (262,178)
+  M:DBTextn4 "3" x M:DBTextn4 "E70XX" sobrep 3.0x2.5 em (58,367)
+  M:COTATXTn5 "56" x M:COTATXTn5 "20470" sobrep 3.6x1.9 em (264,178)
+== 10 vistas {'n3': '1:20.0', 'n4': '1:20.0'} pares 5 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "120" x M:COTATXTn3 "50" sobrep 5.1x5.2 em (64,510)
+  M:COTATXTn3 "50" x M:COTATXTn3 "120" sobrep 5.1x2.2 em (64,506)
+  M:COTATXTn3 "50" x M:COTATXTn3 "490" sobrep 4.8x1.9 em (96,478)
+  M:COTATXTn3 "120" x M:COTATXTn3 "320" sobrep 3.2x2.2 em (40,506)
+  M:COTATXTn3 "50" x M:COTATXTn3 "470" sobrep 4.8x0.3 em (96,475)
+== 11 vistas {'n3': '1:20.0'} pares 0 textos fora da moldura 1 max 4.1
+== 12 vistas {'n3': '1:10.0', 'n4': '1:5.0', 'n5': '1:10.0', 'n6': '1:10.0', 'n7': '1:5.0', 'n8': '1:10.0', 'n9': '1:20.0', 'n10': '1:5.0'} pares 5 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "40" x M:COTATXTn3 "190" sobrep 6.7x2.0 em (76,491)
+  M:COTATXTn3 "110" x M:COTATXTn3 "40" sobrep 2.0x5.1 em (91,488)
+  M:DBTextn6 "E70XX" x M:DBTextn6 "E70XX" sobrep 0.4x3.6 em (404,428)
+  M:DBTextn8 "E70XX" x M:DBTextn8 "E70XX" sobrep 0.4x3.6 em (412,357)
+  M:COTATXTn3 "110" x M:COTATXTn3 "190" sobrep 0.4x2.0 em (84,491)
+== 13 vistas {'n3': '1:20.0'} pares 9 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "45" x M:COTATXTn3 "25" sobrep 4.9x5.0 em (83,487)
+  M:COTATXTn3 "25" x M:COTATXTn3 "45" sobrep 4.8x5.0 em (77,487)
+  M:COTATXTn3 "45" x M:COTATXTn3 "50" sobrep 4.3x5.0 em (79,487)
+  M:COTATXTn3 "50" x M:COTATXTn3 "45" sobrep 4.0x5.0 em (82,487)
+  M:COTATXTn3 "75" x M:COTATXTn3 "75" sobrep 5.1x2.7 em (48,520)
+  M:COTATXTn3 "25" x M:COTATXTn3 "50" sobrep 2.4x5.1 em (79,487)
+  M:COTATXTn3 "50" x M:COTATXTn3 "25" sobrep 2.3x5.1 em (83,487)
+  M:COTATXTn3 "45" x M:COTATXTn3 "45" sobrep 1.9x5.1 em (82,487)
+  M:COTATXTn3 "150" x M:COTATXTn3 "273" sobrep 3.2x0.4 em (40,518)
+== 14 vistas {'n3': '1:5.0', 'n4': '1:5.0', 'n5': '1:5.0', 'n6': '1:5.0', 'n7': '1:5.0', 'n8': '1:5.0'} pares 35 textos fora da moldura 1 max 4.1
+  M:COTATXTn8 "25" x M:COTATXTn8 "106" sobrep 3.2x6.0 em (40,93)
+  M:COTATXTn7 "25" x M:COTATXTn7 "107" sobrep 3.2x5.9 em (40,180)
+  M:COTATXTn6 "25" x M:COTATXTn6 "107" sobrep 3.2x5.9 em (40,268)
+  M:COTATXTn5 "25" x M:COTATXTn5 "109" sobrep 3.2x5.7 em (40,355)
+  M:COTATXTn4 "25" x M:COTATXTn4 "109" sobrep 3.2x5.7 em (40,443)
+  M:COTATXTn8 "31" x M:COTATXTn8 "106" sobrep 3.2x4.5 em (40,98)
+  M:COTATXTn6 "32" x M:COTATXTn6 "107" sobrep 3.2x4.5 em (40,273)
+  M:COTATXTn5 "34" x M:COTATXTn5 "109" sobrep 3.2x4.5 em (40,360)
+  M:COTATXTn4 "34" x M:COTATXTn4 "109" sobrep 3.2x4.5 em (40,448)
+  M:COTATXTn7 "32" x M:COTATXTn7 "107" sobrep 3.2x4.4 em (40,186)
+  M:COTATXTn7 "32" x M:COTATXTn7 "13" sobrep 5.1x2.0 em (40,190)
+  M:COTATXTn5 "25" x M:COTATXTn5 "21" sobrep 2.0x5.0 em (73,329)
+  M:COTATXTn4 "25" x M:COTATXTn4 "21" sobrep 2.0x5.0 em (73,417)
+  M:COTATXTn6 "32" x M:COTATXTn6 "13" sobrep 5.1x1.9 em (40,277)
+== 15 vistas {'n3': '1:5.0', 'n4': '1:2.0', 'n5': '1:2.0', 'n6': '1:2.0'} pares 7 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "25" x M:COTATXTn3 "106" sobrep 3.2x6.1 em (40,548)
+  M:COTATXTn3 "31" x M:COTATXTn3 "106" sobrep 3.2x4.5 em (40,553)
+  M:COTATXTn3 "25" x M:COTATXTn3 "25" sobrep 1.5x5.1 em (74,522)
+  M:COTATXTn3 "25" x M:COTATXTn3 "25" sobrep 1.5x5.1 em (118,522)
+  M:COTATXTn3 "31" x M:COTATXTn3 "13" sobrep 5.1x1.3 em (40,557)
+  M:COTATXTn3 "25" x M:COTATXTn3 "31" sobrep 5.1x1.0 em (40,553)
+  M:COTATXTn3 "13" x M:COTATXTn3 "38" sobrep 5.1x1.0 em (40,562)
+== 16 vistas {'n3': '1:2.0', 'n4': '1:2.0', 'n5': '1:2.0', 'n6': '1:2.0'} pares 0 textos fora da moldura 1 max 4.1
+== 17 vistas {'n3': '1:2.0', 'n4': '1:2.0', 'n5': '1:2.0', 'n6': '1:2.0'} pares 0 textos fora da moldura 1 max 4.1
+== 18 vistas {'n3': '1:2.0', 'n4': '1:2.0', 'n5': '1:2.0', 'n6': '1:2.0'} pares 0 textos fora da moldura 1 max 4.1
+== 19 vistas {'n3': '1:2.0', 'n4': '1:2.0', 'n5': '1:2.0', 'n6': '1:2.0'} pares 1 textos fora da moldura 1 max 4.1
+  M:COTATXTn5 "15" x M:COTATXTn5 "64" sobrep 1.4x2.0 em (75,197)
+== 20 vistas {'n3': '1:5.0', 'n4': '1:5.0'} pares 1 textos fora da moldura 1 max 4.1
+  M:COTATXTn3 "40" x M:COTATXTn3 "190" sobrep 0.8x1.9 em (76,448)
+== 21 vistas {'n3': '1:200.0'} pares 2 textos fora da moldura 1 max 4.1
+  DBText "Chumbador gancho 180° Ø 3/4" x 400" x DBText "ASTM F1554 Gr.36" sobrep 2.0x3.7 em (499,313)
+  DBText "COMPR. (mm)" x DBText "kg/UN" sobrep 0.5x4.6 em (569,564)

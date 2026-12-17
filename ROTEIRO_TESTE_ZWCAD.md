@@ -289,6 +289,19 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
 | 155 | Viga com chapa de topo no pilar; criar um consolo em outro nó e propagar | O consolo não é criado nas pontas que já têm chapa de topo. |
 | 156 | `HN_VISTAPECA` › Ponta numa diagonal de treliça montada | Só a peça aparece, com a seção visível; a mensagem ensina a voltar (botão direito › Isolar › Encerrar isolamento). |
 
+Resultado em 17/12/2026, no ZWCAD 2025 do escritório (galpão treliçado padrão, A1, 21 pranchas):
+- 146 certo depois de ajuste: fator 0,9 em todos os textos Arial; fora da moldura sobra só o texto vertical de direitos autorais (de propósito). O título das especificações de solda passava 5,7 mm e agora encolhe até caber.
+- 147 e 148 certos. Com as vistas dentro da área útil, os pórticos saem em 1:75 (antes 1:50) e as elevações em 1:100 (antes 1:75).
+- 149 certo depois de ajuste: o título da mão-francesa (prancha 08) entrava 38 mm na coluna de notas; foi encurtado.
+- 150 falhou e foi corrigido: "Sem cotas" aparecia em 16 pranchas porque a conta não somava o ponto de mira da janela. Agora não aparece. Restam "09 Sem notas gerais" e "Ligação sem detalhe: Corrente na alma da terça".
+- 151 falhou em "1 janela", "Realista" e "Perfil dobrado sob medida" (cortados) e foi corrigido.
+- 152 e 57 **não testados**: o 152 precisa do botão direito do mouse, e no 57 os botões da faixa e da etapa 3 não foram conferidos.
+- 153 certo: A572 e A36 mantidos, 3 × 4 eixos. O programa avisa que 152 barras de treliça ficaram como barra simples.
+- 154 falhou e foi corrigido: só voltavam 28 das 96 correntes, com pontas no mesmo furo. Agora voltam as 96 da cobertura (mais 64 nas longarinas), com arruela e porca, sem furo repetido e sem colisão.
+- 155 certo: de 3 nós livres, o consolo entrou nos 2 iguais e não na ponta com chapa de topo.
+- 156 falhou e foi corrigido: um zoom geral desfazia o enquadramento. Voltar: `UNISOLATEOBJECTS` (funciona no ZWCAD 2025).
+- 58, 59 e 69 certos (★ Favorito e "Usados por último"; perfis VS e CS; emenda, consolo e inserto com elevação e corte nas pranchas; tubo com chapa criado sem erro, mas não conferido na prancha).
+
 ## Versão 2.11.0 — cinco ligações novas (só conferidas fora do CAD)
 
 | Passo | O que fazer | O que deve acontecer |
