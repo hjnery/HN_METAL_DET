@@ -227,47 +227,62 @@ namespace HnMetal.Cad
             return n == 0 ? "Nada a corrigir (as peças podem ter mudado)." : $"{n} correção(ões) aplicada(s).";
         }
 
-        /// <summary>Correntes entre terças vizinhas e paralelas (mesma água).</summary>
+        /// <summary>
+        /// Correntes entre cada terça e as vizinhas do mesmo vão, uma de cada lado, com porca e arruela como nos assistentes.
+        /// Duas correntes nunca usam o mesmo furo da terça, contando as que já existem no desenho.
+        /// </summary>
         static int SagRods(Database db, Transaction tr, List<MemberGeo> sel)
         {
-            if (sel.Count == 0) return 0;
-            // inclui as terças vizinhas paralelas do desenho
-            var all = new List<MemberGeo>();
+            const string perfil = "BR 3/8\"";
+            var all = new List<MemberGeo>();      // terças, frechais e longarinas do desenho
+            var rods = new List<Point3d[]>();     // correntes e tirantes: as duas pontas
             foreach (ObjectId id in DwgStore.ModelSpace(db, tr))
             {
                 var g = MemberGeo.Read(tr, id);
-                if (g != null && g.Profile != null && (g.Profile.Shape == ShapeKind.UE || g.Profile.Shape == ShapeKind.UD) && !g.IsVertical) all.Add(g);
+                if (g == null || g.Profile == null) continue;
+                if ((g.Profile.Shape == ShapeKind.UE || g.Profile.Shape == ShapeKind.UD) && !g.IsVertical) all.Add(g);
+                else if (g.Profile.Shape == ShapeKind.BR) rods.Add(new[] { g.P1, g.P2 });
             }
+            // afastamento de q até a linha da peça, medido na perpendicular
+            Vector3d Perp(MemberGeo m, Point3d q) { var v = q - m.P1; return v - m.Z * v.DotProduct(m.Z); }
+            bool Chega(MemberGeo m, Point3d q) { double s = (q - m.P1).DotProduct(m.Z); return s > 0 && s < m.Length && Perp(m, q).Length < m.D + 50; }
+            bool FuroLivre(MemberGeo m, Point3d q) => !rods.Any(r => r.Any(e => Chega(m, e) && Math.Abs((e - q).DotProduct(m.Z)) < HnMetal.Core.SagRods.Gap - 1));
             int n = 0;
-            var done = new HashSet<string>();
-            // fila de cada terça ao longo da água, para desencontrar os furos como nos assistentes (SagRods.Offset): duas correntes
-            // nunca chegam no mesmo furo da terça
-            Vector3d eixo = sel[0].Z, atraves = eixo.CrossProduct(Vector3d.ZAxis);
-            if (atraves.Length < 1e-6) atraves = Vector3d.XAxis;
-            atraves = atraves.GetNormal();
-            var filas = new List<double>();
-            foreach (double q in all.Where(b => Math.Abs(b.Z.DotProduct(eixo)) > 0.99).Select(b => b.P1.GetAsVector().DotProduct(atraves)).OrderBy(q => q))
-                if (filas.Count == 0 || q - filas[filas.Count - 1] > 100) filas.Add(q);
-            int Fila(MemberGeo g) { double q = g.P1.GetAsVector().DotProduct(atraves); int best = 0; for (int i = 1; i < filas.Count; i++) if (Math.Abs(filas[i] - q) < Math.Abs(filas[best] - q)) best = i; return best; }
-            foreach (var a in sel)
+            // a fila segue pela água toda: a terça que encosta em contravento ou mão-francesa não entra no aviso, mas também perdeu a corrente
+            var fila = new List<MemberGeo>(sel); var naFila = new HashSet<string>(sel.Select(g => g.Handle));
+            for (int i = 0; i < fila.Count; i++)
             {
+                var a = fila[i];
                 int lines = a.Length <= 6500 ? 1 : 2;
-                // vizinha mais próxima "acima" na água (mesma direção, distância perpendicular mínima)
-                var nb = all.Where(b => b.Id != a.Id && Math.Abs(b.Z.DotProduct(a.Z)) > 0.99)
-                            .Select(b => new { b, d = Audit.DistPointLine(new V3(b.P1.X, b.P1.Y, b.P1.Z), new V3(a.P1.X, a.P1.Y, a.P1.Z), new V3(a.Z.X, a.Z.Y, a.Z.Z)) })
-                            .Where(x => x.d > 100 && x.d < 3500).OrderBy(x => x.d).Take(2).Select(x => x.b);
-                foreach (var b in nb)
+                var meio = a.P1 + a.Z * (a.Length / 2);
+                var viz = all.Where(b => b.Id != a.Id && b.Data.Role == a.Data.Role && Math.Abs(b.Z.DotProduct(a.Z)) > 0.99)   // terça com terça, longarina com longarina
+                             .Select(b => new { b, s = (meio - b.P1).DotProduct(b.Z), v = Perp(a, b.P1) })
+                             .Where(x => x.s > 0 && x.s < x.b.Length && x.v.Length > 100 && x.v.Length < 3500).OrderBy(x => x.v.Length).ToList();
+                if (viz.Count == 0) continue;
+                var lados = new List<MemberGeo> { viz[0].b };
+                var outro = viz.FirstOrDefault(x => x.v.DotProduct(viz[0].v) < -1e-3);   // a mais próxima do lado oposto
+                if (outro != null) lados.Add(outro.b);
+                foreach (var b in lados)
                 {
-                    string key = string.CompareOrdinal(a.Handle, b.Handle) < 0 ? a.Handle + b.Handle : b.Handle + a.Handle;
-                    if (!done.Add(key)) continue;
+                    if (naFila.Add(b.Handle)) fila.Add(b);
+                    if (rods.Any(r => (Chega(a, r[0]) && Chega(b, r[1])) || (Chega(a, r[1]) && Chega(b, r[0])))) continue;   // este par já tem corrente
                     for (int k = 1; k <= lines; k++)
                     {
-                        double desl = HnMetal.Core.SagRods.Offset(Math.Min(Fila(a), Fila(b)));
-                        var pa = a.At(0, a.YMid, a.Length * k / (lines + 1)) + eixo * desl;
-                        double zb = (pa - b.P1).DotProduct(b.Z);
-                        if (zb < 0 || zb > b.Length) continue;
-                        var m = new MemberData { Kind = MemberKind.Barra, Profile = "BR 3/8\"", Material = "SAE 1020", Justify = Justify.Centro, Role = Roles.Corrente, Note = "Correntes" };
-                        try { MemberFactory.Create(db, tr, m, pa, b.At(0, b.YMid, zb)); n++; } catch { }
+                        double g = HnMetal.Core.SagRods.Gap / 2;
+                        foreach (double desl in new[] { -g, g, -3 * g, 3 * g })
+                        {
+                            var pa = a.At(0, a.YMid, a.Length * k / (lines + 1) + desl);
+                            double zb = (pa - b.P1).DotProduct(b.Z);
+                            if (zb < 0 || zb > b.Length) break;
+                            var pb = b.At(0, b.YMid, zb);
+                            if (!FuroLivre(a, pa) || !FuroLivre(b, pb)) continue;
+                            var m = new MemberData { Kind = MemberKind.Barra, Profile = perfil, Material = "SAE 1020", Justify = Justify.Centro, Role = Roles.Corrente, Note = "Correntes" };
+                            var rod = MemberGeo.Read(tr, MemberFactory.Create(db, tr, m, pa, pb)); n++;
+                            foreach (var ponta in new[] { new { end = 0, t = a }, new { end = 1, t = b } })
+                                Connections.RodThroughWeb(db, tr, rod, ponta.end, ponta.t, ConnectionDefs.DefaultsRodWeb(rod.Profile), Connections.NewId());
+                            rods.Add(new[] { pa, pb });
+                            break;
+                        }
                     }
                 }
             }

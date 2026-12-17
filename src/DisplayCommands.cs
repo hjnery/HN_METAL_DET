@@ -27,7 +27,8 @@ namespace HnMetal
 
         // ------------------------------------------------------------------ vistas
 
-        internal static void SetView(Vector3d dir, string label)
+        /// <param name="zoomAll">false quando quem chama enquadra depois: o ZOOM vai para a fila e desfaria o enquadramento.</param>
+        internal static void SetView(Vector3d dir, string label, bool zoomAll = true)
         {
             var doc = Doc; var ed = doc.Editor;
             try
@@ -40,7 +41,7 @@ namespace HnMetal
                     ed.SetCurrentView(v);
                 }
                 WorkPlanes.CurrentLabel = label;
-                doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
+                if (zoomAll) doc.SendStringToExecute("_.ZOOM _E ", true, false, false);
             }
             catch
             {

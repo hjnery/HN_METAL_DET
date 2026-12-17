@@ -60,7 +60,7 @@ namespace HnMetal.UI
             A("barra", "HN_BARRA", "Barra", "Peça linear qualquer, com a linha no centro da seção.");
             A("cruzamentos", "HN_PILAR Intersecoes", "Pilares nos eixos", "Janela em planta: um pilar em cada cruzamento de eixos.");
             A("vigavariavel", "HN_VIGAVARIAVEL", "Viga de alma variável", "Viga soldada com altura diferente em cada ponta; aberturas circulares opcionais.");
-            A("perfildobrado", "HN_PERFILDOBRADO", "Perfil dobrado sob medida", "L, U, Ue, Z, Z enrijecido ou cartola com as medidas que você digitar.");
+            A("perfildobrado", "HN_PERFILDOBRADO", "Perfil dobrado", "L, U, Ue, Z, Z enrijecido ou cartola com as medidas que você digitar.");
             A("composto", "HN_COMPOSTO", "Perfil composto", "Dois perfis iguais costas com costas ou em caixão (cantoneira, U, Ue).");
 
             P(TabModelo, "Chapas", Fam.Modelar);

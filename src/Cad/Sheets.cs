@@ -494,7 +494,8 @@ namespace HnMetal.Cad
                     y -= lh * 0.6;
                     string t = n.Substring(2);
                     numbered = t.StartsWith("NOTAS");
-                    T(t, x0, y, th * 1.4, LyTitulo, numbered ? "notas" : null);
+                    double hT = th * 1.4; hT *= Math.Min(1, (x1 - x0) / DrawStd.TextW(t, hT));   // título comprido não passa da moldura
+                    T(t, x0, y, hT, LyTitulo, numbered ? "notas" : null);
                     y -= lh * 1.3;
                     continue;
                 }

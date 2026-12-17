@@ -121,7 +121,7 @@ namespace HnMetal.Cad
                     {
                         if (vp.CustomScale <= 0 || Math.Abs(vp.ViewDirection.GetNormal().Z) < 0.99) continue;
                         double mw = vp.Width / vp.CustomScale / 2, mh = vp.Height / vp.CustomScale / 2;
-                        var vc = vp.ViewCenter;
+                        var vc = new Point2d(vp.ViewTarget.X + vp.ViewCenter.X, vp.ViewTarget.Y + vp.ViewCenter.Y);   // o centro é medido a partir do ponto de mira
                         dims += cotasModelo.Count(q => Math.Abs(q.X - vc.X) <= mw && Math.Abs(q.Y - vc.Y) <= mh);
                     }
                     bool isPlanOrElev = vps.Any(v => Math.Abs(v.ViewDirection.GetNormal().Z) > 0.99 || Math.Abs(v.ViewDirection.GetNormal().Z) < 0.01);

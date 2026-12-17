@@ -1303,7 +1303,7 @@ namespace HnMetal.Core
                     if (sup == null) return list;
                     Frame(sup, out V3 sx, out V3 sy, out V3 sz);
                     if (Math.Abs(sx.Z) > 0.7) sx = new V3(sz.Y, -sz.X, 0);
-                    string t1 = type == ConnectionDefs.KneeBrace ? "VISTA FRONTAL (PLANO DAS MÃOS-FRANCESAS)" : "VISTA PELA TERÇA";
+                    string t1 = type == ConnectionDefs.KneeBrace ? "VISTA FRONTAL" : "VISTA PELA TERÇA";
                     string t2 = type == ConnectionDefs.KneeBrace ? "VISTA LATERAL (CHAPA NO BANZO)" : "VISTA LATERAL";
                     var v1 = V($"{name} — {t1}{qty}", type == ConnectionDefs.KneeBrace ? sx : sz, ext, ext, ext);
                     var v2 = V($"{name} — {t2}", type == ConnectionDefs.KneeBrace ? sz : sx, ext, ext, ext);

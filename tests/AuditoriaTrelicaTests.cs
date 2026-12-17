@@ -136,5 +136,44 @@ namespace HnMetal.Tests
             Assert.Single(nd);
             Assert.Equal(new[] { "P", "V" }, nd[0].Handles.OrderBy(h => h).ToArray());   // a diagonal não entra nem é movida
         }
+
+        /// <summary>Teste no ZWCAD (2.10.4, passo 154): a correção só refazia 28 das 96 correntes e duas caíam no mesmo furo.</summary>
+        [Fact]
+        public void Correcao_refaz_todas_as_correntes_sem_repetir_furo()
+        {
+            Apoio.Catalogo(); Database d = null;
+            Apoio.Rodar((db, tr) => { d = db; new ShedBuilder(db, tr, ShedDef.Defaults()).Build(); });
+            List<MemberSnap> Cor() => ModelReader.Snapshot(d).Members.Where(m => m.Data.Role == Roles.Corrente).ToList();
+            var antes = Cor(); Assert.NotEmpty(antes);
+            using (var tr = d.TransactionManager.StartTransaction())
+            {
+                foreach (var m in antes) tr.GetObject(AuditRunner.IdOf(d, m.Handle), OpenMode.ForWrite).Erase();
+                tr.Commit();
+            }
+            var aviso = AuditRunner.Run(d, out _, out _).Single(i => i.Title.Contains("sem correntes"));
+            AuditRunner.Apply(d, aviso);
+            var resta = AuditRunner.Run(d, out var pecas, out _).Where(i => i.Title.Contains("sem correntes")).SelectMany(i => i.Handles).ToList();
+            Assert.DoesNotContain(pecas, m => resta.Contains(m.Handle) && m.Role != Roles.Frechal);   // frechal não tem vizinha para ligar
+            var depois = Cor();
+            // toda corrente apagada volta, entre as mesmas terças (o furo pode mudar de lado)
+            V3 Meio(MemberSnap m) => new V3((m.X1 + m.X2) / 2, (m.Y1 + m.Y2) / 2, (m.Z1 + m.Z2) / 2);
+            Assert.All(antes, a => Assert.Contains(depois, b => Meio(a).Dist(Meio(b)) < 130));   // furo a 30 ou a 90 mm da linha
+            // nenhuma passa do vão entre vizinhas nem divide furo com outra
+            var pontas = depois.SelectMany(m => new[] { new V3(m.X1, m.Y1, m.Z1), new V3(m.X2, m.Y2, m.Z2) }.Select(q => new { m, q })).ToList();
+            for (int i = 0; i < pontas.Count; i++)
+                for (int j = i + 1; j < pontas.Count; j++)
+                    if (pontas[i].m != pontas[j].m && pontas[i].q.Dist(pontas[j].q) < 150)
+                        Assert.True(System.Math.Abs(pontas[i].q.X - pontas[j].q.X) > 50, "duas correntes no mesmo furo");
+        }
+
+        [Fact]
+        public void Titulo_das_vistas_cabe_antes_da_coluna_de_notas()
+        {
+            Apoio.Catalogo();
+            var s = Apoio.Rodar((db, tr) => { var p = ShedDef.Defaults(); p["tipo"] = "Treliça (tesoura)"; new ShedBuilder(db, tr, p).Build(); });
+            var u = SheetFormats.Usable("A1");
+            foreach (var v in SheetPlanner.Plan(s, "A1").Pages.SelectMany(g => g.Views))
+                Assert.True(DrawStd.TextW(v.Title ?? "", DrawStd.TxTitulo) <= u[2] - u[0], v.Title);
+        }
     }
 }

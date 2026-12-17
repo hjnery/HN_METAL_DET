@@ -229,7 +229,7 @@ namespace HnMetal.UI
                         if (pt > normal.SizeInPoints + 0.01f) continue;
                         var f = Math.Abs(pt - normal.SizeInPoints) < 0.01f ? normal : new Font(normal.FontFamily, pt, normal.Style);
                         escolhida = f;
-                        if (TextRenderer.MeasureText(b.Text, f, new Size(4000, 100), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width <= b.Width - 8) break;
+                        if (TextRenderer.MeasureText(b.Text, f, new Size(4000, 100), TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width <= b.Width - 14) break;
                     }
                     if (escolhida != null && Math.Abs(escolhida.SizeInPoints - b.Font.SizeInPoints) > 0.01f) b.Font = escolhida;
                 }
