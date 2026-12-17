@@ -402,10 +402,12 @@ namespace HnMetal.Cad
             if (bolt == null) return checks;
             if (Lf < outLen + canto + 5) checks.Add(new CheckItem(CheckLevel.Atencao, "A ponta da chapa encosta no apoio: afaste o tubo ou reduza as colunas de parafusos."));
 
-            bool rasgo = !(p["var"] ?? "").StartsWith("Chapa sobreposta");
-            double tp = p.Num("tp"), wp = p.Num("wp"), e = p.Num("e"), s = p.Num("s"), c = p.Num("c"), tg = p.Num("tg");
+            bool amass = ConnectionDefs.IsTubeFlat(p);
+            if (amass && !tc) return checks;                                  // a verificação já disse: só tubo redondo
+            bool rasgo = (p["var"] ?? "").StartsWith("Chapa no rasgo");
+            double tp = amass ? 2 * tube.Profile.T : p.Num("tp"), wp = p.Num("wp"), e = p.Num("e"), s = p.Num("s"), c = p.Num("c"), tg = p.Num("tg");
             int nl = Math.Max(1, p.Int("nl", 2)), nc = Math.Max(1, p.Int("nc", 2));
-            double x0 = rasgo ? 0 : tp;                                       // com tampa, a chapa começa depois dela
+            double x0 = rasgo || amass ? 0 : tp;                              // com tampa, a chapa começa depois dela
             var holes = (from i in Enumerable.Range(0, nc) from k in Enumerable.Range(0, nl)
                          select E + o * (x0 + c + e + i * s) + t2 * ((k - (nl - 1) / 2.0) * s)).ToList();
             // chapa de ponta, centrada no eixo do tubo
@@ -413,10 +415,21 @@ namespace HnMetal.Cad
             double ini = rasgo ? -p.Num("lr") : x0;
             var cp = RectPts(E, o, ini, outLen, t2, -wp / 2, wp / 2);
             var pd = PlatePart(connId, T, tp, wp, outLen - ini, HolesArea(holes.Count, bolt.Hole));
-            pd.Spec = "Chapa de ponta do tubo " + pd.Spec + (rasgo ? $" (rasgo {N(tp + p.Num("folgar"))} × {N(p.Num("lr"))} no tubo)" : "");
+            if (amass)
+            {
+                // ponta amassada: é o próprio tubo achatado (parede dobrada), não uma chapa a mais. Entra na lista com o
+                // peso do trecho de tubo que passa da ponta redonda; a transição é só desenho, por cima do tubo.
+                double trans = Math.Max(0, p.Num("trans"));
+                cp = new List<Point3d> { E - o * trans - t2 * (larg / 2), E - t2 * (wp / 2), E + o * outLen - t2 * (wp / 2), E + o * outLen + t2 * (wp / 2), E + t2 * (wp / 2), E - o * trans + t2 * (larg / 2) };
+                pd.Spec = $"Ponta amassada do tubo {tube.Profile.Name}: {N(outLen)} mm achatados, largura {N(wp)}, {holes.Count} furo(s) Ø {N(bolt.Hole)}";
+                pd.Group = "Ponta amassada (operação no tubo)";
+                pd.Material = tube.Data.Material;
+                pd.WeightKg = tube.Profile.KgM * outLen / 1000.0;
+            }
+            else pd.Spec = "Chapa de ponta do tubo " + pd.Spec + (rasgo ? $" (rasgo {N(tp + p.Num("folgar"))} × {N(p.Num("lr"))} no tubo)" : "");
             Main(pd, p, tube.Handle + "," + sup.Handle, checks);
             PutPlate(db, tr, pd, pp, cp, tp, holes, bolt.Hole, -tp / 2);
-            if (!rasgo)
+            if (!rasgo && !amass)
             {
                 var pt = new Pl(E, tube.X, tube.Y, o);
                 double bx = (tc ? tube.D : tube.Bf) / 2 + 10, by = tube.D / 2 + 10;
@@ -604,7 +617,7 @@ namespace HnMetal.Cad
                     if (g1 == null) return null;
                     Erase(db, tr, oldId);
                     return FlangePlates(db, tr, g0, p.Int("_ponta", 1), g1, p, newId);
-                default: return null;
+                default: return Rebuild211(db, tr, type, oldId, g0, g1, p, newId);
             }
         }
     }

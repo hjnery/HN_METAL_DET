@@ -120,6 +120,7 @@ namespace HnMetal.Core
         public string Name, Type, Core;
         public double Height, UsefulWidth, Thickness, KgM2;
         public double MaxSpan;     // vão máximo entre terças (mm), estimado — conferir fabricante
+        public double MinRadius;   // raio mínimo de calandragem (mm), coluna opcional raio_min; 0 = não informado
         public override string ToString() => Name;
     }
 
@@ -259,7 +260,7 @@ namespace HnMetal.Core
                 string tf = Path.Combine(folder, "telhas.csv");
                 if (File.Exists(tf))
                     foreach (var c in Rows(tf).Where(c => c.Length >= 6))
-                        RoofSheets.Add(new RoofSheet { Name = c[0], Type = c[1], Height = Num(c[2]), UsefulWidth = Num(c[3]), Thickness = Num(c[4]), KgM2 = Num(c[5]), Core = c.Length > 6 ? c[6] : "", MaxSpan = c.Length > 8 ? Num(c[8]) : 0 });
+                        RoofSheets.Add(new RoofSheet { Name = c[0], Type = c[1], Height = Num(c[2]), UsefulWidth = Num(c[3]), Thickness = Num(c[4]), KgM2 = Num(c[5]), Core = c.Length > 6 ? c[6] : "", MaxSpan = c.Length > 8 ? Num(c[8]) : 0, MinRadius = c.Length > 9 ? Num(c[9]) : 0 });
             }
             catch (System.Exception ex) { LoadWarnings.Add("telhas: " + ex.Message); }
         }

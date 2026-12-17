@@ -20,7 +20,7 @@ namespace HnMetal.Core
 
         public static readonly string[] SpliceLVars = { "Chapa em cada aba", "Chapa em uma aba", "Cantoneira cobrejunta" };
         public static readonly string[] TubeRibVars = { "Nenhuma", "No meio dos lados", "Nos cantos" };
-        public static readonly string[] TubePlateVars = { "Chapa no rasgo", "Chapa sobreposta com tampa" };
+        public static readonly string[] TubePlateVars = { "Chapa no rasgo", "Chapa sobreposta com tampa", TubeFlat };
         public static readonly string[] InsertAnchors = { "Barra com gancho", "Pino com cabeça", "Barra reta" };
         public static readonly string[] InsertSupports = { "Chapa simples na alma", "Consolo" };
 
@@ -40,14 +40,14 @@ namespace HnMetal.Core
                 case LoosePlate: return LoosePlateDef();
                 case ContourPlate: return ContourPlateDef();
                 case TaperBeam: return TaperBeamDef();
-                default: return null;
+                default: return Get211(type);
             }
         }
 
         static string TitleNew(string type) =>
             type == Splice ? "Emenda com talas" : type == SpliceL ? "Emenda de cantoneira" : type == SpliceTube ? "Emenda de tubo com flanges"
             : type == Bracket ? "Consolo" : type == TubePlate ? "Tubo com chapa de ponta" : type == Insert ? "Inserto em concreto"
-            : type == FlangePlates ? "Viga × pilar com talas de mesa" : type == XPlate ? "Chapa central do contravento em X" : type == Studs ? "Conectores de cisalhamento" : type == LoosePlate ? "Chapa avulsa" : type == ContourPlate ? "Chapa por contorno" : type == TaperBeam ? "Viga soldada de alma variável" : null;
+            : type == FlangePlates ? "Viga × pilar com talas de mesa" : type == XPlate ? "Chapa central do contravento em X" : type == Studs ? "Conectores de cisalhamento" : type == LoosePlate ? "Chapa avulsa" : type == ContourPlate ? "Chapa por contorno" : type == TaperBeam ? "Viga soldada de alma variável" : Title211(type);
 
         static BoltSpec BoltBySize(double largura)
         {
@@ -55,7 +55,7 @@ namespace HnMetal.Core
             return Catalog.Bolts.FirstOrDefault(x => x.Name.StartsWith(n)) ?? Catalog.FindBolt(Settings.LastBolt);
         }
         static double EdgeFor(double d) => R5(Math.Max(Nbr8800.MinEdge(d), 1.5 * d));
-        static string Forma(Profile h) => h == null ? "I" : h.Shape == ShapeKind.I ? "I" : h.Shape == ShapeKind.U || h.Shape == ShapeKind.UD || h.Shape == ShapeKind.UE ? "U"
+        public static string Forma(Profile h) => h == null ? "I" : h.Shape == ShapeKind.I ? "I" : h.Shape == ShapeKind.U || h.Shape == ShapeKind.UD || h.Shape == ShapeKind.UE ? "U"
             : h.Shape == ShapeKind.L ? "L" : h.Shape == ShapeKind.TC ? "TC" : h.Shape == ShapeKind.TR ? "TR" : h.Shape.ToString();
 
         // ================================================================ EMENDA COM TALAS (I/H e U)
@@ -399,11 +399,12 @@ namespace HnMetal.Core
             };
             d.Fields.AddRange(new[]
             {
-                FieldDef.Pick("Chapa de ponta", "var", "Solução", () => TubePlateVars, "Sobreposta: o tubo é fechado por uma tampa e a chapa é soldada nela."),
-                FieldDef.Pick("Chapa de ponta", "tp", "Espessura", Thick, ""),
-                FieldDef.Num("Chapa de ponta", "wp", "Largura", "mm", "No rasgo, maior que o tubo para ter onde soldar."),
-                FieldDef.Num("Chapa de ponta", "lr", "Comprimento do rasgo", "mm", "Trecho da chapa dentro do tubo (soldado).").When(p => !(p["var"] ?? "").StartsWith("Chapa sobreposta")),
-                FieldDef.Num("Chapa de ponta", "folgar", "Folga do rasgo", "mm", "Largura do rasgo = espessura + folga.").When(p => !(p["var"] ?? "").StartsWith("Chapa sobreposta")),
+                FieldDef.Pick("Chapa de ponta", "var", "Solução", () => TubePlateVars, "Sobreposta: o tubo é fechado por uma tampa e a chapa é soldada nela. Ponta amassada: só tubo redondo, sem chapa de ponta."),
+                FieldDef.Pick("Chapa de ponta", "tp", "Espessura", Thick, "").When(p => !IsTubeFlat(p)),
+                FieldDef.Num("Chapa de ponta", "wp", "Largura", "mm", "No rasgo, maior que o tubo para ter onde soldar. Ponta amassada: largura da ponta achatada (cerca de 1,5 Ø)."),
+                FieldDef.Num("Chapa de ponta", "lr", "Comprimento do rasgo", "mm", "Trecho da chapa dentro do tubo (soldado).").When(p => (p["var"] ?? "").StartsWith("Chapa no rasgo")),
+                FieldDef.Num("Chapa de ponta", "folgar", "Folga do rasgo", "mm", "Largura do rasgo = espessura + folga.").When(p => (p["var"] ?? "").StartsWith("Chapa no rasgo")),
+                FieldDef.Num("Chapa de ponta", "trans", "Transição do amassado", "mm", "Trecho em que o tubo passa de redondo a achatado (cerca de 1,5 Ø).").When(IsTubeFlat),
                 FieldDef.Num("Chapa de ponta", "c", "Da ponta do tubo à gusset", "mm", "Espaço livre entre a ponta do tubo e a borda da gusset."),
                 FieldDef.Pick("Parafusos", "paraf", "Parafuso", BoltNames, ""),
                 FieldDef.Num("Parafusos", "nl", "Linhas (na largura)", "", ""),
@@ -418,10 +419,26 @@ namespace HnMetal.Core
             {
                 var r = new List<CheckItem>();
                 var b = Catalog.FindBolt(p["paraf"]);
-                bool rasgo = !(p["var"] ?? "").StartsWith("Chapa sobreposta");
+                bool rasgo = (p["var"] ?? "").StartsWith("Chapa no rasgo");
                 double tp = p.Num("tp"), wp = p.Num("wp"), e = p.Num("e"), s = p.Num("s"), tt = p.Num("_tw"); int nl = Math.Max(1, p.Int("nl", 2)), nc = Math.Max(1, p.Int("nc", 2));
                 if (b == null) { r.Add(new CheckItem(CheckLevel.Erro, "Escolha o parafuso.")); return r; }
                 if (p.Num("_d") <= 0) { r.Add(new CheckItem(CheckLevel.Erro, "Tubo sem medidas.")); return r; }
+                if (IsTubeFlat(p))
+                {
+                    // ponta amassada: a "chapa" é a própria parede do tubo dobrada (2 t)
+                    if (p["_forma"] != "TC") { r.Add(new CheckItem(CheckLevel.Erro, "Ponta amassada é só para tubo redondo.")); return r; }
+                    double t2 = 2 * tt;
+                    Nbr8800.CheckEdge(r, "Ponta amassada, lateral", (wp - (nl - 1) * s) / 2, b.D, t2);
+                    Nbr8800.CheckEdge(r, "Ponta amassada, ponta", e, b.D, t2);
+                    if (nl > 1 || nc > 1) Nbr8800.CheckSpacing(r, "Parafusos", s, b.D, Math.Min(t2, p.Num("tg")));
+                    if (nl > 1) r.Add(new CheckItem(CheckLevel.Atencao, "Ponta amassada: use uma linha só de parafusos, no eixo do tubo."));
+                    if (wp > Math.PI * p.Num("_d") / 2 + 1) r.Add(new CheckItem(CheckLevel.Erro, $"Largura amassada de {wp:0} mm maior que meia circunferência do tubo ({Math.PI * p.Num("_d") / 2:0} mm)."));
+                    if (p.Num("tg") + 0.01 < t2) r.Add(new CheckItem(CheckLevel.Atencao, $"Gusset mais fina que a parede dobrada do tubo (2 × {tt:0.##} mm)."));
+                    r.Add(new CheckItem(CheckLevel.Atencao, $"O comprimento de corte do tubo na lista NÃO inclui a ponta amassada: acrescente {TubePlateOut(p):0} mm nesta ponta."));
+                    r.Add(new CheckItem(CheckLevel.Ok, "Resistência da ponta amassada (seção líquida e esmagamento): conferir fora do programa."));
+                    if (p.Num("_cos") > 0.94) r.Add(new CheckItem(CheckLevel.Atencao, "Barra quase paralela ao apoio: a gusset fica muito longa."));
+                    return r;
+                }
                 double larg = p.Num("_larg", Math.Max(p.Num("_d"), p.Num("_bf")));
                 if (rasgo && wp < larg + 30 - 0.01) r.Add(new CheckItem(CheckLevel.Atencao, $"Chapa de {wp:0} mm estreita para o tubo de {larg:0} mm: deixe pelo menos 15 mm de cada lado para a solda."));
                 Nbr8800.CheckEdge(r, "Chapa de ponta, lateral", (wp - (nl - 1) * s) / 2, b.D, tp);
@@ -456,6 +473,7 @@ namespace HnMetal.Core
             p.Set("tp", tp); p.Set("wp", R10(Math.Max(lado + 40, s + 2 * e))); p.Set("lr", R10(Math.Max(80, lado))); p.Set("folgar", 2); p.Set("c", 20);
             p["paraf"] = b?.Name ?? ""; p.Set("nl", 2); p.Set("nc", 2); p.Set("s", s); p.Set("e", e);
             p.Set("tg", tp); p.Set("wg", R10(p.Num("wp") + 100)); p.Set("dist", 25);
+            p.Set("trans", R10(1.5 * lado));
             p.Set("encurtar", true);
             return p;
         }

@@ -121,6 +121,10 @@ namespace HnMetal.Core
             new[] { ConnectionDefs.Bracket, "Consolo", "assento com nervura soldado no pilar", "HN_CONSOLO" },
             new[] { ConnectionDefs.TubePlate, "Tubo com chapa", "chapa de ponta no tubo e gusset no apoio", "HN_TUBOCHAPA" },
             new[] { ConnectionDefs.Insert, "Inserto em concreto", "chapa com barras de ancoragem", "HN_INSERTO" },
+            new[] { ConnectionDefs.StubBracket, "Consolo em toco de perfil", "pedaço de perfil I soldado no pilar", "HN_CONSOLO" },
+            new[] { ConnectionDefs.BeamOnConcrete, "Viga apoiada em concreto", "chapa de apoio, graute e chumbadores", "HN_VIGACONCRETO" },
+            new[] { ConnectionDefs.Flange, "Flange", "chapa de flange na ponta, com furação", "HN_FLANGE" },
+            new[] { ConnectionDefs.Batten, "Travejamento", "presilhas ou diagonais entre dois perfis", "HN_TRAVEJAMENTO" },
         };
 
         // ------------------------------------------------------------------ desenho

@@ -227,7 +227,61 @@ namespace HnMetal.Cad
             }
             else Problems.Add("Sem contraventamento vertical: garanta a estabilidade (ligações de momento ou travamento na estrutura existente).");
 
-            Problems.Add("Guarda-corpo, escada e rodapé não são gerados: acrescente à mão.");
+            // ------------------------------------------------ acessos: guarda-corpo nas bordas e escada (macros da 2.12)
+            bool querGc = p.Bool("acGc"), querEsc = p.Bool("acEscada");
+            if (querGc || querEsc)
+            {
+                double zPiso = H + Math.Max(0, tf);
+                var poly = new List<Point3d> { P(0, 0, zPiso), P(L.Comp, 0, zPiso), P(L.Comp, L.Larg, zPiso), P(0, L.Larg, zPiso) };   // frente, direita, fundo, esquerda
+                double[] lado = { L.Comp, L.Larg, L.Comp, L.Larg };
+                var ab = new List<Tuple<int, double, double>>();
+                string[] chave = { "acFrente", "acDir", "acFundo", "acEsq" };
+                for (int i = 0; i < 4; i++) if (!p.Bool(chave[i])) ab.Add(Tuple.Create(i, 0.0, lado[i]));
+                if (querEsc)
+                {
+                    try
+                    {
+                        string face = p["acFace"] ?? "";
+                        int i = face.StartsWith("Frente") ? 0 : face.StartsWith("Direita") ? 1 : face.StartsWith("Fundo") ? 2 : 3;
+                        double bal = tf > 0 ? Math.Max(0, p.Num("balanco", 50)) : 0;
+                        var q = ConnectionDefs.DefaultsStair(zPiso);
+                        var c = new ConnectionDefs.StairCalc(q);
+                        var u = Catalog.Find(q["long"]);
+                        double wt = q.Num("larg") + 2 * (u?.Bf ?? 0), vaoGc = wt - (u?.Bf ?? 0);
+                        double pos = Math.Max(wt / 2, Math.Min(lado[i] - wt / 2, p.Num("acPos", lado[i] / 2)));
+                        // chegada na borda do piso, de frente; o pé fica para fora, no nível da base dos pilares
+                        Point3d chegada = i == 0 ? P(pos, -bal, 0) : i == 1 ? P(L.Comp + bal, pos, 0) : i == 2 ? P(pos, L.Larg + bal, 0) : P(-bal, pos, 0);
+                        Vector3d sobe = i == 0 ? Vector3d.YAxis : i == 1 ? -Vector3d.XAxis : i == 2 ? -Vector3d.YAxis : Vector3d.XAxis;
+                        if (!c.Ok || u == null) Problems.Add("Escada: desnível fora do possível ou perfil da longarina fora das bibliotecas. Use HN_ESCADA.");
+                        else
+                        {
+                            var ck = Connections.Stair(db, tr, chegada - sobe * (c.N * c.G), sobe, q, Connections.NewId());
+                            Inc("Escada");
+                            foreach (var k in ck.Where(k => k.Level != CheckLevel.Ok)) Problems.Add("Escada: " + k.Text);
+                            double a0 = i == 0 || i == 1 ? pos : lado[i] - pos;      // os lados 2 e 3 correm ao contrário
+                            ab.Add(Tuple.Create(i, a0 - vaoGc / 2, a0 + vaoGc / 2));
+                        }
+                    }
+                    catch (System.Exception ex) { Problems.Add("Escada: " + ex.Message); }
+                }
+                if (querGc)
+                {
+                    try
+                    {
+                        var cams = Connections.PathsAround(poly, ab);
+                        if (cams.Count > 0)
+                        {
+                            var ck = Connections.Rail(db, tr, cams, ConnectionDefs.DefaultsRail(), Connections.NewId());
+                            Inc("Guarda-corpo");
+                            foreach (var k in ck.Where(k => k.Level == CheckLevel.Erro)) Problems.Add("Guarda-corpo: " + k.Text);
+                        }
+                    }
+                    catch (System.Exception ex) { Problems.Add("Guarda-corpo: " + ex.Message); }
+                }
+            }
+            if (!querGc && !querEsc) Problems.Add("Guarda-corpo, escada e rodapé não são gerados: acrescente à mão.");
+            else if (!querEsc) Problems.Add("Escada não é gerada: marque em Acessos ou use HN_ESCADA.");
+            else if (!querGc) Problems.Add("Guarda-corpo das bordas não é gerado: marque em Acessos ou use HN_GUARDACORPO.");
             if (connErrors > 0 || connWarnings > 0)
                 Problems.Add($"Ligações geradas com {connErrors} erro(s) e {connWarnings} ponto(s) de atenção — veja HN_VERIFICAR.");
         }

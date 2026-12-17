@@ -12,6 +12,7 @@ namespace HnMetal.Core
         {
             "Steel deck (laje mista, 140 mm)", "Painel wall / painel cimentício (40 mm)", "Chapa xadrez (6,3 mm)", "Laje treliçada / pré-moldada (não desenhar)", "Não desenhar"
         };
+        public static readonly string[] Faces = { "Frente (Y = 0)", "Fundo (Y = largura)", "Esquerda (X = 0)", "Direita (X = comprimento)" };
         public static readonly string[] MainDirs = { "Vigas principais ao longo de X (comprimento)", "Vigas principais ao longo de Y (largura)" };
         public static readonly string[] ColTops = { "Viga principal passando sobre o pilar (chapa de topo)", "Pilar até o topo, viga chegando na face (chapa de extremidade)" };
 
@@ -50,6 +51,19 @@ namespace HnMetal.Core
                 FieldDef.Check("Ligações", "lSec", "Ligação viga secundária × principal", "Na alma da principal, com recorte da mesa."),
                 FieldDef.Pick("Ligações", "varSec", "Viga × viga: tipo", () => ConnectionDefs.BeamBeamVars, "").When(p => p.Bool("lSec")),
             };
+            // acessos (2.12): com tudo desmarcado o assistente gera exatamente o que gerava antes
+            Func<ConnParams, bool> gc = p => p.Bool("acGc"), esc = p => p.Bool("acEscada");
+            fl.AddRange(new[]
+            {
+                FieldDef.Check("Acessos", "acGc", "Guarda-corpo nas bordas", "Montantes, corrimão, travessa e rodapé com os valores iniciais do HN_GUARDACORPO (NR-12). Depois de gerar, ajuste com Editar ligação."),
+                FieldDef.Check("Acessos", "acFrente", "Na frente (Y = 0)", "").When(gc),
+                FieldDef.Check("Acessos", "acFundo", "No fundo (Y = largura)", "").When(gc),
+                FieldDef.Check("Acessos", "acEsq", "À esquerda (X = 0)", "").When(gc),
+                FieldDef.Check("Acessos", "acDir", "À direita (X = comprimento)", "").When(gc),
+                FieldDef.Check("Acessos", "acEscada", "Escada", "Escada reta com os valores iniciais do HN_ESCADA, chegando de frente na face escolhida. O guarda-corpo fica aberto na chegada."),
+                FieldDef.Pick("Acessos", "acFace", "Face onde a escada chega", () => Faces, "").When(esc),
+                FieldDef.Num("Acessos", "acPos", "Posição do eixo da escada na face", "mm", "A partir do canto em X = 0 (frente e fundo) ou em Y = 0 (esquerda e direita).").When(esc),
+            });
             fl.AddRange(SupportDef.Fields("Apoios", p => p.Bool("lBase")));
             return fl;
         }
@@ -64,6 +78,8 @@ namespace HnMetal.Core
             p["piso"] = Floors[1]; p.Set("balanco", 50);
             p.Set("cv", false); p["cvOnde"] = "Um vão em cada face"; p["barraCv"] = "BR 5/8\""; p.Set("estic", true);
             p.Set("lBase", true); p.Set("lTopo", true); p["varCap"] = ConnectionDefs.CapVars[0]; p.Set("lSec", true); p["varSec"] = ConnectionDefs.BeamBeamVars[0];
+            p.Set("acGc", false); p.Set("acFrente", true); p.Set("acFundo", true); p.Set("acEsq", true); p.Set("acDir", true);
+            p.Set("acEscada", false); p["acFace"] = Faces[0]; p.Set("acPos", 5000);
             p["chumb"] = Settings.LastAnchor; p["nchumb"] = "4";
             SupportDef.Defaults(p);
             return p;

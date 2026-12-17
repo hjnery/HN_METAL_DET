@@ -138,7 +138,7 @@ namespace HnMetal.Cad
             var miss = snap.Members.Where(m => !covered.Contains(m.Handle)).ToList();
             if (miss.Count > 0)
                 res.Add(new SheetIssue { Sheet = "Conjunto", Severity = Severity.Atencao, Title = $"{miss.Count} peça(s) sem aparecer em vista 2D", Detail = "Ex.: " + string.Join(", ", miss.Take(4).Select(m => m.Data.Profile + " (" + m.Data.KindLabel + ")")) + ". Elas estão só na isométrica; avalie uma vista extra." });
-            foreach (var ct in connTypes.Where(c => !detailed.Contains(c) && c != ConnectionDefs.Turnbuckle && c != ConnectionDefs.Stiffener && ConnectionDefs.Get(c) != null))
+            foreach (var ct in connTypes.Where(c => !detailed.Contains(c) && c != ConnectionDefs.Turnbuckle && c != ConnectionDefs.Stiffener && c != ConnectionDefs.Stair && c != ConnectionDefs.Rail && ConnectionDefs.Get(c) != null))
                 res.Add(new SheetIssue { Sheet = "Conjunto", Severity = Severity.Atencao, Title = "Ligação sem detalhe: " + ConnLabel(ct), Detail = "Esse tipo de ligação existe no modelo mas não tem vista de detalhe." });
             if (res.Count == 0) res.Add(new SheetIssue { Sheet = "Conjunto", Severity = Severity.Info, Title = "Tudo certo", Detail = $"{sheets} pranchas conferidas: escalas, títulos, cotas, carimbo, notas e plotagem." });
             return res;

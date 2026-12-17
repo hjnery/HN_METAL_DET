@@ -498,6 +498,11 @@ namespace HnMetal
         void BracingCmdCore()
         {
             var doc = Doc; var ed = doc.Editor;
+            // 2.13: além do X de sempre, uma barra só — tirante (barra redonda) ou escora de compressão (tubo ou cantoneira)
+            var kt = ed.GetKeywords(Ask.Options("Tipo de contravento", "X Tirante Escora", "X"));
+            if (kt.Status == PromptStatus.Cancel) return;
+            string tipo = kt.Status == PromptStatus.OK ? kt.StringResult : "X";
+            if (tipo != "X") { BraceSingleFlow(doc, tipo == "Escora"); return; }
             string prof = AskProfileKw(ed, "barras do contravento", "BR 5/8\"");
             if (prof == null) return;
             var ko = new PromptKeywordOptions("\nColocar esticadores nas barras [Sim/Nao]", "Sim Nao") { AllowNone = true };
@@ -545,6 +550,55 @@ namespace HnMetal
                 }
                 panels++;
             }
+        }
+
+        /// <summary>Contravento de uma barra por vez: dois cliques por barra, Enter termina.</summary>
+        void BraceSingleFlow(Document doc, bool escora)
+        {
+            var ed = doc.Editor;
+            string def = "BR 5/8\"";
+            if (escora)
+                def = (Catalog.AllProfiles.FirstOrDefault(x => x.Shape == ShapeKind.TC && x.D >= 75 && x.T >= 3) ?? Catalog.AllProfiles.FirstOrDefault(x => x.Shape == ShapeKind.TC))?.Name ?? def;
+            string prof = AskProfileKw(ed, escora ? "escoras de compressão" : "barras do tirante", def);
+            if (prof == null) return;
+            bool rod = Catalog.Find(prof)?.Shape == ShapeKind.BR;
+            if (escora && rod) Msg(ed, "Barra redonda não trabalha comprimida: para escora escolha tubo ou cantoneira. Segue como tirante.");
+            if (rod) escora = false;
+            bool estic = false; ConnParams plate = null;
+            if (rod)
+            {
+                var kr = ed.GetKeywords(Ask.Options("Colocar esticador na barra", "Sim Nao", "Sim"));
+                if (kr.Status == PromptStatus.Cancel) return;
+                estic = kr.Status != PromptStatus.OK || kr.StringResult == "Sim";
+                var kr2 = ed.GetKeywords(Ask.Options("Chapas de contravento nos apoios (chapa soldada + porca)", "Sim Nao", "Sim"));
+                if (kr2.Status == PromptStatus.Cancel) return;
+                if (kr2.Status != PromptStatus.OK || kr2.StringResult == "Sim")
+                {
+                    plate = AskConn(ConnectionDefs.RodPlate, ConnectionDefs.DefaultsRodPlate(Catalog.Find(prof)));
+                    if (plate == null) return;
+                }
+            }
+            int n = 0; var avisos = new List<CheckItem>();
+            while (true)
+            {
+                var p1 = ed.GetPoint(new PromptPointOptions($"\nBarra {n + 1} — primeiro nó (Enter termina): ") { AllowNone = true });
+                if (p1.Status != PromptStatus.OK) break;
+                var p2 = ed.GetPoint(new PromptPointOptions($"\nBarra {n + 1} — segundo nó: ") { UseBasePoint = true, BasePoint = p1.Value });
+                if (p2.Status != PromptStatus.OK) break;
+                Point3d a = p1.Value.TransformBy(ed.CurrentUserCoordinateSystem), b = p2.Value.TransformBy(ed.CurrentUserCoordinateSystem);
+                using (var tr = doc.Database.TransactionManager.StartTransaction())
+                {
+                    DwgStore.EnsureStandardLayers(doc.Database, tr);
+                    var antes = avisos.Count;
+                    var id = Connections.BraceBar(doc.Database, tr, a, b, prof, escora, estic, plate, avisos);
+                    tr.Commit();
+                    if (!id.IsNull) n++;
+                    for (int i = antes; i < avisos.Count; i++) Msg(ed, avisos[i].Text);
+                }
+            }
+            Msg(ed, escora
+                ? $"{n} escora(s) {prof} criada(s). As pontas saem sem ligação: use HN_TUBOCHAPA (tubo) ou HN_GUSSET (cantoneira)."
+                : $"{n} tirante(s) {prof} criado(s)." + (plate != null ? " Pontas sem pilar/viga a menos de 600 mm ficaram sem chapa." : ""));
         }
 
         [CommandMethod("HN_CHAPACONTRAVENTO")]
@@ -755,6 +809,13 @@ namespace HnMetal
                     if (ckp == null) { if (ed != null) Msg(ed, "A posição da chapa não está gravada. Apague e lance de novo."); return null; }
                     if (Aceita(ckp)) tr.Commit();
                     return ckp;
+                }
+                if (pd.ConnType == ConnectionDefs.Stair || pd.ConnType == ConnectionDefs.Rail)   // escada e guarda-corpo: refaz perfis e chapas
+                {
+                    var cka = Connections.RebuildFree212(db, tr, pd.ConnType, connId, p, Connections.NewId());
+                    if (cka == null) { if (ed != null) Msg(ed, "A posição não está gravada. Apague e lance de novo."); return null; }
+                    if (Aceita(cka)) tr.Commit();
+                    return cka;
                 }
                 if (pd.ConnType == ConnectionDefs.ContourPlate || pd.ConnType == ConnectionDefs.TaperBeam)   // também sem hospedeira
                 {

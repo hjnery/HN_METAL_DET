@@ -52,7 +52,11 @@ namespace HnMetal.UI
             P(TabModelo, "Assistentes", Fam.Assistente);
             A("galpao", "HN_GALPAO", "Galpão", "Pórticos, terças, correntes, contraventos, telhas e ligações de uma vez.", true);
             A("cobertura", "HN_COBERTURA", "Cobertura", "Treliças, terças, travamentos e telhas sobre os apoios que você indicar.", true);
-            A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso e ligações.", true);
+            A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso, ligações, guarda-corpo e escada.", true);
+            A("escada", "HN_ESCADA", "Escada", "Escada reta, em L ou em U: longarinas, degraus de chapa dobrada, patamar e guarda-corpo.");
+            A("beiral", "HN_BEIRAL", "Beiral", "Prolonga as vigas da borda além do apoio, com terças no balanço, mão-francesa e testeira.");
+            A("telhascurvas", "HN_TELHASCURVAS", "Telhas calandradas", "Telha curva sobre as terças de um arco, com o raio de calandragem na lista.");
+            A("guardacorpo", "HN_GUARDACORPO", "Guarda-corpo", "Montantes, corrimão, travessa intermediária e rodapé ao longo de um caminho ou de uma viga.");
 
             P(TabModelo, "Perfis", Fam.Modelar);
             A("pilar", "HN_PILAR", "Pilar", "Clique a posição em planta. O pilar vai da base ao topo escolhidos.", true);
@@ -92,7 +96,7 @@ namespace HnMetal.UI
             A("longarina", "HN_LONGARINA", "Longarina", "Ue por fora do pilar, com suporte soldado e 2 parafusos.");
             A("agulha", "HN_AGULHA", "Agulha / escora", "Corrente rígida ou escora; confere L/r ≤ 200.");
             A("correntes", "HN_CORRENTES", "Correntes", "Barras redondas entre as terças de uma água.");
-            A("contravento", "HN_CONTRAVENTO", "Contravento X", "Clique os 4 cantos do painel: X com esticadores.");
+            A("contravento", "HN_CONTRAVENTO", "Contravento", "X de barras (4 cantos do painel), tirante de uma barra ou escora de compressão (2 nós).");
             A("contraventox", "HN_CONTRAVENTOX", "Contravento X (cantoneira)", "Cantoneira: uma diagonal inteira, a outra cortada na chapa central, gusset nas 4 pontas.");
             A("maofrancesa", "HN_MAOFRANCESA", "Mão-francesa", "Cantoneiras travando o banzo inferior nas terças.");
             A("esticador", "HN_ESTICADOR", "Esticador", "Esticador no meio das barras redondas selecionadas.");
@@ -110,8 +114,11 @@ namespace HnMetal.UI
             A("cumeeira", "HN_CUMEEIRA", "Cumeeira", "Emenda de topo com duas chapas parafusadas.");
             A("gusset", "HN_GUSSET", "Gusset", "Chapa para contravento, agulha ou mão-francesa.");
             A("emenda", "HN_EMENDA", "Emenda", "Duas peças de topo: talas (I/H, U), talas de cantoneira ou flanges de tubo. Enter corta a peça num ponto e emenda ali.");
-            A("consolo", "HN_CONSOLO", "Consolo", "Assento com nervura soldado no pilar; a viga apoia e é parafusada.");
-            A("tubochapa", "HN_TUBOCHAPA", "Tubo com chapa", "Chapa de ponta no tubo (rasgo ou tampa) e gusset soldada no apoio.");
+            A("consolo", "HN_CONSOLO", "Consolo", "Apoio de viga no pilar: assento de chapas com nervura ou toco de perfil I. A viga apoia e é parafusada.");
+            A("tubochapa", "HN_TUBOCHAPA", "Tubo com chapa", "Chapa de ponta no tubo (rasgo ou tampa) ou ponta amassada, e gusset soldada no apoio.");
+            A("vigaconcreto", "HN_VIGACONCRETO", "Viga em concreto", "Viga metálica apoiada sobre concreto: chapa de apoio, graute e chumbadores pela mesa de baixo.");
+            A("flange", "HN_FLANGE", "Flange", "Chapa de flange na ponta de um tubo ou perfil, redonda ou retangular, com furação; opcionalmente com o contraflange e os parafusos.");
+            A("travejamento", "HN_TRAVEJAMENTO", "Travejamento", "Dois perfis paralelos unidos por presilhas ou por diagonais de barra chata.");
             A("inserto", "HN_INSERTO", "Inserto em concreto", "Chapa com barras de ancoragem na face do concreto; a viga chega por chapa simples ou consolo.");
             A("suporteterca", "HN_SUPORTETERCA", "Suporte de terça", "Um suporte em cada cruzamento de terça com viga ou banzo.");
             A("enrijecedor", "HN_ENRIJECEDOR", "Enrijecedores", "No perfil I, no ponto clicado. Confere b/t.");

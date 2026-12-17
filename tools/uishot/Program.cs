@@ -60,6 +60,24 @@ static class P {
         J("lig22_inserto", ConnectionDefs.Insert, ConnectionDefs.DefaultsInsert(w));
         var ic = ConnectionDefs.DefaultsInsert(w); ic["apoio"] = ConnectionDefs.InsertSupports[1];
         J("lig22_inserto_consolo", ConnectionDefs.Insert, ic);
+        // ligações da 2.11
+        var tcr = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.TC && x.D >= 100);
+        var uu = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.U && x.D >= 150);
+        J("lig211_consolo_toco", ConnectionDefs.StubBracket, ConnectionDefs.DefaultsStubBracket(w));
+        J("lig211_viga_concreto", ConnectionDefs.BeamOnConcrete, ConnectionDefs.DefaultsBeamOnConcrete(w));
+        J("lig211_flange", ConnectionDefs.Flange, ConnectionDefs.DefaultsFlange(tcr));
+        var am = ConnectionDefs.DefaultsTubePlate(tcr); am["var"] = ConnectionDefs.TubeFlat; am.Set("nl", 1); am.Set("wp", 150);
+        J("lig211_tubo_amassado", ConnectionDefs.TubePlate, am);
+        var bt = ConnectionDefs.DefaultsBatten(uu); bt.Set("_dist", 400); bt.Set("_paralelo", 1); bt.Set("_wchapa", 380 + uu.Bf); bt.Set("_n", 3); bt.Set("_passo", 712);
+        J("lig211_travejamento", ConnectionDefs.Batten, bt);
+        J("mac212_escada", ConnectionDefs.Stair, ConnectionDefs.DefaultsStair(3060));
+        var esU = ConnectionDefs.DefaultsStair(3060); esU["tipo"] = "Em U";
+        J("mac212_escada_u", ConnectionDefs.Stair, esU);
+        J("mac212_guardacorpo", ConnectionDefs.Rail, ConnectionDefs.DefaultsRail());
+        var bei = ConnectionDefs.DefaultsEave(); bei["estrutura"] = ConnectionDefs.EaveTypes[2]; bei.Set("nTer", 2); bei.Set("testeira", true); bei.Set("_n", 6); bei.Set("_incl", 10);
+        J("mac213_beiral", ConnectionDefs.Eave, bei);
+        var tc = ConnectionDefs.DefaultsCurvedSheets(); tc.Set("_R", 18250); tc.Set("_arco", 21480); tc.Set("_n", 15); tc.Set("_desvio", 1);
+        J("mac213_telhascurvas", ConnectionDefs.CurvedSheets, tc);
         J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
         J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));

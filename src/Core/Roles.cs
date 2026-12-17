@@ -13,13 +13,17 @@ namespace HnMetal.Core
         public const string Pilar = "Pilar", PilarTrel = "Pilar treliçado", PilarOitao = "Pilar de oitão", Viga = "Viga",
             BanzoSup = "Banzo superior", BanzoInf = "Banzo inferior", Diagonal = "Diagonal", Montante = "Montante",
             Terca = "Terça", Frechal = "Frechal", Longarina = "Longarina", Corrente = "Corrente", Tirante = "Tirante",
-            Agulha = "Agulha", Contravento = "Contravento", MaoFrancesa = "Mão-francesa", Barra = "Barra";
+            Agulha = "Agulha", Contravento = "Contravento", MaoFrancesa = "Mão-francesa", Barra = "Barra",
+            Escada = "Escada", GuardaCorpo = "Guarda-corpo";
 
         public static readonly string[] All =
         {
             Pilar, PilarTrel, PilarOitao, Viga, BanzoSup, BanzoInf, Diagonal, Montante, Terca, Frechal, Longarina,
-            Corrente, Tirante, Agulha, Contravento, MaoFrancesa, Barra
+            Corrente, Tirante, Agulha, Contravento, MaoFrancesa, Barra, Escada, GuardaCorpo
         };
+
+        /// <summary>Peças das macros de acesso (escada e guarda-corpo): ficam fora das regras de estrutura da auditoria.</summary>
+        public static bool Acesso(string role) => role == Escada || role == GuardaCorpo;
 
         // camadas
         public const string LyPilares = "HN_PILARES", LyPilaresTrel = "HN_PILARES_TRELICADOS", LyOitao = "HN_PILARES_OITAO",

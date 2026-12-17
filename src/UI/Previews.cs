@@ -379,7 +379,12 @@ namespace HnMetal.UI
                 case ConnectionDefs.Gusset: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
                 case ConnectionDefs.Splice: case ConnectionDefs.SpliceL: case ConnectionDefs.Bracket: case ConnectionDefs.TubePlate:
                 case ConnectionDefs.FlangePlates: case ConnectionDefs.XPlate: case ConnectionDefs.Studs: case ConnectionDefs.LoosePlate: case ConnectionDefs.ContourPlate: case ConnectionDefs.TaperBeam:
+                case ConnectionDefs.StubBracket: case ConnectionDefs.BeamOnConcrete: case ConnectionDefs.Flange: case ConnectionDefs.Batten:
+                case ConnectionDefs.CurvedSheets:
+                case ConnectionDefs.Rail:
                     return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
+                case ConnectionDefs.Eave: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["estrutura"]));
+                case ConnectionDefs.Stair: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["tipo"]));
                 case ConnectionDefs.SpliceTube: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["nerv"]));
                 case ConnectionDefs.Insert: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["apoio"]));
                 default: return null;

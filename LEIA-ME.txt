@@ -2,6 +2,70 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.13.0 — CONTRAVENTO TIRANTE E ESCORA, BEIRAL E TELHAS CALANDRADAS (17/12/2026)
+  Proposta aprovada em 17/12/2026 (imagens 3 e 4; beiral sem aviso de balanço). Conferido só fora do CAD
+  (347 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 175 a 182. Só verificações
+  construtivas; resistência continua fora do programa.
+  M-05  HN_CONTRAVENTO pergunta o tipo: X (como antes, 4 cantos do painel), Tirante (uma barra redonda entre 2
+        nós, com esticador e chapas de contravento opcionais) ou Escora (tubo ou cantoneira entre 2 nós). A escora
+        entra como peça comprimida (função Agulha) e avisa quando L/r passa de 200, o limite que a auditoria já usa.
+  M-06  HN_BEIRAL: selecione as vigas ou banzos da borda e clique um ponto do lado do beiral. Balanço medido na
+        horizontal (1000 mm), estrutura Prolongar a viga, Toco (peça separada do mesmo perfil) ou Prolongar +
+        mão-francesa (a 45°, até o prumo da ponta antiga), terças no balanço (quantidade e distância da ponta) e
+        testeira entre as pontas. Sem aviso de balanço grande (decisão do dono).
+  M-07  HN_TELHASCURVAS: selecione as terças de uma cobertura em arco. O raio sai do arco que passa pelo topo das
+        terças e aparece na janela. Telha da mesma tabela dos assistentes, comprimento máximo da peça (12000),
+        transpasse (200) e avanços. A telha entra na lista como "calandrada R x,xx m · L xxxx mm".
+  M-08  catalogo\telhas.csv ganhou a coluna opcional raio_min (raio mínimo de calandragem, em mm). Vazia: a janela
+        só lembra de conferir com o fabricante. Preenchida: avisa quando o raio do arco é menor.
+  Diferenças para as imagens da proposta: a escora sai sem ligação nas pontas (use HN_TUBOCHAPA ou HN_GUSSET
+  depois) e o perfil "2L" depende do que há no catálogo; tirante e escora são lançados por 2 nós (não pelos 4 do
+  painel); o beiral não aceita "uma água" inteira (só as vigas selecionadas), a mão-francesa e o toco saem sem
+  ligação e a testeira fica no eixo das pontas; nas telhas calandradas não se clica "a cobertura em arco" (só as
+  terças), a telha cobre a largura inteira numa peça só por trecho de arco (como nas telhas dos assistentes) e as
+  peças se sobrepõem no desenho no transpasse; beiral e telhas calandradas não são editáveis (apague e refaça).
+
+NOVO NA 2.12.0 — ESCADA, GUARDA-CORPO E ACESSOS DO MEZANINO (17/12/2026)
+  Proposta aprovada em 17/12/2026 (escada reta, em L e em U; NR-12; soldada de fábrica; degrau de chapa xadrez
+  dobrada). Conferido só fora do CAD (335 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos
+  165 a 174. Os avisos da NR-12 são de atenção e não impedem de gerar; resistência continua fora do programa.
+  M-01  HN_ESCADA: clique o pé e a chegada (o desnível e o ângulo inicial saem dos cliques). Tipos Reta, Em L e
+        Em U (giro à esquerda ou à direita). Cria 2 longarinas U por lance, degraus de chapa xadrez dobrada, patamar
+        intermediário (quadro de U, piso de chapa, 4 pilaretes com chapa de base), patamar no topo opcional, chapas
+        de base e de topo com 2 furos Ø 18 e guarda-corpo. Avisos NR-12: ângulo 20° a 45°, largura mínima 600,
+        espelho até 250, piso mínimo 150, patamar a cada 3,00 m de desnível.
+  M-02  HN_GUARDACORPO: clique os pontos do caminho no nível do piso, ou escolha "Viga" e clique a viga de borda.
+        Montantes em vãos iguais (até 1500), corrimão em módulos (até 6000), 0, 1 ou 2 travessas, rodapé de chapa
+        (só em trecho horizontal, à esquerda do sentido clicado) e chapa de pé opcional com 2 furos Ø 14.
+        Avisos NR-12: corrimão de 1100 a 1200, travessa a 700, rodapé de 200.
+  M-03  HN_MEZANINO, seção nova "Acessos": guarda-corpo nas bordas (face por face) e escada reta chegando de frente
+        na face escolhida, com o guarda-corpo aberto na chegada. Com tudo desmarcado o assistente gera o mesmo de antes.
+  M-04  HN_EDITARLIGACAO numa chapa da escada ou do guarda-corpo abre a janela e refaz o conjunto inteiro (perfis e
+        chapas) no mesmo lugar. Escada e guarda-corpo ficam fora das regras de estrutura da auditoria.
+  Diferenças para as imagens da proposta: longarina só em perfil U (não em chapa) e degrau só de chapa dobrada
+  (não de grade); as pontas das longarinas saem sem corte em ângulo; o corrimão não é contínuo entre lance e
+  patamar (cada trecho tem o seu, as pontas se encontram); no mezanino a escada é sempre reta e de frente para a
+  face (sem a opção "paralela" e sem patamar intermediário automático acima de 3,00 m: o aviso aparece e você troca
+  para L ou U no HN_EDITARLIGACAO); o guarda-corpo não segue longarina de escada já pronta (só pontos ou viga);
+  guarda-corpo sem rodapé e sem chapa de pé não guarda os parâmetros (não dá para editar, só refazer).
+
+NOVO NA 2.11.0 — CINCO LIGAÇÕES NOVAS (17/12/2026)
+  Proposta aprovada em 16/12/2026. Conferido só fora do CAD (313 testes + compilação contra o ZWCAD 2025).
+  Falta ver no ZWCAD: passos 157 a 164. Só verificações construtivas; resistência continua fora do programa.
+  L-01  Consolo em toco de perfil: HN_CONSOLO pergunta "Tipo de consolo [Chapas/Toco]". Toco = pedaço de perfil I
+        soldado no pilar, viga parafusada na mesa do toco, enrijecedor no toco e (opcional) no pilar.
+  L-02  HN_VIGACONCRETO: viga I/H apoiada sobre concreto, com chapa de apoio, graute, 2 ou 4 chumbadores pela
+        mesa de baixo, enrijecedor de apoio e bloco de representação. Chumbadores com os mesmos mínimos da placa
+        de base (embutimento 12 d = erro; menos de 6 d da borda do concreto = atenção).
+  L-03  HN_FLANGE: flange redondo ou retangular na ponta de tubo ou perfil, com furação; opção de contraflange com
+        os parafusos. A face de fora fica na ponta original (a peça recua a espessura). Vazado só em tubo redondo.
+  L-04  Tubo de ponta amassada: nova solução "Ponta amassada (sem chapa)" no HN_TUBOCHAPA, só tubo redondo.
+        ATENÇÃO: o comprimento de corte do tubo na lista NÃO inclui a ponta amassada; a janela diz quanto somar.
+  L-05  HN_TRAVEJAMENTO: dois perfis paralelos unidos por presilhas, treliçado simples ou em X (barra chata),
+        em uma ou duas faces. Passo 0 = mesma regra das presilhas da treliça.
+  Diferenças para as imagens da proposta: o tipo do consolo é perguntado na linha de comando (não é campo da
+  janela); o travejamento é só soldado; o toco entra na lista como chapa "Toco <perfil> x L" com o peso do perfil.
+
 NOVO NA 2.10.4 — PRANCHAS, PALETA ESTREITA E ACERTOS DO TESTE (16/12/2026)
   Tudo conferido só fora do CAD (290 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos 146 a 156.
   E-01  Pranchas, largura dos textos (T-13): cada texto grava o fator de largura 0,9 (antes só o estilo tinha, e o

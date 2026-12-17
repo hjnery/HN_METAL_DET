@@ -288,3 +288,44 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
 | 154 | Apagar algumas correntes, `HN_VERIFICAR_ESTRUTURA` › corrigir | As correntes recriadas chegam cada uma no seu furo (desencontradas). |
 | 155 | Viga com chapa de topo no pilar; criar um consolo em outro nó e propagar | O consolo não é criado nas pontas que já têm chapa de topo. |
 | 156 | `HN_VISTAPECA` › Ponta numa diagonal de treliça montada | Só a peça aparece, com a seção visível; a mensagem ensina a voltar (botão direito › Isolar › Encerrar isolamento). |
+
+## Versão 2.11.0 — cinco ligações novas (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 157 | `HN_CONSOLO`, viga W chegando na mesa de um pilar W, tipo **Toco** | A viga recua a folga; o toco fica sob a viga, encostado no pilar, com 2 parafusos na mesa e um par de enrijecedores. Com "Enrijecedores no pilar", 2 pares no pilar na altura das mesas do toco. |
+| 158 | `HN_CONSOLO`, Enter no tipo (Chapas) | Consolo de chapas igual ao de antes. |
+| 159 | `HN_VIGACONCRETO` na ponta de uma viga W horizontal, com 4 chumbadores, enrijecedor e "Desenhar o concreto" | Chapa de apoio sob a mesa, graute, 4 chumbadores atravessando a mesa de baixo, bloco. Comprimento 150 no chumbador: erro de embutimento. |
+| 160 | `HN_FLANGE` na ponta de um tubo redondo, depois com contraflange | Flange redondo com a face de fora na ponta original; o tubo recua a espessura. Com contraflange: segundo flange e os parafusos. |
+| 161 | `HN_EDITARLIGACAO` no flange › abertura "Vazado" | O tubo volta a atravessar o flange (ponta na face de fora); flange com furo central. |
+| 162 | `HN_FLANGE` num perfil W e num tubo retangular | Flange retangular cobrindo a seção, 4 furos fora da peça. |
+| 163 | `HN_TUBOCHAPA` em tubo redondo, solução "Ponta amassada", 1 linha de parafusos | Sem chapa de ponta nem tampa: ponta achatada com os furos, parafusada na gusset. Aviso do comprimento a somar no corte. Em tubo quadrado: erro "só para tubo redondo". |
+| 164 | `HN_TRAVEJAMENTO` em dois U paralelos: Presilhas, depois Treliçado simples e em X (editar) | Chapas de extremidade e presilhas nas duas faces; no treliçado, diagonais de barra chata entre as chapas de ponta. Lista de material com as chapas. Perfis não paralelos: recusa. |
+
+## Versão 2.12.0 — escada, guarda-corpo e acessos do mezanino (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 165 | `HN_ESCADA`: clique o pé no piso e a chegada 3000 acima; Aplicar com os valores propostos | Escada reta: 2 longarinas U com as abas para fora, degraus de chapa dobrada entre elas, 2 chapas de base no piso e 2 de topo na chegada, guarda-corpo nos dois lados. A janela mostra o aviso da NR-12 de patamar se o desnível passar de 3,00 m. |
+| 166 | `HN_ESCADA`, tipo **Em L**, giro Esquerda e depois Direita | Primeiro lance, patamar com 4 pilaretes e chapas de base, segundo lance saindo para o lado do giro. Guarda-corpo do patamar nas bordas livres, com rodapé; nada atravessando a passagem. |
+| 167 | `HN_ESCADA`, tipo **Em U**, vão entre lances 100 | Segundo lance voltando ao lado do primeiro; patamar da largura dos dois lances mais o vão. |
+| 168 | `HN_ESCADA` reta com "Patamar no topo" | Plataforma na chegada sem pilaretes, com guarda-corpo nas laterais; aviso para ligar as vigas à estrutura; sem chapa de topo. |
+| 169 | `HN_EDITARLIGACAO` clicando um degrau da escada › trocar Reta por Em U e a largura | A escada inteira é refeita no mesmo pé e sentido: os perfis antigos somem, sem sobras nem peças duplicadas. |
+| 170 | `HN_GUARDACORPO` › Pontos: 3 pontos em L no piso de um mezanino | Montantes em vãos iguais, um só no canto; corrimão por cima, travessa a 700, rodapé de 200 à esquerda do sentido clicado. |
+| 171 | `HN_GUARDACORPO` › Viga: clique uma viga de borda; pé "Chapa de pé parafusada" | Guarda-corpo no topo da viga; chapa 100 × 100 com 2 furos sob cada montante. |
+| 172 | `HN_EDITARLIGACAO` no rodapé do guarda-corpo › 2 travessas e vão de 1000 | Guarda-corpo refeito no mesmo caminho. |
+| 173 | `HN_MEZANINO` › Acessos: guarda-corpo em todas as faces e escada na frente, posição 2500 | Escada reta de fora para dentro, chegando na borda do piso; guarda-corpo em volta com a abertura na chegada. Com Acessos desmarcado: igual ao de antes. |
+| 174 | `HN_AUDITORIA` e `HN_LISTAMATERIAL` no modelo do passo 173 | A auditoria não acusa nó desencontrado, ponta solta nem esbeltez nas peças da escada e do guarda-corpo. A lista traz longarinas, tubos, degraus, piso, rodapé e chapas. |
+
+## Versão 2.13.0 — contravento tirante e escora, beiral e telhas calandradas (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 175 | `HN_CONTRAVENTO` › Enter (X) num painel de 4 cantos | A pergunta nova "Tipo de contravento [X/Tirante/Escora]" aparece uma vez só, com X como padrão; o X sai igual ao de antes. |
+| 176 | `HN_CONTRAVENTO` › **Tirante**, esticador Sim, chapas Sim; clique 2 nós em pilares; repita em outro painel; Enter | Uma barra redonda por par de cliques, com esticador no meio e chapa de contravento nas pontas que encostam em pilar ou viga. |
+| 177 | `HN_CONTRAVENTO` › **Escora**, tubo proposto; clique 2 nós a 6 m um do outro | Tubo entre os nós, na camada das agulhas/escoras. Se L/r passar de 200 aparece o aviso na linha de comando. No fim, lembrete de fazer as ligações das pontas. |
+| 178 | `HN_BEIRAL`: selecione as vigas de cobertura de uma fachada, clique fora do galpão desse lado; Aplicar com os valores propostos | Todas as vigas crescem 1000 mm na horizontal (seguindo a inclinação) do lado clicado; uma linha de terças a 100 mm da ponta. A outra ponta das vigas não se mexe. |
+| 179 | `HN_BEIRAL` com **Toco** e depois com **Prolongar + mão-francesa**, 2 terças e testeira | Toco: peça separada do mesmo perfil, com a seção alinhada à da viga. Mão-francesa: barra a 45° da viga até o prumo da ponta antiga. Testeira ligando as pontas. Avisos de que saem sem ligação. |
+| 180 | `HN_TELHASCURVAS` nas terças de uma cobertura em arco (`HN_COBERTURA`, forma em arco, sem telhas) | A janela mostra o raio do arco e quantas peças saem. Aplicar: telha curva encostada no topo das terças, na largura das terças mais o avanço lateral. |
+| 181 | `HN_TELHASCURVAS` com comprimento máximo 6000 | Mais de uma peça no sentido do arco, com 200 mm de transpasse. `HN_LISTAMATERIAL`: telha "calandrada R x,xx m · L xxxx mm", com área e peso. |
+| 182 | `HN_TELHASCURVAS` em terças de uma água reta | Mensagem de que as terças estão num plano; nada é criado. |
