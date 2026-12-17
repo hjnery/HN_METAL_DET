@@ -52,7 +52,9 @@ namespace HnMetal.UI
             P(TabModelo, "Assistentes", Fam.Assistente);
             A("galpao", "HN_GALPAO", "Galpão", "Pórticos, terças, correntes, contraventos, telhas e ligações de uma vez.", true);
             A("cobertura", "HN_COBERTURA", "Cobertura", "Treliças, terças, travamentos e telhas sobre os apoios que você indicar.", true);
-            A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso e ligações.", true);
+            A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso, ligações, guarda-corpo e escada.", true);
+            A("escada", "HN_ESCADA", "Escada", "Escada reta, em L ou em U: longarinas, degraus de chapa dobrada, patamar e guarda-corpo.");
+            A("guardacorpo", "HN_GUARDACORPO", "Guarda-corpo", "Montantes, corrimão, travessa intermediária e rodapé ao longo de um caminho ou de uma viga.");
 
             P(TabModelo, "Perfis", Fam.Modelar);
             A("pilar", "HN_PILAR", "Pilar", "Clique a posição em planta. O pilar vai da base ao topo escolhidos.", true);

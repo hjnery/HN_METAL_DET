@@ -756,6 +756,13 @@ namespace HnMetal
                     if (Aceita(ckp)) tr.Commit();
                     return ckp;
                 }
+                if (pd.ConnType == ConnectionDefs.Stair || pd.ConnType == ConnectionDefs.Rail)   // escada e guarda-corpo: refaz perfis e chapas
+                {
+                    var cka = Connections.RebuildFree212(db, tr, pd.ConnType, connId, p, Connections.NewId());
+                    if (cka == null) { if (ed != null) Msg(ed, "A posição não está gravada. Apague e lance de novo."); return null; }
+                    if (Aceita(cka)) tr.Commit();
+                    return cka;
+                }
                 if (pd.ConnType == ConnectionDefs.ContourPlate || pd.ConnType == ConnectionDefs.TaperBeam)   // também sem hospedeira
                 {
                     var ckf = Connections.RebuildFree27(db, tr, pd.ConnType, connId, p, Connections.NewId());

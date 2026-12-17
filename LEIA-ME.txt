@@ -2,6 +2,30 @@ HN METAL DET 1.3 — plugin de detalhamento de estruturas metálicas para ZWCAD 
 HN Engenharia — uso interno
 =============================================================
 
+NOVO NA 2.12.0 — ESCADA, GUARDA-CORPO E ACESSOS DO MEZANINO (17/12/2026)
+  Proposta aprovada em 17/12/2026 (escada reta, em L e em U; NR-12; soldada de fábrica; degrau de chapa xadrez
+  dobrada). Conferido só fora do CAD (335 testes + compilação contra o ZWCAD 2025). Falta ver no ZWCAD: passos
+  165 a 174. Os avisos da NR-12 são de atenção e não impedem de gerar; resistência continua fora do programa.
+  M-01  HN_ESCADA: clique o pé e a chegada (o desnível e o ângulo inicial saem dos cliques). Tipos Reta, Em L e
+        Em U (giro à esquerda ou à direita). Cria 2 longarinas U por lance, degraus de chapa xadrez dobrada, patamar
+        intermediário (quadro de U, piso de chapa, 4 pilaretes com chapa de base), patamar no topo opcional, chapas
+        de base e de topo com 2 furos Ø 18 e guarda-corpo. Avisos NR-12: ângulo 20° a 45°, largura mínima 600,
+        espelho até 250, piso mínimo 150, patamar a cada 3,00 m de desnível.
+  M-02  HN_GUARDACORPO: clique os pontos do caminho no nível do piso, ou escolha "Viga" e clique a viga de borda.
+        Montantes em vãos iguais (até 1500), corrimão em módulos (até 6000), 0, 1 ou 2 travessas, rodapé de chapa
+        (só em trecho horizontal, à esquerda do sentido clicado) e chapa de pé opcional com 2 furos Ø 14.
+        Avisos NR-12: corrimão de 1100 a 1200, travessa a 700, rodapé de 200.
+  M-03  HN_MEZANINO, seção nova "Acessos": guarda-corpo nas bordas (face por face) e escada reta chegando de frente
+        na face escolhida, com o guarda-corpo aberto na chegada. Com tudo desmarcado o assistente gera o mesmo de antes.
+  M-04  HN_EDITARLIGACAO numa chapa da escada ou do guarda-corpo abre a janela e refaz o conjunto inteiro (perfis e
+        chapas) no mesmo lugar. Escada e guarda-corpo ficam fora das regras de estrutura da auditoria.
+  Diferenças para as imagens da proposta: longarina só em perfil U (não em chapa) e degrau só de chapa dobrada
+  (não de grade); as pontas das longarinas saem sem corte em ângulo; o corrimão não é contínuo entre lance e
+  patamar (cada trecho tem o seu, as pontas se encontram); no mezanino a escada é sempre reta e de frente para a
+  face (sem a opção "paralela" e sem patamar intermediário automático acima de 3,00 m: o aviso aparece e você troca
+  para L ou U no HN_EDITARLIGACAO); o guarda-corpo não segue longarina de escada já pronta (só pontos ou viga);
+  guarda-corpo sem rodapé e sem chapa de pé não guarda os parâmetros (não dá para editar, só refazer).
+
 NOVO NA 2.11.0 — CINCO LIGAÇÕES NOVAS (17/12/2026)
   Proposta aprovada em 16/12/2026. Conferido só fora do CAD (313 testes + compilação contra o ZWCAD 2025).
   Falta ver no ZWCAD: passos 157 a 164. Só verificações construtivas; resistência continua fora do programa.

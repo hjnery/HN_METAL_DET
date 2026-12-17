@@ -158,6 +158,8 @@ namespace HnMetal.UI
             Tiles("HN_BIBLIOTECAS", "HN_IMPORTAR_CYPE", "HN_MOVEREIXO", "HN_EXPORTARIFC");
             Sec("ASSISTENTES");
             Tiles("HN_GALPAO", "HN_COBERTURA", "HN_MEZANINO");
+            Sec("ACESSOS");
+            Tiles("HN_ESCADA", "HN_GUARDACORPO");
             Note("Os assistentes criam a estrutura inteira de uma vez; tudo vira peça comum, que você edita depois.");
 
             // ===== 2 MODELO

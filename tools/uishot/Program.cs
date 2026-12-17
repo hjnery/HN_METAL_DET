@@ -70,6 +70,10 @@ static class P {
         J("lig211_tubo_amassado", ConnectionDefs.TubePlate, am);
         var bt = ConnectionDefs.DefaultsBatten(uu); bt.Set("_dist", 400); bt.Set("_paralelo", 1); bt.Set("_wchapa", 380 + uu.Bf); bt.Set("_n", 3); bt.Set("_passo", 712);
         J("lig211_travejamento", ConnectionDefs.Batten, bt);
+        J("mac212_escada", ConnectionDefs.Stair, ConnectionDefs.DefaultsStair(3060));
+        var esU = ConnectionDefs.DefaultsStair(3060); esU["tipo"] = "Em U";
+        J("mac212_escada_u", ConnectionDefs.Stair, esU);
+        J("mac212_guardacorpo", ConnectionDefs.Rail, ConnectionDefs.DefaultsRail());
         J("v23_talas_mesa", ConnectionDefs.FlangePlates, ConnectionDefs.DefaultsFlangePlates(w));
         J("v23_chapa_x", ConnectionDefs.XPlate, ConnectionDefs.DefaultsXPlate(ll));
         J("v25_conectores", ConnectionDefs.Studs, ConnectionDefs.DefaultsStuds(w));

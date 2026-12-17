@@ -301,3 +301,18 @@ Resultado em 16/12/2026, no ZWCAD 2025 do escritório (2.10.2 e 2.10.3):
 | 162 | `HN_FLANGE` num perfil W e num tubo retangular | Flange retangular cobrindo a seção, 4 furos fora da peça. |
 | 163 | `HN_TUBOCHAPA` em tubo redondo, solução "Ponta amassada", 1 linha de parafusos | Sem chapa de ponta nem tampa: ponta achatada com os furos, parafusada na gusset. Aviso do comprimento a somar no corte. Em tubo quadrado: erro "só para tubo redondo". |
 | 164 | `HN_TRAVEJAMENTO` em dois U paralelos: Presilhas, depois Treliçado simples e em X (editar) | Chapas de extremidade e presilhas nas duas faces; no treliçado, diagonais de barra chata entre as chapas de ponta. Lista de material com as chapas. Perfis não paralelos: recusa. |
+
+## Versão 2.12.0 — escada, guarda-corpo e acessos do mezanino (só conferidas fora do CAD)
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 165 | `HN_ESCADA`: clique o pé no piso e a chegada 3000 acima; Aplicar com os valores propostos | Escada reta: 2 longarinas U com as abas para fora, degraus de chapa dobrada entre elas, 2 chapas de base no piso e 2 de topo na chegada, guarda-corpo nos dois lados. A janela mostra o aviso da NR-12 de patamar se o desnível passar de 3,00 m. |
+| 166 | `HN_ESCADA`, tipo **Em L**, giro Esquerda e depois Direita | Primeiro lance, patamar com 4 pilaretes e chapas de base, segundo lance saindo para o lado do giro. Guarda-corpo do patamar nas bordas livres, com rodapé; nada atravessando a passagem. |
+| 167 | `HN_ESCADA`, tipo **Em U**, vão entre lances 100 | Segundo lance voltando ao lado do primeiro; patamar da largura dos dois lances mais o vão. |
+| 168 | `HN_ESCADA` reta com "Patamar no topo" | Plataforma na chegada sem pilaretes, com guarda-corpo nas laterais; aviso para ligar as vigas à estrutura; sem chapa de topo. |
+| 169 | `HN_EDITARLIGACAO` clicando um degrau da escada › trocar Reta por Em U e a largura | A escada inteira é refeita no mesmo pé e sentido: os perfis antigos somem, sem sobras nem peças duplicadas. |
+| 170 | `HN_GUARDACORPO` › Pontos: 3 pontos em L no piso de um mezanino | Montantes em vãos iguais, um só no canto; corrimão por cima, travessa a 700, rodapé de 200 à esquerda do sentido clicado. |
+| 171 | `HN_GUARDACORPO` › Viga: clique uma viga de borda; pé "Chapa de pé parafusada" | Guarda-corpo no topo da viga; chapa 100 × 100 com 2 furos sob cada montante. |
+| 172 | `HN_EDITARLIGACAO` no rodapé do guarda-corpo › 2 travessas e vão de 1000 | Guarda-corpo refeito no mesmo caminho. |
+| 173 | `HN_MEZANINO` › Acessos: guarda-corpo em todas as faces e escada na frente, posição 2500 | Escada reta de fora para dentro, chegando na borda do piso; guarda-corpo em volta com a abertura na chegada. Com Acessos desmarcado: igual ao de antes. |
+| 174 | `HN_AUDITORIA` e `HN_LISTAMATERIAL` no modelo do passo 173 | A auditoria não acusa nó desencontrado, ponta solta nem esbeltez nas peças da escada e do guarda-corpo. A lista traz longarinas, tubos, degraus, piso, rodapé e chapas. |

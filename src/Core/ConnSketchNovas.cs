@@ -42,6 +42,8 @@ namespace HnMetal.Core
                 case ConnectionDefs.BeamOnConcrete: BeamOnConcreteSk(d); break;
                 case ConnectionDefs.Flange: FlangeSk(d); break;
                 case ConnectionDefs.Batten: BattenSk(d, v); break;
+                case ConnectionDefs.Stair: StairSk(d, v); break;
+                case ConnectionDefs.Rail: RailSk(d); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
                 case ConnectionDefs.Studs: StudsSk(d); break;
@@ -150,6 +152,54 @@ namespace HnMetal.Core
         }
 
         /// <summary>Dois perfis paralelos em pé, com presilhas ou diagonais entre eles.</summary>
+        /// <summary>Escada: vista lateral da reta; planta da escada em L e em U.</summary>
+        static void StairSk(D d, string v)
+        {
+            v = v ?? "";
+            if (v.StartsWith("Reta") || v == "")
+            {
+                d.Line("thin", 20, 138, 200, 138);                                             // piso de baixo
+                d.Poly("main", 40, 138, 58, 138, 172, 44, 154, 44);                            // longarina
+                for (int i = 1; i <= 6; i++) d.Line("plate", 40 + i * 17, 138 - i * 14.5 + 6, 62 + i * 17, 138 - i * 14.5 + 6);
+                d.Rect(166, 40, 40, 8, "plate");                                               // piso de cima
+                foreach (double x in new[] { 52.0, 105, 158 })
+                {
+                    double y = 138 - (x - 40) * 0.825;
+                    d.Line("rod", x, y, x, y - 36);                                            // montante
+                }
+                d.Line("rod", 52, 92.1, 158, 4.6); d.Line("rod", 52, 108.1, 158, 20.6);         // corrimão e travessa
+                d.Text(22, 150, "desnível / ângulo");
+                return;
+            }
+            bool u = v.EndsWith("U");
+            // planta: primeiro lance sobe para a direita, patamar, segundo lance
+            d.Rect(20, 96, 100, 30, "main"); for (double x = 32; x < 120; x += 12) d.Line("plate", x, 96, x, 126);
+            if (u)
+            {
+                d.Rect(120, 58, 40, 68, "plate");
+                d.Rect(20, 58, 100, 30, "main"); for (double x = 32; x < 120; x += 12) d.Line("plate", x, 58, x, 88);
+                d.Text(24, 140, "sobe →"); d.Text(24, 52, "← sobe");
+            }
+            else
+            {
+                d.Rect(120, 96, 34, 30, "plate");
+                d.Rect(124, 16, 30, 80, "main"); for (double y = 28; y < 96; y += 12) d.Line("plate", 124, y, 154, y);
+                d.Text(24, 140, "sobe →"); d.Text(160, 60, "↑ sobe");
+            }
+            d.Text(126, 140, "patamar");
+        }
+
+        /// <summary>Guarda-corpo em vista: montantes, corrimão, travessa e rodapé.</summary>
+        static void RailSk(D d)
+        {
+            d.Rect(14, 124, 192, 12, "thin");                                                  // piso ou viga
+            d.Rect(14, 30, 192, 5, "main");                                                    // corrimão
+            foreach (double x in new[] { 16.0, 78, 140, 200 }) d.Rect(x, 35, 4, 89, "main");
+            d.Line("rod", 20, 66, 200, 66);                                                    // travessa
+            d.Rect(20, 106, 180, 18, "plate");                                                 // rodapé
+            d.Text(70, 22, "corrimão"); d.Text(84, 60, "travessa"); d.Text(90, 118, "rodapé");
+        }
+
         static void BattenSk(D d, string v)
         {
             d.Rect(70, 6, 12, 138, "main"); d.Rect(138, 6, 12, 138, "main");

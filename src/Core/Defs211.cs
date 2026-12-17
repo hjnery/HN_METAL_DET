@@ -34,13 +34,13 @@ namespace HnMetal.Core
                 case BeamOnConcrete: return BeamOnConcreteDef();
                 case Flange: return FlangeDef();
                 case Batten: return BattenDef();
-                default: return null;
+                default: return Get212(type);
             }
         }
 
         static string Title211(string type) =>
             type == StubBracket ? "Consolo em toco de perfil" : type == BeamOnConcrete ? "Viga apoiada em concreto"
-            : type == Flange ? "Flange" : type == Batten ? "Travejamento" : null;
+            : type == Flange ? "Flange" : type == Batten ? "Travejamento" : Title212(type);
 
         // ================================================================ CONSOLO EM TOCO DE PERFIL
 

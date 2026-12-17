@@ -94,6 +94,8 @@ namespace HnMetal.Core
         public static List<AuditIssue> Run(List<AuditMember> ms, List<AuditPart> parts, ProjectData proj)
         {
             var r = new List<AuditIssue>();
+            // escada e guarda-corpo são acessórios soldados de fábrica: as regras de nó, travamento e esbeltez da estrutura não valem para eles
+            ms = ms.Where(m => !Roles.Acesso(m.Role)).ToList();
             if (ms.Count == 0) return r;
             double zMin = ms.Min(m => Math.Min(m.P1.Z, m.P2.Z));
             var hostsOf = new Dictionary<string, List<string>>();   // tipo de ligação → hospedeiros
