@@ -484,6 +484,7 @@ namespace HnMetal.Core
                 FieldDef.Num("Chapa", "h", "Altura", "mm", "A partir da face de cima da viga."),
                 FieldDef.Num("Chapa", "aba", "Aba deitada (cantoneira/chapa dobrada)", "mm", "").When(p => p["var"].StartsWith("Cantoneira") || p["var"].StartsWith("Chapa dobrada")),
                 FieldDef.Num("Chapa", "e", "Borda (furo × borda da chapa)", "mm", ""),
+                FieldDef.Num("Chapa", "desl", "Deslocamento ao longo da terça", "mm", "Move o suporte inteiro ao longo da terça, a partir do eixo do apoio (negativo = para o outro lado). Com 0, quando a terça termina no apoio, o suporte recua sozinho para não passar da ponta, até onde o apoio deixa."),
                 FieldDef.Pick("Parafusos", "paraf", "Parafuso", BoltNames, "Usual em terças: ASTM A307 1/2\" ou 5/8\"."),
                 FieldDef.Pick("Parafusos", "n", "Parafusos por terça", () => new[] { "1", "2" }, ""),
                 FieldDef.Pick("Parafusos", "parafB", "Parafusos no banzo (2, um de cada lado do enrijecedor)", BoltNames, "Atravessam a aba deitada e a alma do banzo (ou a mesa da viga).").When(CleatBolted),

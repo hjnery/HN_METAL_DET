@@ -15,6 +15,24 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.17.0 — SUPORTE DE TERÇA: DESLOCAMENTO AO LONGO DA TERÇA (18/12/2026)
+  Proposta aprovada por você em 18/12/2026 (imagem, item 4). Conferido só fora do CAD (392 testes + compilação
+  contra o ZWCAD 2025); passos 219 a 221 do roteiro.
+  S-01  HN_SUPORTETERCA: campo novo "Deslocamento ao longo da terça" (mm). Move o suporte inteiro (chapa,
+        parafusos da terça, aba, parafusos do banzo e enrijecedor) a partir do eixo do apoio; negativo vai
+        para o outro lado. O padrão é 0: nada muda nos suportes do meio.
+  S-02  Com deslocamento 0, na terça que TERMINA no apoio (ponta do galpão sem balanço), o suporte recua
+        sozinho para não passar da ponta da terça.
+        ATENÇÃO, diferença para a imagem: no suporte padrão HN (cantoneira parafusada no banzo) o recuo vai só
+        até onde os dois parafusos da aba continuam com a borda mínima no apoio. Em apoio estreito (banzo U
+        150, por exemplo) o suporte ainda passa da ponta e o programa avisa quanto. Nos suportes soldados o
+        recuo é completo.
+        Isso muda a posição do suporte nas pontas das terças dos galpões e coberturas NOVOS; os já gerados
+        não mudam enquanto a ligação não for refeita.
+  S-03  Avisos novos (só construtivos): suporte passando da ponta da terça; com deslocamento digitado,
+        parafusos da aba sem borda no apoio ou centro do suporte fora do apoio.
+  Itens 1, 2 e 3 da imagem (terças em leque, ponta chanfrada, suporte em ângulo): aprovados, ainda não feitos.
+
 NOVO NA 2.16.0 — SUGESTÕES SUAS, "TRELIÇAS E PILARES": AJUSTAR PONTA E NÍVEIS DO PILAR (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem). Conferido só fora do CAD (389 testes + compilação contra o
   ZWCAD 2025 + foto da janela); passos 213 a 218 do roteiro.

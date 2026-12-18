@@ -258,6 +258,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.17.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- Grupo "Terças e suporte de terça" aprovado com imagem (4 itens). Decisões dele: alma da terça em leque **segue a opção "Alma" da janela**; chapa dobrada **acima de 2°** entre as terças; **codificar e testar tudo junto**.
+- **Feito o item 4:** campo `desl` no suporte de terça e recuo automático (`Connections.PurlinCleat`, `_recuo`). No suporte parafusado no banzo o recuo é limitado pela largura do apoio (diferença para a imagem, avisada no LEIA-ME).
+- **Falta (2.18.0):** `HN_TERCAS` com apoios em leque ou sequência (`PurlinMacro.Read` hoje exige paralelos), ponta chanfrada na emenda (corte por plano paralelo ao apoio, folga dividida) e suporte de duas terças em ângulo (chapa dobrada padrão, ou duas chapas; furos medidos da dobra).
+- "Inverter só a selecionada": já é o `HN_INVERTER`; nada a fazer.
+- Passos 219 a 221.
+
 ### Versão 2.16.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - Sugestões dele, grupo "Treliças e pilares", aprovadas com imagem: **`HN_AJUSTARPONTA`** (`Connections.AdjustEnd`, itens 9) e **níveis do pilar** (`MemberData.LevelBase/LevelTop`, `ColumnLevels`, `ColumnLevelOps`, seção na `MemberPropsForm`, pergunta no `HN_NIVEIS`; item 13). Item 10 (abrir como viga) não se aplica: a janela é uma só.
 - Decisões dele: sem campo "Prolongar pontas" nos assistentes; `HN_NIVEIS` **pergunta** se os pilares acompanham.

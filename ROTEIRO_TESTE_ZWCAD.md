@@ -436,3 +436,11 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 216 | `HN_NIVEIS` com N1 0, N2 3000, N3 6000 › `HN_PILAR` › Niveis N1 → N3 › lançar 2 pilares › selecionar um › `HN_PROPRIEDADES` | A janela mostra "Níveis do pilar": Base N1 +0, Topo N3 +0, comprimento 6000, tudo visível sem rolar. |
 | 217 | Na mesma janela: deslocamento da base −100, topo N2 com +50 › Aplicar. Reabrir | O pilar vai de −100 a 3050, no mesmo lugar em planta. Ao reabrir: Base N1 −100, Topo N2 +50. Pilar de galpão gerado antes: mostra o nível mais próximo e a observação de pilar sem nível gravado. |
 | 218 | `HN_NIVEIS`: mudar N3 de 6000 para 6500 › OK | Pergunta se move os pilares presos ao N3; Sim: o topo do pilar que está em N3 sobe 500 e o outro (topo em N2) não muda. Não: nada muda e a janela Propriedades passa a mostrar N3 −500. |
+
+**Passos da 2.17.0 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 219 | Terça passando por cima de uma viga › `HN_SUPORTETERCA` › "Deslocamento ao longo da terça" 60 | O suporte inteiro (chapa, parafusos, aba, enrijecedor) fica 60 mm para um lado do eixo do apoio. Com −60, para o outro. Com 0, centrado como antes. |
+| 220 | Terça que começa exatamente no eixo da viga › `HN_SUPORTETERCA` › tipo "Chapa soldada no apoio", deslocamento 0 | A chapa começa na ponta da terça, sem passar dela. |
+| 221 | `HN_GALPAO` com treliça e sem balanço de oitão: olhar o suporte de terça da primeira e da última treliça | O suporte recuou até onde os parafusos da aba ficam no banzo; se ainda passar da ponta da terça, a lista de verificações da ligação mostra quanto. |

@@ -620,15 +620,6 @@ namespace HnMetal.Cad
             double tc = p.Num("t"), h = p.Num("h"), e = p.Num("e"), yh = p.Num("yfuro"), s = p.Num("s");
             int nb = p.Int("n", 2);
             double e0 = Math.Max(e, 25);
-            var zs = new List<double>();
-            void Side(int sg) { for (int k = 0; k < nb; k++) zs.Add(zc + sg * (e0 + k * s)); }
-            if (sides == 1) Side(1);
-            else if (sides == -1) Side(-1);
-            else if (sides == 2) { Side(1); Side(-1); }
-            else for (int k = 0; k < nb; k++) zs.Add(zc + (k - (nb - 1) / 2.0) * s);
-            double zmin = zs.Min() - e, zmax = zs.Max() + e;
-            if (sides == 1) zmin = Math.Min(zmin, zc - e0);
-            if (sides == -1) zmax = Math.Max(zmax, zc + e0);
             // padrão HN: cantoneira parafusada também no banzo (2 parafusos, um de cada lado do enrijecedor central)
             bool bolted = ConnectionDefs.CleatBolted(p);
             var bB = bolted ? (Catalog.FindBolt(p["parafB"]) ?? b) : null;
@@ -640,8 +631,42 @@ namespace HnMetal.Cad
                 eB = Math.Max(Nbr8800.MinEdge(bB.D), 20);
                 ub = Math.Max(1.5 * bB.D + tc / 2 + 6, Math.Min(supW / 2 - eB, 40));
                 if (ub > supW / 2 - eB + 0.5) checks.Add(new CheckItem(CheckLevel.Atencao, $"Apoio estreito ({N(supW)} mm) para 2 parafusos {bB.Name} na aba: borda menor que a mínima. Use parafuso menor ou a cantoneira soldada."));
-                zmin = Math.Min(zmin, zc - ub - eB); zmax = Math.Max(zmax, zc + ub + eB);
             }
+            // 2.17: o suporte inteiro pode ser deslocado ao longo da terça; zc passa a ser o centro do suporte, zEixo o eixo do apoio
+            double zEixo = zc, desl = p.Num("desl", 0);
+            p["_recuo"] = "";
+            zc += desl;
+            var zs = new List<double>(); double zmin = 0, zmax = 0;
+            void Arranjo()
+            {
+                zs.Clear();
+                void Side(int sg) { for (int k = 0; k < nb; k++) zs.Add(zc + sg * (e0 + k * s)); }
+                if (sides == 1) Side(1);
+                else if (sides == -1) Side(-1);
+                else if (sides == 2) { Side(1); Side(-1); }
+                else for (int k = 0; k < nb; k++) zs.Add(zc + (k - (nb - 1) / 2.0) * s);
+                zmin = zs.Min() - e; zmax = zs.Max() + e;
+                if (sides == 1) zmin = Math.Min(zmin, zc - e0);
+                if (sides == -1) zmax = Math.Max(zmax, zc + e0);
+                if (bolted) { zmin = Math.Min(zmin, zc - ub - eB); zmax = Math.Max(zmax, zc + ub + eB); }
+            }
+            Arranjo();
+            // com deslocamento 0 e a terça terminando no apoio, o suporte recua para não passar da ponta da terça;
+            // na cantoneira parafusada no banzo, só até onde os dois parafusos da aba continuam com borda no apoio
+            if (Math.Abs(desl) < 0.01 && (sides == 1 || sides == -1))
+            {
+                double rec = zmin < -0.5 ? -zmin : zmax > Lp + 0.5 ? Lp - zmax : 0;
+                if (bolted) { double folgaAp = Math.Max(0, supW / 2 - eB - ub); rec = Math.Max(-folgaAp, Math.Min(folgaAp, rec)); }
+                if (Math.Abs(rec) > 0.5) { zc += rec; Arranjo(); p["_recuo"] = rec.ToString("0.#", CultureInfo.InvariantCulture); }
+                if (zmin < -0.5 || zmax > Lp + 0.5)
+                    checks.Add(new CheckItem(CheckLevel.Atencao, $"O suporte passa {N(Math.Max(-zmin, zmax - Lp))} mm da ponta da terça: o apoio não tem largura para recuar mais com os 2 parafusos na aba."));
+            }
+            else if (zmin < -0.5 || zmax > Lp + 0.5)
+                checks.Add(new CheckItem(CheckLevel.Atencao, $"Com esse deslocamento o suporte passa {N(Math.Max(-zmin, zmax - Lp))} mm da ponta da terça."));
+            if (bolted && Math.Abs(zc - zEixo) + ub + eB > supW / 2 + 0.5)
+                checks.Add(new CheckItem(CheckLevel.Atencao, $"Com esse deslocamento os parafusos da aba ficam com borda menor que a mínima no apoio ({N(supW)} mm de largura)."));
+            else if (!bolted && Math.Abs(zc - zEixo) > supW / 2 + 0.5)
+                checks.Add(new CheckItem(CheckLevel.Atencao, $"Com esse deslocamento o centro do suporte sai de cima do apoio ({N(supW)} mm de largura)."));
             double w = zmax - zmin;
 
             double xWeb = -purlin.Bf / 2;               // face externa da alma (U, Ue)
