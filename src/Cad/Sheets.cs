@@ -156,6 +156,7 @@ namespace HnMetal.Cad
             public bool Big;
             public List<Entity> Capture;      // anotações criadas no Model (para levar à escala depois)
             public bool Standalone;           // desenho avulso (HN_DESENHO): tudo no Model, com título, sem viewport, em camadas HND_*
+            public DimTexts DimOcc;           // textos de cota já colocados (para as cotas pequenas não se cobrirem)
         }
 
         /// <summary>
@@ -1472,6 +1473,13 @@ namespace HnMetal.Cad
             var d = new RotatedDimension(rot, a, b, dl, text ?? "", c.Dim);
             Add(c, d, LyCotas);
             d.Dimlfac = scale;
+            // cota pequena: o número não cabe entre as chamadas; fica centrado no trecho, alternando acima e abaixo da linha
+            var t = (c.DimOcc ?? (c.DimOcc = new DimTexts())).Place(x1, y1, x2, y2, line, rot != 0, text, scale, TxCota);
+            if (t != null)
+            {
+                try { d.Dimtmove = 2; d.TextPosition = P(c, t[0], t[1]); d.UsingDefaultTextPosition = false; }
+                catch (System.Exception exD) { Diag.Note(exD); }
+            }
         }
 
         // ------------------------------------------------ lista de material na folha

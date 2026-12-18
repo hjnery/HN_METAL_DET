@@ -26,6 +26,14 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             string oque = parafusos ? "parafusos" : "soldas";
             var geos = ConnCommands.SelectGeos(doc, $"\nSelecione as peças cujas ligações terão os {oque} marcados (Enter = todas as ligações do modelo): ");
+            if (geos.Count == 0)
+            {
+                // Enter sem seleção vale para o modelo inteiro: confirmar antes (uma marcação geral sem querer muda a lista toda)
+                int total = ModelReader.Snapshot(db).Parts.Select(p => p.Data.ConnId).Where(c => !string.IsNullOrEmpty(c)).Distinct().Count();
+                if (total == 0) { Msg(ed, "Nenhuma ligação no modelo ainda."); return; }
+                var kc = ed.GetKeywords(new PromptKeywordOptions($"\nNenhuma peça selecionada. Marcar {oque} de TODAS as {total} ligações do modelo? [Sim/Nao] <Nao>", "Sim Nao") { AllowNone = true });
+                if (kc.Status != PromptStatus.OK || kc.StringResult != "Sim") { Msg(ed, "Nada foi marcado. Rode de novo e selecione as peças."); return; }
+            }
             var ko = new PromptKeywordOptions($"\nOnde ficam {(parafusos ? "os parafusos" : "as soldas")} dessas ligações [Fabrica/Obra/Padrao]", "Fabrica Obra Padrao") { AllowNone = false };
             var kr = ed.GetKeywords(ko);
             if (kr.Status != PromptStatus.OK) return;
@@ -47,7 +55,7 @@ namespace HnMetal
             }
             string onde = site == Erection.Shop ? "de fábrica" : site == Erection.Field ? "de obra" : "no padrão (parafuso em obra, solda na fábrica)";
             Msg(ed, nConn == 0 ? $"Nada mudou: nenhuma ligação da seleção tinha {oque} em outro lugar."
-                               : $"{nConn} ligação(ões) com {oque} {onde} ({nPart} peça(s) marcada(s)). Confira em {(parafusos ? "HN_LISTAPARAFUSOS" : "HN_LISTASOLDAS")}.");
+                               : $"{nConn} ligação(ões) {(geos.Count == 0 ? "(TODAS as do modelo) " : "das peças selecionadas ")}com {oque} {onde} ({nPart} peça(s) marcada(s)). Confira em {(parafusos ? "HN_LISTAPARAFUSOS" : "HN_LISTASOLDAS")}.");
             Msg(ed, "Ao editar a ligação depois (HN_EDITARLIGACAO), ela é refeita e a marcação volta ao padrão: marque de novo.");
         }
 

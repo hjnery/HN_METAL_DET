@@ -53,6 +53,7 @@ namespace HnMetal
             AxisMove.Apply(proj.Grid, eixo.Label, dr.Value);
             Commands.SaveProject(db, proj, true);
             Msg(ed, $"Eixo {eixo.Label} movido {dr.Value.ToString("0.#", Br)} mm; {n} peça(s) foram junto ({pontas.Count(p => p.End1 && p.End2)} inteira(s), as outras esticaram ou encurtaram).");
+            Msg(ed, "Mãos-francesas presas no eixo andam inteiras; correntes, tirantes e agulhas do vão vizinho guardam a proporção no vão.");
             Msg(ed, "As ligações já lançadas nessas peças NÃO acompanham: selecione as peças e use HN_REFAZERLIGACOES. Ctrl+Z desfaz o movimento.");
         });
 

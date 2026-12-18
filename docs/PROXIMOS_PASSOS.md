@@ -269,6 +269,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.1 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- Pedido dele: "Faça todos os passos pendentes, deixe tudo resolvido, e após isso resolva as pendências antigas." Os passos 205 a 240 estão sendo feitos pela sessão do PC-01 (voltou a funcionar em 18/12; estava nos passos 219 a 225 e achou defeito no campo "Deslocamento ao longo da terça" do suporte).
+- **Feito:** `DimTexts` (`src/Core/DimTexts.cs`, usado em `Sheets.Dim`: texto de cota pequena centrado, alternando acima/abaixo, `Dimtmove = 2` + `TextPosition`); confirmação do "Enter = todas" em `Montagem28Commands.Marcar`; `Erection.WeldDetails` cai nas linhas de "filete" do `def.Check`; `AxisMove.Ends` com `EndMove.Factor` (mão-francesa inteira; corrente/tirante/agulha proporcional no vão vizinho).
+- **Abertos:** cota total × parciais na planta de cobertura; T-22 (observar); `HN_COTAR` sem o `DimTexts`; passos 205 a 245 no ZWCAD; botão direito (57/152) precisa do mouse dele.
+- Passos 241 a 245. 425 testes.
+
 ### Propostas enviadas em 18/12/2026 (aprovadas por ele no mesmo dia)
 - **Ligações (2.19.0):** gusset "Nas peças" (várias barras + banzo, sem mexer no comprimento; em 2L, uma chapa no centro se o vão entre perfis ≥ espessura, senão duas por fora) como opção nova do `HN_GUSSET`; "Cantoneira de esticamento" + "Inverter cantoneira" como solução nova do `HN_CHAPACONTRAVENTO`. Hoje: `Connections.Gusset` é de uma barra e ajusta a barra; `RodPlate` é chapa perpendicular.
 - **Telhas (2.20.0):** comando novo `HN_TELHAS` (não existe macro de telha plana avulsa; só `RoofPanel` nos assistentes e `HN_TELHASCURVAS`): pano por água ou por vão, em leque cortado em chanfro na divisa do apoio, bordas pela 1ª e última fileira + beiral, "Parar nas pontas das terças".

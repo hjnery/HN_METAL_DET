@@ -21,7 +21,7 @@ namespace HnMetal.Cad
                 if (br == null || !map.TryGetValue(br.Handle.ToString(), out var e)) continue;
                 var g = MemberGeo.Read(tr, id);
                 if (g == null) continue;
-                var p1 = e.End1 ? g.P1 + d : g.P1; var p2 = e.End2 ? g.P2 + d : g.P2;
+                var p1 = e.End1 ? g.P1 + d * e.Factor : g.P1; var p2 = e.End2 ? g.P2 + d * e.Factor : g.P2;
                 if (p1.DistanceTo(p2) < 1) continue;      // a peça sumiria: fica como está
                 br.UpgradeOpen();
                 MemberFactory.Rebuild(db, tr, br, g.Data, p1, p2);

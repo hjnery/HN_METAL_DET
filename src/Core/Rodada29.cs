@@ -8,7 +8,8 @@ namespace HnMetal.Core
 {
     // ============================================================ PROJETO: mover eixo levando as peças
 
-    public class EndMove { public string Handle; public bool End1, End2; }
+    public class EndMove { public string Handle; public bool End1, End2; /// <summary>Fração do deslocamento do eixo (1 = anda junto; correntes no meio do vão andam a proporção).</summary>
+        public double Factor = 1; }
 
     /// <summary>Mover um eixo da malha: as pontas de peça que estão sobre ele vão junto (a peça inteira anda ou estica).</summary>
     public static class AxisMove
@@ -43,8 +44,21 @@ namespace HnMetal.Core
             double c = (isX ? g.OriginX : g.OriginY) + a.Position;
             foreach (var m in members)
             {
-                bool e1 = Math.Abs((isX ? m.X1 : m.Y1) - c) <= tol, e2 = Math.Abs((isX ? m.X2 : m.Y2) - c) <= tol;
-                if (e1 || e2) r.Add(new EndMove { Handle = m.Handle, End1 = e1, End2 = e2 });
+                double c1 = isX ? m.X1 : m.Y1, c2 = isX ? m.X2 : m.Y2;
+                bool e1 = Math.Abs(c1 - c) <= tol, e2 = Math.Abs(c2 - c) <= tol;
+                string role = m.Data?.Role ?? "";
+                // 2.20.1: a mão-francesa presa no eixo anda inteira (antes esticava, com a outra ponta parada na terça)
+                if ((e1 || e2) && role == Roles.MaoFrancesa) e1 = e2 = true;
+                if (e1 || e2) { r.Add(new EndMove { Handle = m.Handle, End1 = e1, End2 = e2 }); continue; }
+                // 2.20.1: correntes, tirantes e agulhas dentro do vão vizinho guardam a proporção no vão (a do meio continua no meio)
+                if (role != Roles.Corrente && role != Roles.Tirante && role != Roles.Agulha) continue;
+                if (Math.Abs(c1 - c2) > tol) continue;
+                var viz = (isX ? g.AxesX : g.AxesY).Where(o => o != a).Select(o => (isX ? g.OriginX : g.OriginY) + o.Position)
+                    .Where(o => (o - c) * (c1 - c) > 0).OrderBy(o => Math.Abs(o - c)).ToList();
+                if (viz.Count == 0) continue;                                   // balanço além do último eixo: fica
+                double n = viz[0];
+                if ((c1 - n) * (c1 - c) >= 0) continue;                         // fora do vão vizinho
+                r.Add(new EndMove { Handle = m.Handle, End1 = true, End2 = true, Factor = (c1 - n) / (c - n) });
             }
             return r;
         }

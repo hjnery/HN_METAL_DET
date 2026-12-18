@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 154 comandos nossos (2.20.0) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 154 comandos nossos (2.20.1) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -194,4 +194,4 @@ IFC aberto em outro programa.
 ### Onde o nosso está na frente
 Verificações da NBR 8800 com o item da norma na janela da ligação e na auditoria; desenho ao vivo cotado ao editar a
 ligação; assistentes completos de galpão, cobertura e mezanino; importação do CYPE; avisos do modelo sempre à vista;
-testes automáticos (418 na 2.20.0) que travam o comportamento a cada versão.
+testes automáticos (425 na 2.20.1) que travam o comportamento a cada versão.

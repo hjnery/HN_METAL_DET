@@ -74,7 +74,13 @@ namespace HnMetal.Core
                 var def = ConnectionDefs.Get(type);
                 var items = def.Fields.Where(f => f.Group == "Solda" && f.Key != "soldaOnde" && (f.Visible == null || f.Visible(p)) && !string.IsNullOrEmpty(p[f.Key]))
                     .Select(f => f.Label + ": " + (f.Kind == FieldKind.Number ? p.Num(f.Key).ToString("0.##", Br) : p[f.Key]) + (string.IsNullOrEmpty(f.Unit) ? "" : " " + f.Unit));
-                return string.Join(" · ", items);
+                string campos = string.Join(" · ", items);
+                if (campos.Length > 0) return campos;
+                // 2.20.1: ligação sem campo de solda na janela: vale o que as verificações da própria ligação já dizem da solda
+                if (def.Check == null) return "";
+                var linhas = def.Check(p).Where(c => c.Level != CheckLevel.Erro && (c.Text ?? "").IndexOf("filete", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Select(c => c.Text.Trim().TrimEnd('.')).Distinct().ToList();
+                return string.Join(" · ", linhas);
             }
             catch { return ""; }
         }

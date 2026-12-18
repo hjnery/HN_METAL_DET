@@ -480,3 +480,13 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 238 | Terças em leque (passo 222) › `HN_TELHAS` › selecionar as terças de todos os vãos | Um pano por vão, em trapézio; entre dois vãos a divisa fica em chanfro em cima do apoio, sem buraco e sem sobreposição em planta. Mensagem fala em leque e conta as divisas. |
 | 239 | `HN_TELHAS` selecionando só uma fileira de terças; depois selecionando também um pilar | Só uma fileira: mensagem pedindo duas fileiras, nada é criado. Com o pilar: ele é ignorado. |
 | 240 | `HN_TELHASCURVAS` num arco e telhas de um `HN_GALPAO` novo | Tudo como antes da 2.20.0. |
+
+**Passos da 2.20.1 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 241 | Galpão padrão › gerar as pranchas › abrir a prancha de detalhes com mais cotas pequenas (era a 14) › `HN_AUDITAR_PRANCHAS` e olhar as cadeias 25/24/210 | Os números das cotas pequenas ficam centrados no trecho, alternando acima e abaixo da linha de cota, sem um cobrir o outro. Contar os pares de textos sobrepostos: eram 35 na prancha 14. |
+| 242 | `HN_PARAFUSOSMONTAGEM` › Enter sem selecionar nada | Pergunta "Marcar parafusos de TODAS as N ligações do modelo? [Sim/Nao]". Enter ou Não: nada muda. Sim: segue para Fábrica/Obra/Padrão e a mensagem final diz "(TODAS as do modelo)". |
+| 243 | `HN_PARAFUSOSMONTAGEM` › selecionar dois pilares › Fábrica › `HN_LISTAPARAFUSOS` | Só os parafusos das ligações desses dois pilares vão para a coluna Fábrica. |
+| 244 | Galpão padrão › `HN_LISTASOLDAS` | As linhas de placa de base, chapa de extremidade e gusset trazem a solda das verificações (filete mínimo) em vez de "(não definida na ligação)". |
+| 245 | Galpão com correntes e mãos-francesas › `HN_MOVEREIXO` › eixo do meio › 500 | As mãos-francesas do pórtico movido andam inteiras, sem esticar. As correntes dos dois vãos vizinhos andam 250 (continuam no meio do vão). Ctrl+Z desfaz. |

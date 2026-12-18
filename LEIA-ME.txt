@@ -15,6 +15,28 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+CORREÇÃO NA 2.20.1 — PENDÊNCIAS ANTIGAS (18/12/2026)
+  Conferido só fora do CAD (425 testes + compilação contra o ZWCAD 2025); passos 241 a 245 do roteiro.
+  Nenhum cálculo, critério ou valor inicial mudou.
+  P-01  Pranchas, cotas pequenas em cadeia (25/24/210...): quando o número não cabe entre as linhas de
+        chamada, ele fica centrado no trecho e alterna acima e abaixo da linha de cota (até duas filas de
+        cada lado), em vez de cair em cima do texto vizinho. Cota que cabe fica como estava.
+  P-02  HN_PARAFUSOSMONTAGEM e HN_SOLDAMONTAGEM: Enter sem selecionar peças agora PERGUNTA antes de
+        marcar todas as ligações do modelo (resposta padrão: Não), e a mensagem final diz se valeu para a
+        seleção ou para o modelo inteiro. Era a causa provável da sua "Lista de parafusos 2" toda em
+        Fábrica; não consegui confirmar, mas a marcação geral sem querer não acontece mais.
+  P-03  HN_LISTASOLDAS: ligação sem campo de solda na janela deixa de sair "(não definida na ligação)"
+        quando as verificações dela já informam a solda: sai o mesmo texto da janela (por exemplo
+        "Solda pilar × placa: filete mínimo 6 mm"). Nenhum filete novo foi criado.
+  P-04  HN_MOVEREIXO: a mão-francesa presa no eixo anda inteira (antes esticava). Correntes, tirantes e
+        agulhas do vão vizinho guardam a proporção no vão (a do meio continua no meio).
+  NÃO RESOLVIDO, e por quê:
+        - Cota total da planta de cobertura encostando nas parciais (prancha 03): não reproduzi fora do CAD.
+        - T-22 (ZWCAD fechou sozinho uma vez no segundo HN_CONSOLO): não repetiu; continua em observação.
+        - Furos das correntes na alma das terças e ligações não acompanham o HN_MOVEREIXO: use
+          HN_REFAZERLIGACOES, como antes.
+        - P-01 só vale para as cotas das vistas das pranchas; HN_COTAR não mudou.
+
 NOVO NA 2.20.0 — TELHAS SOBRE TERÇAS: HN_TELHAS (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem de Telhas). Conferido só fora do CAD (418 testes +
   compilação contra o ZWCAD 2025); passos 234 a 240 do roteiro. As telhas dos assistentes e o
