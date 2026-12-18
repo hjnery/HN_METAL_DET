@@ -289,6 +289,8 @@ namespace HnMetal.Core
         public class Chain
         {
             public int Side; public List<double> Coords; public double Edge; public bool Total;
+            /// <summary>Deixa um passo livre antes da linha seguinte: o texto de uma medida pequena sai para fora da linha de cota.</summary>
+            public bool Espaco;
             public Chain(int side, List<double> coords, double edge, bool total) { Side = side; Coords = coords; Edge = edge; Total = total; }
         }
 
@@ -300,7 +302,7 @@ namespace HnMetal.Core
         {
             double S = v.Scale;
             var bb = v.Prims != null && v.Prims.Count > 0 ? Draw2D.Bounds(v.Prims) : new[] { -v.ModelW / 2, -v.ModelH / 2, v.ModelW / 2, v.ModelH / 2 };
-            var lv = new int[4];
+            var lv = new int[4]; var livre = new bool[4];
             var seen = new HashSet<string>();
             foreach (var ch in chains.OrderBy(c => c.Total ? 1 : 0))
             {
@@ -310,6 +312,8 @@ namespace HnMetal.Core
                 if (merged.Count < 2) continue;
                 string key = ch.Side + ":" + string.Join(",", merged.Select(x => Math.Round(x)));
                 if (!seen.Add(key)) continue;
+                if (livre[ch.Side]) lv[ch.Side]++;
+                livre[ch.Side] = ch.Espaco;
                 double off = (DrawStd.DimOff1 + DrawStd.DimStep * lv[ch.Side]) * S;
                 lv[ch.Side]++;
                 for (int i = 0; i + 1 < merged.Count; i++)
@@ -326,6 +330,7 @@ namespace HnMetal.Core
             }
             // espaço ocupado além da janela (o desenho fica a "folga" da borda da janela)
             double Need(int n) => n == 0 ? 0 : DrawStd.DimOff1 + DrawStd.DimStep * (n - 1) + DrawStd.TxCota + 3;
+            for (int k = 0; k < 4; k++) if (livre[k]) lv[k]++;      // o texto que sai da última linha também ocupa espaço
             v.DimB = Math.Max(v.DimB, Need(lv[0]) - (bb[1] + v.ModelH / 2) / S);
             v.DimL = Math.Max(v.DimL, Need(lv[1]) - (bb[0] + v.ModelW / 2) / S);
             v.DimT = Math.Max(v.DimT, Need(lv[2]) - (v.ModelH / 2 - bb[3]) / S);

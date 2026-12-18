@@ -16,7 +16,7 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
 NOVO NA 2.15.2 — DECISÕES SUAS DE 17/12/2026 (17/12/2026)
-  Conferido só fora do CAD (372 testes + compilação contra o ZWCAD 2025); passos 205 a 208 do roteiro.
+  D-01 a D-04 conferidos só fora do CAD (377 testes + compilação contra o ZWCAD 2025); passos 205 a 208 do roteiro.
   D-01  HN_COBERTURA abre com 600 mm de altura no apoio, igual ao HN_GALPAO (antes 800). Modelos de janela que
         você já salvou não mudam.
   D-02  Estilos visuais: comandos novos HN_D1 (arame), HN_D2 (conceitual), HN_D3 (realista) e HN_D4 (unifilar).
@@ -31,6 +31,12 @@ NOVO NA 2.15.2 — DECISÕES SUAS DE 17/12/2026 (17/12/2026)
   parafusada em U dobrado não existe); propagar consolo pula nó que já tem outra ligação (desde a 2.10.4).
   Esbeltez L/r > 200: fica só o aviso, nenhum perfil inicial muda (decisão sua).
   Frechal na treliça: você escolheu o mesmo suporte das terças; ainda NÃO codificado, aguarda a imagem.
+  Teste dos passos 191 a 204 no ZWCAD 2025 (sessão do seu computador, 17/12/2026). Corrigido depois dele:
+  - prancha de peças: furo, recorte ou corte de ponta diferente gera desenho próprio (saía um só, com a quantidade somada);
+  - o título do desenho de peça de um perfil só leva a marca da peça, a mesma do quadro e da lista;
+  - altura dos recortes: uma linha de cota por recorte, com espaço para o texto;
+  - vista superior e vista frontal mostram a mesma ponta do mesmo lado;
+  - linha de comando dos cortes: valor padrão sem repetição; ângulo 0 diz que o corte foi tirado.
 
 NOVO NA 2.15.1 — PONTA AMASSADA COM 1 LINHA DE PARAFUSOS (17/12/2026)
   A-05  HN_TUBOCHAPA › Ponta amassada abre com 1 linha de parafusos, no eixo do tubo (antes abria com 2 e a
