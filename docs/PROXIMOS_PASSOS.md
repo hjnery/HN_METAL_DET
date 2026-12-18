@@ -269,12 +269,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
-### Versão 2.20.10 (18/12/2026, sessão da nuvem; ainda não visto no ZWCAD)
+### Versão 2.20.10 (18/12/2026, sessão da nuvem; visto no ZWCAD do PC-01 por medida)
 - **Decisão dele (18/12):** 8 nós do galpão padrão com as chapas das duas diagonais do X se tocando = "Afastar as chapas".
 - **Causa (vista no ZWCAD na 2.20.9, diagnóstico `Hosts2` do `HN_TESTE_ROTEIRO`):** as duas barras chegam à mesma viga pelo mesmo lado, pontas a 21 mm uma da outra; com a chapa crescida por igual para 140 mm, as pontas de fora das chapas se cruzavam a ~100 mm da alma.
 - **Feito (`RodPlate`):** `bIn` (furo → borda soldada) cresce de 10 em 10; lado de fora (`bh`) e largura (`b`) ficam com a medida original. Chapa `Rect(0, 0, bh + bIn, b)`, furo em (bh, bh); `Place` usa `e1·bIn`; ocupação entre mesas conta `bIn` do lado do apoio e `bh` do lado de fora. Mensagem "Chapa alongada do lado da alma…". Cantoneira e caso da ponta das mesas sem mudança.
-- **A conferir no ZWCAD (passo 253):** galpão padrão: 0 chapa × chapa e 0 peça de contravento × perfil; 247: contraporca sem tocar o pilar.
-- 442 testes. PC-01 parou de responder (18:08 UTC) antes do teste; a cópia do PC está na 2.20.9 (alterações locais, sem commit).
+- **Visto no ZWCAD (passo 253, `HN_TESTE_ROTEIRO`):** galpão padrão: 192 chapas/cantoneiras de contravento, 0 chapa × perfil, 0 chapa × chapa (eram 8 na 2.20.9); 247: chapa CH 12,5 x 80 x 110, 0 mm³ com o pilar (chapa, arruela, porcas); 252: 0 textos sobrepostos. Sem mudança: 248 cantoneira (contraporca 197 mm³, só aviso), 250 montante girado (aviso).
+- 442 testes. Na cópia do PC-01 a mudança está como alteração local (sem commit), igual ao branch.
 
 ### Versão 2.20.9 (18/12/2026, ZWCAD no PC-01 pela sessão da nuvem)
 - **Decisões dele (18/12):** contraporca na alma = "Aumentar o lado só o preciso"; lista de material = "Quebrar o texto em 2 linhas".

@@ -586,3 +586,5 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | Passo | Como | Resultado esperado |
 |---|---|---|
 | 253 | `HN_GALPAO` padrão (ou `HN_TESTE_ROTEIRO`) › olhar os nós do contravento da cobertura em que duas diagonais chegam à mesma viga pelo mesmo lado | Cada chapa soldada na alma é mais comprida do lado da alma e continua com 80 mm de largura; as chapas das duas diagonais não se tocam (chapa × chapa = 0); nenhuma porca toca a alma. Verificação: "Chapa alongada do lado da alma…" |
+
+- Resultado (18/12/2026, ZWCAD 2025 no PC-01, `HN_TESTE_ROTEIRO`, por medida): galpão padrão 0 chapa × chapa e 0 chapa × perfil; 247: CH 12,5 x 80 x 110, nada toca o pilar. A conferir na tela: aparência das chapas alongadas.
