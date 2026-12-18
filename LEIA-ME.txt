@@ -15,6 +15,16 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.9 — CONTRAPORCA LONGE DA ALMA E LISTA EM DUAS LINHAS (18/12/2026)
+  Suas decisões de 18/12/2026. Visto no ZWCAD 2025 do PC-01 com HN_TESTE_ROTEIRO (sem olhar a tela).
+  442 testes.
+  - Chapa de contravento soldada na alma: se a contraporca (ou a ponta da barra) do lado do apoio tocaria a
+    alma, o lado da chapa cresce de 10 em 10 mm até sobrar folga, enquanto couber entre as mesas. A
+    verificação diz quanto cresceu ("Lado da chapa aumentado de 80 para 130 mm..."). No pilar HE 260 A do
+    teste: 80 → 130 mm. Cantoneira de esticamento não cresce (a aba é do perfil): continua só o aviso.
+  - Lista de material na prancha: texto mais largo que a coluna quebra em duas linhas ("COMPR." / "(mm)",
+    descrição longa do chumbador). Nas 18 pranchas do galpão padrão: 0 textos sobrepostos.
+
 NOVO NA 2.20.8 — CORREÇÕES DO TESTE NO ZWCAD (18/12/2026)
   Passos 247 a 252 rodados dentro do ZWCAD 2025 no PC-01, com sólidos de verdade (comando de teste
   HN_TESTE_ROTEIRO, em tools\zwteste, fora do instalador). 441 testes.
@@ -24,8 +34,6 @@ NOVO NA 2.20.8 — CORREÇÕES DO TESTE NO ZWCAD (18/12/2026)
     só encosta. Vale também na ponta das mesas (já acontecia antes da 2.20.5).
   - Símbolo de solda: procura lugar livre em 8 anéis (eram 4). No galpão padrão sobravam 4 "E70XX" sobre
     a solda vizinha; agora nenhum.
-  - Ainda falta (decisão sua): a contraporca do contravento encosta na alma quando a chapa vai até a alma
-    (o programa já avisa "A ponta da barra encosta no apoio").
 
 NOVO NA 2.20.7 — TEXTOS DAS PRANCHAS AFASTADOS (18/12/2026)
   Sua decisão de 18/12/2026 ("Afastar os textos"). Só compilado contra o ZWCAD 2025: o desenho das

@@ -1491,6 +1491,23 @@ namespace HnMetal.Cad
 
         // ------------------------------------------------ lista de material na folha
 
+        /// <summary>Texto em uma linha, ou em duas quando passa da largura (quebra no espaço que deixa as duas linhas mais curtas).</summary>
+        internal static string[] Quebra2(string s, double largura, double h)
+        {
+            if (DrawStd.TextW(s, h) <= largura) return new[] { s };
+            string[] melhor = null; double pior = double.MaxValue;
+            for (int i = 1; i < s.Length - 1; i++)
+            {
+                if (s[i] != ' ') continue;
+                string a = s.Substring(0, i).TrimEnd(), b = s.Substring(i + 1).TrimStart();
+                double m = Math.Max(DrawStd.TextW(a, h), DrawStd.TextW(b, h));
+                if (m < pior) { pior = m; melhor = new[] { a, b }; }
+            }
+            if (melhor != null) return melhor;
+            int k = Math.Max(1, s.Length / 2);
+            return new[] { s.Substring(0, k), s.Substring(k) };
+        }
+
         static void DrawBom(Ctx c, SheetPage page, SheetSet set)
         {
             var u = SheetFormats.Usable(page.Format);
@@ -1504,15 +1521,29 @@ namespace HnMetal.Cad
             string[] hdr = { "MARCA", "QTD", "PERFIL", "MATERIAL", "COMPR. (mm)", "kg/UN", "kg TOTAL", "PINT. (m²)" };
             Text(c, "LISTA DE MATERIAL — PERFIS, POR MARCA", x0, y, TxCota, 0, LyTitulo); y -= 5;
             double rh = 5.5;
+            // 2.20.8: texto mais largo que a coluna quebra em duas linhas, e a linha da tabela fica mais alta
+            // (no ZWCAD, "COMPR. (mm)" encostava em "kg/UN" e a descrição longa do chumbador no material; decisão do dono em 18/12/2026)
             void Row(string[] vals, bool header)
             {
-                Rect(c, x0, y - rh, x1, y);
+                var cel = new List<string[]>();
                 for (int i = 0; i < vals.Length; i++)
                 {
-                    if (i > 0) Line(c, x0 + w * cols[i], y - rh, x0 + w * cols[i], y);
-                    Text(c, vals[i], x0 + w * cols[i] + 1, y - rh + 1.5, TxNota, 0, header ? LyTitulo : LyTexto);
+                    double livre = w * ((i + 1 < cols.Length ? cols[i + 1] : 1.0) - cols[i]) - 2;
+                    cel.Add(Quebra2(vals[i] ?? "", livre, TxNota));
                 }
-                y -= rh;
+                double h = cel.Any(q => q.Length > 1) ? 2 * TxNota + 3.5 : rh;
+                Rect(c, x0, y - h, x1, y);
+                for (int i = 0; i < vals.Length; i++)
+                {
+                    if (i > 0) Line(c, x0 + w * cols[i], y - h, x0 + w * cols[i], y);
+                    if (cel[i].Length == 1) Text(c, cel[i][0], x0 + w * cols[i] + 1, h > rh ? y - h / 2 - TxNota / 2 : y - rh + 1.5, TxNota, 0, header ? LyTitulo : LyTexto);
+                    else
+                    {
+                        Text(c, cel[i][0], x0 + w * cols[i] + 1, y - 1.2 - TxNota, TxNota, 0, header ? LyTitulo : LyTexto);
+                        Text(c, cel[i][1], x0 + w * cols[i] + 1, y - h + 1.2, TxNota, 0, header ? LyTitulo : LyTexto);
+                    }
+                }
+                y -= h;
             }
             Row(hdr, true);
             foreach (var r in rows)

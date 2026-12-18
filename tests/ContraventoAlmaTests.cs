@@ -67,5 +67,16 @@ namespace HnMetal.Tests
             Assert.Contains(r.ck, k => k.Level == CheckLevel.Atencao && k.Text.Contains("não cabe entre as mesas"));
             Assert.True(r.dist > col.Bf / 2 - 1, $"ponta a {r.dist:0} mm do eixo");
         }
+
+        [Fact]
+        public void Na_alma_o_lado_da_chapa_cresce_ate_a_contraporca_nao_tocar()
+        {
+            // 2.20.8 (visto no ZWCAD com sólidos): com 80 mm a contraporca entrava na alma; o lado cresce de 10 em 10 mm
+            var r = Rodar(W(250), true);
+            Assert.Contains(r.ck, k => k.Level == CheckLevel.Ok && k.Text.StartsWith("Lado da chapa aumentado de 80 para"));
+            Assert.DoesNotContain(r.ck, k => k.Text.Contains("encosta no apoio"));
+            var ch = r.s.Parts.Single(q => (q.Data.Spec ?? "").StartsWith("Chapa de contravento"));
+            Assert.DoesNotContain("x 80 x 80", ch.Data.Spec);
+        }
     }
 }

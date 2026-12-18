@@ -269,12 +269,19 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.9 (18/12/2026, ZWCAD no PC-01 pela sessão da nuvem)
+- **Decisões dele (18/12):** contraporca na alma = "Aumentar o lado só o preciso"; lista de material = "Quebrar o texto em 2 linhas".
+- **Feito:** `RodPlate`: na alma, laço que cresce `b` de 10 em 10 mm até `FolgaPorcas` (porca/contraporca e ponta da barra, com o raio lateral) ≥ 2 mm e ponta ≥ 5 mm, enquanto `ocupa` ≤ vão entre mesas; mensagem Ok com o aumento (ou Atenção se chegou ao máximo). Cantoneira não cresce. `Sheets.DrawBom`: `Quebra2` e linha da tabela com altura de duas linhas quando precisa.
+- **Visto no ZWCAD (medida):** 247: chapa 80 → 130 mm, 0 mm³ com o pilar (chapa, porcas). Galpão: 0 peça de contravento × perfil; 252: 0 textos sobrepostos.
+- **Ainda aberto:** galpão padrão: em 8 nós as duas chapas de contravento do mesmo lado da alma (as duas diagonais do X) se tocam 1,1 mm (75 mm³) com o lado maior; 248 cantoneira: contraporca ainda toca a alma (197 mm³), só aviso.
+- 442 testes.
+
 ### Versão 2.20.8 (18/12/2026, teste no ZWCAD pela sessão da nuvem ligada ao PC-01)
 - Sessão do PC desconectada; esta sessão ligou na pasta do PC-01 (só linha de comando, sem tela). Teste pelo comando `HN_TESTE_ROTEIRO` (`tools/zwteste`, DLL à parte, carregada com NETLOAD via COM): cria os casos dos passos 247 a 252 no ZWCAD 2025, mede volume comum entre sólidos (BoolIntersect) e conta textos sobrepostos nos layouts. Relatório em `saida/teste_zwcad/roteiro_247_252.txt` no PC.
 - **Achado e corrigido:** `RodPlate.Place`: canto da espessura da chapa inclinada entrava (t/2)·|cos| no apoio (247: 1.457 mm³ na alma; galpão: 48 chapas × W310 e 8 chapa × chapa). `sPar += t/2·sign(den)`. Depois: 0 mm³ chapa × apoio e chapa × chapa.
 - **Achado e corrigido:** símbolo de solda: 8 anéis de busca (eram 4). Textos sobrepostos nas 18 pranchas do galpão padrão: 6 → 2 (sobram 2 na tabela da lista de material: "COMPR. (mm)" × "kg/UN" e descrição longa do chumbador × material). Nenhum "E70XX" nem "TOPO DO BLOCO" × "BASE DA PLACA".
 - **Visto no ZWCAD (por medida, sem tela):** 247/248 chapa e cantoneira na alma, entre as mesas; W150 com aviso e na ponta das mesas; 250/251 rasgos das diagonais 2CC sem cruzar (0 mm³), área 82.214 mm² (com montante girado, 6 rasgos, 0 mm³). Montante 2CC vertical com rotação 0 num plano XZ: aviso "está girada" e cruza (7.133 mm³), como esperado.
-- **Para ele decidir:** contraporca do contravento cruza a alma quando a chapa vai até ela (247: 44 mm³; galpão: 48 contraporcas × W310, até 253 mm³; contraporcas dos dois lados se tocam em 8 nós).
+- ~~**Para ele decidir:**~~ (decidido na 2.20.9: aumentar o lado) contraporca do contravento cruza a alma quando a chapa vai até ela (247: 44 mm³; galpão: 48 contraporcas × W310, até 253 mm³; contraporcas dos dois lados se tocam em 8 nós).
 - 441 testes.
 
 ### Versão 2.20.7 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)

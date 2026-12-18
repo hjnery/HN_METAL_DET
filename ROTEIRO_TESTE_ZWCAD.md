@@ -578,4 +578,5 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 - 249: 48 chapas de contravento nas almas das vigas, 0 cruzamento chapa × viga e chapa × chapa (antes da correção: 48 e 8). 48 contraporcas encostam na alma.
 - 250 e 251: rasgos nas abas das diagonais 2CC, 0 mm³; montante girado no teste: aviso e cruza; com o montante girado 90°: 6 rasgos, 0 mm³. Área e peso na lista com o rasgo.
 - 252: 18 pranchas; textos sobrepostos que não são cotas: 2 (tabela da lista de material). Nenhum "E70XX" nem nível sobreposto.
-- A conferir na tela: aparência dos rasgos na prancha e no DXF.
+- Depois da 2.20.9 (mesmo teste): 247 chapa 80 → 130 mm, nada toca o pilar; 249: 0 peça de contravento × perfil, mas em 8 nós as duas chapas do mesmo lado da alma se tocam 1,1 mm; 252: 0 textos sobrepostos; 248 cantoneira: contraporca toca a alma (aviso).
+- A conferir na tela: aparência dos rasgos na prancha e no DXF; chapas de 130 mm no galpão e a tabela da lista com linhas duplas.
