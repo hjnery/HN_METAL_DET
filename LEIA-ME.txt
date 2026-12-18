@@ -15,6 +15,17 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.11 — CANTONEIRA DE ESTICAMENTO SEM TOCAR A ALMA (18/12/2026)
+  Sua decisão de 18/12/2026: "Corrigir a cantoneira". 443 testes. Visto no ZWCAD 2025 do PC-01 com
+  HN_TESTE_ROTEIRO (por medida, sem olhar a tela).
+  - Cantoneira de esticamento soldada na alma: se a contraporca tocaria a alma, o furo se afasta da aba
+    soldada de 2,5 em 2,5 mm, até a borda livre ficar no mínimo da NBR 8800.
+  - Se nem assim a contraporca sai da alma, o programa passa para a próxima cantoneira de abas iguais da
+    mesma família (laminada ou dobrada), com aba maior e espessura igual ou maior, que caiba entre as
+    mesas. A janela da ligação passa a mostrar a cantoneira nova e a verificação diz a troca.
+  - No pilar HE 260 A do teste: L 75x6,3 (dobrada) → L 100x6,3 (dobrada), furo a 65 mm da aba soldada e
+    35 mm da borda livre; contraporca 0 mm³ com o pilar (antes 197 mm³).
+
 NOVO NA 2.20.10 — CHAPAS DO X AFASTADAS (18/12/2026)
   Sua decisão de 18/12/2026: "Afastar as chapas". 442 testes. Visto no ZWCAD 2025 do PC-01 com
   HN_TESTE_ROTEIRO (por medida, sem olhar a tela): galpão padrão com 0 chapa × chapa e 0 chapa × perfil;

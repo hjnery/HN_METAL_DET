@@ -798,6 +798,7 @@ namespace HnMetal.Cad
         {
             const string T = ConnectionDefs.RodPlate;
             var checks = ConnectionDefs.Get(T).Check(p);
+            int nCheckIni = checks.Count;
             if (rod.Profile == null || sup.Profile == null) return checks;
             p["_ponta"] = end.ToString();
             double d = rod.D, t = p.Num("t"), b = p.Num("b"), hole = d + p.Num("folga");
@@ -825,6 +826,9 @@ namespace HnMetal.Cad
                 if (ub.Length > 0.15) u = ub.GetNormal();
             }
             double bh = b / 2, bIn = bh;                           // bIn: do furo até a borda do lado do apoio (2.20.10: só ele cresce)
+            // lado de fora (furo → borda livre): na chapa fica b/2; na cantoneira a aba é do perfil, então o furo anda e sobra b − bIn
+            double Fora() => cant != null ? b - bIn : bh;
+            double eMinCant = Nbr8800.MinEdge(d);
             Point3d F = Point3d.Origin, H = Point3d.Origin; Vector3d e1 = Vector3d.XAxis, e2 = Vector3d.YAxis;
             bool quaseFace = false;
             // posiciona a chapa encostada na face (uf = direção do centro para a face, hf = distância do eixo até ela)
@@ -864,7 +868,7 @@ namespace HnMetal.Cad
             if (sp.Shape == ShapeKind.I && sp.Tw > 0 && sp.Tf > 0 && Math.Abs(u.DotProduct(sup.X)) > 0.9)
             {
                 Vector3d uw = u.DotProduct(sup.X) > 0 ? sup.X : -sup.X;
-                double livre = sp.D / 2 - sp.Tf, b0 = b, ocupa = 0;
+                double livre = sp.D / 2 - sp.Tf, ocupa = 0;
                 bool cabe = false, folgaOk = false;
                 // 2.20.8: na alma, a contraporca (e a ponta da barra) do lado do apoio podem tocar a alma. Com chapa, o lado cresce
                 // de 10 em 10 mm até sobrar 2 mm, enquanto couber entre as mesas (decisão do dono em 18/12/2026: "Aumentar o lado
@@ -872,25 +876,64 @@ namespace HnMetal.Cad
                 // 2.20.10: cresce só do furo para o lado da alma; o lado de fora fica com b/2. Com a chapa toda maior, as pontas
                 // de fora das chapas das duas diagonais que chegam juntas (X de painéis vizinhos) se cruzavam (visto no ZWCAD;
                 // decisão do dono em 18/12/2026: "Afastar as chapas").
-                for (int k = 0; k < 30; k++)
+                (bool cabe, bool folgaOk, double ocupa) Ajusta()
                 {
-                    if (!Place(uw, sp.Tw / 2)) break;
-                    double w2 = cant != null ? Math.Max(40, p.Num("compCant", 100)) / 2 : bh;
-                    double nExt = Math.Max(t / 2, Math.Max(cant != null ? cant.D : 0, (p["var"] ?? "").Contains("nervura") ? bh : 0));
-                    double oc = 0;
-                    foreach (int a1 in new[] { -1, 1 }) foreach (int a2 in new[] { -1, 1 }) foreach (int a3 in new[] { -1, 1 })
-                        oc = Math.Max(oc, Math.Abs((H + e1 * (a1 > 0 ? bIn : -bh) + e2 * (a2 * w2) + dirOut * (a3 * nExt) - C).DotProduct(sup.Y)));
-                    if (oc > livre + 0.5) { if (k > 0) { bIn -= 10; Place(uw, sp.Tw / 2); } break; }
-                    cabe = true; ocupa = oc;
-                    folgaOk = FolgaPorcas(uw) >= 2 && (H + dirOut * (t / 2 + 3 + 1.8 * d + p.Num("sobra")) - F).DotProduct(uw) >= 5;
-                    if (folgaOk || cant != null) break;
-                    bIn += 10;
+                    bool cb = false, fk = false; double ocp = 0;
+                    for (int k = 0; k < 30; k++)
+                    {
+                        if (!Place(uw, sp.Tw / 2)) break;
+                        double w2 = cant != null ? Math.Max(40, p.Num("compCant", 100)) / 2 : bh;
+                        double nExt = Math.Max(t / 2, Math.Max(cant != null ? cant.D : 0, (p["var"] ?? "").Contains("nervura") ? bh : 0));
+                        double oc = 0;
+                        foreach (int a1 in new[] { -1, 1 }) foreach (int a2 in new[] { -1, 1 }) foreach (int a3 in new[] { -1, 1 })
+                            oc = Math.Max(oc, Math.Abs((H + e1 * (a1 > 0 ? bIn : -Fora()) + e2 * (a2 * w2) + dirOut * (a3 * nExt) - C).DotProduct(sup.Y)));
+                        if (oc > livre + 0.5) { if (k > 0) { bIn -= cant != null ? 2.5 : 10; Place(uw, sp.Tw / 2); } break; }
+                        cb = true; ocp = oc;
+                        fk = FolgaPorcas(uw) >= 2 && (H + dirOut * (t / 2 + 3 + 1.8 * d + p.Num("sobra")) - F).DotProduct(uw) >= 5;
+                        if (fk) break;
+                        // 2.20.11: na cantoneira (aba do perfil) o furo se afasta da aba soldada de 2,5 em 2,5 mm, até a borda livre
+                        // mínima da NBR 8800 (decisão do dono em 18/12/2026: "Corrigir a cantoneira"; visto no ZWCAD: contraporca 197 mm³ na alma)
+                        if (cant != null && b - (bIn + 2.5) < eMinCant - 0.01) break;
+                        bIn += cant != null ? 2.5 : 10;
+                    }
+                    return (cb, fk, ocp);
+                }
+                (cabe, folgaOk, ocupa) = Ajusta();
+                // 2.20.11: se nem com o furo na borda mínima a contraporca sai da alma, passa para a próxima cantoneira de abas iguais
+                // da mesma família (laminada ou dobrada), aba maior e espessura igual ou maior, que caiba entre as mesas
+                // (decisão do dono em 18/12/2026: "Corrigir a cantoneira").
+                if (cant != null && cabe && !folgaOk)
+                {
+                    var velha = cant; double tV = t, bV = b;
+                    bool dobr = velha.Name.Contains("dobrada");
+                    foreach (var cand in Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.L && x.Bf > velha.Bf + 0.5 && Math.Abs(x.Bf - x.D) < 0.5
+                                 && x.T >= velha.T - 0.01 && x.Name.Contains("dobrada") == dobr).OrderBy(x => x.Bf).ThenBy(x => x.T))
+                    {
+                        cant = cand; t = cand.T; b = cand.Bf; bh = b / 2; bIn = bh;
+                        var r2 = Ajusta();
+                        if (r2.cabe && r2.folgaOk)
+                        {
+                            (cabe, folgaOk, ocupa) = r2;
+                            p["cant"] = cand.Name;
+                            checks.RemoveRange(0, nCheckIni);
+                            checks.InsertRange(0, ConnectionDefs.Get(T).Check(p));
+                            checks.Add(new CheckItem(CheckLevel.Ok, $"Cantoneira trocada de {velha.Name} para {cand.Name}: com a aba menor a contraporca tocava a alma mesmo com o furo na borda mínima."));
+                            break;
+                        }
+                        cant = velha; t = tV; b = bV; bh = b / 2; bIn = bh;
+                    }
+                    if (cant == velha) (cabe, folgaOk, ocupa) = Ajusta();
                 }
                 if (!cabe) bIn = bh;
                 if (cabe)
                 {
                     checks.Add(new CheckItem(CheckLevel.Ok, $"{(cant != null ? "Cantoneira" : "Chapa")} soldada na alma do apoio, entre as mesas (vão livre de {N(2 * livre)} mm; confira o raio de laminação)."));
-                    if (bIn > bh + 0.5)
+                    if (cant != null && bIn > bh + 0.5)
+                        checks.RemoveAll(k => k.Text.StartsWith("Furo × borda da chapa"));   // a verificação inicial supõe o furo no meio da aba
+                    if (cant != null && bIn > bh + 0.5)
+                        checks.Add(folgaOk ? new CheckItem(CheckLevel.Ok, $"Furo da cantoneira afastado da aba soldada: {N(bIn)} mm dela e {N(b - bIn)} mm da borda livre (mín. {N(eMinCant)} mm), para a contraporca não tocar a alma.")
+                                           : new CheckItem(CheckLevel.Atencao, $"Furo da cantoneira afastado até {N(bIn)} mm da aba soldada (borda livre no mínimo de {N(eMinCant)} mm), mas a contraporca ainda toca a alma: use cantoneira de aba maior."));
+                    else if (bIn > bh + 0.5)
                         checks.Add(folgaOk ? new CheckItem(CheckLevel.Ok, $"Chapa alongada do lado da alma: {N(bh + bIn)} mm (furo a {N(bIn)} mm da borda soldada; o lado de fora continua com {N(bh)} mm), para a contraporca não tocar a alma.")
                                            : new CheckItem(CheckLevel.Atencao, $"Chapa alongada do lado da alma até {N(bh + bIn)} mm (o máximo entre as mesas), mas a contraporca ainda toca a alma."));
                     goto colocada;
@@ -921,13 +964,13 @@ namespace HnMetal.Cad
             if (cant != null)
             {
                 double lc = Math.Max(40, p.Num("compCant", 100)), legH = cant.D; bool inv = p.Bool("invCant");
-                Point3d oc = H - dirOut * (t / 2) - e1 * bh - e2 * (lc / 2);
+                Point3d oc = H - dirOut * (t / 2) - e1 * Fora() - e2 * (lc / 2);
                 var pc = PlatePart(connId, T, t, b + legH - t, lc, HolesArea(1, hole));
                 pc.Spec = $"Cantoneira de esticamento {cant.Name} x {N(lc)}";
                 pc.WeightKg = cant.KgM * lc / 1000.0; pc.Length = lc;
                 Main(pc, p, rod.Handle + "," + sup.Handle, checks);
                 // aba furada (perpendicular à barra) + aba soldada no canto do lado do apoio; normal: para o lado de onde a barra chega
-                var sol = PartFactory.Plate(PartFactory.Rect(0, 0, b, lc), t, new[] { Tuple.Create(new P2(bh, lc / 2), hole) });
+                var sol = PartFactory.Plate(PartFactory.Rect(0, 0, b, lc), t, new[] { Tuple.Create(new P2(Fora(), lc / 2), hole) });
                 PartFactory.Unite(sol, PartFactory.Box(b - t, 0, inv ? 0 : t - legH, t, lc, legH));
                 PartFactory.Create(db, tr, pc, sol, PartFactory.FrameOf(oc, e1, e2));
                 checks.Add(new CheckItem(CheckLevel.Ok, $"Cantoneira de esticamento {cant.Name}, {N(lc)} mm, aba soldada {(inv ? "do lado da porca (invertida)" : "do lado em que a barra chega")}."));

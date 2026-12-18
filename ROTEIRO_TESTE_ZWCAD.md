@@ -588,3 +588,11 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | 253 | `HN_GALPAO` padrão (ou `HN_TESTE_ROTEIRO`) › olhar os nós do contravento da cobertura em que duas diagonais chegam à mesma viga pelo mesmo lado | Cada chapa soldada na alma é mais comprida do lado da alma e continua com 80 mm de largura; as chapas das duas diagonais não se tocam (chapa × chapa = 0); nenhuma porca toca a alma. Verificação: "Chapa alongada do lado da alma…" |
 
 - Resultado (18/12/2026, ZWCAD 2025 no PC-01, `HN_TESTE_ROTEIRO`, por medida): galpão padrão 0 chapa × chapa e 0 chapa × perfil; 247: CH 12,5 x 80 x 110, nada toca o pilar. A conferir na tela: aparência das chapas alongadas.
+
+**Novo na 2.20.11**
+
+| Passo | Como | Resultado esperado |
+|---|---|---|
+| 254 | Pilar I (ex.: HE 260 A) › barra redonda chegando pelo lado da alma › `HN_CHAPACONTRAVENTO` com "Cantoneira de esticamento" L 75x6,3 | Verificação "Cantoneira trocada de L 75x6,3 (dobrada) para L 100x6,3 (dobrada)…" e "Furo da cantoneira afastado da aba soldada: 65 mm…"; contraporca sem tocar a alma; reabrindo a ligação, o campo da cantoneira mostra L 100x6,3 |
+
+- Resultado (18/12/2026, ZWCAD 2025 no PC-01, `HN_TESTE_ROTEIRO`, por medida): 248 com L 100x6,3, contraporca 0 mm³ com o pilar (era 197). A conferir na tela: furo fora do meio da aba na prancha da cantoneira.

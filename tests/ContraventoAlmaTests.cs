@@ -80,5 +80,20 @@ namespace HnMetal.Tests
             Assert.DoesNotContain("x 80 x 80", ch.Data.Spec);
             Assert.Matches(@"x 80 x \d", ch.Data.Spec);
         }
+
+        [Fact]
+        public void Cantoneira_na_alma_afasta_o_furo_da_aba_soldada_ate_a_contraporca_nao_tocar()
+        {
+            // 2.20.11 (visto no ZWCAD: contraporca 197 mm³ na alma do HE 260 A): o furo anda na aba, a borda livre fica no mínimo da NBR 8800
+            var col = Catalog.AllProfiles.FirstOrDefault(x => x.Name.Replace(" ", "").StartsWith("HE260A")) ?? W(250);
+            var r = Rodar(col, true, p => p["var"] = ConnectionDefs.RodPlateVars[2]);
+            var msg = string.Join(" | ", r.ck.Select(k => k.Level + ": " + k.Text));
+            Assert.True(r.ck.Any(k => k.Level == CheckLevel.Ok && k.Text.StartsWith("Furo da cantoneira afastado da aba soldada")), msg);
+            Assert.Contains(r.ck, k => k.Text.StartsWith("Cantoneira trocada de L 75x6,3 (dobrada) para L 100x6,3 (dobrada)"));
+            Assert.DoesNotContain(r.ck, k => k.Text.StartsWith("Furo × borda da chapa"));      // a borda real está na mensagem do furo afastado
+            Assert.Contains(r.s.Parts, q => (q.Data.Spec ?? "").StartsWith("Cantoneira de esticamento L 100x6,3"));
+            Assert.DoesNotContain(r.ck, k => k.Text.Contains("encosta no apoio"));
+            Assert.DoesNotContain(r.ck, k => k.Level == CheckLevel.Erro);
+        }
     }
 }

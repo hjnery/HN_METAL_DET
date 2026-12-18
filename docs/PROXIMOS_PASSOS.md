@@ -269,6 +269,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.11 (18/12/2026, sessão da nuvem; visto no ZWCAD do PC-01 por medida)
+- **Decisão dele (18/12):** contraporca da cantoneira de esticamento tocando a alma (passo 248, 197 mm³) = "Corrigir a cantoneira".
+- **Feito (`RodPlate`, ramo da alma):** laço virou a função local `Ajusta()`. Na cantoneira o furo anda de 2,5 em 2,5 mm (`bIn`) até a borda livre `b − bIn` = `Nbr8800.MinEdge(d)`; o sólido e a origem usam `Fora()`. Se não basta, tenta as cantoneiras L de abas iguais da mesma família (dobrada ou não), aba maior e t ≥ t atual, em ordem de aba; a primeira que cabe entre as mesas e dá folga vira `p["cant"]`, refaz `Check(p)` e avisa "Cantoneira trocada de … para …". Quando o furo sai do meio da aba, tira a verificação inicial "Furo × borda da chapa" (supõe o meio) e diz a borda real.
+- **Visto no ZWCAD:** 248: L 75x6,3 → L 100x6,3 (dobrada), furo 65/35 mm, 0 mm³ com o pilar (cantoneira, arruela, porcas). 247, 249 (0 chapa × chapa, 0 chapa × perfil) e 252 (0 textos sobrepostos) sem mudança.
+- **Limite:** a troca de perfil é escolha geométrica (folga), não de resistência; a cantoneira nova fica na janela para ele conferir.
+- 443 testes.
+
 ### Versão 2.20.10 (18/12/2026, sessão da nuvem; visto no ZWCAD do PC-01 por medida)
 - **Decisão dele (18/12):** 8 nós do galpão padrão com as chapas das duas diagonais do X se tocando = "Afastar as chapas".
 - **Causa (vista no ZWCAD na 2.20.9, diagnóstico `Hosts2` do `HN_TESTE_ROTEIRO`):** as duas barras chegam à mesma viga pelo mesmo lado, pontas a 21 mm uma da outra; com a chapa crescida por igual para 140 mm, as pontas de fora das chapas se cruzavam a ~100 mm da alma.
