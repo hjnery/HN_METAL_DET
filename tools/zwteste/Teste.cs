@@ -16,7 +16,7 @@ using ZwApp = ZwSoft.ZwCAD.ApplicationServices.Application;
 namespace HnZwTeste
 {
     /// <summary>Passos 247 a 252 do roteiro rodados dentro do ZWCAD, com sólidos de verdade. Grava o relatório e termina.</summary>
-    public class Teste
+    public partial class Teste
     {
         static StringBuilder R = new StringBuilder();
         static void L(string s) { R.AppendLine(s); }

@@ -269,6 +269,17 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Regressão no ZWCAD (18/12/2026, depois da 2.20.11)
+- Pedido dele: "Rodar o roteiro". Os passos 1 a 245 já tinham sido vistos no ZWCAD (sessão do PC) e 247 a 254 pelo `HN_TESTE_ROTEIRO`. Comando novo de teste `HN_TESTE_REGRESSAO` (`tools/zwteste/Regressao.cs`): gera num desenho limpo, com os valores iniciais, galpão alma cheia, galpão em treliça, os dois arcos, `HN_COBERTURA` e `HN_MEZANINO`; roda a auditoria do modelo (`AuditRunner.Run`) e mede com sólidos chapa × perfil (sem barras) e chapa × chapa de ligações diferentes.
+- **Comparação 2.20.7 × 2.20.11 (mesmo teste):** auditoria igual; cruzamentos só diminuíram (alma cheia 138 → 90 chapa × perfil e 34 → 18 chapa × chapa; treliça 336 → 288 e 43 → 35; arcos 100 → 52 e 127 → 79; cobertura 204 → 172; mezanino 0). Nenhuma exceção.
+- **Cruzamentos que já existiam (para ele decidir a ordem):**
+  - cumeeira do galpão alma cheia: a viga atravessa a chapa de extremidade da emenda (36×, até 41.809 mm³);
+  - suporte de terça × banzo superior U da treliça (261× no galpão em treliça, 144× na cobertura, até 2.438 mm³): aba da cantoneira dentro do banzo;
+  - chapa de topo do pilar × suporte de terça do beiral (27× nos galpões em treliça e arco, até 52.070 mm³);
+  - chapa de extremidade viga × pilar × suporte de terça (18× no alma cheia, ~4.000 mm³);
+  - chapas da mão-francesa × viga (27 a 54×, até 2.075 mm³); suporte de terça × chapa de contravento (2 a 20×, até 4.337 mm³); suporte de terça × pilar nos arcos (16×, 1.175 mm³); chapa de contravento × banzo U da cobertura (16×, 649 mm³).
+- **Auditoria (já existia):** alma cheia "64 cruzamentos terça × viga sem suporte"; arco de banzo reto "154 peças comprimidas com L/r > 200" (decidido: só avisar).
+
 ### Versão 2.20.11 (18/12/2026, sessão da nuvem; visto no ZWCAD do PC-01 por medida)
 - **Decisão dele (18/12):** contraporca da cantoneira de esticamento tocando a alma (passo 248, 197 mm³) = "Corrigir a cantoneira".
 - **Feito (`RodPlate`, ramo da alma):** laço virou a função local `Ajusta()`. Na cantoneira o furo anda de 2,5 em 2,5 mm (`bIn`) até a borda livre `b − bIn` = `Nbr8800.MinEdge(d)`; o sólido e a origem usam `Fora()`. Se não basta, tenta as cantoneiras L de abas iguais da mesma família (dobrada ou não), aba maior e t ≥ t atual, em ordem de aba; a primeira que cabe entre as mesas e dá folga vira `p["cant"]`, refaz `Check(p)` e avisa "Cantoneira trocada de … para …". Quando o furo sai do meio da aba, tira a verificação inicial "Furo × borda da chapa" (supõe o meio) e diz a borda real.
