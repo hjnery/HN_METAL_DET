@@ -258,6 +258,11 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Propostas enviadas em 18/12/2026 (aguardando o sim dele; nada codificado)
+- **Ligações (2.19.0):** gusset "Nas peças" (várias barras + banzo, sem mexer no comprimento; em 2L, uma chapa no centro se o vão entre perfis ≥ espessura, senão duas por fora) como opção nova do `HN_GUSSET`; "Cantoneira de esticamento" + "Inverter cantoneira" como solução nova do `HN_CHAPACONTRAVENTO`. Hoje: `Connections.Gusset` é de uma barra e ajusta a barra; `RodPlate` é chapa perpendicular.
+- **Telhas (2.20.0):** comando novo `HN_TELHAS` (não existe macro de telha plana avulsa; só `RoofPanel` nos assistentes e `HN_TELHASCURVAS`): pano por água ou por vão, em leque cortado em chanfro na divisa do apoio, bordas pela 1ª e última fileira + beiral, "Parar nas pontas das terças".
+- Imagens (fora do repositório): `prop219/ligacoes_proposta.png` e `prop219/telhas_proposta.png`, script `prop219.py` no rascunho da sessão.
+
 ### Versão 2.18.1 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - Pedido dele: "Faça todos os testes necessários dos passos pendentes, aí siga para as implementações novas." A sessão do PC estava desconectada (limite de uso até 15h30 de Fortaleza); recado deixado para ela fazer os passos 205 a 227 quando voltar e ele confirmar lá.
 - `tests/RoteiroPendenteTests.cs` (207, 221, 225 no nível do modelo). **Defeito achado e corrigido:** `SheetPlanner.Details` não tinha `case RodWeb` (o detalhe da corrente nunca saía); `DetailInfo` ganhou o texto da corrente.
