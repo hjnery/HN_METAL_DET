@@ -15,6 +15,18 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.12 — CRUZAMENTOS ANTIGOS CORRIGIDOS (18/12/2026)
+  Sua decisão de 18/12/2026: "Corrigir os cruzamentos". 444 testes. Medido no ZWCAD 2025 do PC-01 com
+  HN_TESTE_REGRESSAO (por medida, sem olhar a tela), menos o item da aba, que falta medir.
+  - Cumeeira (alma cheia): a ponta da viga é cortada no plano vertical da chapa de extremidade; a viga
+    não atravessa mais a chapa (36 cruzamentos → 0).
+  - Mão-francesa: a borda de cima da chapa desce até a face de baixo do banzo/viga; a chapa não entra
+    mais no perfil (todos os cruzamentos → 0).
+  - Suporte de terça: a chapa sobe só o preciso para não entrar no banzo de apoio, quando ele não é
+    reto (ex.: banzo U da treliça). Na cantoneira e na chapa dobrada a aba sobe junto (a medir no ZWCAD).
+  - Chapa × perfil no galpão de alma cheia: 90 → 0; treliça 288 → 135; arcos 52/79 → 25; cobertura
+    172 → 88 (antes de subir a aba).
+
 NOVO NA 2.20.11 — CANTONEIRA DE ESTICAMENTO SEM TOCAR A ALMA (18/12/2026)
   Sua decisão de 18/12/2026: "Corrigir a cantoneira". 443 testes. Visto no ZWCAD 2025 do PC-01 com
   HN_TESTE_ROTEIRO (por medida, sem olhar a tela).

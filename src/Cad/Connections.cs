@@ -366,6 +366,14 @@ namespace HnMetal.Cad
                 if (end == 1) beam.P1 = newE; else beam.P2 = newE;
             }
 
+            // cumeeira com chapa vertical: a ponta da viga inclinada sai no esquadro do eixo e a parte de baixo da seção entrava na
+            // chapa (visto no ZWCAD com sólidos: até 41.809 mm³ por chapa no galpão padrão). Corta a ponta no plano da chapa.
+            if (type == ConnectionDefs.Ridge && column == null && vertical && beam.Profile.Shape != ShapeKind.COMP && Math.Abs(outDir.DotProduct(n)) < 0.9995)
+            {
+                string errCorte = CutEndByPlane(db, tr, beam, end, E, n, 0);
+                if (errCorte != null) checks.Add(new CheckItem(CheckLevel.Atencao, "Ponta da viga não cortada no plano da chapa: " + errCorte));
+            }
+
             // eixos da chapa
             Vector3d Yp = vertical ? up : beam.Y;
             if (!vertical) Yp = (Yp - n * Yp.DotProduct(n)).GetNormal();
@@ -684,7 +692,34 @@ namespace HnMetal.Cad
             var pd = PlatePart(connId, T, tc, w, h, HolesArea(zs.Count, b.Hole));
             pd.Spec = "Suporte de terça " + pd.Spec;
             Main(pd, p, purlin.Handle + "," + support.Handle, checks);
-            PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, w, h), tc, holes), frame);
+            // 2.20.12: terça no prumo sobre banzo inclinado: o canto de baixo da espessura entrava no apoio (visto no ZWCAD com sólidos:
+            // 0,8 mm, 116 mm³ em cada suporte das treliças). Sobe a borda de baixo só o preciso para o canto encostar.
+            double liftB = 0;
+            {
+                Vector3d nUp = Math.Abs(support.Y.Z) >= Math.Abs(support.X.Z) ? support.Y : support.X;
+                if (nUp.Z < 0) nUp = -nUp;
+                // face de cima do apoio, no lugar do suporte (a terça pode estar um pouco abaixo dela)
+                double desce = 0;
+                if (support.Profile != null)
+                {
+                    double topOff = SectionOffsets(support).Max(o => o.DotProduct(nUp));
+                    Point3d topPt = support.P1 + support.Z * (origin - support.P1).DotProduct(support.Z) + nUp * topOff;
+                    foreach (double u in new[] { 0.0, w }) foreach (double sz in new[] { 0.0, tc })
+                        desce = Math.Max(desce, (topPt - (origin + purlin.Z * u - purlin.X * sz)).DotProduct(nUp));
+                    // a aba deitada da cantoneira (ou da chapa dobrada) sai da mesma borda de baixo, para fora da alma
+                    string vrA = p["var"] ?? "";
+                    if (vrA.StartsWith("Cantoneira") || vrA.StartsWith("Chapa dobrada") || bolted)
+                    {
+                        double abaA = bolted ? Math.Max(30, p.Num("aba", 75)) : Math.Max(30, p.Num("aba", 50));
+                        foreach (double u in new[] { 0.0, w }) foreach (double sz in new[] { 0.0, abaA })
+                            desce = Math.Max(desce, (topPt - (origin + purlin.Z * u - purlin.X * sz)).DotProduct(nUp));
+                    }
+                }
+                double vUp = purlin.Y.DotProduct(nUp);
+                if (desce > 0.05 && vUp > 0.2 && desce / vUp < 10) liftB = desce / vUp;
+            }
+            PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, liftB, w, h), tc, holes), frame);
+            Point3d originA = origin + purlin.Y * liftB;              // aba e enrijecedor sobem junto com a borda de baixo
 
             double grip = tc + tw;
             foreach (var z in zs)
@@ -698,7 +733,7 @@ namespace HnMetal.Cad
                 double aba = Math.Max(30, p.Num("aba", 50));
                 var lp = PlatePart(connId, T, tc, w, aba, 0);
                 lp.Spec = (vr.StartsWith("Cantoneira") ? "Aba da cantoneira de terça " : "Aba da chapa dobrada ") + lp.Spec;
-                PartFactory.Create(db, tr, lp, PartFactory.Box(0, 0, 0, w, tc, aba), PartFactory.FrameOf(origin, ox, oy));
+                PartFactory.Create(db, tr, lp, PartFactory.Box(0, 0, 0, w, tc, aba), PartFactory.FrameOf(originA, ox, oy));
                 if (vr.StartsWith("Cantoneira")) pd.Spec = pd.Spec.Replace("Suporte de terça", "Suporte de terça (cantoneira)");
             }
             if (bolted)
@@ -707,13 +742,13 @@ namespace HnMetal.Cad
                 double tSup = support.Profile == null ? 6 : supChan ? ChordInfo.Web(support.Profile) : support.Profile.Shape == ShapeKind.I ? support.Profile.Tf : support.Profile.T;
                 double zo = tc + Math.Max(eB, (aba - tc) / 2);
                 foreach (int sg in new[] { -1, 1 })
-                    AddBolt(db, tr, connId, T, bB, tc + Math.Max(tSup, 1), origin + ox * (zc - zmin + sg * ub) + oy * tc + oz * zo, -oy, ox);
+                    AddBolt(db, tr, connId, T, bB, tc + Math.Max(tSup, 1), originA + ox * (zc - zmin + sg * ub) + oy * tc + oz * zo, -oy, ox);
                 // enrijecedor no meio, entre as duas abas
                 double sw = Math.Max(30, aba - tc - 5), sh = Math.Max(40, h - tc - 10), ts = tc;
                 var tri = new List<P2> { new P2(0, 0), new P2(sw, 0), new P2(sw, Math.Min(15, sh / 3)), new P2(Math.Min(15, sw / 3), sh), new P2(0, sh) };
                 var sp = PlatePart(connId, T, ts, sw, sh, 0);
                 sp.AreaMm2 = sw * sh * 0.6; sp.WeightKg = sp.AreaMm2 * ts * Rho; sp.Spec = "Enrijecedor do suporte " + sp.Spec;
-                PartFactory.Create(db, tr, sp, PartFactory.Plate(tri, ts, null, -ts / 2), PartFactory.FrameOf(origin + ox * (zc - zmin) + oz * tc + oy * tc, oz, oy));
+                PartFactory.Create(db, tr, sp, PartFactory.Plate(tri, ts, null, -ts / 2), PartFactory.FrameOf(originA + ox * (zc - zmin) + oz * tc + oy * tc, oz, oy));
                 pd.Spec = pd.Spec.Replace("(cantoneira)", "(cantoneira parafusada)");
             }
             if (vr.Contains("nervura"))
@@ -1392,6 +1427,26 @@ namespace HnMetal.Cad
                 new P2(oneSide && sidesUsed[0] > 0 ? uMin : -wTop, 0), new P2(oneSide && sidesUsed[0] < 0 ? uMax : wTop, 0),
                 new P2(uMax, -Math.Min(hP * 0.45, -holePts.Max(q => q.Y) - edge * 0.5)), new P2(uMax, -hP), new P2(uMin, -hP), new P2(uMin, -Math.Min(hP * 0.45, -holePts.Max(q => q.Y) - edge * 0.5))
             };
+            // 2.20.12: com o banzo inclinado em relação à chapa, o canto de cima da espessura entrava no banzo (visto no ZWCAD com
+            // sólidos: até 4,7 mm, 2.075 mm³ nos galpões em arco). Desce a borda de cima só o preciso para o canto mais alto encostar.
+            {
+                // direção da seção do banzo que aponta para cima (o U do banzo pode estar deitado)
+                Vector3d nUp = Math.Abs(chord.Y.Z) >= Math.Abs(chord.X.Z) ? chord.Y : chord.X;
+                if (nUp.Z < 0) nUp = -nUp;
+                // face de baixo do banzo, no lugar da chapa
+                double botOff = SectionOffsets(chord).Min(o => o.DotProduct(nUp));
+                Point3d botPt = chord.P1 + chord.Z * (O - chord.P1).DotProduct(chord.Z) + nUp * botOff;
+                double sobe = 0;
+                foreach (var q in outline.Where(q => Math.Abs(q.Y) < 1e-6))
+                    foreach (double sz in new[] { z0, z0 + t })
+                        sobe = Math.Max(sobe, (O + uDir * q.X + zPl * sz - botPt).DotProduct(nUp));
+                double vUp = vDir.DotProduct(nUp);
+                if (sobe > 0.05 && vUp > 0.2)
+                {
+                    double desce = sobe / vUp;
+                    outline = outline.Select(q => Math.Abs(q.Y) < 1e-6 ? new P2(q.X, -desce) : q).ToList();
+                }
+            }
             double w = outline.Max(q => q.X) - outline.Min(q => q.X);
             var pd = PlatePart(connId, T, t, w, hP, HolesArea(holes.Count, b.Hole));
             pd.Spec = (cleat ? "Cantoneira de apoio da mão-francesa " : "Chapa da mão-francesa ") + pd.Spec;

@@ -596,3 +596,7 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | 254 | Pilar I (ex.: HE 260 A) › barra redonda chegando pelo lado da alma › `HN_CHAPACONTRAVENTO` com "Cantoneira de esticamento" L 75x6,3 | Verificação "Cantoneira trocada de L 75x6,3 (dobrada) para L 100x6,3 (dobrada)…" e "Furo da cantoneira afastado da aba soldada: 65 mm…"; contraporca sem tocar a alma; reabrindo a ligação, o campo da cantoneira mostra L 100x6,3 |
 
 - Resultado (18/12/2026, ZWCAD 2025 no PC-01, `HN_TESTE_ROTEIRO`, por medida): 248 com L 100x6,3, contraporca 0 mm³ com o pilar (era 197). A conferir na tela: furo fora do meio da aba na prancha da cantoneira.
+
+| Passo | Como | Resultado esperado |
+|---|---|---|
+| 255 | `HN_TESTE_REGRESSAO` (ou gerar o galpão de alma cheia, o galpão em treliça e a cobertura) | Cumeeira: viga cortada no plano da chapa, sem atravessá-la. Mão-francesa: chapa abaixo da face do banzo. Suporte de terça (cantoneira) sobre banzo U: chapa e aba fora do banzo. Chapa × perfil: alma cheia 0; nos modelos em treliça só sobram os frechais, o 1º suporte junto à chapa de extremidade e suporte × chapa de contravento |

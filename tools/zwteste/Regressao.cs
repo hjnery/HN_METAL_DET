@@ -97,24 +97,36 @@ namespace HnZwTeste
                     }
                     bool Toca(Extents3d a, Extents3d b) => !(a.MinPoint.X > b.MaxPoint.X || b.MinPoint.X > a.MaxPoint.X || a.MinPoint.Y > b.MaxPoint.Y || b.MinPoint.Y > a.MaxPoint.Y || a.MinPoint.Z > b.MaxPoint.Z || b.MinPoint.Z > a.MaxPoint.Z);
                     var porTipo = new Dictionary<string, (int n, double pior)>();
-                    void Conta(string k, double v) { porTipo.TryGetValue(k, out var x); porTipo[k] = (x.n + 1, Math.Max(x.pior, v)); }
+                    var exemplos = new Dictionary<string, List<(string chave, string txt)>>();
+                    void Conta(string k, double v, string txt)
+                    {
+                        porTipo.TryGetValue(k, out var x); porTipo[k] = (x.n + 1, Math.Max(x.pior, v));
+                        if (!exemplos.TryGetValue(k, out var lst)) exemplos[k] = lst = new List<(string, string)>();
+                        // exemplos de lugares diferentes (Y e Z arredondados a 500 mm)
+                        string ch = UltimaInter == null ? "" : Math.Round(UltimaInter.Value.MinPoint.Y / 500) + "|" + Math.Round(UltimaInter.Value.MinPoint.Z / 500);
+                        if (lst.Count < 4 && lst.All(q => q.chave != ch)) lst.Add((ch, txt + ": " + N(v) + " mm³" + Onde()));
+                    }
                     int nPP = 0, nCC = 0;
                     foreach (var c in chapas)
                         foreach (var m in perfis)
                         {
                             if (!Toca(c.ext, m.ext)) continue;
                             double v = Comum(tr, c.id, m.id);
-                            if (v > 1) { nPP++; Conta("chapa de " + (c.d.ConnType ?? "?") + " × " + m.m.Kind, v); if (nPP <= 4) L("    ex.: " + c.d.Spec + " (" + c.d.ConnType + ") × " + m.m.Profile + " " + m.m.Kind + ": " + N(v) + " mm³" + Onde()); }
+                            if (v > 1) { nPP++; Conta("chapa de " + (c.d.ConnType ?? "?") + " × " + m.m.Kind, v, c.d.Spec + " × " + m.m.Profile + " " + m.m.Kind + " [" + m.m.Role + "]"); }
                         }
                     for (int i = 0; i < chapas.Count; i++)
                         for (int j = i + 1; j < chapas.Count; j++)
                         {
                             if (chapas[i].d.ConnId == chapas[j].d.ConnId || !Toca(chapas[i].ext, chapas[j].ext)) continue;
                             double v = Comum(tr, chapas[i].id, chapas[j].id);
-                            if (v > 1) { nCC++; Conta("chapa × chapa: " + chapas[i].d.ConnType + " / " + chapas[j].d.ConnType, v); if (nCC <= 4) L("    ex.: " + chapas[i].d.Spec + " × " + chapas[j].d.Spec + ": " + N(v) + " mm³" + Onde()); }
+                            if (v > 1) { nCC++; Conta("chapa × chapa: " + chapas[i].d.ConnType + " / " + chapas[j].d.ConnType, v, chapas[i].d.Spec + " × " + chapas[j].d.Spec); }
                         }
                     L("  sólidos: " + chapas.Count + " chapas, " + perfis.Count + " perfis; chapa × perfil: " + nPP + "; chapa × chapa (ligações diferentes): " + nCC);
-                    foreach (var kv in porTipo.OrderByDescending(k => k.Value.n)) L("    " + kv.Value.n + "× " + kv.Key + " (pior " + N(kv.Value.pior) + " mm³)");
+                    foreach (var kv in porTipo.OrderByDescending(k => k.Value.n))
+                    {
+                        L("    " + kv.Value.n + "× " + kv.Key + " (pior " + N(kv.Value.pior) + " mm³)");
+                        foreach (var ex in exemplos[kv.Key]) L("        " + ex.txt);
+                    }
                     tr.Commit();
                 }
             }
