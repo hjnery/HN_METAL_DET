@@ -457,3 +457,14 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 225 | Leque de novo › `HN_TERCAS` com "Criar suporte de terça em cada apoio" | Nas vigas do meio sai UM suporte por cruzamento, dobrado na divisa das terças, com 2 parafusos em cada terça; cada metade encosta na alma da sua terça, sem atravessar a terça. Lista de material: "Suporte de terça dobrado a …°". |
 | 226 | Clicar duas vezes num suporte dobrado › "Duas terças em ângulo" = Duas chapas › OK | O suporte é refeito com duas chapas separadas, uma por terça. Voltar para "Chapa dobrada no ângulo" refaz a peça única. |
 | 227 | Terças em apoios PARALELOS (galpão comum) › `HN_TERCAS` e `HN_SUPORTETERCA` | Tudo como antes: pontas retas com meia folga, suporte reto, nenhuma mensagem de leque. |
+
+**Passos da 2.19.0 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 228 | Banzo (viga) + montante e duas diagonais de cantoneira chegando perto do mesmo ponto, com as pontas a uns 50 mm da face do banzo › `HN_GUSSET` › selecionar as 3 barras › "Posição da chapa" = Nas peças | UMA chapa soldada no banzo cobrindo as três pontas, com 2 parafusos em cada barra. Nenhuma barra muda de comprimento. A linha de comando diz "nenhuma barra foi alterada". |
+| 229 | Mesmo nó › `HN_GUSSET` › Nas peças › Solução "Gusset soldada" | Chapa sem furos e sem parafusos; verificação fala da solda de campo. |
+| 230 | Nó com barras de perfil composto `2CC` com afastamento 10 mm, chapa 6,3 › `HN_GUSSET` › Nas peças. Repetir com afastamento 0 | Com 10 mm: uma chapa no meio dos dois perfis. Com 0: duas chapas, uma de cada lado. Em "Perfil composto" dá para forçar a outra opção. |
+| 231 | Clicar duas vezes na chapa de nó › mudar a espessura › OK | A chapa é refeita no mesmo nó, com as mesmas barras, sem mexer nelas. |
+| 232 | Contravento de barra redonda chegando num pilar › `HN_CHAPACONTRAVENTO` › Solução "Cantoneira de esticamento" | Sai uma cantoneira com a barra passando pelo furo de uma aba, arruela e porcas; a outra aba encosta no pilar do lado de onde a barra chega. Marcar "Inverter cantoneira": a aba soldada vai para o lado da porca. |
+| 233 | `HN_GUSSET` com "No apoio" e `HN_CHAPACONTRAVENTO` com "Chapa perpendicular soldada" | Tudo como antes da 2.19.0. |

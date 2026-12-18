@@ -15,6 +15,30 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.19.0 — GUSSET "NAS PEÇAS" E CANTONEIRA DE ESTICAMENTO (18/12/2026)
+  Proposta aprovada por você em 18/12/2026 (imagem de Ligações). Conferido só fora do CAD (411 testes +
+  compilação contra o ZWCAD 2025); passos 228 a 233 do roteiro. O gusset e a chapa de contravento de hoje
+  não mudam: são opções novas.
+  G-01  HN_GUSSET: campo novo "Posição da chapa". "No apoio" é o de sempre (uma chapa por ponta, a barra é
+        recuada). "Nas peças": selecione todas as barras do nó (montante e diagonais); sai UMA chapa por nó,
+        soldada no banzo/viga/pilar mais próximo, pegando as pontas das barras como elas estão. Nenhuma barra
+        muda de comprimento. Parafusada ou soldada, como antes. Pontas a até 400 mm uma da outra no mesmo
+        apoio contam como um nó.
+  G-02  Perfil composto costas com costas (2CC): uma chapa no centro quando o vão entre os perfis é igual ou
+        maior que a espessura da chapa; senão, duas chapas por fora. Campo "Perfil composto" para forçar.
+  G-03  HN_CHAPACONTRAVENTO: solução nova "Cantoneira de esticamento" (perfil L do catálogo e comprimento).
+        A barra passa pelo furo de uma aba e é apertada com porca; a outra aba é soldada no apoio. Campo
+        "Inverter cantoneira": a aba soldada passa para o lado da porca.
+  ATENÇÃO, diferenças para a imagem e limites:
+        - A cantoneira entra na lista junto das peças de ligação, com a designação do perfil e o peso do
+          catálogo; NÃO entra na lista de perfis nem ganha marca de perfil.
+        - Na cantoneira o sólido tem canto vivo (sem raio de laminação).
+        - Com duas chapas por fora, o programa não recorta a chapa na aba deitada do perfil: avisa para
+          conferir a interferência.
+        - O contorno da chapa de nó é o casco das pontas das barras + borda, até a face do apoio; a barra
+          cuja ponta entra no apoio só recebe aviso (o comprimento não é corrigido).
+        - Só verificações construtivas (bordas, espaçamento, espessura, porca na aba).
+
 CORREÇÃO NA 2.18.1 — CONFERÊNCIA DOS PASSOS PENDENTES FORA DO CAD (18/12/2026)
   A sessão do seu computador estava parada (limite de uso), então os passos 205 a 227 foram conferidos aqui
   no que dá sem o ZWCAD: modelo gerado e plano das pranchas (3 testes novos, 403 no total). No ZWCAD nada

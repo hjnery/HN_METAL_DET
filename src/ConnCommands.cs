@@ -284,7 +284,7 @@ namespace HnMetal
         static void GussetFlow(Document doc, string presetVar)
         {
             var ed = doc.Editor;
-            var bars = SelectGeos(doc, "\nSelecione as barras (cantoneira, U ou barra chata) que recebem gusset nas pontas: ", g => g.Profile != null && g.Profile.Shape != ShapeKind.BR && !g.IsVertical);
+            var bars = SelectGeos(doc, "\nSelecione as barras (cantoneira, U ou barra chata) que recebem gusset nas pontas (para \"Nas peças\", todas as barras do nó, montante inclusive): ", g => g.Profile != null && g.Profile.Shape != ShapeKind.BR);
             if (bars.Count == 0) { Msg(ed, "Nenhuma barra selecionada (barra redonda usa a Chapa de contravento)."); return; }
             var start = ConnectionDefs.DefaultsGusset(bars[0].Profile);
             if (!string.IsNullOrEmpty(presetVar)) start["var"] = presetVar;
@@ -295,13 +295,20 @@ namespace HnMetal
             using (var tr = doc.Database.TransactionManager.StartTransaction())
             {
                 DwgStore.EnsureStandardLayers(doc.Database, tr);
-                foreach (var bar in bars)
+                if (ConnectionDefs.GussetAtBars(p)) n = Connections.GussetNodes(doc.Database, tr, bars, p, last);
+                else foreach (var bar in bars.Where(x => !x.IsVertical))      // "No apoio": como sempre, só barras não verticais
                 {
                     var pc = p.Clone();
                     if (bar.Profile != null && bar.Profile.Name != p["_perfil"]) ConnectionDefs.PutHost(pc, bar.Profile);
                     n += Connections.GussetAuto(doc.Database, tr, bar, pc, last);
                 }
                 tr.Commit();
+            }
+            if (ConnectionDefs.GussetAtBars(p))
+            {
+                Report(ed, $"{n} chapa(s) gusset de nó para {bars.Count} barra(s); nenhuma barra foi alterada", last);
+                if (n == 0) Msg(ed, "Nenhum nó encontrado: não há pilar, viga ou banzo (fora da seleção) a menos de 600 mm das pontas das barras.");
+                return;
             }
             Report(ed, $"{n} chapa(s) gusset em {bars.Count} barra(s)", last);
             if (n < 2 * bars.Count) Msg(ed, "Algumas pontas ficaram sem chapa: não há pilar, viga ou banzo a menos de 600 mm da ponta.");
@@ -864,6 +871,16 @@ namespace HnMetal
                     case ConnectionDefs.Gusset:
                         if (g1 == null) return null;
                         Connections.Erase(db, tr, connId);
+                        if (p["_no"] == "1")
+                        {
+                            // gusset "Nas peças": refaz com as mesmas barras e pontas do nó
+                            var hs = (p["_barras"] ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                            var es = (p["_pontas"] ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                            var gs = new List<MemberGeo>(); var ps = new List<int>();
+                            for (int k = 0; k < hs.Length; k++) { var gk = GeoByHandle(db, tr, hs[k]); if (gk != null) { gs.Add(gk); ps.Add(k < es.Length && es[k] == "1" ? 1 : 0); } }
+                            if (gs.Count == 0) return null;
+                            checks = Connections.GussetNode(db, tr, gs, ps, g1, p, nid); break;
+                        }
                         checks = Connections.Gusset(db, tr, g0, p.Int("_ponta", 0), g1, p, nid); break;
                     case ConnectionDefs.Strut:
                         Connections.Erase(db, tr, connId);

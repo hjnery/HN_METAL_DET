@@ -258,7 +258,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
-### Propostas enviadas em 18/12/2026 (aguardando o sim dele; nada codificado)
+### Versão 2.19.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- **Decisões dele (18/12):** aprovou as duas propostas (Ligações e Telhas); 2L: regra automática pelo vão (centro se vão ≥ espessura, senão duas por fora); cantoneira de esticamento = **perfil L do catálogo**; `HN_TELHAS` = **um pano por água** (em leque, um por vão).
+- **Feito Ligações:** `Connections.GussetNode/GussetNodes/Hull/CompGap` em `src/Cad/Connections219.cs`; campos `pos` e `comp2` no gusset (`GussetAtBars`); refazer usa `_no`, `_barras`, `_pontas`; `HN_GUSSET` agora aceita barras verticais na seleção (no modo "No apoio" elas são ignoradas, como antes). `RodPlate`: `RodAngle`, campos `cant`, `compCant`, `invCant`; a cantoneira é `PartData` (não é membro: não entra na lista de perfis; avisado no LEIA-ME).
+- **Falta:** `HN_TELHAS` (2.20.0), aprovado. Passos 228 a 233. 411 testes.
+
+### Propostas enviadas em 18/12/2026 (aprovadas por ele no mesmo dia)
 - **Ligações (2.19.0):** gusset "Nas peças" (várias barras + banzo, sem mexer no comprimento; em 2L, uma chapa no centro se o vão entre perfis ≥ espessura, senão duas por fora) como opção nova do `HN_GUSSET`; "Cantoneira de esticamento" + "Inverter cantoneira" como solução nova do `HN_CHAPACONTRAVENTO`. Hoje: `Connections.Gusset` é de uma barra e ajusta a barra; `RodPlate` é chapa perpendicular.
 - **Telhas (2.20.0):** comando novo `HN_TELHAS` (não existe macro de telha plana avulsa; só `RoofPanel` nos assistentes e `HN_TELHASCURVAS`): pano por água ou por vão, em leque cortado em chanfro na divisa do apoio, bordas pela 1ª e última fileira + beiral, "Parar nas pontas das terças".
 - Imagens (fora do repositório): `prop219/ligacoes_proposta.png` e `prop219/telhas_proposta.png`, script `prop219.py` no rascunho da sessão.

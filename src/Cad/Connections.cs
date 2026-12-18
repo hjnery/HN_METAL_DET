@@ -800,6 +800,10 @@ namespace HnMetal.Cad
             if (rod.Profile == null || sup.Profile == null) return checks;
             p["_ponta"] = end.ToString();
             double d = rod.D, t = p.Num("t"), b = p.Num("b"), hole = d + p.Num("folga");
+            // 2.19: cantoneira de esticamento no lugar da chapa (a aba furada faz o papel da chapa)
+            Profile cant = ConnectionDefs.RodAngle(p) ? Catalog.Find(p["cant"]) : null;
+            if (ConnectionDefs.RodAngle(p) && (cant == null || cant.Shape != ShapeKind.L)) return checks;
+            if (cant != null) { t = cant.T; b = cant.Bf; }
             bool twoSides = p["porcas"].StartsWith("Porca dos dois");
             Vector3d dirOut = end == 0 ? -rod.Z : rod.Z;
             Point3d E = end == 0 ? rod.P1 : rod.P2;
@@ -843,10 +847,27 @@ namespace HnMetal.Cad
 
             // chapa
             Point3d origin = H - dirOut * (t / 2) - e1 * bh - e2 * bh;
+            if (cant != null)
+            {
+                double lc = Math.Max(40, p.Num("compCant", 100)), legH = cant.D; bool inv = p.Bool("invCant");
+                Point3d oc = H - dirOut * (t / 2) - e1 * bh - e2 * (lc / 2);
+                var pc = PlatePart(connId, T, t, b + legH - t, lc, HolesArea(1, hole));
+                pc.Spec = $"Cantoneira de esticamento {cant.Name} x {N(lc)}";
+                pc.WeightKg = cant.KgM * lc / 1000.0; pc.Length = lc;
+                Main(pc, p, rod.Handle + "," + sup.Handle, checks);
+                // aba furada (perpendicular à barra) + aba soldada no canto do lado do apoio; normal: para o lado de onde a barra chega
+                var sol = PartFactory.Plate(PartFactory.Rect(0, 0, b, lc), t, new[] { Tuple.Create(new P2(bh, lc / 2), hole) });
+                PartFactory.Unite(sol, PartFactory.Box(b - t, 0, inv ? 0 : t - legH, t, lc, legH));
+                PartFactory.Create(db, tr, pc, sol, PartFactory.FrameOf(oc, e1, e2));
+                checks.Add(new CheckItem(CheckLevel.Ok, $"Cantoneira de esticamento {cant.Name}, {N(lc)} mm, aba soldada {(inv ? "do lado da porca (invertida)" : "do lado em que a barra chega")}."));
+            }
+            else
+            {
             var pd = PlatePart(connId, T, t, b, b, HolesArea(1, hole));
             pd.Spec = "Chapa de contravento " + pd.Spec;
             Main(pd, p, rod.Handle + "," + sup.Handle, checks);
             PartFactory.Create(db, tr, pd, PartFactory.Plate(PartFactory.Rect(0, 0, b, b), t, new[] { Tuple.Create(new P2(bh, bh), hole) }), PartFactory.FrameOf(origin, e1, e2));
+            }
 
             // arruela + porcas
             var frame0 = PartFactory.FrameOf(Point3d.Origin, e1, e2);

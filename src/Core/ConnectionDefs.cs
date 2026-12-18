@@ -533,8 +533,11 @@ namespace HnMetal.Core
             d.Fields.AddRange(new[]
             {
                 FieldDef.Pick("Chapa", "var", "Solução", () => RodPlateVars, "Com nervura: para barras grossas ou chapa em balanço longo."),
-                FieldDef.Pick("Chapa", "t", "Espessura", Thick, "Usual: 8 a 12,5 mm."),
-                FieldDef.Num("Chapa", "b", "Lado da chapa", "mm", "Chapa quadrada; o furo fica no centro."),
+                FieldDef.Pick("Chapa", "t", "Espessura", Thick, "Usual: 8 a 12,5 mm.").When(p => !RodAngle(p)),
+                FieldDef.Num("Chapa", "b", "Lado da chapa", "mm", "Chapa quadrada; o furo fica no centro.").When(p => !RodAngle(p)),
+                FieldDef.Prof("Chapa", "cant", "Cantoneira", "Cantoneira de abas iguais do catálogo. A barra passa pelo furo de uma aba; a outra aba é soldada no apoio.").When(RodAngle),
+                FieldDef.Num("Chapa", "compCant", "Comprimento da cantoneira", "mm", "").When(RodAngle),
+                FieldDef.Check("Chapa", "invCant", "Inverter cantoneira", "Desmarcado: a aba soldada fica do lado em que a barra chega. Marcado: fica do outro lado (o da porca).").When(RodAngle),
                 FieldDef.Num("Chapa", "folga", "Folga do furo", "mm", "Furo = diâmetro da barra + folga. Usual 1,5 a 3 mm."),
                 FieldDef.Pick("Fixação", "porcas", "Porcas", () => new[] { "Porca e contraporca do lado de fora", "Porca dos dois lados da chapa" }, ""),
                 FieldDef.Num("Fixação", "rosca", "Comprimento da rosca", "mm", "Usual: 80 a 100 mm (permite o ajuste)."),
@@ -545,6 +548,14 @@ namespace HnMetal.Core
                 var r = new List<CheckItem>();
                 double dr = p.Num("_d"), t = p.Num("t"), b = p.Num("b"), hole = dr + p.Num("folga");
                 if (dr <= 0) { r.Add(new CheckItem(CheckLevel.Erro, "Barra sem diâmetro.")); return r; }
+                if (RodAngle(p))
+                {
+                    var ca = Catalog.Find(p["cant"]);
+                    if (ca == null || ca.Shape != ShapeKind.L) { r.Add(new CheckItem(CheckLevel.Erro, "Escolha uma cantoneira (perfil L) do catálogo.") { Block = true }); return r; }
+                    t = ca.T; b = ca.Bf;
+                    if (b / 2 - ca.T < 0.9 * dr + 3) r.Add(new CheckItem(CheckLevel.Atencao, $"Aba de {b:0.#} mm pequena para a porca da barra de {dr:0.#} mm: use cantoneira maior."));
+                    if (p.Num("compCant") < hole + 2 * Nbr8800.MinEdge(dr)) r.Add(new CheckItem(CheckLevel.Atencao, "Cantoneira curta: o furo fica sem borda nas pontas."));
+                }
                 Nbr8800.CheckEdge(r, "Furo × borda da chapa", (b - hole) / 2 + hole / 2, dr, t);
                 if (p.Num("folga") > 3) r.Add(new CheckItem(CheckLevel.Atencao, "Folga maior que 3 mm: use arruela especial."));
                 if (p.Num("rosca") < 2.5 * dr) r.Add(new CheckItem(CheckLevel.Atencao, "Rosca curta para ajuste com esticador/porca."));
@@ -568,6 +579,8 @@ namespace HnMetal.Core
             p.Set("rosca", R10(Math.Max(80, 5 * d)));
             p.Set("sobra", R5(Math.Max(20, 1.5 * d)));
             p["var"] = RodPlateVars[0];
+            var cant0 = Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.L && Math.Abs(x.D - x.Bf) < 0.5 && x.T >= 6 && x.Bf / 2 - x.T >= 0.9 * d + 3 && x.Bf >= 2 * Nbr8800.MinEdge(d) + d).OrderBy(x => x.Bf).ThenBy(x => x.T).FirstOrDefault();
+            p["cant"] = cant0?.Name ?? ""; p.Set("compCant", R10(Math.Max(80, 5 * d))); p.Set("invCant", false);
             return p;
         }
 
@@ -638,7 +651,12 @@ namespace HnMetal.Core
         public static readonly string[] Copes = { "Mesa superior", "Sem recorte", "As duas mesas" };
         public static readonly string[] CapVars = { "Chapa de topo", "Chapa de topo com nervuras", "Chapa de topo soldada (treliça/viga soldada na chapa, sem parafusos)", "Chapa de topo soldada com nervuras" };
         public static bool CapWelded(ConnParams p) => (p["var"] ?? "").Contains("soldada");
-        public static readonly string[] RodPlateVars = { "Chapa perpendicular soldada", "Chapa perpendicular com nervura" };
+        public static readonly string[] RodPlateVars = { "Chapa perpendicular soldada", "Chapa perpendicular com nervura", "Cantoneira de esticamento" };
+        public static bool RodAngle(ConnParams p) => (p["var"] ?? "").StartsWith("Cantoneira");
+        /// <summary>2.19: gusset por ponta de barra (como sempre) ou por nó, sem mexer nas barras.</summary>
+        public static readonly string[] GussetPos = { "No apoio (ajusta a barra)", "Nas peças (não muda as barras)" };
+        public static readonly string[] GussetComp = { "Automático (pelo vão entre os perfis)", "Uma chapa no centro", "Duas chapas por fora" };
+        public static bool GussetAtBars(ConnParams p) => (p["pos"] ?? "").StartsWith("Nas");
         public static readonly string[] EndVars = { "Chapa de topo (soldada na viga, parafusada)", "Cantoneira dupla parafusada (flexível)", "Chapa simples / aleta (flexível)", "Soldada direta (sem chapa)", "Chapa de topo faceada (sem prolongamento)", "Assento + cantoneira de topo (flexível)", "Talas de mesa + chapa de alma (rígida parafusada)" };
         public static readonly string[] Haunches = { "Nenhuma", "Inferior", "Superior", "Ambas" };
         public static readonly string[] BaseRibs = { "Nenhuma", "Lateral (2, no plano da alma)", "Cruz (4)", "Mesas (4, continuação das mesas)", "Quadro (mesas + alma, 6)" };
@@ -906,9 +924,11 @@ namespace HnMetal.Core
             d.Fields.AddRange(new[]
             {
                 FieldDef.Pick("Chapa", "var", "Solução", () => GussetVars, "Parafusada: montagem sem solda de campo. Soldada: a barra é soldada na chapa em obra."),
+                FieldDef.Pick("Chapa", "pos", "Posição da chapa", () => GussetPos, "No apoio: uma chapa por ponta de barra; a barra é recuada pela folga. Nas peças: uma chapa por nó, que pega as pontas de todas as barras do nó como elas estão; nenhuma barra muda de comprimento."),
                 FieldDef.Pick("Chapa", "t", "Espessura", Thick, "Usual: 6,3 a 9,5 mm; não menor que a aba da barra."),
-                FieldDef.Num("Chapa", "larg", "Largura (perpendicular à barra)", "mm", "Pelo menos a aba da barra + 2 bordas."),
-                FieldDef.Num("Chapa", "folga", "Folga da ponta da barra até o apoio", "mm", "Espaço para a solda da chapa e para a montagem."),
+                FieldDef.Num("Chapa", "larg", "Largura (perpendicular à barra)", "mm", "Pelo menos a aba da barra + 2 bordas.").When(p => !GussetAtBars(p)),
+                FieldDef.Num("Chapa", "folga", "Folga da ponta da barra até o apoio", "mm", "Espaço para a solda da chapa e para a montagem.").When(p => !GussetAtBars(p)),
+                FieldDef.Pick("Chapa", "comp2", "Perfil composto (2 perfis)", () => GussetComp, "Automático: uma chapa no centro quando o vão entre os perfis é igual ou maior que a espessura da chapa; senão, duas chapas por fora.").When(GussetAtBars),
                 FieldDef.Pick("Parafusos", "paraf", "Parafuso", BoltNames, "Usual: A325 1/2\" a 5/8\".").When(p => !(p["var"] ?? "").Contains("soldada")),
                 FieldDef.Pick("Parafusos", "n", "Parafusos", () => new[] { "2", "3", "4" }, "Na linha do eixo da barra. Mínimo 2.").When(p => !(p["var"] ?? "").Contains("soldada")),
                 FieldDef.Num("Parafusos", "s", "Espaçamento", "mm", "").When(p => !(p["var"] ?? "").Contains("soldada")),
@@ -926,7 +946,7 @@ namespace HnMetal.Core
                     if (b == null) { r.Add(new CheckItem(CheckLevel.Erro, "Tabela de parafusos vazia.")); return r; }
                     Nbr8800.CheckEdge(r, "Furo × ponta da barra/chapa", p.Num("e"), b.D, t);
                     Nbr8800.CheckSpacing(r, "Parafusos", p.Num("s"), b.D, t);
-                    Nbr8800.CheckEdge(r, "Furo × borda lateral da chapa", larg / 2, b.D, t);
+                    if (!GussetAtBars(p)) Nbr8800.CheckEdge(r, "Furo × borda lateral da chapa", larg / 2, b.D, t);
                     double leg = Math.Max(p.Num("_bf"), p.Num("_d"));
                     if (leg > 0 && leg < 2 * Nbr8800.MinEdge(b.D)) r.Add(new CheckItem(CheckLevel.Erro, $"Aba da barra ({leg:0} mm) pequena para o parafuso {b.Name}.", "NBR 8800 Tab. 14"));
                     if (p.Int("n", 2) < 2) r.Add(new CheckItem(CheckLevel.Atencao, "Use pelo menos 2 parafusos por ligação.", "NBR 8800 6.3.1"));
@@ -947,7 +967,7 @@ namespace HnMetal.Core
             var b = Catalog.Bolts.FirstOrDefault(x => x.Name.StartsWith("A325 1/2")) ?? Catalog.Bolts.FirstOrDefault(x => x.Name.StartsWith("A307 1/2")) ?? Catalog.FindBolt(Settings.LastBolt);
             double db = b?.D ?? 12.7, e = R5(Nbr8800.MinEdge(db) + 3);
             double leg = Math.Max(bar?.Bf ?? 50, bar?.D ?? 50), tb = bar != null ? (bar.T > 0 ? bar.T : bar.Tw) : 4.75;
-            p["var"] = GussetVars[0];
+            p["var"] = GussetVars[0]; p["pos"] = GussetPos[0]; p["comp2"] = GussetComp[0];
             p.Set("t", CommercialOr(Math.Max(6.3, tb)));
             p.Set("larg", R10(Math.Max(leg + 40, 2 * e + 20)));
             p.Set("folga", 20);
