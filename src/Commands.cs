@@ -195,8 +195,24 @@ namespace HnMetal
             using (var f = new LevelsForm(p.Levels, p.ShowReference3D))
             {
                 if (ZwApp.ShowModalDialog(f) != System.Windows.Forms.DialogResult.OK) return;
+                var mudou = ColumnLevels.Changes(p.Levels, f.Result);
                 p.Levels = f.Result;
                 p.ShowReference3D = f.ShowReference;
+                if (mudou.Count > 0)
+                {
+                    int presos;
+                    using (var tr = doc.Database.TransactionManager.StartTransaction()) { presos = ColumnLevelOps.CountAttached(doc.Database, tr, mudou.Keys); tr.Commit(); }
+                    if (presos > 0 && System.Windows.Forms.MessageBox.Show(
+                            $"{presos} pilar(es) estão presos a nível que mudou de cota ({string.Join(", ", mudou.Keys)}).\n\nMover a base/topo desses pilares junto com o nível, mantendo o deslocamento de cada um?\n\n(Ligações desses pilares não acompanham.)",
+                            "HN METAL DET — níveis", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Question) == System.Windows.Forms.DialogResult.Yes)
+                    {
+                        var avisos = new List<string>(); int n;
+                        using (doc.LockDocument())
+                        using (var tr = doc.Database.TransactionManager.StartTransaction()) { n = ColumnLevelOps.FollowLevels(doc.Database, tr, mudou, avisos); tr.Commit(); }
+                        Msg(doc.Editor, $"{n} pilar(es) acompanharam o nível.");
+                        foreach (var a in avisos.Distinct().Take(5)) Msg(doc.Editor, "Atenção: " + a);
+                    }
+                }
             }
             SaveProject(doc.Database, p, true);
             Msg(doc.Editor, $"{p.Levels.Count} nível(is) gravado(s). " +
@@ -311,7 +327,7 @@ namespace HnMetal
                             lvBase = b; lvTop = t; zb = b.Elevation; zt = t.Elevation;
                             break;
                         case "Intersecoes":
-                            created += ColumnsAtIntersections(doc, p, zb, zt);
+                            created += ColumnsAtIntersections(doc, p, zb, zt, levels.Count >= 2 ? lvBase.Name : null, levels.Count >= 2 ? lvTop.Name : null);
                             break;
                     }
                     continue;
@@ -320,13 +336,14 @@ namespace HnMetal
 
                 Point3d w = ToWcs(ed, r.Value);
                 if (CreateMember(doc, MemberKind.Pilar, new Point3d(w.X, w.Y, zb), new Point3d(w.X, w.Y, zt),
-                                 Settings.ColumnProfile, Settings.ColumnRotation, Justify.Centro))
+                                 Settings.ColumnProfile, Settings.ColumnRotation, Justify.Centro, false,
+                                 levels.Count >= 2 ? lvBase.Name : null, levels.Count >= 2 ? lvTop.Name : null))
                     created++;
             }
             if (created > 0) Msg(ed, $"{created} pilar(es) lançado(s). Para mudar perfil depois: selecione e use HN_PROPRIEDADES.");
         }
 
-        int ColumnsAtIntersections(Document doc, ProjectData p, double zb, double zt)
+        int ColumnsAtIntersections(Document doc, ProjectData p, double zb, double zt, string nivelBase = null, string nivelTopo = null)
         {
             var ed = doc.Editor;
             if (p.Grid.IsEmpty) { Msg(ed, "Crie os eixos primeiro (HN_EIXOS)."); return 0; }
@@ -348,7 +365,7 @@ namespace HnMetal
                 bool has = existing.Any(m => Math.Abs(m.X1 - w.X) < 10 && Math.Abs(m.Y1 - w.Y) < 10);
                 if (has) { skipped++; continue; }
                 if (CreateMember(doc, MemberKind.Pilar, new Point3d(w.X, w.Y, zb), new Point3d(w.X, w.Y, zt),
-                                 Settings.ColumnProfile, Settings.ColumnRotation, Justify.Centro, quiet: true))
+                                 Settings.ColumnProfile, Settings.ColumnRotation, Justify.Centro, true, nivelBase, nivelTopo))
                     made++;
             }
             Msg(ed, $"{made} pilar(es) nos cruzamentos" + (skipped > 0 ? $"; {skipped} cruzamento(s) já tinham pilar e foram pulados." : "."));
@@ -419,13 +436,13 @@ namespace HnMetal
             if (created > 0) Msg(ed, $"{created} {name.ToLower()}(s) lançada(s).");
         }
 
-        static bool CreateMember(Document doc, MemberKind kind, Point3d a, Point3d b, string profile, double rot, Justify just, bool quiet = false)
+        static bool CreateMember(Document doc, MemberKind kind, Point3d a, Point3d b, string profile, double rot, Justify just, bool quiet = false, string nivelBase = null, string nivelTopo = null)
         {
             var db = doc.Database;
             var m = new MemberData
             {
                 Kind = kind, Profile = profile, Material = Settings.Material,
-                RotationDeg = rot, Justify = just
+                RotationDeg = rot, Justify = just, LevelBase = nivelBase, LevelTop = nivelTopo
             };
             try
             {
@@ -460,20 +477,29 @@ namespace HnMetal
             if (ids.Count == 0) return;
 
             var datas = new List<MemberData>();
+            var cotas = new List<double[]>();   // base e topo de cada pilar em pé; null se alguma peça não é pilar em pé
             using (var tr = db.TransactionManager.StartTransaction())
             {
-                foreach (var id in ids) datas.Add(DwgStore.ReadMember((Entity)tr.GetObject(id, OpenMode.ForRead), tr));
+                foreach (var id in ids)
+                {
+                    var d = DwgStore.ReadMember((Entity)tr.GetObject(id, OpenMode.ForRead), tr); datas.Add(d);
+                    if (cotas == null) continue;
+                    if (d == null || d.Kind != MemberKind.Pilar) { cotas = null; continue; }
+                    var g = MemberGeo.Read(tr, id);
+                    if (g == null || ColumnLevelOps.Vertical(g, out double zb, out double zt) == 0) cotas = null; else cotas.Add(new[] { zb, zt });
+                }
                 tr.Commit();
             }
+            var niveis = LoadProject(db).LevelsSorted;
 
             MemberEdit edit;
-            using (var f = new MemberPropsForm(datas))
+            using (var f = new MemberPropsForm(datas, niveis, cotas))
             {
                 if (ZwApp.ShowModalDialog(f) != System.Windows.Forms.DialogResult.OK) return;
                 edit = f.Result;
             }
             ids = Groups.Expand(db, ids, AskGroup);
-            int n = ApplyEdit(db, ids, edit, out string err);
+            int n = ApplyEdit(db, ids, edit, out string err, niveis);
             Msg(ed, $"{n} peça(s) atualizada(s)." + (err != null ? " Problema: " + err : ""));
         }
 
@@ -482,7 +508,7 @@ namespace HnMetal
             System.Windows.Forms.MessageBox.Show(msg, "HN METAL DET — grupo de peças iguais", System.Windows.Forms.MessageBoxButtons.YesNo,
                 System.Windows.Forms.MessageBoxIcon.Question, System.Windows.Forms.MessageBoxDefaultButton.Button1) == System.Windows.Forms.DialogResult.Yes;
 
-        static int ApplyEdit(Database db, List<ObjectId> ids, MemberEdit e, out string error)
+        static int ApplyEdit(Database db, List<ObjectId> ids, MemberEdit e, out string error, List<Level> niveis = null)
         {
             error = null; int n = 0;
             using (var tr = db.TransactionManager.StartTransaction())
@@ -501,6 +527,11 @@ namespace HnMetal
                     if (e.Group != null) m.Group = e.Group;
                     try { MemberFactory.Rebuild(db, tr, br, m); n++; }
                     catch (System.Exception ex) { error = ex.Message; }
+                    if (e.HasLevels && niveis != null && m.Kind == MemberKind.Pilar)
+                    {
+                        var er = ColumnLevelOps.SetColumnLevels(db, tr, MemberGeo.Read(tr, id), niveis, e.LevelBase, e.BaseOff, e.LevelTop, e.TopOff);
+                        if (er != null) error = er;
+                    }
                 }
                 tr.Commit();
             }
@@ -622,14 +653,5 @@ namespace HnMetal
             doc.Editor.SetImpliedSelection(ids.ToArray());
             Msg(doc.Editor, $"{ids.Count} peça(s) selecionada(s).");
         }
-    }
-
-    /// <summary>Mudanças pedidas na janela de propriedades (null = manter o que cada peça tem).</summary>
-    public class MemberEdit
-    {
-        public string Profile, Material, Note, Role, Group;
-        public double? Rotation;
-        public Justify? Justify;
-        public MemberKind? Kind;
     }
 }

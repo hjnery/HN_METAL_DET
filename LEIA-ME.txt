@@ -15,6 +15,33 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.16.0 — SUGESTÕES SUAS, "TRELIÇAS E PILARES": AJUSTAR PONTA E NÍVEIS DO PILAR (18/12/2026)
+  Proposta aprovada por você em 18/12/2026 (imagem). Conferido só fora do CAD (389 testes + compilação contra o
+  ZWCAD 2025 + foto da janela); passos 213 a 218 do roteiro.
+  P-01  HN_AJUSTARPONTA (novo, na paleta ao lado de Propriedades): clique a peça perto de uma ponta e digite o
+        valor. Positivo prolonga, negativo encurta, só aquela peça e só aquela ponta. Vale para qualquer peça
+        (diagonal, montante, banzo, viga, terça), gerada por assistente ou lançada à mão. O comando repete até
+        Enter e lembra o último valor.
+        - Furos, recortes e o corte da outra ponta continuam no mesmo lugar físico; o corte da ponta mexida
+          acompanha a ponta.
+        - Avisa quando sobra furo ou recorte fora da peça, quando o recorte de ponta ficou no lugar antigo e
+          quando a peça faz parte de ligação (chapas e parafusos NÃO acompanham: edite ou refaça a ligação).
+        - Recusa encurtar até sobrar menos de 50 mm.
+        Como você decidiu, não há campo "Prolongar pontas" dentro dos assistentes de treliça: é peça a peça.
+  P-02  Pilar guarda os níveis: o HN_PILAR grava no pilar o nome do nível da base e do topo. Em HN_PROPRIEDADES,
+        com pilares em pé selecionados e níveis definidos, aparece a seção "Níveis do pilar": nível e
+        deslocamento da base e do topo (ex.: N1 −100, N3 +0), e o comprimento. Mudou o nível ou o
+        deslocamento › Aplicar: a ponta do pilar vai para lá. Com vários pilares, deslocamento em branco =
+        cada um mantém o seu. Pilar antigo (sem nível gravado) mostra o nível mais próximo e passa a gravar
+        o nível quando você aplica a seção.
+  P-03  HN_NIVEIS: ao mudar a cota de um nível que tem pilares presos a ele (pelo nome gravado), o programa
+        pergunta se move a base/topo desses pilares junto, mantendo o deslocamento de cada um. Pilar antigo,
+        sem nível gravado, não é mexido. Ligações desses pilares não acompanham.
+  Não mudou (já era assim): "peças de treliça abrem como viga" — a janela Propriedades é uma só para pilar,
+  viga e barra.
+  Limites: o nível vale só para pilar em pé (inclinado: mensagem); pilares gerados pelos assistentes
+  (HN_GALPAO, HN_MEZANINO) não gravam nível e aparecem como "pilar antigo".
+
 NOVO NA 2.15.3 — FRECHAL LIGADO NA TRELIÇA E COTA DO CORTE INCLINADO (18/12/2026)
   Conferido só fora do CAD (381 testes + compilação contra o ZWCAD 2025); passos 209 a 212 do roteiro.
   F-01  HN_GALPAO com treliça: o frechal acompanha a inclinação da cobertura, como uma terça, e recebe o mesmo

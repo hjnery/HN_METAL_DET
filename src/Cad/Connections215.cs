@@ -165,5 +165,37 @@ namespace HnMetal.Cad
             StoreEndCut(db, tr, g, end, b0, null);
             return true;
         }
+
+        /// <summary>
+        /// Prolonga (delta positivo) ou encurta (negativo) a peça só na ponta dada (2.16). Furos, recortes e cortes de ponta
+        /// continuam no mesmo lugar físico; o corte da ponta mexida acompanha a ponta. Devolve o erro, ou null.
+        /// </summary>
+        public static string AdjustEnd(Database db, Transaction tr, MemberGeo g, int end, double delta, List<string> avisos = null)
+        {
+            if (g == null || g.Profile == null) return "Peça sem perfil no catálogo.";
+            if (Math.Abs(delta) < 0.01) return "Valor zero: nada muda.";
+            if (g.Length + delta < 50) return $"A peça tem {g.Length.ToString("0", Br)} mm: encurtando {(-delta).ToString("0.#", Br)} mm sobrariam menos de 50 mm.";
+            var cuts = EndCuts.Parse(g.Data.EndCuts);
+            if (end == 1)
+            {
+                // a origem das medidas (ponta 1) anda delta para trás: tudo o que é medido dela soma delta, menos o corte da própria ponta
+                if (!string.IsNullOrEmpty(g.Data.Holes)) g.Data.Holes = MemberHoles.Serialize(MemberHoles.Parse(g.Data.Holes).Select(h => new MemberHole { Face = h.Face, X = h.X + delta, Y = h.Y, D = h.D, L = h.L, T = h.T }));
+                if (!string.IsNullOrEmpty(g.Data.Cuts)) g.Data.Cuts = MemberCuts.Serialize(MemberCuts.Shift(g.Data.Cuts, delta, true));
+                EndCuts.Shift(cuts.Where(c => c.End != 1), delta);
+            }
+            else EndCuts.Shift(cuts.Where(c => c.End == 2), delta);
+            g.Data.EndCuts = EndCuts.Serialize(cuts);
+            double novo = g.Length + delta;
+            if (avisos != null)
+            {
+                if (MemberHoles.Parse(g.Data.Holes).Any(h => h.X < 0 || h.X > novo)) avisos.Add("Há furo que ficou fora da peça: confira com HN_FUROS.");
+                if (MemberCuts.Parse(g.Data.Cuts).Any(c => c.X < -0.5 || c.X + c.Len > novo + 0.5)) avisos.Add("Há recorte que ficou fora da peça: refaça o recorte.");
+                else if (!string.IsNullOrEmpty(g.Data.Cuts) && MemberCuts.Parse(g.Data.Cuts).Any(c => (end == 1 && Math.Abs(c.X - delta) < 0.5) || (end == 2 && Math.Abs(c.X + c.Len - g.Length) < 0.5)))
+                    avisos.Add("O recorte desta ponta ficou no lugar antigo e não acompanha a ponta nova: refaça o recorte.");
+                if (ConnsOfHosts(db, tr, new[] { g.Handle }).Count > 0) avisos.Add("A peça faz parte de ligação: as chapas e os parafusos não acompanham. Edite ou refaça a ligação.");
+            }
+            MoveEnd(db, tr, g, end, end == 1 ? g.P1 - g.Z * delta : g.P2 + g.Z * delta);
+            return null;
+        }
     }
 }

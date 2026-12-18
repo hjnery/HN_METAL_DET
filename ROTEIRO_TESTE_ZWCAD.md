@@ -425,3 +425,14 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 210 | No mesmo galpão: `HN_AUDITAR`; repetir com cobertura em arco de banzos paralelos | Nenhum aviso de frechal cruzando o banzo nem de frechal sem ligação. |
 | 211 | `HN_GALPAO` de alma cheia (padrão) | Frechal de pé, como antes; nada mudou. |
 | 212 | Viga com `HN_CORTEPLANO` › Ângulo 30 em elevação numa ponta e 30 em planta na outra › `HN_PRANCHAS` | Na vista frontal: cota do avanço e ângulo de 30° na ponta cortada em elevação. Na vista superior: avanço e 30° na ponta cortada em planta. Textos sem sobrepor as outras cotas. |
+
+**Passos da 2.16.0 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 213 | `HN_AJUSTARPONTA` numa diagonal de treliça, clicando perto da ponta de cima; valor 40. Repetir com −40 | A diagonal cresce 40 mm só naquela ponta; depois volta. A outra ponta, os banzos e as outras peças não mudam. Mensagem com o comprimento novo. |
+| 214 | `HN_AJUSTARPONTA` numa viga com furos (`HN_FUROS`) e recorte de ponta, na ponta 1, valor 100; depois numa viga com `HN_CHAPATOPO` | Os furos ficam no mesmo lugar físico (não andam com a ponta); aviso de que o recorte ficou no lugar antigo; na viga com ligação, aviso de que chapas e parafusos não acompanham. |
+| 215 | `HN_AJUSTARPONTA` com valor 0 e com valor negativo maior que a peça | Mensagem nos dois casos; nada muda. |
+| 216 | `HN_NIVEIS` com N1 0, N2 3000, N3 6000 › `HN_PILAR` › Niveis N1 → N3 › lançar 2 pilares › selecionar um › `HN_PROPRIEDADES` | A janela mostra "Níveis do pilar": Base N1 +0, Topo N3 +0, comprimento 6000, tudo visível sem rolar. |
+| 217 | Na mesma janela: deslocamento da base −100, topo N2 com +50 › Aplicar. Reabrir | O pilar vai de −100 a 3050, no mesmo lugar em planta. Ao reabrir: Base N1 −100, Topo N2 +50. Pilar de galpão gerado antes: mostra o nível mais próximo e a observação de pilar sem nível gravado. |
+| 218 | `HN_NIVEIS`: mudar N3 de 6000 para 6500 › OK | Pergunta se move os pilares presos ao N3; Sim: o topo do pilar que está em N3 sobe 500 e o outro (topo em N2) não muda. Não: nada muda e a janela Propriedades passa a mostrar N3 −500. |

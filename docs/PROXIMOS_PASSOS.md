@@ -258,6 +258,14 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.16.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- Sugestões dele, grupo "Treliças e pilares", aprovadas com imagem: **`HN_AJUSTARPONTA`** (`Connections.AdjustEnd`, itens 9) e **níveis do pilar** (`MemberData.LevelBase/LevelTop`, `ColumnLevels`, `ColumnLevelOps`, seção na `MemberPropsForm`, pergunta no `HN_NIVEIS`; item 13). Item 10 (abrir como viga) não se aplica: a janela é uma só.
+- Decisões dele: sem campo "Prolongar pontas" nos assistentes; `HN_NIVEIS` **pergunta** se os pilares acompanham.
+- `MemberEdit` saiu de `Commands.cs` para `src/Core/MemberEdit.cs` (a janela entrou no uishot: foto `prop216_pilar`).
+- Limites: pilares dos assistentes não gravam nível; ligações não acompanham o ajuste de ponta nem a mudança de nível.
+- **Próximo grupo escolhido por ele: "Terças e suporte de terça"** (itens 1 a 5). Antes de propor, ver o que já existe em `HN_TERCAS` e no suporte de terça; mandar imagens.
+- Passos 213 a 218.
+
 ### Versão 2.15.3 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - **T-29 feito** (decisão dele: opção A, frechal inclinado): `ShedBuilder`, só com treliça; `PurlinCleat` em cada pórtico, contado em "Suportes de frechal". Depende de `lCleat`. Auditoria sem avisos de frechal nos três tipos de cobertura. Alma cheia igual.
 - **Cota do corte inclinado feita** (decisão dele: avanço e ângulo): `Prim2D.Corte`, `SheetPieces.CutBoxes/CutAngles`. Boca de lobo continua sem desenho na prancha.

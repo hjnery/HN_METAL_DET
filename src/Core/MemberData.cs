@@ -29,6 +29,7 @@ namespace HnMetal.Core
         public string Cuts = "";            // recortes e entalhes (MemberCuts): "lado:x:comp:prof:raio|..."; vazio = sem recortes
         /// <summary>Furos e recortes juntos, para o sólido e para a chave do bloco: "furos#recortes".</summary>
         public string Machining => string.IsNullOrEmpty(Cuts) && string.IsNullOrEmpty(EndCuts) ? Holes ?? "" : (Holes ?? "") + "#" + (Cuts ?? "") + (string.IsNullOrEmpty(EndCuts) ? "" : "#" + EndCuts);
+        public string LevelBase, LevelTop;  // pilar (2.16): nome do nível da base e do topo; vazio = pilar antigo (vale o nível mais próximo)
         public double Camber;               // contraflecha da treliça no meio do vão (mm), gravada nos banzos; 0 = sem
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -51,6 +52,8 @@ namespace HnMetal.Core
         }.Concat(string.IsNullOrEmpty(Holes) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("furos", Holes) })
          .Concat(string.IsNullOrEmpty(Cuts) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("recortes", Cuts) })
          .Concat(string.IsNullOrEmpty(EndCuts) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("cortes", EndCuts) })
+         .Concat(string.IsNullOrEmpty(LevelBase) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("nivelBase", LevelBase) })
+         .Concat(string.IsNullOrEmpty(LevelTop) ? new KeyValuePair<string, string>[0] : new[] { new KeyValuePair<string, string>("nivelTopo", LevelTop) })
          .ToDictionary(kv => kv.Key, kv => kv.Value);
 
         public static MemberData FromDict(Dictionary<string, string> d)
@@ -71,6 +74,7 @@ namespace HnMetal.Core
             m.Holes = g("furos");
             m.Cuts = g("recortes");
             m.EndCuts = g("cortes");
+            m.LevelBase = g("nivelBase"); m.LevelTop = g("nivelTopo");
             double.TryParse(g("contraflecha"), NumberStyles.Float, Inv, out m.Camber);
             return m;
         }

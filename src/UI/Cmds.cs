@@ -81,6 +81,7 @@ namespace HnMetal.UI
             A("corteplano", "HN_CORTEPLANO", "Corte por plano", "Corta a ponta da peça por um plano: por ângulo (em planta ou em elevação), por 3 pontos ou pela face de outra peça.");
             A("meiaesquadria", "HN_MEIAESQUADRIA", "Meia-esquadria", "Leva as pontas de duas peças até o canto e corta as duas na bissetriz, com folga opcional.");
             A("bocadelobo", "HN_BOCADELOBO", "Boca de lobo", "Corta a ponta de um tubo na forma do tubo redondo de apoio, em qualquer ângulo, com folga de solda.");
+            A("ajustarponta", "HN_AJUSTARPONTA", "Ajustar ponta", "Prolonga (valor positivo) ou encurta (negativo) só a peça clicada, só na ponta clicada. A outra ponta não muda.");
             A("apagarcortes", "HN_APAGARCORTES", "Apagar cortes", "Tira o corte de ponta (plano, meia-esquadria, boca de lobo) das peças selecionadas: voltam ao esquadro.");
             A("apagarrecortes", "HN_APAGARRECORTES", "Apagar recortes", "Tira os recortes e entalhes das peças selecionadas.");
             A("copiarfuros", "HN_COPIARFUROS", "Copiar furação", "Leva os furos de uma peça para outras, nas mesmas distâncias.");

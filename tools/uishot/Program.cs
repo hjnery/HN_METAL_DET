@@ -96,6 +96,10 @@ static class P {
         Shot("lig22_variantes_cantoneira", () => new VariantForm("Emenda de cantoneira", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.SpliceL), null));
         Shot("lig22_variantes_tubo_chapa", () => new VariantForm("Tubo com chapa", "Escolha a solução.", ConnSketch.Variants(ConnectionDefs.TubePlate), null));
     }
+    Shot("prop216_pilar", () => new MemberPropsForm(
+        new List<MemberData> { new MemberData { Kind = MemberKind.Pilar, Profile = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.I && x.D >= 240).Name, Material = "ASTM A572 Gr.50", Length = 6100, LevelBase = "N1", LevelTop = "N3" } },
+        new List<Level> { new Level { Name = "N1", Elevation = 0 }, new Level { Name = "N2", Elevation = 3000 }, new Level { Name = "N3", Elevation = 6000 } },
+        new List<double[]> { new[] { -100.0, 6000.0 } }));
     Shot("eixos", () => new GridForm(new AxisGrid()));
     Shot("eixos_galpao", () => new GridForm(new AxisGrid { SpacingX = "8x5000", SpacingY = "20000" }));
     Shot("projeto", () => new ProjectForm(new ProjectInfo()));
