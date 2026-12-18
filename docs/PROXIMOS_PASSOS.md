@@ -269,6 +269,12 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.7 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- **Decisão dele (18/12):** 26 pares de textos sobrepostos que não são cotas = "Afastar os textos".
+- **Feito (`Sheets.cs`, só compilado; não roda nos testes):** solda: retângulo ocupado e de busca inclui a cauda (`3,5 + TextW("E70XX", 0,7·TxCota) + 1`); níveis de detalhe: nível a menos de `TxCota + 2,5 + 2·TxNota + 4` do anterior escreve o nome embaixo da pílula.
+- **A conferir no ZWCAD (passo 252):** recontar os pares de textos sobrepostos nas 18 pranchas do galpão padrão (eram 26); se sobrar algum de outro tipo, listar.
+- 441 testes (inalterados).
+
 ### Versão 2.20.6 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - **Decisão dele (18/12):** gusset "Duas chapas por fora" em 2CC cruzando as abas deitadas = "Recortar a chapa".
 - **Feito:** `src/Core/PolyCut.cs` (`Notch`: recorte de contorno, côncavo ou não, por faixa convexa que entra por uma borda; `SignedArea`). `Connections219.GussetNode`: com 2CC e duas chapas por fora, `AbasAlem` corta cada contorno da seção pelo plano da face interna da chapa (por lado, `sg`) e dá a faixa em pv de cada perfil que passa; faixa ± 2 mm, de −3 mm até além da chapa; contorno recortado usado no sólido, no `Shape` "PL|" e na área/peso. Aviso de borda mínima (furo × recorte) e de barra girada (faixa cobre a linha dos furos: não recorta).
@@ -279,7 +285,7 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **Decisão dele (18/12):** chapa de contravento em perfil visto pelo lado da alma = "Levar até a alma".
 - **Feito:** `Connections.RodPlate` ganhou a função local `Place(uf, hf)`; com `ShapeKind.I` e |u·X| > 0,9 tenta a alma (`hf = tw/2`, `uf = ±X`) e confere se chapa/cantoneira/nervuras cabem em `D/2 − tf` (sem raio de laminação); senão volta para a face da caixa com aviso. `Audit.Geometry`: `MesmoApoioNoMeio` dispensa "Nó desencontrado" entre pontas ligadas à mesma peça que passa entre elas. Testes em `tests/ContraventoAlmaTests.cs`.
 - No galpão padrão muda o contravento de cobertura (48 chapas nas vigas W310): ponta da barra a 14 mm do centro da alma (antes 33,5).
-- **Ainda para ele decidir:** ~~gusset "Duas chapas por fora" em 2CC~~ (decidido: recortar, 2.20.6); 26 pares de textos sobrepostos que não são cotas.
+- **Ainda para ele decidir:** ~~gusset "Duas chapas por fora" em 2CC~~ (decidido: recortar, 2.20.6); ~~26 pares de textos sobrepostos~~ (decidido: afastar, 2.20.7).
 - Passos 247 a 249. 437 testes.
 
 ### Versão 2.20.4 (18/12/2026, botão direito no ZWCAD, PC01)

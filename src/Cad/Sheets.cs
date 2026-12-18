@@ -1110,6 +1110,9 @@ namespace HnMetal.Cad
 
             // solda: seta até a junta, linha de referência, triângulo de filete, perna e processo — procura posição livre
             var cand = new[] { new[] { -1.0, 1.0 }, new[] { 1.0, 1.0 }, new[] { -1.0, -1.0 }, new[] { 1.0, -1.0 } };
+            // 2.20.6: a área reservada inclui a cauda com "E70XX" (antes só a linha de referência: o texto da cauda
+            // caía sobre a solda vizinha). Decisão do dono em 18/12/2026: afastar os textos sobrepostos.
+            double cauda = 3.5 + DrawStd.TextW("E70XX", TxCota * 0.7) + 1;
             foreach (var w in v.Welds)
             {
                 double ax = sx(w[0]), ay = sy(w[1]);
@@ -1120,11 +1123,11 @@ namespace HnMetal.Cad
                     {
                         double tx = ax + cd[0] * 7 * ring, ty = ay + cd[1] * 7 * ring;
                         int dx = cd[0] < 0 ? -1 : 1;
-                        var rect = dx < 0 ? new[] { tx - refL - 1, ty - 4, tx + 1, ty + 4 } : new[] { tx - 1, ty - 4, tx + refL + 1, ty + 4 };
+                        var rect = dx < 0 ? new[] { tx - refL - cauda, ty - 4, tx + 1, ty + 4 } : new[] { tx - 1, ty - 4, tx + refL + cauda, ty + 4 };
                         if (Hit(rect)) continue;
                         ex = tx; ey = ty; dirX = dx; occ.Add(rect); placed = true; break;
                     }
-                if (!placed) occ.Add(new[] { ex - refL, ey - 4, ex, ey + 4 });
+                if (!placed) occ.Add(new[] { ex - refL - cauda, ey - 4, ex, ey + 4 });
                 Line(c, ax, ay, ex, ey, LyCotas);
                 double ang = Math.Atan2(ey - ay, ex - ax), al = 2.5, aw = 0.7;
                 var tip = new Solid(P(c, ax, ay), P(c, ax + al * Math.Cos(ang) - aw * Math.Sin(ang), ay + al * Math.Sin(ang) + aw * Math.Cos(ang)),
@@ -1152,10 +1155,14 @@ namespace HnMetal.Cad
             if (v.Kind == ViewKind.Detalhe && v.Levels.Count > 0)
             {
                 double dimL = v.DimL - (12 + v.Levels.Count * 22 + 4 * TxCota);
-                int li = 0;
+                int li = 0; double yAnt = double.NaN;
                 foreach (var l in v.Levels.OrderByDescending(q => q.Item2))
                 {
                     double yy = sy(l.Item2);
+                    // 2.20.6: nível logo abaixo do anterior (ex.: topo do bloco sob a base da placa) leva o nome embaixo da
+                    // pílula; em cima, o nome encostava na pílula e no nome do nível de cima.
+                    bool embaixo = !double.IsNaN(yAnt) && yAnt - yy < TxCota + 2.5 + 2 * TxNota + 4;
+                    yAnt = yy;
                     double elev = (l.Item2 + v.Target.Z) / 1000.0;
                     string txt = Math.Abs(elev) < 0.0005 ? "±0,000" : (elev > 0 ? "+" : "−") + Math.Abs(elev).ToString("0.000", Br);
                     double wP = DrawStd.TextW(txt, TxCota) + 6, hP = TxCota + 2.5;
@@ -1164,7 +1171,7 @@ namespace HnMetal.Cad
                     var tri = new Solid(P(c, xr, yy), P(c, xr - 1.6, yy + 2.6), P(c, xr + 1.6, yy + 2.6));
                     Add(c, tri, LyTexto);
                     Pill(c, xp, yy, wP, hP, txt, TxCota);
-                    Text(c, l.Item1, xp - wP / 2, yy + hP / 2 + 1.2, TxNota, 0, LyTexto);
+                    Text(c, l.Item1, xp - wP / 2, embaixo ? yy - hP / 2 - 1.2 - TxNota : yy + hP / 2 + 1.2, TxNota, 0, LyTexto);
                     li++;
                 }
             }

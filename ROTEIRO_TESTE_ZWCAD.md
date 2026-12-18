@@ -566,3 +566,9 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 |---|---|---|
 | 250 | Treliça com diagonais 2CC (ex.: 2CC L 50x4,75, encostadas) › `HN_GUSSET` › "Nas peças" › "Duas chapas por fora" | Duas chapas, uma de cada lado. Cada uma tem um rasgo onde passa a aba deitada de cada diagonal, com folga de 2 mm; as abas não cruzam mais as chapas. Furo perto do rasgo: aviso de borda mínima |
 | 251 | Mesmo nó › prancha da chapa e lista de material; depois uma barra 2CC girada 90° no mesmo comando | Prancha e DXF mostram o rasgo; área e peso da chapa menores que antes. Barra girada: aviso "está girada", aquela aba sem rasgo |
+
+**Passo da 2.20.7 (ainda não visto no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 252 | `HN_GALPAO` padrão › gerar as pranchas › auditoria das pranchas e contagem de textos sobrepostos | Nenhum "E70XX" sobre outro texto ou outra solda; no detalhe da base, "TOPO DO BLOCO" embaixo da pílula dele, sem encostar em "BASE DA PLACA". Antes: 26 pares de textos sobrepostos que não eram cotas |

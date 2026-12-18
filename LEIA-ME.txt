@@ -15,6 +15,14 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.7 — TEXTOS DAS PRANCHAS AFASTADOS (18/12/2026)
+  Sua decisão de 18/12/2026 ("Afastar os textos"). Só compilado contra o ZWCAD 2025: o desenho das
+  pranchas não roda fora do CAD; passo 252 do roteiro.
+  - Símbolo de solda: o lugar reservado para o símbolo agora inclui a cauda com "E70XX". Antes só a linha
+    de referência contava, e o "E70XX" caía sobre a solda vizinha.
+  - Níveis nos detalhes da base: quando um nível fica logo abaixo de outro (TOPO DO BLOCO sob BASE DA
+    PLACA), o nome dele vai para baixo da pílula, em vez de ficar em cima, sobre o nome do nível de cima.
+
 NOVO NA 2.20.6 — GUSSET DE 2CC: CHAPAS RECORTADAS NAS ABAS (18/12/2026)
   Sua decisão de 18/12/2026 ("Recortar a chapa"). Conferido só fora do CAD (441 testes + compilação contra
   o ZWCAD 2025); passos 250 e 251 do roteiro.
