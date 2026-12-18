@@ -596,7 +596,7 @@ namespace HnMetal
                 : $"{n} tirante(s) {prof} criado(s)." + (plate != null ? " Pontas sem pilar/viga a menos de 600 mm ficaram sem chapa." : ""));
         }
 
-        [CommandMethod("HN_CHAPACONTRAVENTO")]
+        [CommandMethod("HN_CHAPACONTRAVENTO", CommandFlags.UsePickSet)]
         public void RodPlateCmd() => Guard.Run("HN_CHAPACONTRAVENTO", RodPlateCmdCore);
 
         void RodPlateCmdCore()
@@ -920,6 +920,7 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             int conns = 0, err = 0, warn = 0;
             var lines = new List<string>();
+            var geo = new SortedDictionary<string, Tuple<int, int, int, string>>(StringComparer.Ordinal);   // tipo → ligações, erros, atenções, peça de exemplo
             using (var tr = db.TransactionManager.StartTransaction())
             {
                 foreach (ObjectId id in DwgStore.ModelSpace(db, tr))
@@ -939,6 +940,16 @@ namespace HnMetal
                             if (c.Level == CheckLevel.Erro) err++; else warn++;
                             lines.Add($"{ConnectionDefs.TitleOf(pd.ConnType)} ({pd.Hosts.Split(',')[0]}): {c}");
                         }
+                        // avisos de geometria (interferência, apoio, aba) ficam gravados na ligação e não saem dos parâmetros: o galpão
+                        // dizia "28 pontos de atenção, veja HN_VERIFICAR" e aqui apareciam 0 (visto no ZWCAD em 18/12/2026)
+                        ConnectionDefs.GeometryOnly(pd.Checks, cs, out int ge, out int ga);
+                        if (ge + ga > 0)
+                        {
+                            err += ge; warn += ga;
+                            string tit = ConnectionDefs.TitleOf(pd.ConnType);
+                            geo.TryGetValue(tit, out var g0);
+                            geo[tit] = Tuple.Create((g0?.Item1 ?? 0) + 1, (g0?.Item2 ?? 0) + ge, (g0?.Item3 ?? 0) + ga, g0?.Item4 ?? pd.Hosts.Split(',')[0]);
+                        }
                         continue;
                     }
                     var m = DwgStore.ReadMember(br, tr);
@@ -948,6 +959,9 @@ namespace HnMetal
                 }
                 tr.Commit();
             }
+            // uma linha por tipo de ligação (no galpão padrão são dezenas de suportes iguais)
+            foreach (var g in geo)
+                lines.Add($"{g.Key}: {g.Value.Item1} ligação(ões) com aviso de geometria registrado ao criar ({g.Value.Item2} erro(s), {g.Value.Item3} atenção), por exemplo na peça {g.Value.Item4}: selecione a peça e use HN_EDITARLIGACAO para ler o texto.");
             Msg(ed, $"Verificação NBR 8800: {conns} ligação(ões) conferidas — {err} erro(s), {warn} atenção.");
             foreach (var l in lines.Take(60)) ed.WriteMessage("\n    " + l);
             if (lines.Count > 60) ed.WriteMessage($"\n    ... e mais {lines.Count - 60}.");

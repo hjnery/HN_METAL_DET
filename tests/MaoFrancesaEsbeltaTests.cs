@@ -94,5 +94,18 @@ namespace HnMetal.Tests
             Assert.All(s.Members.Where(m => m.Data.Role == Roles.Frechal), m => Assert.Equal(0, m.Data.RotationDeg, 3));
             Assert.False(sb.Count.ContainsKey("Suportes de frechal"));
         }
+        [Fact]
+        public void Sem_telha_escolhida_nao_ha_erro_de_vao_de_telha()
+        {
+            // visto no ZWCAD: com "Não desenhar" saía "Espaçamento das terças maior que o vão estimado da telha TP 25/1020" (a primeira do catálogo)
+            Apoio.Catalogo();
+            var p = ShedDef.Defaults(); p["telha"] = "Não desenhar"; p.Set("smax", 1700);
+            Assert.DoesNotContain(ShedDef.Check(p), c => c.Text.Contains("vão estimado da telha"));
+            var c2 = CoverDef.Defaults(); c2["telha"] = "Não desenhar"; c2.Set("smax", 1700);
+            Assert.DoesNotContain(CoverDef.Check(c2), c => c.Text.Contains("vão estimado da telha"));
+            // com telha escolhida o erro continua
+            p["telha"] = Catalog.RoofSheets.First(r => r.MaxSpan > 0 && r.MaxSpan < 1700).Name;
+            Assert.Contains(ShedDef.Check(p), c => c.Level == CheckLevel.Erro && c.Text.Contains("vão estimado da telha"));
+        }
     }
 }

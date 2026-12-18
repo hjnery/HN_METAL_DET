@@ -269,6 +269,22 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.3 (18/12/2026, teste no ZWCAD, PC01)
+- Pedido dele na sessão do PC: "faça todos os testes pendentes antes da gente passar para os próximos implementações. Faça todos os passos." Passos **228 a 245 vistos no ZWCAD 2025** (resultado por passo no `ROTEIRO_TESTE_ZWCAD.md`). Com isso **tudo até a 2.20.1 foi visto no ZWCAD**, menos o que depende dele (abaixo).
+- **Corrigido depois do teste (reconferido no ZWCAD):**
+  - gusset em cantoneira: chapa na face de fora da aba que está no plano dela (`Connections219.LegFace`, usado em `GussetNode` e em `Connections.Gusset`); antes `tb/2` do eixo, a 23 mm da aba e cortando a aba deitada; aviso novo quando a aba de uma barra do nó está do outro lado;
+  - `AxisMove.Ends`: mão-francesa achada pela ponta a até `MfTol` = 200 mm do eixo (prende na lateral do banzo, a 56,5 mm; com 5 mm ficava parada);
+  - `DimTexts.Place`: a cota que cabe também procura lugar quando uma cota pequena da cadeia de dentro já desceu para o lugar dela (0 par cota × cota nas 18 pranchas do galpão padrão; eram 6);
+  - `ShedDef.Check`/`CoverDef.Check`: telha "Não desenhar" não confere vão de telha (`Catalog.FindRoof` devolvia a primeira do catálogo: erro falso e pedido de confirmação);
+  - `HN_TELHAS` escreve as linhas "Ok" (panos, peças, área, peso); `HN_CHAPACONTRAVENTO` com `UsePickSet`;
+  - achados da 2.20.2: `HN_VERIFICAR` soma os avisos de geometria gravados na ligação (`ConnectionDefs.GeometryOnly`, uma linha por tipo); `Audit.SemCorrentes` (título diz terça/longarina/frechal; só fora do CAD, passo 246); `catch` vazio de `DisplayCommands.cs` virou `Diag.Note`.
+- **Para ele decidir (com imagem em `saida/teste_zwcad/`, nada mudado):**
+  - chapa de contravento / cantoneira de esticamento em pilar visto pelo lado da alma: `RodPlate` usa a face da caixa da seção (`Bf/2`, plano das pontas das mesas), então a peça fica a ~77 mm da alma, solta; é o caso do contravento vertical do galpão e já era assim na chapa perpendicular;
+  - gusset "Duas chapas por fora" em 2CC cruza as abas deitadas;
+  - 26 pares de textos sobrepostos nas pranchas que não são cotas (símbolo de solda "E70XX" nos detalhes; "TOPO DO BLOCO" × "BASE DA PLACA").
+- **Abertos:** viga sobre `HN_CHAPATOPO` não é hospedeira da ligação (sem aviso no `HN_AJUSTARPONTA`); botões de estilo com o ZwMetal carregado (206); botão direito (57/152); NC1 na máquina; cota total × parciais na planta de cobertura; `HN_COTAR` sem o `DimTexts`.
+- 433 testes.
+
 ### Versão 2.20.2 (18/12/2026, teste no ZWCAD, PC01)
 - Passos **205 a 227 vistos no ZWCAD 2025** (resultado por passo no `ROTEIRO_TESTE_ZWCAD.md`). Corrigido depois do teste:
   - janela do suporte de terça não aceitava o Aplicar (campo "Deslocamento ao longo da terça" vazio): `DefaultsCleat` grava 0 e `FieldDef.Or`/`FillEmpty` completam campo novo vazio em ligação antiga (`SchemaForm`);

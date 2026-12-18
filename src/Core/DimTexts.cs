@@ -31,7 +31,9 @@ namespace HnMetal.Core
                 double c = vert ? line - off : line + off;
                 return vert ? new[] { c - h / 2, mid - w / 2, c + h / 2, mid + w / 2 } : new[] { mid - w / 2, c - h / 2, mid + w / 2, c + h / 2 };
             }
-            if (w + 1 <= len) { occ.Add(Box(filas[0])); return null; }
+            // a cota que cabe fica como o CAD põe, a não ser que uma cota pequena da cadeia de dentro já tenha descido para esse
+            // lugar (visto no ZWCAD em 18/12/2026: o "70" de 31/70/31 caía em cima do "132" da cota total): aí ela também procura lugar
+            if (w + 1 <= len && !Hit(Box(filas[0]))) { occ.Add(Box(filas[0])); return null; }
             double escolhida = filas[0]; bool achou = false;
             foreach (double f in filas)
                 if (!Hit(Box(f))) { escolhida = f; achou = true; break; }

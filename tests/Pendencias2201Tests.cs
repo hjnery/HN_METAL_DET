@@ -27,6 +27,21 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Mao_francesa_presa_na_lateral_do_banzo_tambem_anda_inteira()
+        {
+            // medidas do galpão padrão no ZWCAD: pontas a 56,5 e 324,5 mm do eixo, uma de cada lado do pórtico
+            var ms = new List<MemberSnap>
+            {
+                M("E", Roles.MaoFrancesa, 5943.5, 1854, 5764, 5675.5, 1803, 6278),
+                M("D", Roles.MaoFrancesa, 6056.5, 1854, 5764, 6324.5, 1803, 6278),
+                M("OUTRA", Roles.MaoFrancesa, 11943.5, 1854, 5764, 11675.5, 1803, 6278)     // é do eixo 3: fica
+            };
+            var ends = AxisMove.Ends(Malha(), "2", ms);
+            Assert.Equal(new[] { "E", "D" }, ends.Select(e => e.Handle).ToArray());
+            Assert.All(ends, e => { Assert.True(e.End1 && e.End2); Assert.Equal(1, e.Factor, 6); });
+        }
+
+        [Fact]
         public void Corrente_do_vao_vizinho_guarda_a_proporcao_no_vao()
         {
             var ms = new List<MemberSnap>

@@ -390,6 +390,18 @@ namespace HnMetal.Core
 
         // ------------------------------------------------ travamentos
 
+        /// <summary>O título diz o que são as peças (terça, longarina, frechal): antes tudo saía como "terça(s)".</summary>
+        internal static string SemCorrentes(List<AuditMember> noSag)
+        {
+            int lon = noSag.Count(p => p.Role == Roles.Longarina), fre = noSag.Count(p => p.Role == Roles.Frechal), ter = noSag.Count - lon - fre;
+            var partes = new List<string>();
+            if (ter > 0) partes.Add($"{ter} terça(s)");
+            if (lon > 0) partes.Add($"{lon} longarina(s)");
+            if (fre > 0) partes.Add(fre == 1 ? "1 frechal" : $"{fre} frechais");
+            string s = partes.Count <= 1 ? string.Join("", partes) : string.Join(", ", partes.Take(partes.Count - 1)) + " e " + partes.Last();
+            return s + " acima de 4,5 m sem correntes";
+        }
+
         static void Bracing(List<AuditMember> ms, List<AuditIssue> r)
         {
             var purl = ms.Where(m => m.IsColdFormed && m.Horizontal).ToList();
@@ -401,7 +413,7 @@ namespace HnMetal.Core
                 r.Add(new AuditIssue
                 {
                     Category = "Travamentos", Severity = Severity.Atencao,
-                    Title = $"{noSag.Count} terça(s) acima de 4,5 m sem correntes",
+                    Title = SemCorrentes(noSag),
                     Detail = "Sem correntes a mesa livre da terça fica com todo o vão destravado (flexão lateral e sucção de vento). Usual: 1 linha até 6,5 m, 2 linhas acima.",
                     Ref = "NBR 14762", Handles = noSag.Select(p => p.Handle).ToList(),
                     Fix = FixKind.AddSagRods, FixLabel = "Criar correntes (1/2 ou 1/3 do vão)"

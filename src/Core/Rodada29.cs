@@ -48,7 +48,9 @@ namespace HnMetal.Core
                 bool e1 = Math.Abs(c1 - c) <= tol, e2 = Math.Abs(c2 - c) <= tol;
                 string role = m.Data?.Role ?? "";
                 // 2.20.1: a mão-francesa presa no eixo anda inteira (antes esticava, com a outra ponta parada na terça)
-                if ((e1 || e2) && role == Roles.MaoFrancesa) e1 = e2 = true;
+                // a ponta de baixo não fica no eixo: prende na lateral do banzo/viga (no galpão padrão, a 56,5 mm). Com a tolerância
+                // de 5 mm ela nem era achada e ficava parada (visto no ZWCAD em 18/12/2026); vale a ponta a até MfTol do eixo
+                if (role == Roles.MaoFrancesa && Math.Min(Math.Abs(c1 - c), Math.Abs(c2 - c)) <= MfTol) e1 = e2 = true;
                 if (e1 || e2) { r.Add(new EndMove { Handle = m.Handle, End1 = e1, End2 = e2 }); continue; }
                 // 2.20.1: correntes, tirantes e agulhas dentro do vão vizinho guardam a proporção no vão (a do meio continua no meio)
                 if (role != Roles.Corrente && role != Roles.Tirante && role != Roles.Agulha) continue;
@@ -62,6 +64,9 @@ namespace HnMetal.Core
             }
             return r;
         }
+
+        /// <summary>Distância máxima, em planta, entre o eixo e a ponta da mão-francesa que prende no pórtico (meia mesa + chapa).</summary>
+        public const double MfTol = 200;
 
         public static void Apply(AxisGrid g, string label, double delta) { var a = Find(g, label, out _); if (a != null) a.Position += delta; }
     }

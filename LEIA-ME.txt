@@ -15,6 +15,35 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.3 — TESTE DOS PASSOS 228 A 245 NO ZWCAD (18/12/2026)
+  Passos 228 a 245 feitos no ZWCAD 2025 do seu computador; resultado por passo no ROTEIRO_TESTE_ZWCAD.md.
+  433 testes + compilação contra o ZWCAD 2025. Nenhum critério de engenharia mudou. Corrigido depois do teste
+  e reconferido no ZWCAD (menos o último item, só fora do CAD):
+  - Chapa gusset em cantoneira ("Nas peças" e "No apoio"): a chapa ficava no eixo da barra, a 23 mm da aba,
+    e cortava a aba deitada. Agora encosta na face de fora da aba. Se a aba de uma barra do nó está do
+    outro lado, sai o aviso "A aba da barra ... não encosta na chapa": inverta a barra.
+  - HN_MOVEREIXO: as mãos-francesas do pórtico movido ficavam paradas (a ponta delas prende na lateral do
+    banzo, a 56 mm do eixo, e a busca só aceitava 5 mm). Agora andam inteiras; Ctrl+Z desfaz.
+  - Pranchas: a cota pequena que descia para baixo da linha caía em cima da cota total da linha seguinte
+    (31/70/31 sobre 132). A cota total agora também procura lugar. Cota sobre cota nas 18 pranchas do
+    galpão padrão: eram 6 pares, ficou 0 (nas pranchas de croquis de chapas, que tinham 35, já era 0).
+  - Galpão e cobertura com telha "Não desenhar": não sai mais o erro falso "Espaçamento das terças maior
+    que o vão estimado da telha TP 25/1020" nem o pedido de confirmação.
+  - HN_TELHAS: a linha de comando mostra os panos, as peças, a área e o peso (antes só "verificações OK").
+  - HN_VERIFICAR: conta também os avisos de geometria gravados ao criar a ligação (o galpão dizia
+    "28 pontos de atenção, veja HN_VERIFICAR" e ele mostrava 0). Uma linha por tipo de ligação.
+  - HN_CHAPACONTRAVENTO aceita as barras já selecionadas antes do comando.
+  - Auditoria: o aviso de peças sem correntes diz o que elas são ("40 longarina(s) e 8 frechais"), em vez
+    de chamar tudo de terça. Só conferido fora do CAD (passo 246).
+  Para você decidir (nada foi mudado):
+  - Chapa de contravento e cantoneira de esticamento num pilar visto pelo lado da alma (o caso do
+    contravento vertical do galpão): a peça fica no plano das pontas das mesas, a uns 77 mm da alma, sem
+    encostar em nada. Chegando pela mesa, encosta certo.
+  - Gusset "Duas chapas por fora" em cantoneira dupla: as chapas cruzam as abas deitadas (a própria
+    verificação manda conferir).
+  - Pranchas: restam 26 pares de textos sobrepostos que não são cotas, quase todos do símbolo de solda
+    ("E70XX") nos detalhes.
+
 NOVO NA 2.20.2 — TESTE DOS PASSOS 205 A 227 NO ZWCAD (18/12/2026)
   Passos 205 a 227 feitos no ZWCAD 2025 do seu computador; resultado por passo no ROTEIRO_TESTE_ZWCAD.md.
   427 testes + compilação contra o ZWCAD 2025. Corrigido depois do teste:
@@ -25,7 +54,7 @@ NOVO NA 2.20.2 — TESTE DOS PASSOS 205 A 227 NO ZWCAD (18/12/2026)
   - Frechal sobre treliça (sua decisão de 18/12): fica no topo do pilar, por fora da ponta da treliça
     (10 mm de folga), sem entrar no banzo inferior, no montante de ponta nem na chapa de topo. Galpão
     gerado antes: gere de novo para pegar a posição nova.
-  Não visto no ZWCAD: passos 228 a 245 (2.19.0 a 2.20.1).
+  Passos 228 a 245: vistos na 2.20.3 (acima).
 
 CORREÇÃO NA 2.20.1 — PENDÊNCIAS ANTIGAS (18/12/2026)
   Conferido só fora do CAD (425 testes + compilação contra o ZWCAD 2025); passos 241 a 245 do roteiro.

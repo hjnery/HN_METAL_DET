@@ -1054,6 +1054,26 @@ namespace HnMetal.Core
             return p;
         }
 
+        /// <summary>Lê de volta o resumo gravado na ligação ("2 erro(s), 1 atenção"); false se não estiver nesse formato.</summary>
+        public static bool ParseSummary(string s, out int erros, out int atencao)
+        {
+            erros = atencao = 0;
+            var m = System.Text.RegularExpressions.Regex.Match(s ?? "", @"(\d+) erro\(s\), (\d+) aten");
+            return m.Success && int.TryParse(m.Groups[1].Value, out erros) && int.TryParse(m.Groups[2].Value, out atencao);
+        }
+
+        /// <summary>
+        /// Avisos que só existem com as peças na mão (interferência, aba que não encosta, apoio longe): saem ao criar a ligação e
+        /// não voltam ao reconferir só pelos parâmetros. Devolve quantos erros e atenções a ligação guardou a mais que a reconferência.
+        /// </summary>
+        public static void GeometryOnly(string gravado, List<CheckItem> refeito, out int erros, out int atencao)
+        {
+            erros = atencao = 0;
+            if (!ParseSummary(gravado, out int e, out int a)) return;
+            erros = Math.Max(0, e - refeito.Count(c => c.Level == CheckLevel.Erro));
+            atencao = Math.Max(0, a - refeito.Count(c => c.Level == CheckLevel.Atencao));
+        }
+
         public static string Summary(List<CheckItem> checks)
         {
             int e = checks.Count(c => c.Level == CheckLevel.Erro), a = checks.Count(c => c.Level == CheckLevel.Atencao);

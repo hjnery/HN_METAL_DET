@@ -130,7 +130,28 @@ namespace HnMetal.Cad
                     checks.Add(new CheckItem(CheckLevel.Ok, $"Perfil composto: DUAS chapas por fora (vão de {N(gap)} mm entre os perfis). Confira a interferência com as abas deitadas."));
                 }
             }
-            else z0s.Add(tb0 / 2);
+            else
+            {
+                // cantoneira: a chapa encosta na face de fora da aba que fica no plano dela. Antes ficava a meia espessura do
+                // eixo da barra, longe da aba e cortando a aba deitada (visto no ZWCAD, passo 228)
+                int iRef = -1; double fRef = 0; int sRef = 0;
+                for (int i = 0; i < bars.Count; i++)
+                {
+                    if (!LegFace(bars[i], e2, out double f, out int sd)) continue;
+                    f += (E[i] - O).DotProduct(e2);
+                    if (iRef < 0) { iRef = i; fRef = f; sRef = sd; }
+                    else if (sd != sRef || Math.Abs(f - fRef) > 1)
+                        checks.Add(new CheckItem(CheckLevel.Atencao, $"A aba da barra {bars[i].Profile.Name} não encosta na chapa (aba do outro lado ou em outro plano): inverta a barra ou confira o nó."));
+                }
+                if (iRef < 0) z0s.Add(tb0 / 2);
+                else
+                {
+                    double tr0 = bars[iRef].Profile.T > 0 ? bars[iRef].Profile.T : tb0;
+                    pegada = t + tr0;
+                    if (sRef > 0) { z0s.Add(fRef); inicio = fRef - tr0; }
+                    else { z0s.Add(fRef - t); inicio = fRef - t; }
+                }
+            }
 
             p["_no"] = "1"; p["_ponta"] = ends[0].ToString();
             p["_barras"] = string.Join(";", bars.Select(x => x.Handle)); p["_pontas"] = string.Join(";", ends);
@@ -152,6 +173,23 @@ namespace HnMetal.Cad
             foreach (var f in furos3)
                 AddBolt(db, tr, connId, T, b, pegada, f.Item1 + e2 * inicio, e2, ex);
             return checks;
+        }
+
+        /// <summary>
+        /// Cantoneira com uma aba paralela ao plano de normal <paramref name="e2"/>: posição da face de fora dessa aba ao longo de
+        /// e2, medida do eixo da barra, e o lado para onde a chapa fica (+1 = sentido de e2).
+        /// </summary>
+        public static bool LegFace(MemberGeo g, Vector3d e2, out double face, out int side)
+        {
+            face = 0; side = 0;
+            if (g?.Profile == null || g.Profile.Shape != ShapeKind.L) return false;
+            if (Math.Max(Math.Abs(g.X.DotProduct(e2)), Math.Abs(g.Y.DotProduct(e2))) < 0.9) return false;      // seção girada em relação ao plano
+            var pr = SectionOffsets(g).Select(o => o.DotProduct(e2)).ToList();
+            if (pr.Count < 3) return false;
+            double lo = pr.Min(), hi = pr.Max();
+            side = pr.Average() < (lo + hi) / 2 ? -1 : 1;                // o canto (e a aba no plano) fica do lado para onde pende a média dos vértices
+            face = side < 0 ? lo : hi;
+            return true;
         }
 
         /// <summary>

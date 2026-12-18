@@ -515,3 +515,32 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | 243 | `HN_PARAFUSOSMONTAGEM` › selecionar dois pilares › Fábrica › `HN_LISTAPARAFUSOS` | Só os parafusos das ligações desses dois pilares vão para a coluna Fábrica. |
 | 244 | Galpão padrão › `HN_LISTASOLDAS` | As linhas de placa de base, chapa de extremidade e gusset trazem a solda das verificações (filete mínimo) em vez de "(não definida na ligação)". |
 | 245 | Galpão com correntes e mãos-francesas › `HN_MOVEREIXO` › eixo do meio › 500 | As mãos-francesas do pórtico movido andam inteiras, sem esticar. As correntes dos dois vãos vizinhos andam 250 (continuam no meio do vão). Ctrl+Z desfaz. |
+
+**Resultado dos passos 228 a 245 no ZWCAD 2025 (18/12/2026, PC01, 2.20.2 e depois 2.20.3)**
+
+| Passo | Resultado |
+|---|---|
+| 228 | Falhou e foi corrigido. Saía uma chapa só, soldada no banzo, 6 parafusos, nenhuma barra alterada; mas a chapa ficava no eixo da cantoneira, a 23 mm da aba, cortando a aba deitada. Na 2.20.3 encosta na face de fora da aba (0 de interferência); a barra com a aba do outro lado recebe o aviso para inverter. |
+| 229 | Certo: chapa sem furos e sem parafusos. |
+| 230 | Certo: afastamento 10 › uma chapa no centro; afastamento 0 › duas por fora; forçar "Uma chapa no centro" com afastamento 0 › 1 atenção. As duas chapas por fora cruzam as abas deitadas do 2CC (a verificação manda conferir): para ele decidir. |
+| 231 | Certo: espessura 6,3 › 8, mesmo nó, barras iguais. |
+| 232 | Em parte. A "Cantoneira de esticamento" não é um cartão da galeria: escolhe-se o cartão 01 e depois o campo "Solução". Sai a cantoneira L 75x6,3 x 80 com a barra no furo, arruela, porca e contraporca; "Inverter cantoneira" troca o lado da aba soldada; nada entra no pilar nem na barra. Mas, com o pilar visto pelo lado da alma, a cantoneira fica no plano das pontas das mesas, a uns 77 mm da alma, sem encostar: para ele decidir. |
+| 233 | Chapa perpendicular soldada: como antes. Gusset "No apoio" em cantoneira: tinha o mesmo defeito do 228 (chapa no eixo, cortando a aba); corrigido na 2.20.3 e reconferido (0 de interferência). |
+| 234 | Certo: um pano do beiral à cumeeira (40,0 × 9,8 m), sem entrar nas terças. Corrigido: a linha de comando só dizia "verificações OK"; agora mostra panos, peças, área e peso. O galpão com telha "Não desenhar" acusava erro falso de vão de telha e pedia confirmação: corrigido. |
+| 235 | Certo: dois panos, um por água, sem atravessar a cumeeira. |
+| 236 | Certo: 4 peças iguais com 200 mm de transpasse; `HN_LISTA` traz a telha em m² e kg. |
+| 237 | Certo: com "Parar nas pontas" a borda acompanha a escada das pontas (25,9 m²); sem marcar, borda reta (28,7 m²); beiral lateral 100 nos dois casos. |
+| 238 | Certo: 3 panos em trapézio, um por vão, divisa em chanfro sobre o apoio. Os panos vizinhos se tocam na divisa (15 cm³ em comum, a espessura da telha no chanfro). |
+| 239 | Certo: uma fileira › "Selecione as terças de pelo menos duas fileiras."; pilar selecionado junto é ignorado. |
+| 240 | Certo: `HN_TELHASCURVAS` no arco e telhas do galpão novo como antes. |
+| 241 | Certo nas pranchas de croquis de chapas (14 a 17): 0 par (eram 35). O ZWCAD respeita `TextPosition` com `Dimtmove = 2` e o número abaixo da linha lê bem. Falhou nos detalhes e nas peças (06, 07, 09, 12; 6 pares): a cota pequena que descia caía sobre a cota total da linha seguinte. Corrigido na 2.20.3: 0 par cota × cota nas 18 pranchas. Restam 26 pares de outros textos (símbolo de solda "E70XX"). |
+| 242 | Certo: Enter › pergunta das 579 ligações; Enter/Não › "Nada foi marcado"; Sim › Fábrica › "(TODAS as do modelo)", 2434 peças de fábrica. |
+| 243 | Certo: dois pilares › 18 ligações, 52 peças de fábrica e 2382 de obra na lista. |
+| 244 | Certo: placa de base, viga × pilar, emenda de cumeeira, chapa de contravento e suportes trazem o filete mínimo; só a mão-francesa fica "(não definida na ligação)". |
+| 245 | Falhou e foi corrigido. As correntes andaram em proporção (247 de 500, a do meio continua no meio) e o Ctrl+Z desfez, mas as mãos-francesas do eixo ficaram paradas. Na 2.20.3 andam inteiras os 500 mm. |
+
+**Passo da 2.20.3 (ainda não visto no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 246 | Galpão sem correntes (ou apagar as correntes) › auditoria do modelo | O aviso de travamentos diz o que são as peças: "N terça(s), N longarina(s) e N frechais acima de 4,5 m sem correntes", em vez de chamar tudo de terça. |

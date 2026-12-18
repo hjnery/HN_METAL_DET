@@ -242,7 +242,9 @@ namespace HnMetal.Core
                 r.Add(new CheckItem(CheckLevel.Atencao, $"Altura da treliça baixa para o vão (usual ≥ vão/20 a vão/15 → {spans.Max() / 20:0} mm)."));
             if (p["sistema"].StartsWith("Engastada") && p.Num("h0") < L / 10)
                 r.Add(new CheckItem(CheckLevel.Atencao, $"Marquise: altura no engaste usual ≥ balanço/8 a /10 → {L / 10:0} mm."));
-            var roof = Catalog.FindRoof(p["telha"]);
+            // "Não desenhar": nenhuma telha escolhida, não há vão de telha para conferir (FindRoof devolvia a primeira do catálogo
+            // e saía um erro falso, com pedido de confirmação; visto no ZWCAD em 18/12/2026)
+            var roof = p["telha"] == "Não desenhar" ? null : Catalog.FindRoof(p["telha"]);
             if (fullScope && roof != null && roof.MaxSpan > 0 && p.Num("smax") > roof.MaxSpan)
                 r.Add(new CheckItem(CheckLevel.Erro, $"Espaçamento das terças ({p.Num("smax"):0} mm) maior que o vão estimado da telha {roof.Name} ({roof.MaxSpan:0} mm)."));
             var bs = Catalog.Find(p["bs"]); var dg = Catalog.Find(p["diag"]);

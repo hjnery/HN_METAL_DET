@@ -41,6 +41,8 @@ namespace HnMetal
                 tr.Commit();
             }
             ConnCommands.Report(ed, "Telhas sobre terças", checks);
+            // panos, peças, área e peso vêm como linhas "Ok", que o Report não mostra (visto no ZWCAD: a mensagem não saía)
+            foreach (var c in checks.Where(c => c.Level == CheckLevel.Ok)) ed.WriteMessage("\n    " + c.Text);
         });
     }
 }

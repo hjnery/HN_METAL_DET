@@ -65,6 +65,28 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Chapa_de_no_encosta_na_face_de_fora_da_aba_da_cantoneira()
+        {
+            // visto no ZWCAD (passo 228): a chapa ficava a meia espessura do eixo da barra, longe da aba e cortando a aba deitada
+            var l = L();
+            Apoio.Rodar((db, tr) =>
+            {
+                var g = Barra(db, tr, l.Name, new Point3d(0, 0, 0), new Point3d(0, 0, 1500));
+                foreach (var e2 in new[] { g.X, g.Y, -g.X })
+                {
+                    Assert.True(Connections.LegFace(g, e2, out double face, out int lado));
+                    var pr = HnMetal.Core.SectionGeometry.Loops(g.Profile, g.Data.Justify).Where(q => !q.Hole).SelectMany(q => q.Points).Select(q => (g.X * q.X + g.Y * q.Y).DotProduct(e2)).ToList();
+                    Assert.Equal(lado > 0 ? pr.Max() : pr.Min(), face, 3);                  // face de fora = extremo da seção
+                    // do outro lado da face, a menos de uma espessura, tem aço em toda a largura da aba (é a aba, não a ponta da outra)
+                    Assert.True(pr.Count(v => Math.Abs(v - face) < 0.01) >= 2);
+                }
+                Assert.False(Connections.LegFace(g, (g.X + g.Y).GetNormal(), out _, out _));   // seção girada: fica como antes
+            });
+            var s = No(l.Name, null, out var ck, out _, out _);
+            Assert.DoesNotContain(ck, k => k.Level == CheckLevel.Erro);
+        }
+
+        [Fact]
         public void Gusset_nas_pecas_soldado_nao_tem_parafuso()
         {
             var s = No(L().Name, p => p["var"] = ConnectionDefs.GussetVars[1], out var ck, out int n, out _);

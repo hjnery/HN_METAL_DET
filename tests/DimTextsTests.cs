@@ -56,5 +56,26 @@ namespace HnMetal.Tests
             var grande = new[] { 7 - DrawStd.TextW("280", DrawStd.TxCota) / 2, -10 + DrawStd.DimTxtGap, 7 + DrawStd.TextW("280", DrawStd.TxCota) / 2, -10 + DrawStd.DimTxtGap + DrawStd.TxCota };
             Assert.False(Cobre(Caixa(c, "24", false), grande));
         }
+        [Fact]
+        public void Cota_total_nao_fica_embaixo_da_cota_pequena_que_desceu()
+        {
+            // visto no ZWCAD (pranchas de detalhes, 1:10): cadeia 31 / 70 / 31 e, 8 mm abaixo, a cota total 132.
+            // O "70" descia para baixo da linha dele e a total, que cabe, ficava no lugar padrão: um em cima do outro.
+            var d = new DimTexts(); var caixas = new List<double[]>(); double x = 0;
+            foreach (double v in new[] { 31.0, 70, 31 })
+            {
+                var c = d.Place(x, 0, x + v / 10, 0, -10, false, null, 10, DrawStd.TxCota);
+                Assert.NotNull(c);
+                caixas.Add(Caixa(c, v.ToString("0"), false));
+                x += v / 10;
+            }
+            var total = d.Place(0, 0, 13.2, 0, -18, false, null, 10, DrawStd.TxCota);
+            Assert.NotNull(total);                                    // saiu do lugar padrão
+            caixas.Add(Caixa(total, "132", false));
+            for (int i = 0; i < caixas.Count; i++)
+                for (int j = i + 1; j < caixas.Count; j++)
+                    Assert.False(Cobre(caixas[i], caixas[j]), $"textos {i} e {j} se cobrem");
+            Assert.Equal(0, d.SemLugar);
+        }
     }
 }

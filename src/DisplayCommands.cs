@@ -100,7 +100,7 @@ namespace HnMetal
                     tr.Commit();
                 }
             }
-            catch { ok = false; }
+            catch (System.Exception ex) { Diag.Note(ex); ok = false; }
             if (!ok) doc.SendStringToExecute($"_.VSCURRENT _{key} ", true, false, false);
             ed.WriteMessage(P + "Estilo: " + label);
         }

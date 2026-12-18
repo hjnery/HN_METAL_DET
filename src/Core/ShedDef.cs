@@ -243,7 +243,9 @@ namespace HnMetal.Core
             if (!arco && incl > 40) r.Add(new CheckItem(CheckLevel.Atencao, "Inclinação acima de 40%: confira."));
             if (esp > 7500) r.Add(new CheckItem(CheckLevel.Atencao, $"Terças com {esp / 1000:0.0} m de vão: perfis dobrados ficam pesados; avalie treliças ou vigas de terça."));
             if (p.Num("smax") > 2500) r.Add(new CheckItem(CheckLevel.Atencao, "Terças a mais de 2,5 m: confira o vão admissível da telha."));
-            var roof = Catalog.FindRoof(p["telha"]);
+            // "Não desenhar": nenhuma telha escolhida, não há vão de telha para conferir (FindRoof devolvia a primeira do catálogo
+            // e saía um erro falso, com pedido de confirmação; visto no ZWCAD em 18/12/2026)
+            var roof = p["telha"] == "Não desenhar" ? null : Catalog.FindRoof(p["telha"]);
             if (roof != null && roof.MaxSpan > 0 && p.Num("smax") > roof.MaxSpan)
                 r.Add(new CheckItem(CheckLevel.Erro, $"Espaçamento das terças ({p.Num("smax"):0} mm) maior que o vão estimado da telha {roof.Name} ({roof.MaxSpan:0} mm). Sugestão: espaçamento ≤ {roof.MaxSpan:0} mm.", "Catálogo do fabricante"));
             double bl = p.Num("beiral"), bo = p.Num("beiralOitao");
