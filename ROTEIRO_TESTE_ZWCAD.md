@@ -468,3 +468,15 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 231 | Clicar duas vezes na chapa de nó › mudar a espessura › OK | A chapa é refeita no mesmo nó, com as mesmas barras, sem mexer nelas. |
 | 232 | Contravento de barra redonda chegando num pilar › `HN_CHAPACONTRAVENTO` › Solução "Cantoneira de esticamento" | Sai uma cantoneira com a barra passando pelo furo de uma aba, arruela e porcas; a outra aba encosta no pilar do lado de onde a barra chega. Marcar "Inverter cantoneira": a aba soldada vai para o lado da porca. |
 | 233 | `HN_GUSSET` com "No apoio" e `HN_CHAPACONTRAVENTO` com "Chapa perpendicular soldada" | Tudo como antes da 2.19.0. |
+
+**Passos da 2.20.0 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 234 | Galpão de duas águas com terças › `HN_TELHAS` › selecionar as terças de UMA água › OK com os valores iniciais | Um pano de telha do beiral à cumeeira, na largura toda, apoiado no topo das terças e passando 100 mm da fileira de baixo. Mensagem com a área em m² e o peso. |
+| 235 | Mesmo galpão › `HN_TELHAS` › selecionar as terças das DUAS águas | Dois panos, um por água, sem telha atravessando a cumeeira. |
+| 236 | `HN_TELHAS` numa água › "Comprimento máximo da peça" = 3000, transpasse 200 | O pano sai em várias peças iguais no sentido da água, sobrepostas 200 mm. A lista de material mostra a telha em m². |
+| 237 | Água com terças de comprimentos diferentes num lado (pontas em escada) › `HN_TELHAS` › marcar "Parar nas pontas das terças", beiral lateral 100 | Desse lado a borda da telha fica inclinada, acompanhando as pontas da primeira e da última fileira + 100 mm. Desmarcando, a borda fica reta pela ponta mais saliente. |
+| 238 | Terças em leque (passo 222) › `HN_TELHAS` › selecionar as terças de todos os vãos | Um pano por vão, em trapézio; entre dois vãos a divisa fica em chanfro em cima do apoio, sem buraco e sem sobreposição em planta. Mensagem fala em leque e conta as divisas. |
+| 239 | `HN_TELHAS` selecionando só uma fileira de terças; depois selecionando também um pilar | Só uma fileira: mensagem pedindo duas fileiras, nada é criado. Com o pilar: ele é ignorado. |
+| 240 | `HN_TELHASCURVAS` num arco e telhas de um `HN_GALPAO` novo | Tudo como antes da 2.20.0. |

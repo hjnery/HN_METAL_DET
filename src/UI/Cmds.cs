@@ -55,6 +55,7 @@ namespace HnMetal.UI
             A("mezanino", "HN_MEZANINO", "Mezanino", "Pilares, vigas principais e secundárias, piso, ligações, guarda-corpo e escada.", true);
             A("escada", "HN_ESCADA", "Escada", "Escada reta, em L ou em U: longarinas, degraus de chapa dobrada, patamar e guarda-corpo.");
             A("beiral", "HN_BEIRAL", "Beiral", "Prolonga as vigas da borda além do apoio, com terças no balanço, mão-francesa e testeira.");
+            A("telhas", "HN_TELHAS", "Telhas sobre terças", "Panos de telha sobre as terças selecionadas: um por água, ou um por vão em leque, com divisa em chanfro.");
             A("telhascurvas", "HN_TELHASCURVAS", "Telhas calandradas", "Telha curva sobre as terças de um arco, com o raio de calandragem na lista.");
             A("guardacorpo", "HN_GUARDACORPO", "Guarda-corpo", "Montantes, corrimão, travessa intermediária e rodapé ao longo de um caminho ou de uma viga.");
 

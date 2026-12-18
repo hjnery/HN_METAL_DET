@@ -15,6 +15,37 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.0 — TELHAS SOBRE TERÇAS: HN_TELHAS (18/12/2026)
+  Proposta aprovada por você em 18/12/2026 (imagem de Telhas). Conferido só fora do CAD (418 testes +
+  compilação contra o ZWCAD 2025); passos 234 a 240 do roteiro. As telhas dos assistentes e o
+  HN_TELHASCURVAS não mudam: é um comando novo.
+  H-01  HN_TELHAS: selecione as terças e escolha a telha (a mesma tabela dos assistentes). Terças paralelas:
+        um pano por água, do beiral à cumeeira, na largura toda (sua decisão). Selecionando as duas águas
+        saem dois panos. Comprimento máximo e transpasse dividem o pano em peças iguais, como no
+        HN_TELHASCURVAS.
+  H-02  Terças em leque: um pano por vão. Na divisa entre dois vãos a telha é cortada em chanfro, a meio
+        caminho entre as pontas das terças dos dois vãos (em cima do apoio). As bordas de baixo e de cima
+        acompanham a primeira e a última fileira de terças, mais o beiral.
+  H-03  Beirais: abaixo da primeira fileira, acima da última e lateral. Opção "Parar nas pontas das terças":
+        no lado sem vão vizinho a borda acompanha a linha das pontas, mais o beiral lateral. Desmarcada,
+        a borda é reta, pela ponta mais saliente. Em leque a telha sempre acompanha as pontas.
+  H-04  A telha entra na lista em m² e em kg, como as dos assistentes. Fileira sozinha (sem outra no mesmo
+        plano) fica sem telha e o programa avisa.
+  ATENÇÃO, diferenças para a imagem e limites:
+        - Não há o campo "Um pano por vão" que aparecia no rodapé da imagem: você decidiu um pano por água.
+        - A divisa em chanfro só sai entre vãos selecionados JUNTOS no mesmo comando; o programa não procura
+          telhas de um lançamento anterior. O apoio não é lido: a divisa é o meio entre as pontas das terças.
+        - A linha das pontas usa só a primeira e a última fileira; fileiras do meio mais curtas ou mais
+          compridas não entortam a borda.
+        - O beiral lateral é medido ao longo da terça, não no esquadro da borda.
+        - A telha é uma placa lisa com a altura da onda, como nos assistentes; as peças de um pano se
+          sobrepõem no transpasse. Em leque inclinado, dois panos vizinhos podem ficar em planos um pouco
+          diferentes na divisa: o programa não ajusta.
+        - A telha não fica presa às terças: se as terças mudarem, apague as telhas e rode de novo. Dois
+          cliques na telha não reabrem a janela (igual ao HN_TELHASCURVAS).
+        - Só geometria: vão entre terças, fixação e escoamento continuam por sua conta (a auditoria já
+          confere o vão máximo da telha, como antes).
+
 NOVO NA 2.19.0 — GUSSET "NAS PEÇAS" E CANTONEIRA DE ESTICAMENTO (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem de Ligações). Conferido só fora do CAD (411 testes +
   compilação contra o ZWCAD 2025); passos 228 a 233 do roteiro. O gusset e a chapa de contravento de hoje

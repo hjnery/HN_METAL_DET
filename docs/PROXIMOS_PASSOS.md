@@ -261,7 +261,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 ### Versão 2.19.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - **Decisões dele (18/12):** aprovou as duas propostas (Ligações e Telhas); 2L: regra automática pelo vão (centro se vão ≥ espessura, senão duas por fora); cantoneira de esticamento = **perfil L do catálogo**; `HN_TELHAS` = **um pano por água** (em leque, um por vão).
 - **Feito Ligações:** `Connections.GussetNode/GussetNodes/Hull/CompGap` em `src/Cad/Connections219.cs`; campos `pos` e `comp2` no gusset (`GussetAtBars`); refazer usa `_no`, `_barras`, `_pontas`; `HN_GUSSET` agora aceita barras verticais na seleção (no modo "No apoio" elas são ignoradas, como antes). `RodPlate`: `RodAngle`, campos `cant`, `compCant`, `invCant`; a cantoneira é `PartData` (não é membro: não entra na lista de perfis; avisado no LEIA-ME).
-- **Falta:** `HN_TELHAS` (2.20.0), aprovado. Passos 228 a 233. 411 testes.
+- Passos 228 a 233. 411 testes. (`HN_TELHAS` entrou na 2.20.0, abaixo.)
+
+### Versão 2.20.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- **Feito:** comando novo `HN_TELHAS` (janela `TELHAS_TERCAS` em `src/Core/Defs220.cs`; `Connections.PlanSheets/FlatSheets`, `SheetPano`, `SheetRow` em `src/Cad/Telhas220.cs`; comando em `src/Telhas220Commands.cs`; testes em `tests/Telhas220Tests.cs`). Agrupa as terças por direção em planta (1°), fileiras (25 mm) e inclinação (1°); paralelas = um pano por água; mais de uma direção = leque, um pano por vão com divisa no meio das pontas das terças vizinhas (até 400 mm). Peça = `PartKind.Telha`, `ConnType "TELHA"`, `Spec "Telha <nome>"` (a auditoria do vão máximo já lê assim).
+- **Limites avisados no LEIA-ME:** divisa só entre vãos selecionados juntos; linha das pontas pela 1ª e última fileira; sem campo "Um pano por vão"; telha não associada às terças; sem reedição por dois cliques.
+- Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
+- **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
 ### Propostas enviadas em 18/12/2026 (aprovadas por ele no mesmo dia)
 - **Ligações (2.19.0):** gusset "Nas peças" (várias barras + banzo, sem mexer no comprimento; em 2L, uma chapa no centro se o vão entre perfis ≥ espessura, senão duas por fora) como opção nova do `HN_GUSSET`; "Cantoneira de esticamento" + "Inverter cantoneira" como solução nova do `HN_CHAPACONTRAVENTO`. Hoje: `Connections.Gusset` é de uma barra e ajusta a barra; `RodPlate` é chapa perpendicular.

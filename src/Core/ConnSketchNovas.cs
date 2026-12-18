@@ -48,6 +48,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.Cope: CopeSk(d, v); break;
                 case ConnectionDefs.Notch: NotchSk(d, v); break;
                 case ConnectionDefs.CurvedSheets: CurvedSk(d); break;
+                case ConnectionDefs.FlatSheets: FlatSheetsSk(d); break;
                 case ConnectionDefs.FlangePlates: FlangePlatesSk(d); break;
                 case ConnectionDefs.XPlate: XPlateSk(d); break;
                 case ConnectionDefs.Studs: StudsSk(d); break;
@@ -227,6 +228,15 @@ namespace HnMetal.Core
             d.Rect(188, 60, 8, 10, "thin");                                                    // terça do balanço
             d.Line("thin", 140, 96, 140, 104); d.Line("thin", 200, 96, 200, 104); d.Line("thin", 140, 100, 200, 100);
             d.Text(150, 112, "balanço"); d.Text(24, 30, "viga da borda"); d.Text(176, 54, "terça");
+        }
+
+        static void FlatSheetsSk(D d)
+        {
+            d.Poly("plate", 40, 250, 250, 250, 290, 70, 40, 70);          // pano
+            foreach (double y in new[] { 230.0, 180, 130, 90 })
+                d.Line("main", 50, y, 244 + (250 - y) * 0.2, y);            // terças
+            d.Line("thin", 60, 60, 60, 262); d.Line("thin", 160, 60, 160, 262);   // apoios
+            d.Text(70, 50, "telha"); d.Text(196, 280, "terças");
         }
 
         static void CurvedSk(D d)

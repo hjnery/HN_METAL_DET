@@ -381,6 +381,7 @@ namespace HnMetal.UI
                 case ConnectionDefs.FlangePlates: case ConnectionDefs.XPlate: case ConnectionDefs.Studs: case ConnectionDefs.LoosePlate: case ConnectionDefs.ContourPlate: case ConnectionDefs.TaperBeam:
                 case ConnectionDefs.StubBracket: case ConnectionDefs.BeamOnConcrete: case ConnectionDefs.Flange: case ConnectionDefs.Batten:
                 case ConnectionDefs.CurvedSheets:
+                case ConnectionDefs.FlatSheets:
                 case ConnectionDefs.Rail:
                     return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["var"]));
                 case ConnectionDefs.Cope: return (g, r, p) => SketchPaint.Draw(g, Rectangle.Inflate(r, -20, -20), ConnSketch.For(type, p["lados"]));

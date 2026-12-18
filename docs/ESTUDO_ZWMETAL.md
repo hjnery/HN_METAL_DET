@@ -126,7 +126,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 
 ## 5 · O que falta, por rodada
 1. ~~Ligações: consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo amassado, travejamento~~ — feitas na 2.11.0 (falta ver no ZWCAD). Dupla cantoneira já existia.
-2. Macros: ~~escada, guarda-corpo~~ — feitos na 2.12.0 (falta ver no ZWCAD); ~~telhas calandradas, beiral e contravento em tirante e de compressão~~ — feitos na 2.13.0 (falta ver no ZWCAD); frechal, tubos e caldeiraria.
+2. Macros: ~~escada, guarda-corpo~~ — feitos na 2.12.0 (falta ver no ZWCAD); ~~telhas calandradas, beiral e contravento em tirante e de compressão~~ — feitos na 2.13.0 (falta ver no ZWCAD); ~~telhas planas sobre terças (`HN_TELHAS`)~~ — feitas na 2.20.0 (falta ver no ZWCAD); tubos e caldeiraria.
 3. Usinagem avulsa: ~~recorte, entalhe, furo oblongo~~ — feitos na 2.14.0 e conferidos no ZWCAD; ~~corte por plano, boca de lobo, meia-esquadria~~ — feitos na 2.15.0 (falta ver no ZWCAD).
 4. Chapas: várias dobras livres, bandeja, transição; furos na chapa por contorno.
 5. Marcação e listas: rótulo avulso, listas por tokens, estoque de retalhos; NC1 com os furos das ligações.
@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 153 comandos nossos (2.19.0) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 154 comandos nossos (2.20.0) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -170,14 +170,14 @@ IFC aberto em outro programa.
 1. **Usinagem avulsa:** recorte de ponta, entalhe e furo oblongo (2.14.0) foram conferidos no ZWCAD em 17/12/2026; corte por plano, meia-esquadria e boca de lobo entraram na 2.15.0, ainda sem teste no ZWCAD. Falta rosca.
 2. **Ligações:** as cinco que faltavam entraram na 2.11.0 (consolo em toco, viga em concreto, flange, tubo amassado,
    travejamento), **ainda não vistas no ZWCAD**. Resta: travejamento parafusado. O frechal ganhou suporte na treliça (2.15.3).
-3. **Macros:** escada (reta, L, U) e guarda-corpo entraram na 2.12.0, ainda sem teste no ZWCAD; telhas calandradas, beiral e contravento em tirante/compressão entraram na 2.13.0, também sem teste no ZWCAD; faltam tubos e caldeiraria.
+3. **Macros:** escada (reta, L, U) e guarda-corpo entraram na 2.12.0, ainda sem teste no ZWCAD; telhas calandradas, beiral e contravento em tirante/compressão entraram na 2.13.0, também sem teste no ZWCAD; telhas planas sobre terças (`HN_TELHAS`) entraram na 2.20.0, sem teste no ZWCAD; faltam tubos e caldeiraria.
 4. **Pranchas:** gerenciador com revisões, carimbo por bloco com tokens, vistas que se regeneram, símbolo de solda AWS.
 5. **Chapas:** várias dobras, bandeja, transição, chapa por m².
 6. **Parafuso e solda avulsos**, colisão de chave, chapas e parafusos no IFC, importar IFC, concreto avulso.
 7. **Catálogos:** tabelas de fabricante para Z, cartola e cantoneira desigual; WF americano.
 8. **Configuração única** com salvar como padrão e exportar.
 
-### Lista de sugestões do dono (17/12/2026): situação na 2.19.0
+### Lista de sugestões do dono (17/12/2026): situação na 2.20.0
 | Grupo | Item | Situação |
 |---|---|---|
 | Terças | Inverter só a selecionada | já existia (`HN_INVERTER`) |
@@ -185,7 +185,7 @@ IFC aberto em outro programa.
 | Terças | Ponta chanfrada na emenda | **feito na 2.18.0**, falta ver no ZWCAD |
 | Suporte de terça | Deslocamento ao longo da terça, recuo com 0 | feito na 2.17.0, falta ver no ZWCAD |
 | Suporte de terça | Terças em ângulo: chapa dobrada ou duas chapas | **feito na 2.18.0**, falta ver no ZWCAD |
-| Telhas | Vãos radiais em chanfro, correções de divisa, parar nas pontas das terças | aprovado com imagem; entra na 2.20.0 (`HN_TELHAS`) |
+| Telhas | Vãos radiais em chanfro, correções de divisa, parar nas pontas das terças | **feito na 2.20.0** (comando novo `HN_TELHAS`), falta ver no ZWCAD; a divisa só sai entre vãos selecionados juntos |
 | Treliças | Prolongamento negativo de ponta | feito na 2.16.0 (`HN_AJUSTARPONTA`), falta ver no ZWCAD |
 | Treliças | Peças de treliça abrem como viga | já existia (janela Propriedades única) |
 | Ligações | Gusset "Nas peças"; inverter cantoneira de esticamento | **feito na 2.19.0** (`HN_GUSSET`, `HN_CHAPACONTRAVENTO`), falta ver no ZWCAD |
@@ -194,4 +194,4 @@ IFC aberto em outro programa.
 ### Onde o nosso está na frente
 Verificações da NBR 8800 com o item da norma na janela da ligação e na auditoria; desenho ao vivo cotado ao editar a
 ligação; assistentes completos de galpão, cobertura e mezanino; importação do CYPE; avisos do modelo sempre à vista;
-testes automáticos (411 na 2.19.0) que travam o comportamento a cada versão.
+testes automáticos (418 na 2.20.0) que travam o comportamento a cada versão.

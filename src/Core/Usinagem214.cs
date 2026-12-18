@@ -191,8 +191,8 @@ namespace HnMetal.Core
         /// <summary>Folga do recorte em relação à viga de apoio (decisão do dono em 17/12/2026).</summary>
         public const double CopeClear = 10;
 
-        static ConnDef Get214(string type) => type == Cope ? CopeDef() : type == Notch ? NotchDef() : null;
-        static string Title214(string type) => type == Cope ? "Recorte de ponta" : type == Notch ? "Entalhe" : null;
+        static ConnDef Get214(string type) => type == Cope ? CopeDef() : type == Notch ? NotchDef() : Get220(type);
+        static string Title214(string type) => type == Cope ? "Recorte de ponta" : type == Notch ? "Entalhe" : Title220(type);
 
         static double Ceil5(double v) => Math.Ceiling(v / 5 - 1e-9) * 5;
 
