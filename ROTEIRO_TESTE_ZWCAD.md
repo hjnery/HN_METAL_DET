@@ -572,3 +572,10 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
 | 252 | `HN_GALPAO` padrão › gerar as pranchas › auditoria das pranchas e contagem de textos sobrepostos | Nenhum "E70XX" sobre outro texto ou outra solda; no detalhe da base, "TOPO DO BLOCO" embaixo da pílula dele, sem encostar em "BASE DA PLACA". Antes: 26 pares de textos sobrepostos que não eram cotas |
+
+**Resultado dos passos 247 a 252 (18/12/2026, ZWCAD 2025 no PC-01, por medida com `HN_TESTE_ROTEIRO`, sem olhar a tela)**
+- 247 e 248: chapa e cantoneira na alma, entre as mesas. Corrigido na 2.20.8: o canto da espessura entrava 4,3 mm (chapa) e 2,2 mm (cantoneira) na alma; agora 0. Contraporca encosta na alma (44 e 197 mm³): para o dono decidir. W150: aviso "não cabe" e chapa na ponta das mesas, 0 mm³.
+- 249: 48 chapas de contravento nas almas das vigas, 0 cruzamento chapa × viga e chapa × chapa (antes da correção: 48 e 8). 48 contraporcas encostam na alma.
+- 250 e 251: rasgos nas abas das diagonais 2CC, 0 mm³; montante girado no teste: aviso e cruza; com o montante girado 90°: 6 rasgos, 0 mm³. Área e peso na lista com o rasgo.
+- 252: 18 pranchas; textos sobrepostos que não são cotas: 2 (tabela da lista de material). Nenhum "E70XX" nem nível sobreposto.
+- A conferir na tela: aparência dos rasgos na prancha e no DXF.

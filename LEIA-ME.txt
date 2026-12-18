@@ -15,6 +15,18 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.8 — CORREÇÕES DO TESTE NO ZWCAD (18/12/2026)
+  Passos 247 a 252 rodados dentro do ZWCAD 2025 no PC-01, com sólidos de verdade (comando de teste
+  HN_TESTE_ROTEIRO, em tools\zwteste, fora do instalador). 441 testes.
+  - Chapa de contravento e cantoneira de esticamento: com a barra inclinada a chapa fica inclinada e o canto
+    da espessura entrava no apoio (4,3 mm na alma com chapa de 12,5; no galpão padrão as duas chapas dos
+    lados da alma se cruzavam dentro dela). Agora a chapa recua meia espessura ao longo da barra e o canto
+    só encosta. Vale também na ponta das mesas (já acontecia antes da 2.20.5).
+  - Símbolo de solda: procura lugar livre em 8 anéis (eram 4). No galpão padrão sobravam 4 "E70XX" sobre
+    a solda vizinha; agora nenhum.
+  - Ainda falta (decisão sua): a contraporca do contravento encosta na alma quando a chapa vai até a alma
+    (o programa já avisa "A ponta da barra encosta no apoio").
+
 NOVO NA 2.20.7 — TEXTOS DAS PRANCHAS AFASTADOS (18/12/2026)
   Sua decisão de 18/12/2026 ("Afastar os textos"). Só compilado contra o ZWCAD 2025: o desenho das
   pranchas não roda fora do CAD; passo 252 do roteiro.

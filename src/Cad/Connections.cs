@@ -840,6 +840,10 @@ namespace HnMetal.Cad
                 double den = dirOut.DotProduct(uf);
                 if (Math.Abs(den) < 0.05) return false;
                 double sPar = (F - E - e1 * bh).DotProduct(uf) / den;
+                // 2.20.8: com a barra inclinada a chapa fica inclinada e o canto da espessura entrava (t/2)·|cos| no apoio
+                // (visto no ZWCAD com sólidos: 4,3 mm na alma com chapa de 12,5; as duas chapas dos lados da alma se cruzavam).
+                // Recua meia espessura ao longo da barra: o canto só encosta na face.
+                sPar += t / 2 * Math.Sign(den);
                 H = E + dirOut * sPar;                                // centro do furo (meio da espessura)
                 return true;
             }

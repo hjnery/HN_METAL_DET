@@ -1118,7 +1118,7 @@ namespace HnMetal.Cad
                 double ax = sx(w[0]), ay = sy(w[1]);
                 double refL = 20, ex = ax - 8, ey = ay + 8; int dirX = -1;
                 bool placed = false;
-                for (int ring = 1; ring <= 4 && !placed; ring++)
+                for (int ring = 1; ring <= 8 && !placed; ring++)                   // 2.20.8: 8 anéis (com 4, soldas vizinhas ficavam sem lugar e o "E70XX" caía sobre a outra)
                     foreach (var cd in cand)
                     {
                         double tx = ax + cd[0] * 7 * ring, ty = ay + cd[1] * 7 * ring;
