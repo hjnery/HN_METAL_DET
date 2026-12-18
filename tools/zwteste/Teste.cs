@@ -219,7 +219,7 @@ namespace HnZwTeste
                     }
                     for (int i = 0; i < chapas.Count; i++)
                         for (int j = i + 1; j < chapas.Count; j++)
-                            { double vc = Comum(tr, chapas[i].id, chapas[j].id); if (vc > 1) { cruzaChapa++; if (cruzaChapa <= 2) { var e = UltimaInter.Value; L("    ex. chapa × chapa: " + N(vc) + " mm³, caixa " + N(e.MaxPoint.X - e.MinPoint.X) + " x " + N(e.MaxPoint.Y - e.MinPoint.Y) + " x " + N(e.MaxPoint.Z - e.MinPoint.Z) + " em (" + N(e.MinPoint.X) + "; " + N(e.MinPoint.Y) + "; " + N(e.MinPoint.Z) + ")"); } } }
+                            { double vc = Comum(tr, chapas[i].id, chapas[j].id); if (vc > 1) { cruzaChapa++; if (cruzaChapa <= 2) { var e = UltimaInter.Value; Hosts2(tr, db, chapas[i].d, chapas[j].d); L("    ex. chapa × chapa: " + N(vc) + " mm³, caixa " + N(e.MaxPoint.X - e.MinPoint.X) + " x " + N(e.MaxPoint.Y - e.MinPoint.Y) + " x " + N(e.MaxPoint.Z - e.MinPoint.Z) + " em (" + N(e.MinPoint.X) + "; " + N(e.MinPoint.Y) + "; " + N(e.MinPoint.Z) + ")"); } } }
                     L("  chapa × perfil (sem contar a barra dela): " + cruzaPeca + (cruzaPeca > 0 ? " (pior " + N(pior) + " mm³: " + piorTxt + ")" : ""));
                     L("  chapa × chapa: " + cruzaChapa);
                     tr.Commit();
@@ -278,6 +278,26 @@ namespace HnZwTeste
                 foreach (var kv in grupos.OrderByDescending(q => q.Value)) L("    " + kv.Value + "  " + kv.Key);
                 L("  exemplos:"); foreach (var e in exemplos) L(e);
                 tr.Commit();
+            }
+        }
+
+        static void Hosts2(Transaction tr, Database db, PartData a, PartData b)
+        {
+            foreach (var d in new[] { a, b })
+            {
+                var hs = (d.Hosts ?? "").Split(',');
+                string txt = "    " + d.Spec + " [" + d.ConnId + "]";
+                foreach (var h in hs)
+                {
+                    try
+                    {
+                        var id = db.GetObjectId(false, new Handle(Convert.ToInt64(h, 16)), 0);
+                        var g = MemberGeo.Read(tr, id);
+                        txt += " | " + g.Profile.Name + " P1(" + N(g.P1.X) + ";" + N(g.P1.Y) + ";" + N(g.P1.Z) + ") P2(" + N(g.P2.X) + ";" + N(g.P2.Y) + ";" + N(g.P2.Z) + ")";
+                    }
+                    catch { txt += " | ?" + h; }
+                }
+                L(txt);
             }
         }
 

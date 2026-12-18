@@ -15,6 +15,16 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.10 — CHAPAS DO X AFASTADAS (18/12/2026)
+  Sua decisão de 18/12/2026: "Afastar as chapas". 442 testes. Ainda não visto no ZWCAD (o PC parou de
+  responder antes do teste): passo 253 do roteiro.
+  - Chapa de contravento soldada na alma: quando precisa de espaço para a contraporca, a chapa cresce só
+    do furo para o lado da alma. O lado de fora e a largura ficam com a medida original (80 mm no
+    padrão). Na 2.20.9 a chapa crescia por igual (80 → 140 mm) e, no galpão padrão, as pontas de fora das
+    chapas das duas diagonais que chegam juntas na mesma viga se tocavam em 8 nós.
+  - A verificação agora diz: "Chapa alongada do lado da alma: X mm (furo a Y mm da borda soldada; o lado
+    de fora continua com 40 mm)...".
+
 NOVO NA 2.20.9 — CONTRAPORCA LONGE DA ALMA E LISTA EM DUAS LINHAS (18/12/2026)
   Suas decisões de 18/12/2026. Visto no ZWCAD 2025 do PC-01 com HN_TESTE_ROTEIRO (sem olhar a tela).
   442 testes.

@@ -73,10 +73,12 @@ namespace HnMetal.Tests
         {
             // 2.20.8 (visto no ZWCAD com sólidos): com 80 mm a contraporca entrava na alma; o lado cresce de 10 em 10 mm
             var r = Rodar(W(250), true);
-            Assert.Contains(r.ck, k => k.Level == CheckLevel.Ok && k.Text.StartsWith("Lado da chapa aumentado de 80 para"));
+            // 2.20.10: só o lado da alma cresce; a largura continua 80 (as pontas de fora não avançam sobre a chapa vizinha)
+            Assert.Contains(r.ck, k => k.Level == CheckLevel.Ok && k.Text.StartsWith("Chapa alongada do lado da alma"));
             Assert.DoesNotContain(r.ck, k => k.Text.Contains("encosta no apoio"));
             var ch = r.s.Parts.Single(q => (q.Data.Spec ?? "").StartsWith("Chapa de contravento"));
             Assert.DoesNotContain("x 80 x 80", ch.Data.Spec);
+            Assert.Matches(@"x 80 x \d", ch.Data.Spec);
         }
     }
 }

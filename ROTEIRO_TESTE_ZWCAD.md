@@ -580,3 +580,9 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 - 252: 18 pranchas; textos sobrepostos que não são cotas: 2 (tabela da lista de material). Nenhum "E70XX" nem nível sobreposto.
 - Depois da 2.20.9 (mesmo teste): 247 chapa 80 → 130 mm, nada toca o pilar; 249: 0 peça de contravento × perfil, mas em 8 nós as duas chapas do mesmo lado da alma se tocam 1,1 mm; 252: 0 textos sobrepostos; 248 cantoneira: contraporca toca a alma (aviso).
 - A conferir na tela: aparência dos rasgos na prancha e no DXF; chapas de 130 mm no galpão e a tabela da lista com linhas duplas.
+
+**Novo na 2.20.10**
+
+| Passo | Como | Resultado esperado |
+|---|---|---|
+| 253 | `HN_GALPAO` padrão (ou `HN_TESTE_ROTEIRO`) › olhar os nós do contravento da cobertura em que duas diagonais chegam à mesma viga pelo mesmo lado | Cada chapa soldada na alma é mais comprida do lado da alma e continua com 80 mm de largura; as chapas das duas diagonais não se tocam (chapa × chapa = 0); nenhuma porca toca a alma. Verificação: "Chapa alongada do lado da alma…" |
