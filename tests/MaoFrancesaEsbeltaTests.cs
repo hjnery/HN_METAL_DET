@@ -79,6 +79,11 @@ namespace HnMetal.Tests
             Assert.Contains(fr, m => m.Data.RotationDeg > 0); Assert.Contains(fr, m => m.Data.RotationDeg < 0);   // um lado sobe, o outro desce
             int porticos = fr.Count / 2 + 1;
             Assert.Equal(2 * porticos, b.Count["Suportes de frechal"]);
+            // decisão do dono (18/12/2026, teste no ZWCAD): o frechal fica por fora da ponta da treliça, sem entrar no banzo
+            // inferior nem no montante de ponta, que nascem no eixo do pilar (y = 0 e y = largura)
+            double larg = s.Members.Where(m => m.Data.Role == Roles.BanzoInf).Max(m => System.Math.Max(m.Y1, m.Y2));
+            double meia = 30 * System.Math.Cos(graus * System.Math.PI / 180);
+            Assert.All(fr, m => Assert.True(m.Y1 + meia <= -9.5 || m.Y1 - meia >= larg + 9.5, $"frechal em y = {m.Y1}"));
         }
 
         [Fact]

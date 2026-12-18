@@ -239,6 +239,9 @@ namespace HnMetal.Tests
             double graus = Math.Acos((ux * wx + uy * wy) / Math.Sqrt((ux * ux + uy * uy) * (wx * wx + wy * wy))) * 180 / Math.PI;
             Assert.Equal(30, graus, 0);
             Assert.Equal(0, ux, 3);                                     // um lado do ângulo é o esquadro da peça
+            // o arco (a 0,8 do lado) fica perto da borda oposta, senão o texto cai dentro da peça e some no preenchimento
+            double arco = 0.8 * Math.Sqrt(ux * ux + uy * uy), borda = larg / Math.Cos(15 * Math.PI / 180);
+            Assert.InRange(arco, borda - 5 * v.Scale, borda);
             // na outra vista o corte não aparece inclinado: nenhuma cota de ângulo
             Assert.All(views.Where(x => x != v && (x.Title.EndsWith("VISTA FRONTAL") || x.Title.EndsWith("VISTA SUPERIOR"))), x => Assert.Empty(x.Angles));
         }

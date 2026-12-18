@@ -99,10 +99,20 @@ namespace HnMetal.Core
                 double xp = esq ? b[0] : b[2];                                                // ponta da peça
                 double yv = (esq ? !sobe : sobe) ? b[3] : b[1];                               // canto do corte que fica na ponta
                 double yo = yv == b[3] ? b[1] : b[3], xo = esq ? b[2] : b[0];
-                double rr = Math.Min(b[3] - b[1], 25 * v.Scale);
+                // o arco passa perto da borda oposta da peça, para o texto do ângulo cair do lado de fora. Com raio fixo ele
+                // caía dentro da peça e sumia atrás do preenchimento (viga de 310 em 1:10, visto no ZWCAD). A prancha põe o
+                // arco a 0,8 do lado (Sheets) e o ZWCAD escreve o texto uns 8 mm de papel além do arco.
+                double rr = AngleLeg(b[3] - b[1], Math.Abs(xo - xp), v.Scale);
                 double f = rr / Math.Sqrt((xo - xp) * (xo - xp) + (yo - yv) * (yo - yv));
                 v.Angles.Add(new[] { xp, yv, xp, yv + (yo > yv ? rr : -rr), xp + (xo - xp) * f, yv + (yo - yv) * f });
             }
+        }
+
+        /// <summary>Comprimento dos lados da cota de ângulo do corte: o arco (a 0,8 do lado) fica 3,5 mm de papel antes da borda oposta.</summary>
+        public static double AngleLeg(double altura, double avanco, double escala)
+        {
+            double meio = Math.Atan2(avanco, altura) / 2;                       // bissetriz entre o esquadro e o corte
+            return Math.Max(altura * 0.5, (altura / Math.Cos(meio) - 3.5 * escala) / 0.8);
         }
 
         static string Signature(List<MemberSnap> ms) =>

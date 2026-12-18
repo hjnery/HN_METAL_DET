@@ -269,6 +269,16 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.2 (18/12/2026, teste no ZWCAD, PC01)
+- Passos **205 a 227 vistos no ZWCAD 2025** (resultado por passo no `ROTEIRO_TESTE_ZWCAD.md`). Corrigido depois do teste:
+  - janela do suporte de terça não aceitava o Aplicar (campo "Deslocamento ao longo da terça" vazio): `DefaultsCleat` grava 0 e `FieldDef.Or`/`FillEmpty` completam campo novo vazio em ligação antiga (`SchemaForm`);
+  - cota de ângulo do corte inclinado: `SheetPieces.AngleLeg` (o texto caía dentro da peça na vista frontal);
+  - aviso falso "Com esse deslocamento o suporte passa 95 mm…" em todo suporte de duas terças sem deslocamento (`Connections.PurlinCleat`);
+  - **frechal sobre treliça (decisão dele em 18/12, com imagem):** fica no topo do pilar, por fora da ponta da treliça (`ShedBuilder.FrechalOffset`: meia aba inclinada + 10 mm de folga de montagem) e encostado na chapa de topo; antes entrava no banzo inferior, no montante de ponta e na chapa.
+- **Vistos e não mexidos (perguntar a ele ou tratar na auditoria do código):** "terças sem correntes" conta longarinas e frechais (`Audit.cs`); o galpão manda ver `HN_VERIFICAR`, mas ele só refaz as contas dos parâmetros e não mostra os avisos de geometria do suporte; viga sobre `HN_CHAPATOPO` não é peça da ligação (o `HN_AJUSTARPONTA` não avisa); `catch { ok = false; }` vazio em `src/DisplayCommands.cs`.
+- **Abertos:** passos 228 a 245 no ZWCAD (não pedidos na sessão do PC); botões de estilo com o ZwMetal carregado (206); botão direito (57/152); NC1 na máquina.
+- 427 testes.
+
 ### Versão 2.20.1 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - Pedido dele: "Faça todos os passos pendentes, deixe tudo resolvido, e após isso resolva as pendências antigas." Os passos 205 a 240 estão sendo feitos pela sessão do PC-01 (voltou a funcionar em 18/12; estava nos passos 219 a 225 e achou defeito no campo "Deslocamento ao longo da terça" do suporte).
 - **Feito:** `DimTexts` (`src/Core/DimTexts.cs`, usado em `Sheets.Dim`: texto de cota pequena centrado, alternando acima/abaixo, `Dimtmove = 2` + `TextPosition`); confirmação do "Enter = todas" em `Montagem28Commands.Marcar`; `Erection.WeldDetails` cai nas linhas de "filete" do `def.Check`; `AxisMove.Ends` com `EndMove.Factor` (mão-francesa inteira; corrente/tirante/agulha proporcional no vão vizinho).

@@ -69,5 +69,34 @@ namespace HnMetal.Tests
             var b = Montar(-3000, 3000, ConnectionDefs.CleatStd, 80, 100); // deslocamento digitado que tira os parafusos do apoio: avisa
             Assert.Contains(b.avisos, k => k.Level == CheckLevel.Atencao && k.Text.Contains("borda menor que a mínima no apoio"));
         }
+        [Fact]
+        public void Janela_do_suporte_de_terca_abre_com_todos_os_numeros_preenchidos()
+        {
+            // visto no ZWCAD: "Deslocamento ao longo da terça" abria vazio e o OK recusava a janela com os valores iniciais
+            Apoio.Catalogo();
+            var def = ConnectionDefs.Get(ConnectionDefs.PurlinCleat);
+            var p = ConnectionDefs.DefaultsCleat(Catalog.Find("Ue 150x60x20x2,65"));
+            Assert.All(def.Fields.Where(f => f.Kind == FieldKind.Number && (f.Visible == null || f.Visible(p))), f => Assert.True(Catalog.TryNum(p[f.Key], out _), f.Label));
+            // suporte gravado por versão anterior (sem o campo): a janela completa com 0
+            var antigo = p.Clone(); antigo["desl"] = ""; antigo["emAngulo"] = "";
+            FieldDef.FillEmpty(def.Fields, antigo);
+            Assert.Equal("0", antigo["desl"]);
+            Assert.Equal(ConnectionDefs.CleatAngled[0], antigo["emAngulo"]);
+        }
+        [Fact]
+        public void Suporte_de_duas_tercas_alinhadas_sem_deslocamento_nao_avisa_que_passa_da_ponta()
+        {
+            // visto no ZWCAD (galpão e HN_TERCAS): todo apoio do meio saía com "Com esse deslocamento o suporte passa 95 mm da ponta da terça"
+            var ue = Ue(); var vg = Viga(100); List<CheckItem> ck = null;
+            Apoio.Rodar((db, tr) =>
+            {
+                var sup = MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Viga, Profile = vg.Name, Material = "ASTM A572 Gr.50", Justify = Justify.Topo }, new Point3d(0, -2000, 3000), new Point3d(0, 2000, 3000));
+                var a = MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Viga, Profile = ue.Name, Material = "ASTM A36", Justify = Justify.Base, Role = Roles.Terca }, new Point3d(-5000, 0, 3000), new Point3d(-2.5, 0, 3000));
+                var b2 = MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Viga, Profile = ue.Name, Material = "ASTM A36", Justify = Justify.Base, Role = Roles.Terca }, new Point3d(2.5, 0, 3000), new Point3d(5000, 0, 3000));
+                var p = ConnectionDefs.DefaultsCleat(ue);
+                ck = Connections.PurlinCleat(db, tr, MemberGeo.Read(tr, a), MemberGeo.Read(tr, sup), p, Connections.NewId(), 2);
+            });
+            Assert.DoesNotContain(ck, c => c.Text.Contains("ponta da terça"));
+        }
     }
 }

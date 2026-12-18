@@ -421,7 +421,7 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
-| 209 | `HN_GALPAO` com treliça (tesoura), duas águas, "Suportes de terça" marcado | Os frechais ficam inclinados como as terças, apoiados no banzo superior sobre o pilar; em cada treliça há um suporte igual ao das terças (chapa parafusada na alma do frechal, aba parafusada no banzo). Nas treliças das pontas, suporte de um lado só. |
+| 209 | `HN_GALPAO` com treliça (tesoura), duas águas, "Suportes de terça" marcado | Os frechais ficam inclinados como as terças, no topo do pilar, por fora da ponta da treliça (2.20.2: sem entrar no banzo inferior, no montante de ponta nem na chapa de topo); em cada treliça há um suporte igual ao das terças (chapa parafusada na alma do frechal, aba parafusada no banzo). Nas treliças das pontas, suporte de um lado só. |
 | 210 | No mesmo galpão: `HN_AUDITAR`; repetir com cobertura em arco de banzos paralelos | Nenhum aviso de frechal cruzando o banzo nem de frechal sem ligação. |
 | 211 | `HN_GALPAO` de alma cheia (padrão) | Frechal de pé, como antes; nada mudou. |
 | 212 | Viga com `HN_CORTEPLANO` › Ângulo 30 em elevação numa ponta e 30 em planta na outra › `HN_PRANCHAS` | Na vista frontal: cota do avanço e ângulo de 30° na ponta cortada em elevação. Na vista superior: avanço e 30° na ponta cortada em planta. Textos sem sobrepor as outras cotas. |
@@ -457,6 +457,31 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 225 | Leque de novo › `HN_TERCAS` com "Criar suporte de terça em cada apoio" | Nas vigas do meio sai UM suporte por cruzamento, dobrado na divisa das terças, com 2 parafusos em cada terça; cada metade encosta na alma da sua terça, sem atravessar a terça. Lista de material: "Suporte de terça dobrado a …°". |
 | 226 | Clicar duas vezes num suporte dobrado › "Duas terças em ângulo" = Duas chapas › OK | O suporte é refeito com duas chapas separadas, uma por terça. Voltar para "Chapa dobrada no ângulo" refaz a peça única. |
 | 227 | Terças em apoios PARALELOS (galpão comum) › `HN_TERCAS` e `HN_SUPORTETERCA` | Tudo como antes: pontas retas com meia folga, suporte reto, nenhuma mensagem de leque. |
+
+**Resultado dos passos 205 a 227 no ZWCAD 2025 (18/12/2026, PC01, 2.18.1 e depois 2.20.1 corrigida para 2.20.2)**
+
+| Passo | Resultado |
+|---|---|
+| 205 | OK: `HN_COBERTURA` com os valores propostos gera a treliça com 600 no apoio, sem erro |
+| 206 | OK pelos comandos `HN_D1` a `HN_D4`. Não conferido: os botões da paleta com o ZwMetal carregado (não está instalado aqui) |
+| 207, 208 | OK: folha de detalhes com "Corrente na alma da terça"; folha de peças com "(continua na lista de notas do projeto)"; auditoria só acusa Obra e Cliente vazios |
+| 209 | **Mudou por decisão do dono** (18/12): o frechal ficava no topo do pilar com o eixo no eixo do pilar e entrava 30 mm no banzo inferior e no montante de ponta (3,7 e 0,9 cm³) e 3 mm na chapa de topo. Agora fica por fora da ponta da treliça (meia aba + 10 mm de folga de montagem) e encostado na chapa. Reconferido: 0 invasão em peças e chapas, em duas águas e em arco |
+| 210, 211 | OK: `HN_VERIFICAR_ESTRUTURA` aprova, sem aviso de frechal; alma cheia como antes (frechal sem giro, sem suporte). Visto e não mexido: "48 terça(s) acima de 4,5 m sem correntes" conta 40 longarinas e 8 frechais |
+| 212 | **Falhou e foi corrigido**: na vista frontal o texto "30°" caía dentro da peça e sumia atrás do preenchimento. O arco agora passa perto da borda oposta e o texto sai fora da peça nas duas vistas |
+| 213 | OK: só a diagonal clicada muda (1 de 51 peças), +40 e de volta com −40; aviso de que chapas e parafusos não acompanham |
+| 214 | OK: furo fica no mesmo lugar físico (A:500 passa a A:600), aviso do recorte no lugar antigo. Na viga sobre `HN_CHAPATOPO` não sai o aviso de ligação: a chapa de topo pertence só ao pilar (a viga não é peça da ligação) |
+| 215 | OK: 0 não muda nada; −99999 é recusado com mensagem |
+| 216, 217, 218 | OK: seção "Níveis do pilar" visível sem rolar; base N1 −100 e topo N2 +50 dão pilar de −100 a 3050 e reabrem iguais; pilar de galpão mostra o nível mais próximo e "Pilar sem nível gravado"; N3 de 6000 para 6500 pergunta, Sim move só o pilar preso a N3, Não deixa o pilar e mostra "N3 −500" |
+| 219 | **Falhou e foi corrigido**: a janela abria com "Deslocamento ao longo da terça" vazio e o Aplicar recusava ("Corrija os campos em vermelho"), também ao editar suporte criado pelo `HN_TERCAS`/galpão. Corrigido o valor inicial e a janela passou a completar campo novo vazio. Depois: 0 centra, 60 e −60 movem o suporte inteiro 60 mm |
+| 220 | OK: terça que termina no apoio, chapa soldada: o suporte recua e fica dentro da terça, sem aviso |
+| 221 | OK no suporte da ponta: recua 29 mm e avisa "passa 49 mm da ponta da terça". **Corrigido**: todo suporte do meio (duas terças, deslocamento 0) saía com o aviso falso "Com esse deslocamento o suporte passa 95 mm…"; o galpão caiu de 80 para 32 pontos de atenção. Visto e não mexido: o galpão manda ver `HN_VERIFICAR`, que mostra 0 atenção (ele refaz só as contas dos parâmetros); o aviso só aparece ao editar o suporte |
+| 222, 223 | OK: mensagem "Apoios em leque…" na janela; terças no mesmo raio em todos os vãos; origem "Ponta de cima" conta a partir de dentro |
+| 224 | OK: pontas cortadas paralelas ao apoio, 4,4 mm entre as pontas (folga 5 dividida), volume comum 0 entre terças e com as vigas |
+| 225 | OK: uma peça só (175 559 mm³), encostada por fora nas duas almas, sem entrar em terça nem viga; 2 parafusos por terça |
+| 226 | OK: "Duas chapas" dá duas de 87 780 mm³; de volta para "Chapa dobrada no ângulo" dá uma de 175 559 mm³ |
+| 227 | OK: apoios paralelos como antes (chapa única plana, pontas retas) |
+
+Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão direito (57, 152); NC1 na máquina.
 
 **Passos da 2.19.0 (ainda não vistos no ZWCAD)**
 

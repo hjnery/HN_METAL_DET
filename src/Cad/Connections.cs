@@ -665,8 +665,9 @@ namespace HnMetal.Cad
                 if (zmin < -0.5 || zmax > Lp + 0.5)
                     checks.Add(new CheckItem(CheckLevel.Atencao, $"O suporte passa {N(Math.Max(-zmin, zmax - Lp))} mm da ponta da terça: o apoio não tem largura para recuar mais com os 2 parafusos na aba."));
             }
-            else if (zmin < -0.5 || zmax > Lp + 0.5)
-                checks.Add(new CheckItem(CheckLevel.Atencao, $"Com esse deslocamento o suporte passa {N(Math.Max(-zmin, zmax - Lp))} mm da ponta da terça."));
+            // suporte de duas terças sem deslocamento: a chapa cobre as duas pontas, não é aviso (visto no ZWCAD: saía em todo apoio do meio)
+            else if ((zmin < -0.5 || zmax > Lp + 0.5) && !(sides == 2 && Math.Abs(desl) < 0.01))
+                checks.Add(new CheckItem(CheckLevel.Atencao, (Math.Abs(desl) < 0.01 ? "O suporte passa " : "Com esse deslocamento o suporte passa ") + $"{N(Math.Max(-zmin, zmax - Lp))} mm da ponta da terça."));
             if (bolted && Math.Abs(zc - zEixo) + ub + eB > supW / 2 + 0.5)
                 checks.Add(new CheckItem(CheckLevel.Atencao, $"Com esse deslocamento os parafusos da aba ficam com borda menor que a mínima no apoio ({N(supW)} mm de largura)."));
             else if (!bolted && Math.Abs(zc - zEixo) > supW / 2 + 0.5)

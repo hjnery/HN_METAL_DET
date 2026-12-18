@@ -16,6 +16,9 @@ namespace HnMetal.Cad
     /// </summary>
     public class ShedBuilder
     {
+        /// <summary>Quanto o eixo do frechal sai para fora do eixo do pilar, sobre treliça: meia aba inclinada + 10 mm de folga de montagem.</summary>
+        public static double FrechalOffset(double bf, double rotDeg) => Math.Ceiling(bf / 2 * Math.Cos(rotDeg * Math.PI / 180) + 10);
+
         readonly Database db;
         readonly Transaction tr;
         readonly ConnParams p;
@@ -221,15 +224,24 @@ namespace HnMetal.Cad
             // ------------------------------------------------ frechal
             // Sobre treliça o frechal acompanha a inclinação da cobertura, como uma terça, e recebe o mesmo suporte das
             // terças (decisão do dono em 18/12/2026, T-29). Sobre viga de alma cheia fica como sempre foi.
+            // Sobre treliça ele fica no topo do pilar, por fora da ponta da treliça: afastado do eixo o bastante para a aba
+            // inclinada não entrar no banzo inferior nem no montante de ponta, que nascem no eixo (decisão do dono em
+            // 18/12/2026, depois do teste no ZWCAD: entrava 30 mm). A folga de 10 mm é só de montagem.
             if (p.Bool("frechalOn"))
             {
                 var frech = new Dictionary<string, MemberGeo>();   // chave: lado|vão
+                double bfFr = Catalog.Find(p["frechal"])?.Bf ?? 60;
                 for (int i = 0; i < L.N; i++)
                     foreach (var side in new[] { 0, 1 })
                     {
                         double y = side == 0 ? 0 : L.W;
                         double z = L.Truss ? L.H + L.TCap : L.H + (L.TwoWaters || side == 0 ? 0 : L.S * L.W);
                         double rot = L.Truss ? Math.Atan(L.Slope(y)) * 180 / Math.PI : 0;
+                        if (L.Truss)
+                        {
+                            y += (side == 0 ? -1 : 1) * FrechalOffset(bfFr, rot);
+                            z += bfFr / 2 * Math.Abs(Math.Sin(rot * Math.PI / 180));      // o canto de baixo da aba inclinada encosta na chapa de topo, sem entrar
+                        }
                         var g = Add(MemberKind.Viga, p["frechal"], P(i * L.Lb, y, z), P((i + 1) * L.Lb, y, z), rot, L.Truss ? Justify.Base : Justify.Topo, "Frechais");
                         if (g != null) frech[$"{side}|{i}"] = g;
                     }

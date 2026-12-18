@@ -25,6 +25,16 @@ namespace HnMetal.Core
             new FieldDef { Group = g, Key = k, Label = label, Help = help, Kind = FieldKind.Profile };
 
         public FieldDef When(Func<ConnParams, bool> f) { Visible = f; return this; }
+
+        /// <summary>Valor usado quando o campo chega vazio (campo novo numa ligação gravada por versão anterior, ou esquecido nos valores iniciais).</summary>
+        public string Empty;
+        public FieldDef Or(string v) { Empty = v; return this; }
+
+        /// <summary>Preenche os campos vazios que têm valor de reserva. Um número vazio trava o OK da janela.</summary>
+        public static void FillEmpty(IEnumerable<FieldDef> fields, ConnParams p)
+        {
+            foreach (var f in fields) if (f.Empty != null && string.IsNullOrWhiteSpace(p[f.Key])) p[f.Key] = f.Empty;
+        }
     }
 
     /// <summary>Definição de um tipo de ligação: título, campos, valores iniciais e verificações.</summary>
@@ -484,8 +494,8 @@ namespace HnMetal.Core
                 FieldDef.Num("Chapa", "h", "Altura", "mm", "A partir da face de cima da viga."),
                 FieldDef.Num("Chapa", "aba", "Aba deitada (cantoneira/chapa dobrada)", "mm", "").When(p => p["var"].StartsWith("Cantoneira") || p["var"].StartsWith("Chapa dobrada")),
                 FieldDef.Num("Chapa", "e", "Borda (furo × borda da chapa)", "mm", ""),
-                FieldDef.Num("Chapa", "desl", "Deslocamento ao longo da terça", "mm", "Move o suporte inteiro ao longo da terça, a partir do eixo do apoio (negativo = para o outro lado). Com 0, quando a terça termina no apoio, o suporte recua sozinho para não passar da ponta, até onde o apoio deixa."),
-                FieldDef.Pick("Chapa", "emAngulo", "Duas terças em ângulo (acima de 2°)", () => CleatAngled, "Quando duas terças chegam ao mesmo apoio em ângulo (apoios em leque). Chapa dobrada: uma peça, dobrada na divisa das terças. Duas chapas: uma por terça. Os furos são medidos a partir da dobra. Com terças alinhadas (até 2°) nada muda."),
+                FieldDef.Num("Chapa", "desl", "Deslocamento ao longo da terça", "mm", "Move o suporte inteiro ao longo da terça, a partir do eixo do apoio (negativo = para o outro lado). Com 0, quando a terça termina no apoio, o suporte recua sozinho para não passar da ponta, até onde o apoio deixa.").Or("0"),
+                FieldDef.Pick("Chapa", "emAngulo", "Duas terças em ângulo (acima de 2°)", () => CleatAngled, "Quando duas terças chegam ao mesmo apoio em ângulo (apoios em leque). Chapa dobrada: uma peça, dobrada na divisa das terças. Duas chapas: uma por terça. Os furos são medidos a partir da dobra. Com terças alinhadas (até 2°) nada muda.").Or(CleatAngled[0]),
                 FieldDef.Pick("Parafusos", "paraf", "Parafuso", BoltNames, "Usual em terças: ASTM A307 1/2\" ou 5/8\"."),
                 FieldDef.Pick("Parafusos", "n", "Parafusos por terça", () => new[] { "1", "2" }, ""),
                 FieldDef.Pick("Parafusos", "parafB", "Parafusos no banzo (2, um de cada lado do enrijecedor)", BoltNames, "Atravessam a aba deitada e a alma do banzo (ou a mesa da viga).").When(CleatBolted),
@@ -996,7 +1006,7 @@ namespace HnMetal.Core
             p["paraf"] = b?.Name ?? "A307 1/2\"";
             p["n"] = "2";
             p.Set("s", R5(3 * db + 5));
-            p["var"] = CleatStd; p.Set("aba", 75); p["emAngulo"] = CleatAngled[0];
+            p["var"] = CleatStd; p.Set("aba", 75); p["emAngulo"] = CleatAngled[0]; p.Set("desl", 0);
             p.Set("h", R10(Math.Max(y + e, Math.Min(dT, 150))));      // aba em pé com a altura da terça (até 150)
             p["parafB"] = b?.Name ?? "A307 1/2\"";
             return p;

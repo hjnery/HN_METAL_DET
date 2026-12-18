@@ -42,7 +42,7 @@ namespace HnMetal.UI
                            Func<ConnParams, List<CheckItem>> check, Action<Graphics, Rectangle, ConnParams> paint,
                            string okText = "Aplicar", int width = 1180, int height = 720)
         {
-            _p = start.Clone(); _start = start.Clone(); _fields = fields; _check = check; _paint = paint;
+            _p = start.Clone(); FieldDef.FillEmpty(fields, _p); _start = _p.Clone(); _fields = fields; _check = check; _paint = paint;
             _groups = fields.Select(f => f.Group).Distinct().ToList();
             Theme.Dialog(this, title, Math.Max(width, 1180), Math.Max(height, 720));   // largura mínima: seções + campos + desenho
             SuspendLayout();
