@@ -219,14 +219,36 @@ namespace HnMetal.Cad
             }
 
             // ------------------------------------------------ frechal
+            // Sobre treliça o frechal acompanha a inclinação da cobertura, como uma terça, e recebe o mesmo suporte das
+            // terças (decisão do dono em 18/12/2026, T-29). Sobre viga de alma cheia fica como sempre foi.
             if (p.Bool("frechalOn"))
+            {
+                var frech = new Dictionary<string, MemberGeo>();   // chave: lado|vão
                 for (int i = 0; i < L.N; i++)
                     foreach (var side in new[] { 0, 1 })
                     {
                         double y = side == 0 ? 0 : L.W;
                         double z = L.Truss ? L.H + L.TCap : L.H + (L.TwoWaters || side == 0 ? 0 : L.S * L.W);
-                        Add(MemberKind.Viga, p["frechal"], P(i * L.Lb, y, z), P((i + 1) * L.Lb, y, z), 0, L.Truss ? Justify.Base : Justify.Topo, "Frechais");
+                        double rot = L.Truss ? Math.Atan(L.Slope(y)) * 180 / Math.PI : 0;
+                        var g = Add(MemberKind.Viga, p["frechal"], P(i * L.Lb, y, z), P((i + 1) * L.Lb, y, z), rot, L.Truss ? Justify.Base : Justify.Topo, "Frechais");
+                        if (g != null) frech[$"{side}|{i}"] = g;
                     }
+                if (L.Truss && p.Bool("lCleat"))
+                    foreach (var side in new[] { 0, 1 })
+                        for (int i = 0; i <= L.N; i++)
+                        {
+                            var sup = i < frameTops.Count ? frameTops[i](side == 0 ? 0 : L.W) : null;
+                            if (sup == null) continue;
+                            frech.TryGetValue($"{side}|{i}", out var next);
+                            frech.TryGetValue($"{side}|{i - 1}", out var prev);
+                            var pg = next ?? prev;
+                            if (pg == null) continue;
+                            int sides = next != null && prev != null ? 2 : next != null ? 1 : -1;
+                            var cp = Var(ConnectionDefs.DefaultsCleat(pg.Profile), "varTerca");
+                            Track(Connections.PurlinCleat(db, tr, pg, sup, cp, Connections.NewId(), sides));
+                            Inc("Suportes de frechal");
+                        }
+            }
 
             // ------------------------------------------------ terças (uma por vão, apoiadas na linha da cobertura)
             var purl = new Dictionary<string, MemberGeo>();   // chave: água|linha|vão

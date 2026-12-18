@@ -23,6 +23,7 @@ namespace HnMetal.Core
         public PartData Part;            // peça de ligação de origem (null = perfil)
         public MemberSnap Mem;           // perfil de origem
         public bool FaceOn;              // vista de frente/de topo (chapa vista de face, perfil cortado)
+        public bool Corte;               // linha de corte de ponta inclinado (2.15): recebe cota de avanço e de ângulo na prancha da peça
         public bool Usin;                // contorno de recorte ou entalhe (2.14): recebe cota na prancha da peça
     }
 
@@ -371,7 +372,7 @@ namespace HnMetal.Core
                     {
                         double ax = p.Pts[i], ay = p.Pts[i + 1], bx = p.Pts[i + 2], by = p.Pts[i + 3];
                         if (ClipSeg(ref ax, ref ay, ref bx, ref by, x0, y0, x1, y1))
-                            keep.Add(new Prim2D { Kind = 1, Pts = new[] { ax, ay, bx, by }, Fill = Fill2D.None, Layer = p.Layer, Rgb = p.Rgb, Hidden = p.Hidden, Src = p.Src, Part = p.Part, Mem = p.Mem, FaceOn = p.FaceOn, Usin = p.Usin });
+                            keep.Add(new Prim2D { Kind = 1, Pts = new[] { ax, ay, bx, by }, Fill = Fill2D.None, Layer = p.Layer, Rgb = p.Rgb, Hidden = p.Hidden, Src = p.Src, Part = p.Part, Mem = p.Mem, FaceOn = p.FaceOn, Usin = p.Usin, Corte = p.Corte });
                     }
                     continue;
                 }
@@ -449,7 +450,7 @@ namespace HnMetal.Core
                             var w = pr.W(new P2(cq[0], cq[1]), zc);
                             pts.Add(new[] { v.X(w), v.Y(w) });
                         }
-                        e.Prims.Add(Poly(pts, Fill2D.None, ly, rgb, 1));
+                        { var pc = Poly(pts, Fill2D.None, ly, rgb, 1); pc.Corte = true; e.Prims.Add(pc); }
                     }
                 }
                 foreach (var q in e.Prims) { q.Src = m.Handle; q.Mem = m; q.FaceOn = e.FaceOn; }

@@ -215,5 +215,32 @@ namespace HnMetal.Tests
             Assert.Equal(600, CoverDef.Defaults().Num("h0"));
             Assert.Equal(600, ShedDef.Defaults().Num("h0"));
         }
+
+        /// <summary>Pedido do dono (18/12/2026): a prancha cota o avanço e o ângulo do corte inclinado, na vista em que ele aparece inclinado.</summary>
+        [Theory]
+        [InlineData(false, "VISTA FRONTAL")]
+        [InlineData(true, "VISTA SUPERIOR")]
+        public void Corte_inclinado_sai_com_avanco_e_angulo_cotados_na_prancha(bool planta, string vista)
+        {
+            var prof = Viga(); var db = new Database();
+            using (var tr = db.TransactionManager.StartTransaction())
+            {
+                var id = Peca(db, tr, prof.Name, new Point3d(0, 0, 3000), new Point3d(4000, 0, 3000));
+                Assert.Null(Connections.CutEndByAngle(db, tr, MemberGeo.Read(tr, id), 2, 30, planta));
+                tr.Commit();
+            }
+            var views = SheetPlanner.Plan(ModelReader.Snapshot(db), "A1").Pages.SelectMany(pg => pg.Views).ToList();
+            var v = views.Single(x => x.Title.EndsWith(vista));
+            double larg = planta ? prof.Bf : prof.D, avanco = larg * Math.Tan(30 * Math.PI / 180);
+            var hor = v.Dims.Where(d => d[5] < 0.5).Select(d => Math.Abs(d[2] - d[0])).ToList();
+            Assert.Contains(hor, x => Math.Abs(x - avanco) < 1.5);
+            var a = Assert.Single(v.Angles);
+            double ux = a[2] - a[0], uy = a[3] - a[1], wx = a[4] - a[0], wy = a[5] - a[1];
+            double graus = Math.Acos((ux * wx + uy * wy) / Math.Sqrt((ux * ux + uy * uy) * (wx * wx + wy * wy))) * 180 / Math.PI;
+            Assert.Equal(30, graus, 0);
+            Assert.Equal(0, ux, 3);                                     // um lado do ângulo é o esquadro da peça
+            // na outra vista o corte não aparece inclinado: nenhuma cota de ângulo
+            Assert.All(views.Where(x => x != v && (x.Title.EndsWith("VISTA FRONTAL") || x.Title.EndsWith("VISTA SUPERIOR"))), x => Assert.Empty(x.Angles));
+        }
     }
 }

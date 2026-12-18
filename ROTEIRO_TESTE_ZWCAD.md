@@ -416,3 +416,12 @@ O NC1 foi conferido só no texto do arquivo, não numa máquina.
 | 204 | OK: abre com 1 linha e sem o aviso de 2 linhas. Fica a atenção de acrescentar 150 mm ao comprimento de corte |
 
 Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo nem do avanço.
+
+**Passos da 2.15.3 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 209 | `HN_GALPAO` com treliça (tesoura), duas águas, "Suportes de terça" marcado | Os frechais ficam inclinados como as terças, apoiados no banzo superior sobre o pilar; em cada treliça há um suporte igual ao das terças (chapa parafusada na alma do frechal, aba parafusada no banzo). Nas treliças das pontas, suporte de um lado só. |
+| 210 | No mesmo galpão: `HN_AUDITAR`; repetir com cobertura em arco de banzos paralelos | Nenhum aviso de frechal cruzando o banzo nem de frechal sem ligação. |
+| 211 | `HN_GALPAO` de alma cheia (padrão) | Frechal de pé, como antes; nada mudou. |
+| 212 | Viga com `HN_CORTEPLANO` › Ângulo 30 em elevação numa ponta e 30 em planta na outra › `HN_PRANCHAS` | Na vista frontal: cota do avanço e ângulo de 30° na ponta cortada em elevação. Na vista superior: avanço e 30° na ponta cortada em planta. Textos sem sobrepor as outras cotas. |

@@ -66,5 +66,28 @@ namespace HnMetal.Tests
             var erros = AuditRunner.Run(d, out _, out _).Where(i => i.Severity == Severity.Erro).ToList();
             Assert.True(erros.Count == 0, string.Join(" | ", erros.Select(e => e.Title + " :: " + e.Detail)));
         }
+
+        /// <summary>T-29, decisão do dono (18/12/2026): sobre treliça o frechal acompanha a inclinação e recebe o suporte das terças.</summary>
+        [Fact]
+        public void Frechal_sobre_trelica_acompanha_a_inclinacao_e_recebe_suporte_de_terca()
+        {
+            var s = Galpao(600, out var b);
+            var fr = s.Members.Where(m => m.Data.Role == Roles.Frechal).ToList();
+            Assert.NotEmpty(fr);
+            double graus = System.Math.Atan(0.10) * 180 / System.Math.PI;
+            Assert.All(fr, m => Assert.Equal(graus, System.Math.Abs(m.Data.RotationDeg), 2));
+            Assert.Contains(fr, m => m.Data.RotationDeg > 0); Assert.Contains(fr, m => m.Data.RotationDeg < 0);   // um lado sobe, o outro desce
+            int porticos = fr.Count / 2 + 1;
+            Assert.Equal(2 * porticos, b.Count["Suportes de frechal"]);
+        }
+
+        [Fact]
+        public void Frechal_sobre_viga_de_alma_cheia_nao_muda()
+        {
+            Apoio.Catalogo(); ShedBuilder sb = null;
+            var s = Apoio.Rodar((db, tr) => { sb = new ShedBuilder(db, tr, ShedDef.Defaults()); sb.Build(); });
+            Assert.All(s.Members.Where(m => m.Data.Role == Roles.Frechal), m => Assert.Equal(0, m.Data.RotationDeg, 3));
+            Assert.False(sb.Count.ContainsKey("Suportes de frechal"));
+        }
     }
 }

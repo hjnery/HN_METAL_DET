@@ -15,6 +15,19 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.15.3 — FRECHAL LIGADO NA TRELIÇA E COTA DO CORTE INCLINADO (18/12/2026)
+  Conferido só fora do CAD (381 testes + compilação contra o ZWCAD 2025); passos 209 a 212 do roteiro.
+  F-01  HN_GALPAO com treliça: o frechal acompanha a inclinação da cobertura, como uma terça, e recebe o mesmo
+        suporte das terças em cada treliça (opção A da imagem, aprovada por você em 18/12/2026). Usa o modelo
+        de suporte e a opção "Suportes de terça" da janela; sem essa opção marcada, o frechal fica sem suporte.
+        ATENÇÃO: nos galpões treliçados novos o frechal muda de posição (antes ficava de pé). Galpões já
+        gerados não mudam. Em pórtico de alma cheia nada mudou.
+        A auditoria deixa de acusar o frechal cruzando o banzo (eram 32 avisos no arco de banzos paralelos).
+  F-02  Prancha da peça: o corte de ponta inclinado sai cotado com o avanço (mm) e o ângulo (graus a partir do
+        esquadro, como no HN_CORTEPLANO), na vista em que aparece inclinado: frontal para corte em elevação,
+        superior para corte em planta. Meia-esquadria entra do mesmo jeito. Boca de lobo continua sem desenho.
+        Corte inclinado nos dois sentidos ao mesmo tempo (por 3 pontos) sai cotado em cada vista pelo que ela mostra.
+
 NOVO NA 2.15.2 — DECISÕES SUAS DE 17/12/2026 (17/12/2026)
   D-01 a D-04 conferidos só fora do CAD (377 testes + compilação contra o ZWCAD 2025); passos 205 a 208 do roteiro.
   D-01  HN_COBERTURA abre com 600 mm de altura no apoio, igual ao HN_GALPAO (antes 800). Modelos de janela que

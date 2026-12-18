@@ -63,6 +63,48 @@ namespace HnMetal.Core
             return Enumerable.Range(0, n).GroupBy(Find).Select(g => g.Select(i => ms[i]).ToList()).ToList();
         }
 
+        /// <summary>Caixas das linhas de corte de ponta inclinado que aparecem inclinadas nesta vista (avanço de 2 mm ou mais).</summary>
+        static List<double[]> CutBoxes(SheetView v)
+        {
+            var res = new List<double[]>();
+            if (v.Prims == null) return res;
+            var all = Draw2D.Bounds(v.Prims); double meio = (all[0] + all[2]) / 2;
+            bool Diag(Prim2D p) => Math.Abs(p.Pts[2] - p.Pts[0]) > 1 && Math.Abs(p.Pts[3] - p.Pts[1]) > 1;
+            foreach (var g in v.Prims.Where(p => p.Corte && p.Pts.Length >= 4).GroupBy(p => p.Src + "|" + (p.Pts[0] < meio ? "a" : "b")))
+            {
+                if (!g.Any(Diag)) continue;          // vista em que o corte aparece em verdadeira grandeza ou de topo: sem cota
+                var bx = Draw2D.Bounds(g);
+                if (bx[2] - bx[0] >= 2 && bx[3] - bx[1] >= 2) res.Add(bx);
+            }
+            return res;
+        }
+
+        /// <summary>
+        /// Cota de ângulo do corte de ponta inclinado: medido a partir do esquadro (como no HN_CORTEPLANO), com o vértice
+        /// no canto em que o corte encontra a ponta da peça. Só entra quando a vista mostra o corte inclinado.
+        /// </summary>
+        static void CutAngles(SheetView v)
+        {
+            if (v.Prims == null) return;
+            var all = Draw2D.Bounds(v.Prims.Where(p => p.Elem != ViewBreak.RupturaElem));
+            double meio = (all[0] + all[2]) / 2;
+            foreach (var b in CutBoxes(v))
+            {
+                bool esq = (b[0] + b[2]) / 2 < meio;
+                // a diagonal da caixa que é a linha do corte: a que tem prims com esse sentido
+                var seg = v.Prims.Where(p => p.Corte && p.Pts.Length >= 4 && Math.Abs(p.Pts[2] - p.Pts[0]) > 1 && Math.Abs(p.Pts[3] - p.Pts[1]) > 1
+                                             && p.Pts[0] >= b[0] - 0.5 && p.Pts[0] <= b[2] + 0.5).OrderByDescending(p => Math.Abs(p.Pts[3] - p.Pts[1])).FirstOrDefault();
+                if (seg == null) continue;
+                bool sobe = (seg.Pts[2] - seg.Pts[0]) * (seg.Pts[3] - seg.Pts[1]) > 0;      // a linha sobe para a direita
+                double xp = esq ? b[0] : b[2];                                                // ponta da peça
+                double yv = (esq ? !sobe : sobe) ? b[3] : b[1];                               // canto do corte que fica na ponta
+                double yo = yv == b[3] ? b[1] : b[3], xo = esq ? b[2] : b[0];
+                double rr = Math.Min(b[3] - b[1], 25 * v.Scale);
+                double f = rr / Math.Sqrt((xo - xp) * (xo - xp) + (yo - yv) * (yo - yv));
+                v.Angles.Add(new[] { xp, yv, xp, yv + (yo > yv ? rr : -rr), xp + (xo - xp) * f, yv + (yo - yv) * f });
+            }
+        }
+
         static string Signature(List<MemberSnap> ms) =>
             string.Join("|", ms.Select(m => (m.Data.Profile ?? "") + "@" + Math.Round(A(m).Dist(B(m)) / 5) + Machined(m.Data)).OrderBy(x => x));
 
@@ -339,6 +381,15 @@ namespace HnMetal.Core
                             }
                         }
                     }
+                    // cortes de ponta inclinados (2.15): avanço do corte, em cima, entre a ponta e onde o corte termina,
+                    // na vista em que o corte aparece inclinado (a frontal para o corte em elevação, a superior para o corte em planta)
+                    if (!isTruss)
+                    {
+                        var xs = new List<double> { bp[0], bp[2] };
+                        foreach (var q in CutBoxes(v)) { xs.Add(q[0]); xs.Add(q[2]); }
+                        xs = xs.OrderBy(x => x).Aggregate(new List<double>(), (l, x) => { if (l.Count == 0 || x - l[l.Count - 1] > 1) l.Add(x); return l; });
+                        if (xs.Count > 2) ch.Add(new Annot2D.Chain(2, xs, bb[3], false) { Espaco = true });
+                    }
                     ch.Add(new Annot2D.Chain(0, new List<double> { bp[0], bp[2] }, bb[1], true));
                     if (bp[3] - bp[1] > 40) ch.Add(new Annot2D.Chain(1, new List<double> { bp[1], bp[3] }, bb[0], true));
                     return ch;
@@ -346,9 +397,9 @@ namespace HnMetal.Core
                 foreach (var vv in new[] { vt, vf, vs })
                 {
                     Annot2D.Tighten(vv);
-                    Annot2D.Build(snap, vv, 40, Chains(vv, vv == vf));
+                    Annot2D.Build(snap, vv, 40, Chains(vv, vv == vf)); if (!isTruss) CutAngles(vv);
                     var w = vv; bool isFront = vv == vf;
-                    w.Reannotate = () => Annot2D.Build(snap, w, 40, Chains(w, isFront));
+                    w.Reannotate = () => { Annot2D.Build(snap, w, 40, Chains(w, isFront)); if (!isTruss) CutAngles(w); };
                 }
                 // quadro de peças da peça (perfis, chapas e parafusos)
                 vf.PieceTable = PieceRows(asm, snap, parts);

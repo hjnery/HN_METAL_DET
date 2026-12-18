@@ -93,7 +93,7 @@ namespace HnMetal.Core
 
         static double Bound(Prim2D p, int ax) { double mx = double.MinValue; for (int i = 0; i + 1 < p.Pts.Length; i += 2) mx = Math.Max(mx, p.Pts[i + ax]); return mx; }
 
-        static Prim2D Copy(Prim2D p, double[] pts) => new Prim2D { Kind = p.Kind, Pts = pts, R = p.R, Fill = p.Fill, Outline = p.Outline, Hidden = p.Hidden, Layer = p.Layer, Rgb = p.Rgb, Elem = p.Elem, Src = p.Src, Part = p.Part, Mem = p.Mem, FaceOn = p.FaceOn, Usin = p.Usin };
+        static Prim2D Copy(Prim2D p, double[] pts) => new Prim2D { Kind = p.Kind, Pts = pts, R = p.R, Fill = p.Fill, Outline = p.Outline, Hidden = p.Hidden, Layer = p.Layer, Rgb = p.Rgb, Elem = p.Elem, Src = p.Src, Part = p.Part, Mem = p.Mem, FaceOn = p.FaceOn, Usin = p.Usin, Corte = p.Corte };
 
         static Prim2D Shift(Prim2D p, int ax, double d)
         {
