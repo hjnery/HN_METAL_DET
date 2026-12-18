@@ -15,6 +15,19 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.6 — GUSSET DE 2CC: CHAPAS RECORTADAS NAS ABAS (18/12/2026)
+  Sua decisão de 18/12/2026 ("Recortar a chapa"). Conferido só fora do CAD (441 testes + compilação contra
+  o ZWCAD 2025); passos 250 e 251 do roteiro.
+  - Gusset "Nas peças" com barras 2CC (cantoneiras costas com costas) e "Duas chapas por fora": cada chapa
+    é recortada onde passa a aba deitada da cantoneira do lado dela, com 2 mm de folga de cada lado da aba.
+    O recorte vai da borda da chapa até 3 mm além da ponta da barra. Antes as chapas cruzavam as abas.
+  - O recorte entra no contorno da chapa: aparece no sólido, na prancha, no DXF/NC1 e na área e no peso da
+    lista de material.
+  - Avisos: furo mais perto do recorte que a borda mínima da NBR 8800; barra composta girada (as costas das
+    cantoneiras perpendiculares à chapa, a aba passaria na linha dos furos): essa aba não é recortada e o
+    programa pede para girar o perfil.
+  - "Uma chapa no centro" e caixão (2CX) não mudam.
+
 NOVO NA 2.20.5 — CHAPA DE CONTRAVENTO ATÉ A ALMA (18/12/2026)
   Sua decisão de 18/12/2026 ("Levar até a alma"). Conferido só fora do CAD (437 testes + compilação contra
   o ZWCAD 2025); passos 247 a 249 do roteiro.

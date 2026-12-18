@@ -111,6 +111,7 @@ namespace HnMetal.Cad
             var z0s = new List<double>(); double tb0 = bars[0].Profile.T > 0 ? bars[0].Profile.T : bars[0].Profile.Tw; if (tb0 <= 0) tb0 = 4.75;
             double pegada = t + tb0, inicio = -tb0 / 2;                                    // comprimento de aperto e onde o parafuso começa
             string modo = p["comp2"] ?? "";
+            double foraRec = -1;                                                         // 2.20.6: > 0 = duas chapas por fora, recortadas nas abas deitadas
             if (comp != null)
             {
                 double gap = CompGap(comp.Profile), tl = comp.Profile.BaseProfile?.T > 0 ? comp.Profile.BaseProfile.T : Math.Max(comp.Profile.T, 3);
@@ -127,7 +128,8 @@ namespace HnMetal.Cad
                 {
                     double fora = caixa ? comp.Profile.Bf / 2 : gap / 2 + tl;
                     z0s.Add(fora); z0s.Add(-fora - t); pegada = 2 * fora + 2 * t; inicio = -(fora + t);
-                    checks.Add(new CheckItem(CheckLevel.Ok, $"Perfil composto: DUAS chapas por fora (vão de {N(gap)} mm entre os perfis). Confira a interferência com as abas deitadas."));
+                    if (!caixa) foraRec = fora;
+                    checks.Add(new CheckItem(CheckLevel.Ok, $"Perfil composto: DUAS chapas por fora (vão de {N(gap)} mm entre os perfis)."));
                 }
             }
             else
@@ -161,14 +163,52 @@ namespace HnMetal.Cad
             checks.Add(new CheckItem(CheckLevel.Ok, $"Solda gusset × apoio: {N(weld)} mm de cada lado, filete mínimo {Nbr8800.MinFillet(t):0} mm", "NBR 8800 Tab. 10"));
             if (welded) checks.Add(new CheckItem(CheckLevel.Ok, $"Barras × gusset: filete {Nbr8800.MinFillet(Math.Min(t, tb0)):0} mm, {N(lw)} mm de cada lado da aba (solda de campo)", "NBR 8800 Tab. 10"));
 
+            // 2.20.6: duas chapas por fora num 2CC: cada chapa é recortada onde passa a aba deitada das cantoneiras do lado dela
+            // (decisão do dono em 18/12/2026, depois do passo 230 no ZWCAD: as chapas cruzavam as abas). A faixa vai da borda da
+            // chapa até 3 mm além da ponta da barra, com 2 mm de folga de cada lado da aba.
+            var contornos = z0s.Select(_ => (IList<P2>)outline).ToList();
+            if (foraRec > 0)
+            {
+                int recortes = 0; bool falhou = false, girada = false; double bordaMin = double.MaxValue;
+                for (int k = 0; k < z0s.Count; k++)
+                {
+                    int sg = z0s[k] > 0 ? 1 : -1;
+                    var cont = (IList<P2>)outline;
+                    for (int i = 0; i < bars.Count; i++)
+                    {
+                        if (bars[i].Profile.Shape != ShapeKind.COMP) continue;
+                        Vector3d pv = e2.CrossProduct(dirIn[i]).GetNormal();
+                        double ez0 = (E[i] - O).DotProduct(e2);
+                        var offs = SectionOffsets(bars[i]);
+                        double mid = (offs.Min(o => o.DotProduct(pv)) + offs.Max(o => o.DotProduct(pv))) / 2;       // linha dos furos da barra
+                        foreach (var aba in AbasAlem(bars[i], e2, pv, ez0, sg, foraRec + 0.5))
+                        {
+                            double w0 = aba.Item1 - 2, w1 = aba.Item2 + 2, longe = grip + borda + 1000;
+                            if (!welded && mid > w0 && mid < w1) { girada = true; continue; }                    // a aba cruza a linha de furos: perfil girado
+                            var faixa = new List<P2> { To2(E[i] + dirIn[i] * -3 + pv * w0), To2(E[i] + dirIn[i] * longe + pv * w0), To2(E[i] + dirIn[i] * longe + pv * w1), To2(E[i] + dirIn[i] * -3 + pv * w1) };
+                            var novo = PolyCut.Notch(cont, faixa);
+                            if (novo == null) { falhou = true; continue; }
+                            cont = novo; recortes++;
+                            if (!welded) bordaMin = Math.Min(bordaMin, Math.Min(Math.Abs(mid - w0), Math.Abs(mid - w1)));
+                        }
+                    }
+                    contornos[k] = cont;
+                }
+                if (recortes > 0) checks.Add(new CheckItem(CheckLevel.Ok, $"Chapas recortadas onde passam as abas deitadas ({recortes} recorte(s), 2 mm de folga de cada lado da aba)."));
+                if (girada) checks.Add(new CheckItem(CheckLevel.Atencao, "Uma barra composta está girada: a aba que cruza a chapa passa na linha dos furos. Não recortei essa aba; gire o perfil (as costas das cantoneiras devem ficar paralelas à chapa)."));
+                if (falhou) checks.Add(new CheckItem(CheckLevel.Atencao, "Não consegui recortar a chapa numa das abas deitadas: confira a interferência."));
+                if (!welded && b != null && bordaMin < double.MaxValue && bordaMin < Nbr8800.MinEdge(b.D))
+                    checks.Add(new CheckItem(CheckLevel.Atencao, $"Furo a {N(bordaMin)} mm do recorte da aba, menor que a borda mínima ({N(Nbr8800.MinEdge(b.D))} mm).", "NBR 8800 Tab. 14"));
+            }
+
             var frame = PartFactory.FrameOf(O, ex, nf);                                      // Z local = ex × nf = e2
             for (int k = 0; k < z0s.Count; k++)
             {
                 var pd = PlatePart(connId, T, t, Math.Min(wCh, hCh), Math.Max(wCh, hCh), HolesArea(holes.Count, b?.Hole ?? 0));
-                pd.AreaMm2 = PolyArea(outline) - HolesArea(holes.Count, b?.Hole ?? 0); pd.WeightKg = pd.AreaMm2 * t * Rho;
+                pd.AreaMm2 = PolyArea(contornos[k]) - HolesArea(holes.Count, b?.Hole ?? 0); pd.WeightKg = pd.AreaMm2 * t * Rho;
                 pd.Spec = (k == 0 ? "Chapa gusset de nó " : "Chapa gusset de nó (2ª chapa) ") + pd.Spec;
                 if (k == 0) Main(pd, p, hosts, checks);
-                PartFactory.Create(db, tr, pd, PartFactory.Plate(outline, t, holes.Count > 0 ? holes : null, z0s[k]), frame);
+                PartFactory.Create(db, tr, pd, PartFactory.Plate(contornos[k], t, holes.Count > 0 ? holes : null, z0s[k]), frame);
             }
             foreach (var f in furos3)
                 AddBolt(db, tr, connId, T, b, pegada, f.Item1 + e2 * inicio, e2, ex);
@@ -225,6 +265,28 @@ namespace HnMetal.Cad
                 }
             }
             return n;
+        }
+    
+        /// <summary>2.20.6: faixas (na direção pv) de cada perfil do composto que passam do plano da face interna da chapa (sg·e2 &gt; lim).
+        /// Cada contorno da seção é cortado pelo plano; a faixa é o intervalo em pv da parte que sobra.</summary>
+        static List<Tuple<double, double>> AbasAlem(MemberGeo g, Vector3d e2, Vector3d pv, double ez0, int sg, double lim)
+        {
+            var r = new List<Tuple<double, double>>();
+            foreach (var l in HnMetal.Core.SectionGeometry.Loops(g.Profile, g.Data.Justify))
+            {
+                if (l.Hole || l.IsCircle || l.Points == null || l.Points.Count < 3) continue;
+                var pts = l.Points.Select(p => g.X * p.X + g.Y * p.Y).ToList();
+                var ws = new List<double>();
+                for (int j = 0; j < pts.Count; j++)
+                {
+                    var a = pts[j]; var b = pts[(j + 1) % pts.Count];
+                    double da = sg * (ez0 + a.DotProduct(e2)) - lim, db = sg * (ez0 + b.DotProduct(e2)) - lim;
+                    if (da > 0) ws.Add(a.DotProduct(pv));
+                    if ((da > 0) != (db > 0)) { double t = da / (da - db); ws.Add((a + (b - a) * t).DotProduct(pv)); }
+                }
+                if (ws.Count > 0 && ws.Max() - ws.Min() > 0.1) r.Add(Tuple.Create(ws.Min(), ws.Max()));
+            }
+            return r;
         }
     }
 }

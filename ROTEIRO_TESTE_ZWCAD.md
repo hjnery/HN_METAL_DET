@@ -559,3 +559,10 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | 247 | Pilar W de 250 mm ou mais, barra redonda de contravento chegando pela perpendicular à alma › `HN_CHAPACONTRAVENTO` › chapa perpendicular soldada | A chapa encosta na alma, entre as mesas, sem bater nelas; arruela, porca e contraporca entre a chapa e a alma, sem encostar na alma. Mensagem "Chapa soldada na alma do apoio". |
 | 248 | Mesmo pilar › `HN_CHAPACONTRAVENTO` › "Cantoneira de esticamento"; depois W150 com lado da chapa maior que a altura do perfil | Cantoneira na alma, entre as mesas. No W150: a chapa fica na ponta das mesas e sai o aviso "não cabe entre as mesas". |
 | 249 | `HN_GALPAO` padrão gerado de novo › olhar o contravento da cobertura numa viga › auditoria | As chapas encostam na alma das vigas, uma de cada lado, sem cruzar uma com a outra. A auditoria não traz "Nó desencontrado". |
+
+**Passos da 2.20.6 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 250 | Treliça com diagonais 2CC (ex.: 2CC L 50x4,75, encostadas) › `HN_GUSSET` › "Nas peças" › "Duas chapas por fora" | Duas chapas, uma de cada lado. Cada uma tem um rasgo onde passa a aba deitada de cada diagonal, com folga de 2 mm; as abas não cruzam mais as chapas. Furo perto do rasgo: aviso de borda mínima |
+| 251 | Mesmo nó › prancha da chapa e lista de material; depois uma barra 2CC girada 90° no mesmo comando | Prancha e DXF mostram o rasgo; área e peso da chapa menores que antes. Barra girada: aviso "está girada", aquela aba sem rasgo |

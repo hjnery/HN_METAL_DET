@@ -12,14 +12,14 @@ namespace HnMetal.Tests
     /// <summary>2.19 (sugestões do dono): gusset "Nas peças" e cantoneira de esticamento no contravento.</summary>
     public class Ligacoes219Tests
     {
-        static Profile L() { Apoio.Catalogo(); return Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.L && x.Bf >= 50 && x.T >= 4.7).OrderBy(x => x.Bf).ThenBy(x => x.T).First(); }
+        internal static Profile L() { Apoio.Catalogo(); return Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.L && x.Bf >= 50 && x.T >= 4.7).OrderBy(x => x.Bf).ThenBy(x => x.T).First(); }
         static Profile Banzo() { Apoio.Catalogo(); return Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.I && x.Bf >= 140).OrderBy(x => x.Bf).First(); }
 
         static MemberGeo Barra(Database db, Transaction tr, string perfil, Point3d a, Point3d b) =>
             MemberGeo.Read(tr, MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Viga, Profile = perfil, Material = "ASTM A36", Justify = Justify.Centro }, a, b));
 
         /// <summary>Banzo ao longo de X em z = 0 e três barras (montante e duas diagonais) saindo de perto de x = 3000, no plano XZ.</summary>
-        static ModelSnapshot No(string perfilBarra, Action<ConnParams> ajuste, out List<CheckItem> ck, out int criadas, out List<double> antes)
+        internal static ModelSnapshot No(string perfilBarra, Action<ConnParams> ajuste, out List<CheckItem> ck, out int criadas, out List<double> antes)
         {
             List<CheckItem> c = new List<CheckItem>(); int n = 0; var comps = new List<double>();
             var s = Apoio.Rodar((db, tr) =>
