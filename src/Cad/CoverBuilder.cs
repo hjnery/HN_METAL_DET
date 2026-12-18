@@ -282,6 +282,7 @@ namespace HnMetal.Cad
                         for (int q = 0; q + 1 < idx.Count; q++)
                         {
                             double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * esp, x1 = (i + 1) * esp;
+                            ShedLayout.ShiftBraceNodes(ref ya, ref yb, ShedLayout.BraceNodeShift(p, true));     // 2.20.12: chapa fora da terça e do suporte
                             roofBraces.Add(Tuple.Create(P(x0, ya, TopZ(ya)), P(x1, yb, TopZ(yb))));
                             roofBraces.Add(Tuple.Create(P(x1, ya, TopZ(ya)), P(x0, yb, TopZ(yb))));
                         }

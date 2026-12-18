@@ -739,7 +739,7 @@ namespace HnMetal.Cad
             if (bolted)
             {
                 double aba = Math.Max(30, p.Num("aba", 75));
-                double tSup = support.Profile == null ? 6 : supChan ? ChordInfo.Web(support.Profile) : support.Profile.Shape == ShapeKind.I ? support.Profile.Tf : support.Profile.T;
+                double tSup = support.Profile == null ? 6 : support.Profile.Family == "Chapa de topo" ? support.Profile.D : supChan ? ChordInfo.Web(support.Profile) : support.Profile.Shape == ShapeKind.I ? support.Profile.Tf : support.Profile.T;
                 double zo = tc + Math.Max(eB, (aba - tc) / 2);
                 foreach (int sg in new[] { -1, 1 })
                     AddBolt(db, tr, connId, T, bB, tc + Math.Max(tSup, 1), originA + ox * (zc - zmin + sg * ub) + oy * tc + oz * zo, -oy, ox);

@@ -15,6 +15,17 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.13 — FRECHAL, 1ª TERÇA E CONTRAVENTO SEM CRUZAR (18/12/2026)
+  Suas decisões de 18/12/2026. 447 testes. Ainda não medido no ZWCAD (o PC caiu antes do teste).
+  - Frechal nas treliças: o suporte passa a ser soldado em cima da chapa de topo do pilar, parafusado
+    na alma do frechal, sem tocar o banzo (antes entrava na chapa de topo: até 52.070 mm³).
+  - Galpão de alma cheia: a 1ª terça se afasta da chapa de extremidade viga × pilar só o preciso para a
+    aba do suporte passar a 10 mm dela. No padrão: 100 → 115 mm. Sem suportes de terça continua 100.
+  - Contravento de cobertura (galpão e cobertura): as pontas das barras saem da linha da terça para
+    dentro do painel, ao longo da viga, para a chapa não entrar no suporte nem na terça. No padrão:
+    155 mm (meia terça 30 + aba 75 + meia chapa 40 + 10). Painel curto (menos de 4 vezes isso): não mexe.
+    Atenção: o nó do contravento deixa de coincidir com a terça (excentricidade de 155 mm na viga).
+
 NOVO NA 2.20.12 — CRUZAMENTOS ANTIGOS CORRIGIDOS (18/12/2026)
   Sua decisão de 18/12/2026: "Corrigir os cruzamentos". 444 testes. Medido no ZWCAD 2025 do PC-01 com
   HN_TESTE_REGRESSAO (por medida, sem olhar a tela), menos o item da aba, que falta medir.

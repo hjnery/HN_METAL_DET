@@ -15,6 +15,38 @@ namespace HnMetal.Cad
         public const double EndCutMinCos = 0.17;
 
         /// <summary>Pontos do contorno da seção, como deslocamentos a partir da linha da peça (no espaço do modelo).</summary>
+        /// <summary>2.20.12: apoio virtual "chapa de topo do pilar" para o suporte do frechal nas treliças
+        /// (o frechal fica sobre a chapa de topo, fora da ponta da treliça). Barra horizontal ao longo de
+        /// <paramref name="ao"/> (direção do pórtico), face de cima em <paramref name="topo"/>.</summary>
+        public static MemberGeo CapSupport(Point3d topo, Vector3d ao, double largura, double comprimento, double t, string handle)
+        {
+            Vector3d z = new Vector3d(ao.X, ao.Y, 0).GetNormal(), y = Vector3d.ZAxis, x = y.CrossProduct(z).GetNormal();
+            t = Math.Max(t, 1);
+            var prof = new Profile { Family = "Chapa de topo", Name = "Chapa de topo", Shape = ShapeKind.I, D = t, Bf = largura, Tw = t, Tf = t / 2 };
+            Point3d c = topo - y * (t / 2);
+            return new MemberGeo
+            {
+                Handle = handle, Profile = prof, Data = new MemberData { Justify = Justify.Centro, Profile = prof.Name },
+                P1 = c - z * (comprimento / 2), P2 = c + z * (comprimento / 2), X = x, Y = y, Z = z, YBottom = -t / 2
+            };
+        }
+
+        /// <summary>Guarda o apoio virtual nos parâmetros, para refazer a ligação depois.</summary>
+        public static void PutCapSupport(ConnParams p, Point3d topo, Vector3d ao, double largura, double comprimento, double t)
+        {
+            var ic = System.Globalization.CultureInfo.InvariantCulture;
+            p["_apoioTopo"] = string.Join(";", new[] { topo.X, topo.Y, topo.Z, ao.X, ao.Y, largura, comprimento, t }.Select(v => v.ToString("R", ic)));
+        }
+
+        public static MemberGeo CapSupportFrom(ConnParams p, string handle)
+        {
+            var s = p["_apoioTopo"];
+            if (string.IsNullOrEmpty(s)) return null;
+            var v = s.Split(';').Select(q => double.Parse(q, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            if (v.Length < 8) return null;
+            return CapSupport(new Point3d(v[0], v[1], v[2]), new Vector3d(v[3], v[4], 0), v[5], v[6], v[7], handle);
+        }
+
         static List<Vector3d> SectionOffsets(MemberGeo g)
         {
             var r = new List<Vector3d>();

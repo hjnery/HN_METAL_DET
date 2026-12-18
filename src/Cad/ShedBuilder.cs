@@ -133,6 +133,7 @@ namespace HnMetal.Cad
             var cols = new List<MemberGeo[]>();       // por pórtico: [pilar y=0, pilar y=W]
             var frameTops = new List<Func<double, MemberGeo>>();     // por pórtico: a viga ou a barra do banzo superior em y
             var bottoms = new List<ChordRun>();      // banzo inferior por pórtico (treliça)
+            var caps = new Dictionary<string, MemberGeo>();   // 2.20.12: "pórtico|lado" → chapa de topo como apoio virtual do suporte do frechal
             if (L.LatticeColumn && !L.Truss && p.Bool("lKnee"))
                 Problems.Add("Ligação viga × pilar treliçado não é gerada automaticamente: detalhe a chapa nos banzos (HN_LIGVIGAPILAR).");
 
@@ -207,6 +208,14 @@ namespace HnMetal.Cad
                                 cp.Set("pega", Catalog.Find(p["bi"])?.T > 0 ? Catalog.Find(p["bi"]).T : 6);
                                 Track(Connections.CapPlate(db, tr, c, cp, Connections.NewId()));
                                 Inc("Chapas de apoio da treliça");
+                                {
+                                    // largura da chapa ao longo do frechal (eixo X global): B vai em col.X, L em col.Y
+                                    Vector3d cx = new Vector3d(c.X.X, c.X.Y, 0).GetNormal(), cy = new Vector3d(c.Y.X, c.Y.Y, 0).GetNormal();
+                                    bool bAoLongo = Math.Abs(cx.X) >= Math.Abs(cy.X);
+                                    double larg = bAoLongo ? cp.Num("B") : cp.Num("L"), comp = bAoLongo ? cp.Num("L") : cp.Num("B");
+                                    Point3d topo = c.Top + c.Y * c.YMid + Vector3d.ZAxis * cp.Num("t");
+                                    caps[$"{i}|{(c == env0 ? 0 : 1)}"] = Connections.CapSupport(topo, bAoLongo ? cy : cx, larg, comp, cp.Num("t"), c.Handle);
+                                }
                             }
                 }
 
@@ -249,7 +258,10 @@ namespace HnMetal.Cad
                     foreach (var side in new[] { 0, 1 })
                         for (int i = 0; i <= L.N; i++)
                         {
-                            var sup = i < frameTops.Count ? frameTops[i](side == 0 ? 0 : L.W) : null;
+                            // 2.20.12: o frechal fica sobre a chapa de topo do pilar, fora da ponta da treliça; o suporte é soldado
+                            // nela (antes usava o banzo e entrava na chapa de topo: até 52.070 mm³ no ZWCAD)
+                            caps.TryGetValue($"{i}|{side}", out var cap);
+                            var sup = cap ?? (i < frameTops.Count ? frameTops[i](side == 0 ? 0 : L.W) : null);
                             if (sup == null) continue;
                             frech.TryGetValue($"{side}|{i}", out var next);
                             frech.TryGetValue($"{side}|{i - 1}", out var prev);
@@ -257,6 +269,7 @@ namespace HnMetal.Cad
                             if (pg == null) continue;
                             int sides = next != null && prev != null ? 2 : next != null ? 1 : -1;
                             var cp = Var(ConnectionDefs.DefaultsCleat(pg.Profile), "varTerca");
+                            if (cap != null) Connections.PutCapSupport(cp, cap.P1 + cap.Z * (cap.Length / 2) + cap.Y * (cap.D / 2), cap.Z, cap.Bf, cap.Length, cap.D);
                             Track(Connections.PurlinCleat(db, tr, pg, sup, cp, Connections.NewId(), sides));
                             Inc("Suportes de frechal");
                         }
@@ -590,6 +603,7 @@ namespace HnMetal.Cad
             if (!p.Bool("cvCob")) return r;
             var bays = ShedDef.BracedBays(p["cvVaos"], p["cvLista"], p.Int("cvN", 3), L.N);
             double drop = L.Truss ? L.DBS / 2 : Math.Min(L.DR / 2, 100);
+            double desvio = ShedLayout.BraceNodeShift(p, p.Bool("chapaCv"));
             foreach (var ysAll in new[] { L.PurlinYLeft, L.PurlinYRight })
             {
                 var ys = ysAll.Where(L.OverFrame).ToList();          // o contravento fica entre os pórticos, não no balanço
@@ -603,6 +617,7 @@ namespace HnMetal.Cad
                     for (int q = 0; q + 1 < idx.Count; q++)
                     {
                         double ya = ys[idx[q]], yb = ys[idx[q + 1]], x0 = i * L.Lb, x1 = (i + 1) * L.Lb;
+                        ShedLayout.ShiftBraceNodes(ref ya, ref yb, desvio);     // 2.20.12: chapa fora do suporte de terça
                         r.Add(Tuple.Create(P(x0, ya, L.RoofZ(ya) - drop), P(x1, yb, L.RoofZ(yb) - drop)));
                         r.Add(Tuple.Create(P(x1, ya, L.RoofZ(ya) - drop), P(x0, yb, L.RoofZ(yb) - drop)));
                     }

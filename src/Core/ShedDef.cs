@@ -337,7 +337,7 @@ namespace HnMetal.Core
             }
 
             double yEnd = TwoWaters ? W / 2 : W;
-            double y0 = Truss ? 150 : DC / 2 + TKnee + 100;
+            double y0 = Truss ? 150 : DC / 2 + TKnee + FirstPurlinGap(p, Alpha);
             double y1 = yEnd - (TwoWaters ? 150 : y0);
             double smaxH = Math.Max(500, p.Num("smax")) * Math.Cos(Alpha);
             int m = Math.Max(1, (int)Math.Ceiling((y1 - y0) / smaxH));
@@ -359,6 +359,52 @@ namespace HnMetal.Core
                 int me = Math.Max(1, (int)Math.Ceiling((yE - yl) / smaxH));
                 for (int i = 1; i <= me; i++) PurlinYLeft.Add(yl + (yE - yl) * i / me);
             }
+        }
+
+        /// <summary>2.20.12: distância da face da chapa de extremidade viga × pilar até a 1ª terça (alma cheia).
+        /// Era sempre 100 mm; a aba deitada do suporte de terça entrava na chapa de extremidade (visto no ZWCAD:
+        /// 18 cruzamentos de ~4.000 mm³). Agora 100 mm ou, se não couber, o preciso para a aba passar a 10 mm da chapa.</summary>
+        public static double FirstPurlinGap(ConnParams p, double alpha)
+        {
+            double gap = 100;
+            if (!p.Bool("lCleat")) return gap;
+            var t = Catalog.Find(p["terca"]);
+            if (t == null) return gap;
+            var cp = ConnectionDefs.DefaultsCleat(t);
+            if (!string.IsNullOrEmpty(p["varTerca"])) cp["var"] = p["varTerca"];
+            string vr = cp["var"] ?? "";
+            bool bolted = ConnectionDefs.CleatBolted(cp);
+            double aba = bolted ? Math.Max(30, cp.Num("aba", 75)) : vr.StartsWith("Cantoneira") || vr.StartsWith("Chapa dobrada") ? Math.Max(30, cp.Num("aba", 50)) : cp.Num("t", 6);
+            double alcance = (t.Bf / 2 + aba) * Math.Cos(alpha) + 10;
+            return Math.Max(gap, Math.Ceiling(alcance / 5) * 5);
+        }
+
+        /// <summary>2.20.12: quanto o nó do contravento de cobertura sai da linha da terça, ao longo da viga, para a chapa
+        /// de contravento não entrar no suporte de terça nem na terça (visto no ZWCAD: até 4.337 mm³). Meia largura da
+        /// terça + aba do suporte + meia chapa + 10 mm, de 5 em 5. 0 quando o contravento não é barra redonda com chapa.</summary>
+        public static double BraceNodeShift(ConnParams p, bool comChapa)
+        {
+            var rod = Catalog.Find(p["barraCv"]);
+            var t = Catalog.Find(p["terca"]);
+            if (!comChapa || rod == null || rod.Shape != ShapeKind.BR || t == null) return 0;
+            double aba = 0;
+            if (p.Bool("lCleat"))
+            {
+                var cp = ConnectionDefs.DefaultsCleat(t);
+                if (!string.IsNullOrEmpty(p["varTerca"])) cp["var"] = p["varTerca"];
+                string vr = cp["var"] ?? "";
+                aba = ConnectionDefs.CleatBolted(cp) ? Math.Max(30, cp.Num("aba", 75)) : vr.StartsWith("Cantoneira") || vr.StartsWith("Chapa dobrada") ? Math.Max(30, cp.Num("aba", 50)) : cp.Num("t", 6);
+            }
+            double b = ConnectionDefs.DefaultsRodPlate(rod).Num("b");
+            return Math.Ceiling((t.Bf / 2 + aba + b / 2 + 10) / 5) * 5;
+        }
+
+        /// <summary>Leva as duas pontas do contravento para dentro do painel, <paramref name="s"/> mm cada (se o painel comportar).</summary>
+        public static void ShiftBraceNodes(ref double ya, ref double yb, double s)
+        {
+            if (s <= 0 || Math.Abs(yb - ya) < 4 * s) return;
+            double sg = Math.Sign(yb - ya);
+            ya += sg * s; yb -= sg * s;
         }
 
         static double InPlane(Profile pr) => pr == null ? 150 : (pr.Shape == ShapeKind.U || pr.Shape == ShapeKind.UE || pr.Shape == ShapeKind.UD) ? pr.Bf : pr.D;

@@ -600,3 +600,6 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | Passo | Como | Resultado esperado |
 |---|---|---|
 | 255 | `HN_TESTE_REGRESSAO` (ou gerar o galpão de alma cheia, o galpão em treliça e a cobertura) | Cumeeira: viga cortada no plano da chapa, sem atravessá-la. Mão-francesa: chapa abaixo da face do banzo. Suporte de terça (cantoneira) sobre banzo U: chapa e aba fora do banzo. Chapa × perfil: alma cheia 0; nos modelos em treliça só sobram os frechais, o 1º suporte junto à chapa de extremidade e suporte × chapa de contravento |
+| 256 | Galpão em treliça padrão › frechal | Suporte do frechal soldado em cima da chapa de topo, sem entrar nela nem no banzo |
+| 257 | Galpão de alma cheia padrão › 1ª terça junto ao pilar | Terça a 115 mm da chapa de extremidade; a aba do suporte não toca a chapa |
+| 258 | Galpão padrão e cobertura › contravento de cobertura | Pontas das barras 155 mm para dentro do painel; chapa de contravento sem tocar suporte de terça nem terça. `HN_TESTE_REGRESSAO`: chapa × perfil e chapa × chapa perto de 0 em todos os modelos |

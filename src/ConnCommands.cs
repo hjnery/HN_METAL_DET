@@ -832,6 +832,7 @@ namespace HnMetal
                         Connections.Erase(db, tr, connId);
                         checks = Connections.Ridge(db, tr, g0, p.Int("_pontaA", 2), gb, p.Int("_pontaB", 2), p, nid); break;
                     case ConnectionDefs.PurlinCleat:
+                        if (!string.IsNullOrEmpty(p["_apoioTopo"])) g1 = Connections.CapSupportFrom(p, g1?.Handle ?? "") ?? g1;   // frechal sobre a chapa de topo
                         if (g1 == null) { if (ed != null) Msg(ed, "Não achei a viga de apoio."); return null; }
                         Connections.Erase(db, tr, connId);
                         checks = Connections.PurlinCleat(db, tr, g0, g1, p, nid, p.Int("_lados", 99), string.IsNullOrEmpty(p["_hostB"]) ? null : GeoByHandle(db, tr, p["_hostB"])); break;
