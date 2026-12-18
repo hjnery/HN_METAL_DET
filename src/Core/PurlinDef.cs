@@ -18,7 +18,7 @@ namespace HnMetal.Core
             FieldDef.Pick("Terça", "material", "Material", () => Catalog.Materials.Select(m => m.Name).ToArray(), ""),
             new FieldDef { Group = "Posição na água", Key = "esp", Label = "Espaços ao longo da água (mm)", Kind = FieldKind.Text,
                 Help = "A partir da ponta escolhida abaixo. Ex.: 300; 6*1500; 800 · 280; 2*; 100 (2* = duas partes iguais do que sobra; o último número é a distância até a outra ponta) · 0 no início ou no fim = terça na ponta · negativo no início = terça antes da ponta." },
-            FieldDef.Pick("Posição na água", "origem", "Contar a partir da", () => Origens, "De apoio a apoio, a mesma distância da ponta de cada apoio."),
+            FieldDef.Pick("Posição na água", "origem", "Contar a partir da", () => Origens, "De apoio a apoio, a mesma distância da ponta de cada apoio. Em apoios em leque, a ponta de baixo é a de fora; a de cima, a de dentro."),
             FieldDef.Pick("Posição na água", "abertura", "Abertura do perfil", () => Aberturas, "Para onde ficam as abas do Ue ou U."),
             FieldDef.Pick("Posição na água", "alma", "Alma", () => Almas, "Perpendicular: a terça deita na mesa do apoio. No prumo: alma vertical."),
             FieldDef.Num("Comprimento", "balEsq", "Balanço no primeiro apoio", "mm", "Quanto a terça passa do eixo do primeiro apoio selecionado."),
@@ -71,6 +71,12 @@ namespace HnMetal.Core
                 r.Add(new CheckItem(CheckLevel.Ok, $"{vaos.Count + 1} apoios · {vaos.Count} vão(s): {string.Join(" + ", vaos.Select(v => v.ToString("0.#", pt)))} mm · inclinação {p.Num("_incl").ToString("0.#", pt)} % · {sp.Pos.Count * vaos.Count} terça(s)"));
                 if (prof != null && vaos.Max() > 0 && prof.D > 0 && vaos.Max() / prof.D > 60)
                     r.Add(new CheckItem(CheckLevel.Atencao, $"Vão de {vaos.Max().ToString("0", pt)} mm para terça de {prof.D.ToString("0", pt)} mm de altura (vão/altura acima de 60): confira no cálculo."));
+            }
+            var lq = (p["_leque"] ?? "").Split(';');
+            if (lq.Length == 2 && double.TryParse(lq[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double v0) && double.TryParse(lq[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double v1))
+            {
+                var pt = CultureInfo.GetCultureInfo("pt-BR");
+                r.Add(new CheckItem(CheckLevel.Ok, $"Apoios em leque ou em sequência: o vão das terças vai de {v0.ToString("0", pt)} a {v1.ToString("0", pt)} mm conforme a posição. Na emenda, cada terça é cortada paralela ao apoio, com a folga dividida ao meio; duas terças em ângulo recebem o suporte dobrado."));
             }
             if (sp.Pos.Any(v => v < -0.5 || v > water + 0.5)) r.Add(new CheckItem(CheckLevel.Atencao, "Há terça fora dos apoios (antes do beiral ou além da ponta de cima)."));
             if (p.Num("folga") < 0) r.Add(new CheckItem(CheckLevel.Erro, "Folga negativa."));

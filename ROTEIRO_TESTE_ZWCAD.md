@@ -444,3 +444,14 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 219 | Terça passando por cima de uma viga › `HN_SUPORTETERCA` › "Deslocamento ao longo da terça" 60 | O suporte inteiro (chapa, parafusos, aba, enrijecedor) fica 60 mm para um lado do eixo do apoio. Com −60, para o outro. Com 0, centrado como antes. |
 | 220 | Terça que começa exatamente no eixo da viga › `HN_SUPORTETERCA` › tipo "Chapa soldada no apoio", deslocamento 0 | A chapa começa na ponta da terça, sem passar dela. |
 | 221 | `HN_GALPAO` com treliça e sem balanço de oitão: olhar o suporte de terça da primeira e da última treliça | O suporte recuou até onde os parafusos da aba ficam no banzo; se ainda passar da ponta da terça, a lista de verificações da ligação mostra quanto. |
+
+**Passos da 2.18.0 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 222 | Desenhar 4 vigas em leque (saindo de perto de um centro, 15° a 20° entre elas, no mesmo nível) › `HN_TERCAS` › selecionar as 4 | A janela abre e mostra "Apoios em leque ou em sequência: o vão das terças vai de … a … mm". Lançar: as terças formam polígonos; a 1ª fileira fica à mesma distância da ponta de FORA de cada viga. |
+| 223 | Mesmo leque › `HN_TERCAS` › "Contar a partir da" = Ponta de cima | As distâncias passam a ser medidas pela ponta de DENTRO de cada viga. |
+| 224 | No leque do passo 222, olhar de cima a emenda de duas terças sobre uma viga do meio | As duas pontas estão cortadas paralelas à viga, com a folga (5 mm) dividida ao meio; sem dente nem sobreposição. Nas vigas de fora a ponta é reta. A linha de comando diz quantas pontas foram cortadas. |
+| 225 | Leque de novo › `HN_TERCAS` com "Criar suporte de terça em cada apoio" | Nas vigas do meio sai UM suporte por cruzamento, dobrado na divisa das terças, com 2 parafusos em cada terça; cada metade encosta na alma da sua terça, sem atravessar a terça. Lista de material: "Suporte de terça dobrado a …°". |
+| 226 | Clicar duas vezes num suporte dobrado › "Duas terças em ângulo" = Duas chapas › OK | O suporte é refeito com duas chapas separadas, uma por terça. Voltar para "Chapa dobrada no ângulo" refaz a peça única. |
+| 227 | Terças em apoios PARALELOS (galpão comum) › `HN_TERCAS` e `HN_SUPORTETERCA` | Tudo como antes: pontas retas com meia folga, suporte reto, nenhuma mensagem de leque. |

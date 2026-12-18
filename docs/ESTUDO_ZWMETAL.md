@@ -27,7 +27,7 @@ escritório (ver a seção 7); o que ainda não foi visto lá está dito em cada
 | Soldagem | ◐ | ◐ | solda de fábrica × obra por ligação e relatório de soldas (2.8); ver o que é de obra (2.9) | soldar/dessoldar peça a peça, preparação de solda, comprimento de solda |
 | Ligações | ◐ (16 famílias) | ◐ (30 famílias) | emenda I/U/L/tubo, consolo, tubo com chapa, inserto (2.2); talas de mesa, chapa do X (2.3); placa de base dupla, conectores, caderno (2.5); propagar e copiar (2.1, 2.4); editar todas as iguais de uma vez (já existia); emenda de T (2.7); refazer ligações (2.9) | **feito na 2.11 (falta ver no ZWCAD):** consolo em toco de perfil, viga apoiada em concreto, flange avulso, tubo de ponta amassada, travejamento soldado. Dupla cantoneira já existia (solução da chapa de extremidade). Falta: travejamento parafusado, flange vazado fora de tubo redondo |
 | Parafusos | ◐ | ◐ | parafusos sobrepostos na colisão (2.4); fábrica × obra por ligação e lista de parafusos separada (2.8); trocar parafuso em várias ligações (2.9) | parafuso avulso, inverter, obra × fábrica |
-| Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6); vigas secundárias (2.9); cobertura treliçada em arco, de banzo reto ou de banzos paralelos (2.10); **escada reta, em L e em U, guarda-corpo NR-12 e acessos do mezanino (2.12)**; **contravento em tirante e em escora de compressão, beiral e telhas calandradas (2.13)** | tubos, caldeiraria; escada com longarina de chapa ou degrau de grade; frechal sem ligação na treliça |
+| Macros | ◐ | ◐ | terças por espaços (2.3); contravento em X de cantoneira (2.3); copiar por vãos (2.6); vigas secundárias (2.9); cobertura treliçada em arco, de banzo reto ou de banzos paralelos (2.10); **escada reta, em L e em U, guarda-corpo NR-12 e acessos do mezanino (2.12)**; **contravento em tirante e em escora de compressão, beiral e telhas calandradas (2.13)**; frechal com suporte na treliça (2.15.3); **terças em leque, ponta chanfrada e suporte dobrado para terças em ângulo (2.18)** | tubos, caldeiraria; escada com longarina de chapa ou degrau de grade |
 | Vistas | ◐ | ◐ | vista alinhada com a peça (2.9) | vistas que se regeneram, detalhe ampliado, interromper vista |
 | Marcação | ◐ | ◐ | comparar conjuntos (2.6); tabela de marcação (2.9) | rótulo avulso, tabela de marcação editável |
 | Detalhamento | ◐ | ◐ | detalhe das ligações novas nas pranchas | símbolo de solda AWS, corte de detalhe |
@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 153 comandos nossos (2.16.0) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 153 comandos nossos (2.18.0) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -169,7 +169,7 @@ IFC aberto em outro programa.
 ### Onde o ZwMetal ainda está na frente (por peso no dia a dia)
 1. **Usinagem avulsa:** recorte de ponta, entalhe e furo oblongo (2.14.0) foram conferidos no ZWCAD em 17/12/2026; corte por plano, meia-esquadria e boca de lobo entraram na 2.15.0, ainda sem teste no ZWCAD. Falta rosca.
 2. **Ligações:** as cinco que faltavam entraram na 2.11.0 (consolo em toco, viga em concreto, flange, tubo amassado,
-   travejamento), **ainda não vistas no ZWCAD**. Restam: travejamento parafusado e frechal sem ligação na treliça (nosso, aberto).
+   travejamento), **ainda não vistas no ZWCAD**. Resta: travejamento parafusado. O frechal ganhou suporte na treliça (2.15.3).
 3. **Macros:** escada (reta, L, U) e guarda-corpo entraram na 2.12.0, ainda sem teste no ZWCAD; telhas calandradas, beiral e contravento em tirante/compressão entraram na 2.13.0, também sem teste no ZWCAD; faltam tubos e caldeiraria.
 4. **Pranchas:** gerenciador com revisões, carimbo por bloco com tokens, vistas que se regeneram, símbolo de solda AWS.
 5. **Chapas:** várias dobras, bandeja, transição, chapa por m².
@@ -177,7 +177,21 @@ IFC aberto em outro programa.
 7. **Catálogos:** tabelas de fabricante para Z, cartola e cantoneira desigual; WF americano.
 8. **Configuração única** com salvar como padrão e exportar.
 
+### Lista de sugestões do dono (17/12/2026): situação na 2.18.0
+| Grupo | Item | Situação |
+|---|---|---|
+| Terças | Inverter só a selecionada | já existia (`HN_INVERTER`) |
+| Terças | Radiais e em caminho, "contar do outro lado", fileiras parciais | **feito na 2.18.0** (`HN_TERCAS`), falta ver no ZWCAD |
+| Terças | Ponta chanfrada na emenda | **feito na 2.18.0**, falta ver no ZWCAD |
+| Suporte de terça | Deslocamento ao longo da terça, recuo com 0 | feito na 2.17.0, falta ver no ZWCAD |
+| Suporte de terça | Terças em ângulo: chapa dobrada ou duas chapas | **feito na 2.18.0**, falta ver no ZWCAD |
+| Telhas | Vãos radiais em chanfro, correções de divisa, parar nas pontas das terças | não começado |
+| Treliças | Prolongamento negativo de ponta | feito na 2.16.0 (`HN_AJUSTARPONTA`), falta ver no ZWCAD |
+| Treliças | Peças de treliça abrem como viga | já existia (janela Propriedades única) |
+| Ligações | Gusset "Nas peças"; inverter cantoneira de esticamento | não começado |
+| Pilares | Níveis guardados ("N1 −100") | feito na 2.16.0, falta ver no ZWCAD |
+
 ### Onde o nosso está na frente
 Verificações da NBR 8800 com o item da norma na janela da ligação e na auditoria; desenho ao vivo cotado ao editar a
 ligação; assistentes completos de galpão, cobertura e mezanino; importação do CYPE; avisos do modelo sempre à vista;
-testes automáticos (290) que travam o comportamento a cada versão.
+testes automáticos (400 na 2.18.0) que travam o comportamento a cada versão.

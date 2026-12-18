@@ -258,6 +258,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.18.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- **Feitos os itens 1, 2 e 3** do grupo "Terças e suporte de terça": `PurlinMacro.Read` (leque: `Water.Fan/FanMin/FanMax`; ponta de baixo = a de fora no primeiro apoio horizontal), `PurlinMacro.Build` (ponta chanfrada com `Connections.CutEndByPlane`, normal = direção do apoio × Y da terça, folga/2; só em apoio do meio e acima de 2° do esquadro), `Connections.PurlinCleatAngled` em `src/Cad/Connections218.cs` (chapa dobrada = duas metades unidas, forma 2D planificada via `PartFactory.CopyShape`; campo `emAngulo`; `_hostB` = segunda terça, usado ao refazer), `Connections.PurlinCleats` (usado pelo `HN_SUPORTETERCA`, junta pares em ângulo).
+- Limites avisados no LEIA-ME: dobra em canto vivo, sem desconto de dobra; `desl` não vale em ângulo; desenho da janela do `HN_TERCAS` não mostra o leque.
+- **A conferir no ZWCAD com atenção:** `Solid3d.TransformBy` + união das duas metades (o simulador não faz sólidos); lado da chapa em relação à alma nas duas terças; corte chanfrado sem sobreposição.
+- **Grupos da lista dele ainda não começados:** Telhas (itens 6 a 8) e Ligações (itens 11 e 12). Perguntar a ordem; imagens antes de codificar.
+- Passos 222 a 227. 400 testes.
+
 ### Versão 2.17.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - Grupo "Terças e suporte de terça" aprovado com imagem (4 itens). Decisões dele: alma da terça em leque **segue a opção "Alma" da janela**; chapa dobrada **acima de 2°** entre as terças; **codificar e testar tudo junto**.
 - **Feito o item 4:** campo `desl` no suporte de terça e recuo automático (`Connections.PurlinCleat`, `_recuo`). No suporte parafusado no banzo o recuo é limitado pela largura do apoio (diferença para a imagem, avisada no LEIA-ME).

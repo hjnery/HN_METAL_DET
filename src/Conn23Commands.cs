@@ -30,14 +30,16 @@ namespace HnMetal
         void PurlinsCmdCore()
         {
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
-            var sups = ConnCommands.SelectGeos(doc, "\nSelecione os APOIOS das terças (banzos ou vigas de UMA água): ", g => !g.IsVertical);
-            if (sups.Count < 2) { Msg(ed, "Selecione pelo menos 2 apoios paralelos (banzos superiores ou vigas da mesma água)."); return; }
+            var sups = ConnCommands.SelectGeos(doc, "\nSelecione os APOIOS das terças (banzos ou vigas de UMA água; podem estar em leque ou em sequência): ", g => !g.IsVertical);
+            if (sups.Count < 2) { Msg(ed, "Selecione pelo menos 2 apoios (banzos superiores ou vigas da mesma água), paralelos, em leque ou em sequência."); return; }
             var w = PurlinMacro.Read(sups);
-            if (w == null || w.Sup.Count < 2) { Msg(ed, "Os apoios precisam ser paralelos e estar lado a lado."); return; }
+            if (w == null || w.Sup.Count < 2) { Msg(ed, "Não achei dois apoios lado a lado na seleção."); return; }
             ConnParams p;
+            var ini = PurlinDef.Defaults(w.Length, w.SpansText, w.SlopePct);
+            ini["_leque"] = w.FanText;
             using (var f = new SchemaForm("Terças", "Uma terça por vão entre os apoios selecionados",
                     "Escreva os espaços ao longo da água, a partir do beiral. Ex.: 150; 6*; 150 divide o que sobra em 6 partes iguais. Ctrl+Z desfaz todas as terças de uma vez.",
-                    PurlinDef.Fields(), PurlinDef.Defaults(w.Length, w.SpansText, w.SlopePct), PurlinDef.Check, Previews.Purlins, "Lançar terças", 1180, 720))
+                    PurlinDef.Fields(), ini, PurlinDef.Check, Previews.Purlins, "Lançar terças", 1180, 720))
             {
                 if (ZwApp.ShowModalDialog(f) != System.Windows.Forms.DialogResult.OK) return;
                 p = f.Result;

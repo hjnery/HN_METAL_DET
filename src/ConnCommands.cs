@@ -366,19 +366,7 @@ namespace HnMetal
             using (var tr = doc.Database.TransactionManager.StartTransaction())
             {
                 DwgStore.EnsureStandardLayers(doc.Database, tr);
-                foreach (var pu in purlins)
-                    foreach (var s in sups)
-                    {
-                        if (pu.Id == s.Id || Math.Abs(pu.Z.DotProduct(s.Z)) > 0.95) continue;   // paralelas
-                        double z = Connections.ClosestParam(pu.P1, pu.Z, s.P1, s.Z);
-                        double zs = Connections.ClosestParam(s.P1, s.Z, pu.P1, pu.Z);
-                        if (z < -60 || z > pu.Length + 60 || zs < -60 || zs > s.Length + 60) continue;
-                        double gap = (pu.P1 + pu.Z * z).DistanceTo(s.P1 + s.Z * zs);
-                        if (gap > (pu.D + s.D) * 1.5 + 100) continue;
-                        var pc = p.Clone();
-                        last = Connections.PurlinCleat(doc.Database, tr, pu, s, pc, Connections.NewId());
-                        n++;
-                    }
+                n = Connections.PurlinCleats(doc.Database, tr, purlins, sups, p, out last);
                 tr.Commit();
             }
             if (n == 0) Msg(ed, "Nenhum cruzamento terça × viga encontrado. Confira se as terças passam sobre as vigas selecionadas.");
@@ -839,7 +827,7 @@ namespace HnMetal
                     case ConnectionDefs.PurlinCleat:
                         if (g1 == null) { if (ed != null) Msg(ed, "Não achei a viga de apoio."); return null; }
                         Connections.Erase(db, tr, connId);
-                        checks = Connections.PurlinCleat(db, tr, g0, g1, p, nid, p.Int("_lados", 99)); break;
+                        checks = Connections.PurlinCleat(db, tr, g0, g1, p, nid, p.Int("_lados", 99), string.IsNullOrEmpty(p["_hostB"]) ? null : GeoByHandle(db, tr, p["_hostB"])); break;
                     case ConnectionDefs.Stiffener: Connections.Erase(db, tr, connId); checks = Connections.Stiffener(db, tr, g0, p.Num("_z"), p, nid); break;
                     case ConnectionDefs.RodPlate:
                         if (g1 == null) return null;

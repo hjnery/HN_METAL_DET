@@ -485,6 +485,7 @@ namespace HnMetal.Core
                 FieldDef.Num("Chapa", "aba", "Aba deitada (cantoneira/chapa dobrada)", "mm", "").When(p => p["var"].StartsWith("Cantoneira") || p["var"].StartsWith("Chapa dobrada")),
                 FieldDef.Num("Chapa", "e", "Borda (furo × borda da chapa)", "mm", ""),
                 FieldDef.Num("Chapa", "desl", "Deslocamento ao longo da terça", "mm", "Move o suporte inteiro ao longo da terça, a partir do eixo do apoio (negativo = para o outro lado). Com 0, quando a terça termina no apoio, o suporte recua sozinho para não passar da ponta, até onde o apoio deixa."),
+                FieldDef.Pick("Chapa", "emAngulo", "Duas terças em ângulo (acima de 2°)", () => CleatAngled, "Quando duas terças chegam ao mesmo apoio em ângulo (apoios em leque). Chapa dobrada: uma peça, dobrada na divisa das terças. Duas chapas: uma por terça. Os furos são medidos a partir da dobra. Com terças alinhadas (até 2°) nada muda."),
                 FieldDef.Pick("Parafusos", "paraf", "Parafuso", BoltNames, "Usual em terças: ASTM A307 1/2\" ou 5/8\"."),
                 FieldDef.Pick("Parafusos", "n", "Parafusos por terça", () => new[] { "1", "2" }, ""),
                 FieldDef.Pick("Parafusos", "parafB", "Parafusos no banzo (2, um de cada lado do enrijecedor)", BoltNames, "Atravessam a aba deitada e a alma do banzo (ou a mesa da viga).").When(CleatBolted),
@@ -623,6 +624,8 @@ namespace HnMetal.Core
         public static readonly string[] CleatVars = { "Chapa soldada no apoio", "Cantoneira soldada no apoio", "Chapa dobrada (L) soldada", "Chapa com nervura", "Cantoneira parafusada no banzo + enrijecedor (padrão HN)" };
         /// <summary>Suporte de terça padrão do escritório (como nos projetos de referência): cantoneira parafusada na terça e no banzo, enrijecedor no meio.</summary>
         public static string CleatStd => CleatVars[4];
+        /// <summary>2.18: o que fazer quando duas terças chegam em ângulo no mesmo apoio.</summary>
+        public static readonly string[] CleatAngled = { "Chapa dobrada no ângulo", "Duas chapas" };
         public static bool CleatBolted(ConnParams p) => (p["var"] ?? "").Contains("enrijecedor");
         public static readonly string[] GirtVars = { "Chapa horizontal soldada no pilar", "Cantoneira soldada no pilar", "Cantoneira com nervura" };
         public static readonly string[] RodWebVars = { "Arruela + porca na alma", "Barra com chapa soldada na ponta (parafusada na alma)" };
@@ -973,7 +976,7 @@ namespace HnMetal.Core
             p["paraf"] = b?.Name ?? "A307 1/2\"";
             p["n"] = "2";
             p.Set("s", R5(3 * db + 5));
-            p["var"] = CleatStd; p.Set("aba", 75);
+            p["var"] = CleatStd; p.Set("aba", 75); p["emAngulo"] = CleatAngled[0];
             p.Set("h", R10(Math.Max(y + e, Math.Min(dT, 150))));      // aba em pé com a altura da terça (até 150)
             p["parafB"] = b?.Name ?? "A307 1/2\"";
             return p;

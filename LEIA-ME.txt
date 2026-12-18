@@ -15,6 +15,31 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.18.0 — TERÇAS EM LEQUE, PONTA CHANFRADA E SUPORTE EM ÂNGULO (18/12/2026)
+  Proposta aprovada por você em 18/12/2026 (imagem, itens 1, 2 e 3). Conferido só fora do CAD (400 testes +
+  compilação contra o ZWCAD 2025); passos 222 a 227 do roteiro. Com apoios paralelos nada muda.
+  L-01  HN_TERCAS aceita apoios em leque (radiais) ou em sequência. As terças ficam à mesma distância da ponta
+        de fora de cada apoio; "Contar a partir da › Ponta de cima" mede pela ponta de dentro. Fileiras
+        parciais: a opção "Só onde os dois apoios alcançam", que já existia. A janela mostra o menor e o maior
+        vão. A alma segue o campo "Alma" (perpendicular = inclinação média dos dois apoios do vão).
+  L-02  Ponta chanfrada: na emenda sobre um apoio do meio, a terça que chega enviesada (mais de 2° do
+        esquadro) é cortada paralela ao apoio, com a folga dividida ao meio. Na ponta de fora (primeiro e
+        último apoio, com ou sem balanço) o corte fica reto. É o corte de ponta da 2.15: aparece na prancha
+        com avanço e ângulo, e sai com HN_LIMPARCORTE.
+  L-03  Suporte de duas terças em ângulo: quando duas terças chegam ao mesmo apoio fazendo mais de 2° entre
+        si, o suporte sai como UMA chapa dobrada na divisa (padrão) ou como duas chapas (campo novo "Duas
+        terças em ângulo" no HN_SUPORTETERCA). Os furos são medidos a partir da dobra. Vale no HN_TERCAS
+        (com "Criar suporte") e no HN_SUPORTETERCA, que agora junta as duas terças num suporte só. Até 2°
+        continua o suporte reto de sempre.
+  ATENÇÃO, diferenças para a imagem e limites:
+        - No modelo 3D a dobra é um canto vivo (sem raio); na lista e na prancha a chapa sai planificada com
+          2 × a metade, sem desconto de dobra.
+        - Nos tipos com aba deitada, cada metade tem a sua aba (duas peças); o enrijecedor ou a nervura fica
+          na dobra, na bissetriz; no padrão HN vai um parafuso no banzo por metade.
+        - O campo "Deslocamento ao longo da terça" não vale no suporte em ângulo (o programa avisa).
+        - O desenho da janela do HN_TERCAS continua mostrando a água retangular, mesmo em leque.
+        - Só verificações construtivas: borda do primeiro furo até a ponta da terça e bordas no apoio.
+
 NOVO NA 2.17.0 — SUPORTE DE TERÇA: DESLOCAMENTO AO LONGO DA TERÇA (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem, item 4). Conferido só fora do CAD (392 testes + compilação
   contra o ZWCAD 2025); passos 219 a 221 do roteiro.
@@ -31,7 +56,7 @@ NOVO NA 2.17.0 — SUPORTE DE TERÇA: DESLOCAMENTO AO LONGO DA TERÇA (18/12/202
         não mudam enquanto a ligação não for refeita.
   S-03  Avisos novos (só construtivos): suporte passando da ponta da terça; com deslocamento digitado,
         parafusos da aba sem borda no apoio ou centro do suporte fora do apoio.
-  Itens 1, 2 e 3 da imagem (terças em leque, ponta chanfrada, suporte em ângulo): aprovados, ainda não feitos.
+  Itens 1, 2 e 3 da imagem (terças em leque, ponta chanfrada, suporte em ângulo): feitos na 2.18.0.
 
 NOVO NA 2.16.0 — SUGESTÕES SUAS, "TRELIÇAS E PILARES": AJUSTAR PONTA E NÍVEIS DO PILAR (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem). Conferido só fora do CAD (389 testes + compilação contra o

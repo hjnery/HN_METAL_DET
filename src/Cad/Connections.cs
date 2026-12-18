@@ -602,14 +602,18 @@ namespace HnMetal.Cad
 
         /// <summary>
         /// Suporte na interseção terça × viga. sides: -1 = a terça termina aqui, +1 = começa aqui,
-        /// 0 = passa por cima (contínua), 2 = duas terças (uma termina, outra começa).
+        /// 0 = passa por cima (contínua), 2 = duas terças (uma termina, outra começa). purlin2 = a segunda terça, quando chega em ângulo.
         /// </summary>
-        public static List<CheckItem> PurlinCleat(Database db, Transaction tr, MemberGeo purlin, MemberGeo support, ConnParams p, string connId, int sides = 99)
+        public static List<CheckItem> PurlinCleat(Database db, Transaction tr, MemberGeo purlin, MemberGeo support, ConnParams p, string connId, int sides = 99, MemberGeo purlin2 = null)
         {
             var checks = ConnectionDefs.Get(ConnectionDefs.PurlinCleat).Check(p);
             var b = Catalog.FindBolt(p["paraf"]);
             if (b == null || purlin.Profile == null) return checks;
             const string T = ConnectionDefs.PurlinCleat;
+            // 2.18: duas terças em ângulo (apoios em leque) recebem a chapa dobrada na divisa ou duas chapas; até 2° fica como sempre
+            if (purlin2 != null && purlin2.Profile != null && purlin2.Handle != purlin.Handle && PurlinAngle(purlin, purlin2) > CleatAngleMin)
+                return PurlinCleatAngled(db, tr, purlin, purlin2, support, p, connId, checks, b);
+            p["_hostB"] = ""; p["_angulo"] = "";
 
             // ponto da terça mais próximo do eixo do apoio
             double zc = ClosestParam(purlin.P1, purlin.Z, support.P1, support.Z);

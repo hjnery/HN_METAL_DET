@@ -226,6 +226,9 @@ namespace HnMetal.Cad
             return Tag(s, $"BX|{F(x0)},{F(y0)},{F(z0)}|{F(dx)},{F(dy)},{F(dz)}");
         }
 
+        /// <summary>Faz o desenho 2D de <paramref name="para"/> seguir a forma de <paramref name="de"/> (ex.: chapa dobrada desenhada planificada).</summary>
+        public static void CopyShape(Solid3d de, Solid3d para) => Tag(para, ShapeOf(de));
+
         public static void Unite(Solid3d a, Solid3d b)
         {
             string ta = ShapeOf(a), tb = ShapeOf(b);
