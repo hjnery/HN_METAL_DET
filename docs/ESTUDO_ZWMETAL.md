@@ -146,7 +146,7 @@ WF americano, T acima de 2", alturas soldadas maiores, chave por bitola. Nenhum 
 ### Placar resumido
 Dos 20 grupos do ZwMetal: **1 igual ou melhor** (Interface), **5 quase iguais** (Projeto, Perfis, Furos, Listas,
 Auditoria) e **14 parciais** (Chapas, Usinagem, Soldagem, Ligações, Parafusos, Macros, Vistas, Marcação, Detalhamento,
-Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 154 comandos nossos (2.20.1) contra cerca de
+Pranchas, Visualização, BIM, Concreto, Catálogos). Nenhum grupo está sem nada. São 154 comandos nossos (2.20.3) contra cerca de
 370 do ZwMetal.
 
 ### O que mudou da 2.9 para a 2.10.4
@@ -177,21 +177,21 @@ IFC aberto em outro programa.
 7. **Catálogos:** tabelas de fabricante para Z, cartola e cantoneira desigual; WF americano.
 8. **Configuração única** com salvar como padrão e exportar.
 
-### Lista de sugestões do dono (17/12/2026): situação na 2.20.0
+### Lista de sugestões do dono (17/12/2026): situação na 2.20.3
 | Grupo | Item | Situação |
 |---|---|---|
 | Terças | Inverter só a selecionada | já existia (`HN_INVERTER`) |
-| Terças | Radiais e em caminho, "contar do outro lado", fileiras parciais | **feito na 2.18.0** (`HN_TERCAS`), falta ver no ZWCAD |
-| Terças | Ponta chanfrada na emenda | **feito na 2.18.0**, falta ver no ZWCAD |
-| Suporte de terça | Deslocamento ao longo da terça, recuo com 0 | feito na 2.17.0, falta ver no ZWCAD |
-| Suporte de terça | Terças em ângulo: chapa dobrada ou duas chapas | **feito na 2.18.0**, falta ver no ZWCAD |
-| Telhas | Vãos radiais em chanfro, correções de divisa, parar nas pontas das terças | **feito na 2.20.0** (comando novo `HN_TELHAS`), falta ver no ZWCAD; a divisa só sai entre vãos selecionados juntos |
-| Treliças | Prolongamento negativo de ponta | feito na 2.16.0 (`HN_AJUSTARPONTA`), falta ver no ZWCAD |
+| Terças | Radiais e em caminho, "contar do outro lado", fileiras parciais | **feito na 2.18.0** (`HN_TERCAS`), **visto no ZWCAD em 18/12/2026** |
+| Terças | Ponta chanfrada na emenda | **feito na 2.18.0**, **visto no ZWCAD em 18/12/2026** |
+| Suporte de terça | Deslocamento ao longo da terça, recuo com 0 | feito na 2.17.0, **visto no ZWCAD em 18/12/2026** |
+| Suporte de terça | Terças em ângulo: chapa dobrada ou duas chapas | **feito na 2.18.0**, **visto no ZWCAD em 18/12/2026** |
+| Telhas | Vãos radiais em chanfro, correções de divisa, parar nas pontas das terças | **feito na 2.20.0** (comando novo `HN_TELHAS`), **visto no ZWCAD em 18/12/2026**; a divisa só sai entre vãos selecionados juntos |
+| Treliças | Prolongamento negativo de ponta | feito na 2.16.0 (`HN_AJUSTARPONTA`), **visto no ZWCAD em 18/12/2026** |
 | Treliças | Peças de treliça abrem como viga | já existia (janela Propriedades única) |
-| Ligações | Gusset "Nas peças"; inverter cantoneira de esticamento | **feito na 2.19.0** (`HN_GUSSET`, `HN_CHAPACONTRAVENTO`), falta ver no ZWCAD |
-| Pilares | Níveis guardados ("N1 −100") | feito na 2.16.0, falta ver no ZWCAD |
+| Ligações | Gusset "Nas peças"; inverter cantoneira de esticamento | **feito na 2.19.0** (`HN_GUSSET`, `HN_CHAPACONTRAVENTO`), **visto no ZWCAD em 18/12/2026** |
+| Pilares | Níveis guardados ("N1 −100") | feito na 2.16.0, **visto no ZWCAD em 18/12/2026** |
 
 ### Onde o nosso está na frente
 Verificações da NBR 8800 com o item da norma na janela da ligação e na auditoria; desenho ao vivo cotado ao editar a
 ligação; assistentes completos de galpão, cobertura e mezanino; importação do CYPE; avisos do modelo sempre à vista;
-testes automáticos (425 na 2.20.1) que travam o comportamento a cada versão.
+testes automáticos (433 na 2.20.3) que travam o comportamento a cada versão.
