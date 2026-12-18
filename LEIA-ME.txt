@@ -15,6 +15,25 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.5 — CHAPA DE CONTRAVENTO ATÉ A ALMA (18/12/2026)
+  Sua decisão de 18/12/2026 ("Levar até a alma"). Conferido só fora do CAD (437 testes + compilação contra
+  o ZWCAD 2025); passos 247 a 249 do roteiro.
+  - HN_CHAPACONTRAVENTO (chapa perpendicular, com nervuras ou cantoneira de esticamento): quando a barra
+    chega a um perfil I pelo lado da alma (até uns 25° da perpendicular à alma), a chapa é soldada na alma,
+    entre as mesas, em vez de parar no plano das pontas das mesas, solta. A barra fica mais curta na mesma
+    medida. Vale para pilar e para viga.
+  - Se a chapa (ou a cantoneira) não cabe entre as mesas, ela fica na ponta das mesas, como antes, e sai o
+    aviso "não cabe entre as mesas", com a medida que ela ocupa e o vão livre.
+  - Vale também para os contraventos que os assistentes criam: no galpão padrão, as 48 chapas do
+    contravento da cobertura passam a encostar na alma das vigas. Galpão gerado antes: gere de novo, ou
+    selecione as barras e use HN_REFAZERLIGACOES.
+  - Auditoria: duas pontas de contravento que terminam, cada uma pela sua chapa, dos dois lados da alma da
+    mesma peça não contam mais como "Nó desencontrado" (é o detalhe certo).
+  ATENÇÃO, limites:
+        - O vão livre entre as mesas não desconta o raio de laminação: a mensagem pede para conferir.
+        - Perfil U, tubo e caixão continuam como antes (só perfil I).
+        - O gusset de cantoneira não mudou (ele já encosta na face certa desde a 2.20.3).
+
 NOVO NA 2.20.4 — BOTÃO DIREITO TESTADO NO ZWCAD (18/12/2026)
   Passos 57 e 152 feitos no ZWCAD 2025 com clique direito de verdade (mouse simulado).
   - O menu abre sobre viga, chapa e parafuso com os nove itens do HN METAL DET, sem ícone. Testados:

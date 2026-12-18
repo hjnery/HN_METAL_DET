@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HnMetal.Cad;
+using HnMetal.Core;
+using Xunit;
+using ZwSoft.ZwCAD.DatabaseServices;
+using ZwSoft.ZwCAD.Geometry;
+
+namespace HnMetal.Tests
+{
+    /// <summary>2.20.5: chapa de contravento em pilar I visto pelo lado da alma vai até a alma (decisão do dono em 18/12/2026).</summary>
+    public class ContraventoAlmaTests
+    {
+        static Profile W(double dMin) { Apoio.Catalogo(); return Catalog.AllProfiles.Where(x => x.Shape == ShapeKind.I && x.D >= dMin && x.Bf >= 0.4 * x.D).OrderBy(x => x.D).First(); }
+
+        /// <summary>Barra chegando ao pilar pela direção local "lado" (true = normal da alma, X da seção; false = mesas, Y).</summary>
+        static (double dist, double tw, double bf, List<CheckItem> ck, ModelSnapshot s) Rodar(Profile col, bool alma, Action<ConnParams> ajuste = null)
+        {
+            Apoio.Catalogo();
+            double dist = 0; List<CheckItem> ck = null;
+            var s = Apoio.Rodar((db, tr) =>
+            {
+                var c = MemberGeo.Read(tr, MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Pilar, Profile = col.Name, Material = "ASTM A572 Gr.50" }, new Point3d(0, 0, 0), new Point3d(0, 0, 6000)));
+                Vector3d lado = alma ? c.X : c.Y;
+                lado = new Vector3d(lado.X, lado.Y, 0).GetNormal();
+                var br = Catalog.AllProfiles.First(x => x.Shape == ShapeKind.BR && x.D >= 15);
+                Point3d c0 = c.At(0, c.YMid, 0); c0 = new Point3d(c0.X, c0.Y, 0);          // centro da seção (o eixo do pilar pode estar na borda)
+                var rod = MemberGeo.Read(tr, MemberFactory.Create(db, tr, new MemberData { Kind = MemberKind.Barra, Profile = br.Name, Material = "SAE 1020" },
+                    c0 + lado * 150 + Vector3d.ZAxis * 300, c0 + lado * 5000 + Vector3d.ZAxis * 5500));
+                var p = ConnectionDefs.DefaultsRodPlate(br);
+                ajuste?.Invoke(p);
+                ck = Connections.RodPlate(db, tr, rod, 0, c, p, "C1");
+                var g = MemberGeo.Read(tr, rod.Id);
+                dist = Math.Sqrt(Math.Pow(g.P1.X - c0.X, 2) + Math.Pow(g.P1.Y - c0.Y, 2));          // ponta nova da barra até o centro da seção, em planta
+            });
+            return (dist, col.Tw, col.Bf, ck, s);
+        }
+
+        [Fact]
+        public void Pelo_lado_da_alma_a_chapa_vai_ate_a_alma()
+        {
+            var col = W(250);
+            var alma = Rodar(col, true);
+            Assert.DoesNotContain(alma.ck, k => k.Level == CheckLevel.Erro);
+            Assert.True(alma.ck.Any(k => k.Text.Contains("na alma do apoio")), string.Join(" | ", alma.ck.Select(k => k.Level + ": " + k.Text)));
+            var mesas = Rodar(col, false);
+            Assert.DoesNotContain(mesas.ck, k => k.Text.Contains("alma"));
+            // pelo lado da alma a barra fica mais curta: a chapa encostou na alma, Bf/2 − tw/2 mais perto do eixo do que antes
+            Assert.True(alma.dist < col.Bf / 2, $"ponta a {alma.dist:0} mm do eixo; mesa a {col.Bf / 2:0}");
+            Assert.Single(alma.s.Parts.Where(q => (q.Data.Spec ?? "").StartsWith("Chapa de contravento")));
+        }
+
+        [Fact]
+        public void Cantoneira_de_esticamento_tambem_vai_ate_a_alma()
+        {
+            var r = Rodar(W(250), true, p => p["var"] = ConnectionDefs.RodPlateVars[2]);
+            Assert.DoesNotContain(r.ck, k => k.Level == CheckLevel.Erro);
+            Assert.Contains(r.ck, k => k.Text.StartsWith("Cantoneira soldada na alma"));
+        }
+
+        [Fact]
+        public void Chapa_que_nao_cabe_entre_as_mesas_fica_na_ponta_com_aviso()
+        {
+            var col = W(150);
+            var r = Rodar(col, true, p => p.Set("b", Math.Ceiling(col.D / 10) * 10 + 20));
+            Assert.Contains(r.ck, k => k.Level == CheckLevel.Atencao && k.Text.Contains("não cabe entre as mesas"));
+            Assert.True(r.dist > col.Bf / 2 - 1, $"ponta a {r.dist:0} mm do eixo");
+        }
+    }
+}

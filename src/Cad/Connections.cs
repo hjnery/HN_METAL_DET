@@ -824,19 +824,52 @@ namespace HnMetal.Cad
                 Vector3d back = -dirOut, ub = back - sup.Z * back.DotProduct(sup.Z);
                 if (ub.Length > 0.15) u = ub.GetNormal();
             }
-            double hx = sup.Bf / 2 * Math.Abs(u.DotProduct(sup.X)) + sup.D / 2 * Math.Abs(u.DotProduct(sup.Y));
-            Point3d F = C + u * hx;                                   // ponto na face do apoio
-
-            // direção, no plano da chapa, que aponta para a face do apoio
-            Vector3d e1 = -u - dirOut * (-u).DotProduct(dirOut);
-            if (e1.Length < 0.2) { e1 = sup.Z - dirOut * sup.Z.DotProduct(dirOut); checks.Add(new CheckItem(CheckLevel.Atencao, "Barra quase perpendicular à face: prefira cantoneira de apoio.")); }
-            e1 = e1.GetNormal();
-            Vector3d e2 = dirOut.CrossProduct(e1).GetNormal();
             double bh = b / 2;
-            double den = dirOut.DotProduct(u);
-            if (Math.Abs(den) < 0.05) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra paralela à face do apoio.")); return checks; }
-            double sPar = (F - E - e1 * bh).DotProduct(u) / den;
-            Point3d H = E + dirOut * sPar;                            // centro do furo (meio da espessura)
+            Point3d F = Point3d.Origin, H = Point3d.Origin; Vector3d e1 = Vector3d.XAxis, e2 = Vector3d.YAxis;
+            bool quaseFace = false;
+            // posiciona a chapa encostada na face (uf = direção do centro para a face, hf = distância do eixo até ela)
+            bool Place(Vector3d uf, double hf)
+            {
+                F = C + uf * hf;                                      // ponto na face do apoio
+                // direção, no plano da chapa, que aponta para a face do apoio
+                Vector3d v1 = -uf - dirOut * (-uf).DotProduct(dirOut);
+                quaseFace = v1.Length < 0.2;
+                if (quaseFace) v1 = sup.Z - dirOut * sup.Z.DotProduct(dirOut);
+                e1 = v1.GetNormal();
+                e2 = dirOut.CrossProduct(e1).GetNormal();
+                double den = dirOut.DotProduct(uf);
+                if (Math.Abs(den) < 0.05) return false;
+                double sPar = (F - E - e1 * bh).DotProduct(uf) / den;
+                H = E + dirOut * sPar;                                // centro do furo (meio da espessura)
+                return true;
+            }
+            double hx = sup.Bf / 2 * Math.Abs(u.DotProduct(sup.X)) + sup.D / 2 * Math.Abs(u.DotProduct(sup.Y));
+            // 2.20.5: perfil I visto pelo lado da alma (barra chegando a menos de ~25° da normal da alma): a chapa vai até a alma,
+            // entre as mesas, em vez de parar no plano das pontas das mesas, solta (decisão do dono em 18/12/2026, visto no ZWCAD).
+            // Só se a chapa (ou a cantoneira) couber entre as mesas; senão fica na ponta das mesas, com aviso.
+            var sp = sup.Profile;
+            if (sp.Shape == ShapeKind.I && sp.Tw > 0 && sp.Tf > 0 && Math.Abs(u.DotProduct(sup.X)) > 0.9)
+            {
+                Vector3d uw = u.DotProduct(sup.X) > 0 ? sup.X : -sup.X;
+                if (Place(uw, sp.Tw / 2))
+                {
+                    double w2 = cant != null ? Math.Max(40, p.Num("compCant", 100)) / 2 : bh;
+                    double nExt = Math.Max(t / 2, Math.Max(cant != null ? cant.D : 0, (p["var"] ?? "").Contains("nervura") ? bh : 0));
+                    double ocupa = 0;
+                    foreach (int a1 in new[] { -1, 1 }) foreach (int a2 in new[] { -1, 1 }) foreach (int a3 in new[] { -1, 1 })
+                        ocupa = Math.Max(ocupa, Math.Abs((H + e1 * (a1 * bh) + e2 * (a2 * w2) + dirOut * (a3 * nExt) - C).DotProduct(sup.Y)));
+                    double livre = sp.D / 2 - sp.Tf;
+                    if (ocupa <= livre + 0.5)
+                    {
+                        checks.Add(new CheckItem(CheckLevel.Ok, $"{(cant != null ? "Cantoneira" : "Chapa")} soldada na alma do apoio, entre as mesas (vão livre de {N(2 * livre)} mm; confira o raio de laminação)."));
+                        goto colocada;
+                    }
+                    checks.Add(new CheckItem(CheckLevel.Atencao, $"{(cant != null ? "A cantoneira" : "A chapa")} não cabe entre as mesas do apoio (ocupa {N(2 * ocupa)} mm, há {N(2 * livre)} mm): ficou no plano das pontas das mesas, sem encostar na alma. Diminua o lado ou use outra solução."));
+                }
+            }
+            if (!Place(u, hx)) { checks.Add(new CheckItem(CheckLevel.Erro, "Barra paralela à face do apoio.")); return checks; }
+            colocada:
+            if (quaseFace) checks.Add(new CheckItem(CheckLevel.Atencao, "Barra quase perpendicular à face: prefira cantoneira de apoio."));
 
             double nutH = 0.9 * d, wash = 3;
             double beyond = t / 2 + wash + nutH * 2 + p.Num("sobra");

@@ -551,3 +551,11 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 |---|---|
 | 152 | Certo: botão direito numa viga selecionada abre o menu com os nove itens do HN METAL DET, sem ícone, direto no menu (sem grupo). "Aproximar da seleção" executou. Com `SHORTCUTMENU` = 0 o menu não abre; clique sobre o gizmo abre o menu do gizmo. |
 | 57 | Certo, com correção: o "Propagar ligação para os nós iguais…" aparece no botão direito sobre a chapa (e sobre o parafuso) da ligação. Na 2.20.3 ele pedia para clicar de novo a peça modelo; na 2.20.4 usa a peça clicada, achou o nó igual, perguntou "Criar em todos?" e criou a chapa gusset. "Selecionar a ligação inteira" também executou (1 ligação, 3 peças). |
+
+**Passos da 2.20.5 (ainda não vistos no ZWCAD)**
+
+| Passo | O que fazer | O que deve acontecer |
+|---|---|---|
+| 247 | Pilar W de 250 mm ou mais, barra redonda de contravento chegando pela perpendicular à alma › `HN_CHAPACONTRAVENTO` › chapa perpendicular soldada | A chapa encosta na alma, entre as mesas, sem bater nelas; arruela, porca e contraporca entre a chapa e a alma, sem encostar na alma. Mensagem "Chapa soldada na alma do apoio". |
+| 248 | Mesmo pilar › `HN_CHAPACONTRAVENTO` › "Cantoneira de esticamento"; depois W150 com lado da chapa maior que a altura do perfil | Cantoneira na alma, entre as mesas. No W150: a chapa fica na ponta das mesas e sai o aviso "não cabe entre as mesas". |
+| 249 | `HN_GALPAO` padrão gerado de novo › olhar o contravento da cobertura numa viga › auditoria | As chapas encostam na alma das vigas, uma de cada lado, sem cruzar uma com a outra. A auditoria não traz "Nó desencontrado". |

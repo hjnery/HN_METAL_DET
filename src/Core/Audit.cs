@@ -137,6 +137,18 @@ namespace HnMetal.Core
             naCumeeira = naCumeeira ?? new HashSet<string>();
             ligadas = ligadas ?? new Dictionary<string, HashSet<string>>();
             bool Ligadas(AuditMember a, AuditMember b) => ligadas.TryGetValue(a.Handle, out var set) && set.Contains(b.Handle);
+            var porHandle = ms.GroupBy(m => m.Handle).ToDictionary(g => g.Key, g => g.First());
+            // 2.20.5: duas pontas que terminam, cada uma pela sua ligação, numa mesma peça que passa entre elas (contravento dos
+            // dois lados da alma de uma viga ou pilar): não é nó torto, é o detalhe certo
+            bool MesmoApoioNoMeio(Tuple<AuditMember, int, V3> a, Tuple<AuditMember, int, V3> b)
+            {
+                if (!ligadas.TryGetValue(a.Item1.Handle, out var sa) || !ligadas.TryGetValue(b.Item1.Handle, out var sb)) return false;
+                var meio = new V3((a.Item3.X + b.Item3.X) / 2, (a.Item3.Y + b.Item3.Y) / 2, (a.Item3.Z + b.Item3.Z) / 2);
+                foreach (var h in sa)
+                    if (sb.Contains(h) && h != a.Item1.Handle && h != b.Item1.Handle && porHandle.TryGetValue(h, out var o) && DistPointSeg(meio, o.P1, o.P2) <= o.R + 1)
+                        return true;
+                return false;
+            }
             var ends = new List<Tuple<AuditMember, int, V3>>();
             foreach (var m in ms) { ends.Add(Tuple.Create(m, 1, m.P1)); ends.Add(Tuple.Create(m, 2, m.P2)); }
 
@@ -155,7 +167,7 @@ namespace HnMetal.Core
                 cluster.AddRange(near);
                 foreach (var c in cluster) used.Add(c.Item1.Handle + c.Item2);
                 // pontas recuadas pela própria ligação (chapa de topo, cumeeira) ou pontas roscadas de corrente/tirante: não é nó torto
-                if (near.All(c => Ligadas(a.Item1, c.Item1) || (SagRod(a.Item1) && SagRod(c.Item1)) || naCumeeira.Contains(a.Item1.Handle) || naCumeeira.Contains(c.Item1.Handle))) continue;
+                if (near.All(c => Ligadas(a.Item1, c.Item1) || (SagRod(a.Item1) && SagRod(c.Item1)) || naCumeeira.Contains(a.Item1.Handle) || naCumeeira.Contains(c.Item1.Handle) || MesmoApoioNoMeio(a, c))) continue;
                 // alvo: a ponta de pilar, se houver (o pilar manda); senão o centro do grupo
                 var col = cluster.FirstOrDefault(c => c.Item1.Vertical);
                 V3 target = col != null ? col.Item3 : new V3(cluster.Average(c => c.Item3.X), cluster.Average(c => c.Item3.Y), cluster.Average(c => c.Item3.Z));

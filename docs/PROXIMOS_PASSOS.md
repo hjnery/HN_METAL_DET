@@ -269,6 +269,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.5 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- **Decisão dele (18/12):** chapa de contravento em perfil visto pelo lado da alma = "Levar até a alma".
+- **Feito:** `Connections.RodPlate` ganhou a função local `Place(uf, hf)`; com `ShapeKind.I` e |u·X| > 0,9 tenta a alma (`hf = tw/2`, `uf = ±X`) e confere se chapa/cantoneira/nervuras cabem em `D/2 − tf` (sem raio de laminação); senão volta para a face da caixa com aviso. `Audit.Geometry`: `MesmoApoioNoMeio` dispensa "Nó desencontrado" entre pontas ligadas à mesma peça que passa entre elas. Testes em `tests/ContraventoAlmaTests.cs`.
+- No galpão padrão muda o contravento de cobertura (48 chapas nas vigas W310): ponta da barra a 14 mm do centro da alma (antes 33,5).
+- **Ainda para ele decidir:** gusset "Duas chapas por fora" em 2CC cruzando as abas deitadas; 26 pares de textos sobrepostos que não são cotas.
+- Passos 247 a 249. 437 testes.
+
 ### Versão 2.20.4 (18/12/2026, botão direito no ZWCAD, PC01)
 - Pedido dele (na conversa da nuvem, repassado): "Simule o botão direito do mouse e faça". Passos **57 e 152 vistos no ZWCAD 2025** com clique direito real (computer use), `SHORTCUTMENU` = 11.
 - Menu abre em viga, chapa e parafuso com os 9 itens de `ContextMenus.Register`, sem ícone, direto no menu (o `Title` "HN METAL DET" não vira grupo no ZWCAD 2025). Itens executados: Aproximar da seleção, Selecionar a ligação inteira, Propagar.
