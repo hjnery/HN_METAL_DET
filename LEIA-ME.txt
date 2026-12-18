@@ -15,6 +15,18 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+NOVO NA 2.20.4 — BOTÃO DIREITO TESTADO NO ZWCAD (18/12/2026)
+  Passos 57 e 152 feitos no ZWCAD 2025 com clique direito de verdade (mouse simulado).
+  - O menu abre sobre viga, chapa e parafuso com os nove itens do HN METAL DET, sem ícone. Testados:
+    "Aproximar da seleção", "Selecionar a ligação inteira" e "Propagar ligação para os nós iguais…".
+  - Corrigido: o "Propagar" pelo botão direito pedia para clicar de novo a peça modelo. Agora a chapa ou
+    parafuso clicado (ou a ligação inteira selecionada) já é o modelo: ele acha os nós iguais e pergunta
+    se cria. Com peças do modelo selecionadas, continua valendo como "procurar só entre elas".
+  - Os itens ficam direto no menu, sem um grupo "HN METAL DET" por cima.
+  - O menu só abre com SHORTCUTMENU diferente de 0 (usei 11 no teste e voltei para 0, como estava).
+    Com a peça selecionada, o clique direito em cima do gizmo abre o menu do gizmo, não o da peça.
+  434 testes + compilação contra o ZWCAD 2025.
+
 NOVO NA 2.20.3 — TESTE DOS PASSOS 228 A 245 NO ZWCAD (18/12/2026)
   Passos 228 a 245 feitos no ZWCAD 2025 do seu computador; resultado por passo no ROTEIRO_TESTE_ZWCAD.md.
   433 testes + compilação contra o ZWCAD 2025. Nenhum critério de engenharia mudou. Corrigido depois do teste

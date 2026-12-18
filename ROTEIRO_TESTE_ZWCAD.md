@@ -544,3 +544,10 @@ Não conferido nesta rodada: passos 228 a 245 (2.19.0 a 2.20.1); menu do botão 
 | Passo | O que fazer | O que deve acontecer |
 |---|---|---|
 | 246 | Galpão sem correntes (ou apagar as correntes) › auditoria do modelo | O aviso de travamentos diz o que são as peças: "N terça(s), N longarina(s) e N frechais acima de 4,5 m sem correntes", em vez de chamar tudo de terça. |
+
+**Resultado dos passos 57 e 152 no ZWCAD 2025 (18/12/2026, PC01, 2.20.3 e depois 2.20.4; clique direito real, `SHORTCUTMENU` = 11)**
+
+| Passo | Resultado |
+|---|---|
+| 152 | Certo: botão direito numa viga selecionada abre o menu com os nove itens do HN METAL DET, sem ícone, direto no menu (sem grupo). "Aproximar da seleção" executou. Com `SHORTCUTMENU` = 0 o menu não abre; clique sobre o gizmo abre o menu do gizmo. |
+| 57 | Certo, com correção: o "Propagar ligação para os nós iguais…" aparece no botão direito sobre a chapa (e sobre o parafuso) da ligação. Na 2.20.3 ele pedia para clicar de novo a peça modelo; na 2.20.4 usa a peça clicada, achou o nó igual, perguntou "Criar em todos?" e criou a chapa gusset. "Selecionar a ligação inteira" também executou (1 ligação, 3 peças). |

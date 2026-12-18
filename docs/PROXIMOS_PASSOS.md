@@ -269,6 +269,13 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - Passos 234 a 240. 418 testes. Com isso a lista de sugestões do dono de 17/12 está toda codificada; **nada da 2.15.2 à 2.20.0 foi visto no ZWCAD (passos 205 a 240)**.
 - **Próximas opções (perguntar a ele):** tubos e caldeiraria; travejamento parafusado; pendências T-12, "Lista de parafusos 2", textos de cota sobrepostos.
 
+### Versão 2.20.4 (18/12/2026, botão direito no ZWCAD, PC01)
+- Pedido dele (na conversa da nuvem, repassado): "Simule o botão direito do mouse e faça". Passos **57 e 152 vistos no ZWCAD 2025** com clique direito real (computer use), `SHORTCUTMENU` = 11.
+- Menu abre em viga, chapa e parafuso com os 9 itens de `ContextMenus.Register`, sem ícone, direto no menu (o `Title` "HN METAL DET" não vira grupo no ZWCAD 2025). Itens executados: Aproximar da seleção, Selecionar a ligação inteira, Propagar.
+- **Corrigido:** `HN_PROPAGARLIGACAO` com a seleção toda de UMA ligação usa essa ligação como modelo (`ConnectionDefs.SingleConn`, `ConnCopyCommands.SourceOf`); antes limpava a seleção e pedia o clique de novo. Reconferido: achou o nó igual, perguntou e criou.
+- **Observado:** no PC dele `SHORTCUTMENU` estava 0 (menu não abre); com a peça selecionada, clique direito sobre o gizmo abre o menu do gizmo. Decidir se o plugin deve avisar quando `SHORTCUTMENU` = 0 (não mexi na configuração dele).
+- 434 testes.
+
 ### Versão 2.20.3 (18/12/2026, teste no ZWCAD, PC01)
 - Pedido dele na sessão do PC: "faça todos os testes pendentes antes da gente passar para os próximos implementações. Faça todos os passos." Passos **228 a 245 vistos no ZWCAD 2025** (resultado por passo no `ROTEIRO_TESTE_ZWCAD.md`). Com isso **tudo até a 2.20.1 foi visto no ZWCAD**, menos o que depende dele (abaixo).
 - **Corrigido depois do teste (reconferido no ZWCAD):**
@@ -282,7 +289,7 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
   - chapa de contravento / cantoneira de esticamento em pilar visto pelo lado da alma: `RodPlate` usa a face da caixa da seção (`Bf/2`, plano das pontas das mesas), então a peça fica a ~77 mm da alma, solta; é o caso do contravento vertical do galpão e já era assim na chapa perpendicular;
   - gusset "Duas chapas por fora" em 2CC cruza as abas deitadas;
   - 26 pares de textos sobrepostos nas pranchas que não são cotas (símbolo de solda "E70XX" nos detalhes; "TOPO DO BLOCO" × "BASE DA PLACA").
-- **Abertos:** viga sobre `HN_CHAPATOPO` não é hospedeira da ligação (sem aviso no `HN_AJUSTARPONTA`); botões de estilo com o ZwMetal carregado (206); botão direito (57/152); NC1 na máquina; cota total × parciais na planta de cobertura; `HN_COTAR` sem o `DimTexts`.
+- **Abertos:** viga sobre `HN_CHAPATOPO` não é hospedeira da ligação (sem aviso no `HN_AJUSTARPONTA`); botões de estilo com o ZwMetal carregado (206); NC1 na máquina; cota total × parciais na planta de cobertura; `HN_COTAR` sem o `DimTexts`.
 - 433 testes.
 
 ### Versão 2.20.2 (18/12/2026, teste no ZWCAD, PC01)

@@ -20,6 +20,16 @@ namespace HnMetal.Tests
         }
 
         [Fact]
+        public void Propagar_pelo_botao_direito_usa_a_ligacao_clicada_como_modelo()
+        {
+            Assert.Equal("L7", ConnectionDefs.SingleConn(new[] { "L7" }));                 // a chapa clicada
+            Assert.Equal("L7", ConnectionDefs.SingleConn(new[] { "L7", "L7", "L7" }));     // a ligação inteira selecionada
+            Assert.Null(ConnectionDefs.SingleConn(new[] { "L7", "L8" }));                  // duas ligações: pergunta
+            Assert.Null(ConnectionDefs.SingleConn(new[] { "L7", null }));                  // peça do modelo junto: é escopo
+            Assert.Null(ConnectionDefs.SingleConn(new string[0]));
+        }
+
+        [Fact]
         public void Verificar_conta_o_aviso_de_geometria_gravado_na_ligacao()
         {
             // a ligação gravou 1 atenção ao ser criada (interferência); reconferindo só pelos parâmetros não sai nada

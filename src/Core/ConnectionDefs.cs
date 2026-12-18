@@ -1054,6 +1054,21 @@ namespace HnMetal.Core
             return p;
         }
 
+        /// <summary>
+        /// Botão direito numa chapa › Propagar: se tudo que está selecionado é peça de UMA ligação (a chapa clicada, ou a ligação
+        /// inteira), devolve essa ligação para servir de modelo; com peça do modelo no meio, ou duas ligações, devolve null.
+        /// </summary>
+        public static string SingleConn(IEnumerable<string> connIds)
+        {
+            string id = null;
+            foreach (string c in connIds ?? new string[0])
+            {
+                if (string.IsNullOrEmpty(c)) return null;
+                if (id == null) id = c; else if (id != c) return null;
+            }
+            return id;
+        }
+
         /// <summary>Lê de volta o resumo gravado na ligação ("2 erro(s), 1 atenção"); false se não estiver nesse formato.</summary>
         public static bool ParseSummary(string s, out int erros, out int atencao)
         {

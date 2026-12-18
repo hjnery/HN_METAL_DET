@@ -25,6 +25,11 @@ namespace HnMetal
         {
             var pd = ConnCommands.PickPart(doc, prompt, out string connId);
             if (pd == null) return null;
+            return SourceOf(doc, connId);
+        }
+
+        static ConnCopy.Source SourceOf(Document doc, string connId)
+        {
             using (var tr = doc.Database.TransactionManager.StartTransaction())
             {
                 var s = ConnCopy.Read(doc.Database, tr, connId);
@@ -48,10 +53,22 @@ namespace HnMetal
             var doc = Doc; var ed = doc.Editor; var db = doc.Database;
             HashSet<string> scope = null;
             var imp = ed.SelectImplied();
-            if (imp.Status == PromptStatus.OK && imp.Value != null && imp.Value.Count > 1)
-                scope = new HashSet<string>(imp.Value.GetObjectIds().Select(i => i.Handle.ToString()), StringComparer.OrdinalIgnoreCase);
+            // botão direito numa chapa de ligação › Propagar: a chapa clicada (ou a ligação inteira selecionada) já é o modelo;
+            // antes o comando pedia para clicar de novo (visto no ZWCAD em 18/12/2026, passo 57)
+            string modelo = null;
+            if (imp.Status == PromptStatus.OK && imp.Value != null && imp.Value.Count > 0)
+            {
+                var ids = imp.Value.GetObjectIds();
+                using (var tr = db.TransactionManager.StartTransaction())
+                {
+                    modelo = ConnectionDefs.SingleConn(ids.Select(i => (tr.GetObject(i, OpenMode.ForRead) is BlockReference br ? DwgStore.ReadPart(br, tr) : null)?.ConnId));
+                    tr.Commit();
+                }
+                if (modelo == null && ids.Length > 1)
+                    scope = new HashSet<string>(ids.Select(i => i.Handle.ToString()), StringComparer.OrdinalIgnoreCase);
+            }
             ed.SetImpliedSelection(new ObjectId[0]);
-            var src = PickSource(doc, "\nClique uma peça da ligação MODELO (chapa, parafuso…): ");
+            var src = modelo != null ? SourceOf(doc, modelo) : PickSource(doc, "\nClique uma peça da ligação MODELO (chapa, parafuso…): ");
             if (src == null) return;
             string titulo = ConnectionDefs.TitleOf(src.Type);
 
