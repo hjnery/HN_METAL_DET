@@ -1300,6 +1300,7 @@ namespace HnMetal.Core
                 case ConnectionDefs.GirtCleat:
                 case ConnectionDefs.KneeBrace:
                 case ConnectionDefs.Gusset:
+                case ConnectionDefs.RodWeb:          // corrente na alma da terça: entrou na lista na 2.15.2, mas faltava aqui
                 {
                     // barra apoiada (terça/longarina) e apoio (banzo/viga/pilar)
                     var sup = hosts.FirstOrDefault(m => { var r = Roles.Of(m.Data); return r == Roles.Terca || r == Roles.Longarina || r == Roles.Frechal; }) ?? hosts.LastOrDefault();
@@ -1447,6 +1448,8 @@ namespace HnMetal.Core
                     };
                 case ConnectionDefs.CapPlate:
                     return new List<string> { $"Chapa {N("B")} × {N("L")} × {N("t")} mm (ASTM A36)", $"{p["n"]} parafusos {p["paraf"]}", "Solda pilar × chapa: filete contínuo" };
+                case ConnectionDefs.RodWeb:
+                    return new List<string> { p["var"] ?? "", $"Rosca de {N("rosca")} mm na ponta da corrente", $"Sobra de {N("sobra")} mm além da porca" + (p.Bool("porca2") ? "; porca dos dois lados da alma" : "") };
                 case ConnectionDefs.PurlinCleat:
                     return new List<string> { $"Suporte: chapa e = {N("t")} mm, altura {N("h")} mm", $"{p["n"]} parafuso(s) {p["paraf"]} por terça", $"Furos a {N("yfuro")} mm do topo da viga", "Solda suporte × viga: filete contínuo" };
             }

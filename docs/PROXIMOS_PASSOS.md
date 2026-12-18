@@ -258,6 +258,11 @@ pedidos repetidos na linha de comando, NC1, lentidão de `HN_SOLDAMONTAGEM`/`HN_
 - **T-31 (novo):** `HN_VISTAPECA` › Ponta numa peça de estrutura montada: o enquadramento está certo, mas as peças vizinhas cobrem a seção. Sugestão: isolar a peça durante a vista.
 - **Arco de banzo inferior reto com 600 mm no apoio:** caem de 294 para 154 as peças com L/r > 200; o assistente avisa 64 mãos-francesas de até 3,98 m. Continua **decisão dele** (perfis ou flecha).
 
+### Versão 2.18.1 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
+- Pedido dele: "Faça todos os testes necessários dos passos pendentes, aí siga para as implementações novas." A sessão do PC estava desconectada (limite de uso até 15h30 de Fortaleza); recado deixado para ela fazer os passos 205 a 227 quando voltar e ele confirmar lá.
+- `tests/RoteiroPendenteTests.cs` (207, 221, 225 no nível do modelo). **Defeito achado e corrigido:** `SheetPlanner.Details` não tinha `case RodWeb` (o detalhe da corrente nunca saía); `DetailInfo` ganhou o texto da corrente.
+- 208 conferido só por leitura (`DrawNotes` marca "notas" no título e no texto de continuação). 206 só no ZWCAD.
+
 ### Versão 2.18.0 (18/12/2026, sessão da nuvem; nada visto no ZWCAD)
 - **Feitos os itens 1, 2 e 3** do grupo "Terças e suporte de terça": `PurlinMacro.Read` (leque: `Water.Fan/FanMin/FanMax`; ponta de baixo = a de fora no primeiro apoio horizontal), `PurlinMacro.Build` (ponta chanfrada com `Connections.CutEndByPlane`, normal = direção do apoio × Y da terça, folga/2; só em apoio do meio e acima de 2° do esquadro), `Connections.PurlinCleatAngled` em `src/Cad/Connections218.cs` (chapa dobrada = duas metades unidas, forma 2D planificada via `PartFactory.CopyShape`; campo `emAngulo`; `_hostB` = segunda terça, usado ao refazer), `Connections.PurlinCleats` (usado pelo `HN_SUPORTETERCA`, junta pares em ângulo).
 - Limites avisados no LEIA-ME: dobra em canto vivo, sem desconto de dobra; `desl` não vale em ângulo; desenho da janela do `HN_TERCAS` não mostra o leque.

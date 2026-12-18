@@ -445,6 +445,8 @@ Falta na prancha: a linha do corte inclinado aparece, mas sem cota do ângulo ne
 | 220 | Terça que começa exatamente no eixo da viga › `HN_SUPORTETERCA` › tipo "Chapa soldada no apoio", deslocamento 0 | A chapa começa na ponta da terça, sem passar dela. |
 | 221 | `HN_GALPAO` com treliça e sem balanço de oitão: olhar o suporte de terça da primeira e da última treliça | O suporte recuou até onde os parafusos da aba ficam no banzo; se ainda passar da ponta da terça, a lista de verificações da ligação mostra quanto. |
 
+**Conferência fora do CAD em 18/12/2026 (2.18.1):** passos 205, 207, 209 a 227 passam nos testes automáticos do modelo e do plano das pranchas; o 207 falhava (detalhe da corrente não saía) e foi corrigido. O 208 foi conferido só por leitura do código e o 206 só pode ser visto no ZWCAD. Todos continuam pendentes de ver no ZWCAD.
+
 **Passos da 2.18.0 (ainda não vistos no ZWCAD)**
 
 | Passo | O que fazer | O que deve acontecer |

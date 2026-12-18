@@ -15,6 +15,16 @@ CORREÇÕES DO TESTE NO ZWCAD (17/12/2026, sobre a 2.13.0)
   - HN_AUDITAR_PRANCHAS não acusa mais "Sem cotas" em prancha com cotas.
   - Títulos das especificações de solda e da mão-francesa cabem na prancha; botões da paleta sem texto cortado.
 
+CORREÇÃO NA 2.18.1 — CONFERÊNCIA DOS PASSOS PENDENTES FORA DO CAD (18/12/2026)
+  A sessão do seu computador estava parada (limite de uso), então os passos 205 a 227 foram conferidos aqui
+  no que dá sem o ZWCAD: modelo gerado e plano das pranchas (3 testes novos, 403 no total). No ZWCAD nada
+  foi visto ainda.
+  R-01  Passo 207 FALHAVA: o detalhe "Corrente na alma da terça" tinha entrado na lista de detalhes (2.15.2),
+        mas a rotina não sabia desenhá-lo e a folha saía sem ele. Corrigido: sai com duas vistas (pela terça
+        e lateral) e as informações da rosca e da sobra.
+  R-02  Conferidos por teste automático: 205, 207, 209 a 221 (modelo), 222 a 227. Conferido só por leitura do
+        código: 208 (notas da folha). Só no ZWCAD: 206 (botões de estilo visual), telas, cliques e sólidos.
+
 NOVO NA 2.18.0 — TERÇAS EM LEQUE, PONTA CHANFRADA E SUPORTE EM ÂNGULO (18/12/2026)
   Proposta aprovada por você em 18/12/2026 (imagem, itens 1, 2 e 3). Conferido só fora do CAD (400 testes +
   compilação contra o ZWCAD 2025); passos 222 a 227 do roteiro. Com apoios paralelos nada muda.
